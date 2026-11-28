@@ -11,6 +11,7 @@ Partir de [`.env.example`](../.env.example) y revisar en especial:
 | `DATABASE_URL` | La base de datos de ese entorno (nunca la de desarrollo) |
 | `JWT_SECRET` | Un valor **aleatorio y distinto en cada entorno**, de al menos 32 caracteres. Nunca el de `.env.example` ni uno del repositorio. Para generarlo: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` |
 | `API_DOCS_ENABLED` | `false` en producción si la documentación interactiva no debe ser pública; `true` en desarrollo y en la demo |
+| `CALIBRATION_SYNTHETIC` | `false` en producción (el informe de calibración solo con datos reales); `true` en la demo, para que los días sin recogidas salgan con cifras sintéticas, marcadas |
 | `ALLOWED_EMAIL_DOMAINS` | Los dominios de la UAL (`ual.es,inlumine.ual.es`) |
 | `MAIL_TRANSPORT` | `smtp` (envío real). `memory` solo en los tests: no envía nada |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | El servidor de correo de ese entorno (p. ej. el de la UAL o un proveedor): `SMTP_PORT=465` con `SMTP_SECURE=true`, o `587` con `false` (STARTTLS). **Nunca** el Mailpit de desarrollo (`localhost:1025`): los usuarios no recibirían el código |

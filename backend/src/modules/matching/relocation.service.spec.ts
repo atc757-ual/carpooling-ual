@@ -7,12 +7,12 @@ import { RequestNotRelocatableError } from './errors/request-not-relocatable.err
 import type { MatchingService, TripMatch } from './matching.service';
 import {
   isRelocatable,
-  madridDay,
   OPTIONS_MARGIN_MIN,
   RELOCATION_WINDOW_MIN,
   RelocationService,
 } from './relocation.service';
 import type { SeatRequest } from '../requests/entities/seat-request.entity';
+import { madridDay } from '../../shared/time/madrid-day';
 
 const HOME: Point = { type: 'Point', coordinates: [-2.46, 36.84] };
 const CAMPUS: Point = { type: 'Point', coordinates: [-2.4048, 36.8295] };
@@ -218,19 +218,5 @@ describe('isRelocatable', () => {
         now,
       ),
     ).toBe(false);
-  });
-});
-
-describe('madridDay', () => {
-  it('goes from midnight to midnight in Madrid, in winter and in summer', () => {
-    // 00:30 del 24 en Madrid: ya es el día 24
-    expect(madridDay(new Date('2026-11-23T23:30:00Z'))).toEqual({
-      start: new Date('2026-11-23T23:00:00Z'),
-      end: new Date('2026-11-24T23:00:00Z'),
-    });
-    expect(madridDay(new Date('2026-07-01T10:00:00Z'))).toEqual({
-      start: new Date('2026-06-30T22:00:00Z'),
-      end: new Date('2026-07-01T22:00:00Z'),
-    });
   });
 });

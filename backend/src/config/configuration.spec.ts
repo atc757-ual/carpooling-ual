@@ -2,6 +2,7 @@ import {
   loadConfiguration,
   parseAccessTokenTtl,
   parseApiDocsEnabled,
+  parseCalibrationSynthetic,
   parseDatabaseUrl,
   parseEmailDomains,
   parseJwtSecret,
@@ -189,6 +190,21 @@ describe('parseApiDocsEnabled', () => {
   });
 });
 
+describe('parseCalibrationSynthetic', () => {
+  it('keeps the synthetic calibration off by default and reads true and false', () => {
+    expect(parseCalibrationSynthetic(undefined)).toBe(false);
+    expect(parseCalibrationSynthetic('')).toBe(false);
+    expect(parseCalibrationSynthetic('true')).toBe(true);
+    expect(parseCalibrationSynthetic('false')).toBe(false);
+  });
+
+  it('rejects anything else', () => {
+    expect(() => parseCalibrationSynthetic('yes')).toThrow(
+      'Invalid CALIBRATION_SYNTHETIC',
+    );
+  });
+});
+
 describe('parsePositionMinInterval', () => {
   it('allows one position every 10 seconds by default', () => {
     expect(parsePositionMinInterval(undefined)).toBe(10);
@@ -274,6 +290,7 @@ describe('loadConfiguration', () => {
       },
       allowedEmailDomains: ['ual.es'],
       apiDocsEnabled: false,
+      calibrationSynthetic: false,
       logFormat: 'json',
       osrmUrl: 'http://osrm:5000',
       positionMinIntervalSeconds: 15,

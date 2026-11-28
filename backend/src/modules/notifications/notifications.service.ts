@@ -77,6 +77,24 @@ export class NotificationsService {
     return manager.existsBy(Notification, { userId, type, tripId });
   }
 
+  // De esas solicitudes, las que recibieron ese aviso (p. ej. trip_delayed,
+  // para el informe de calibración del gemelo)
+  async requestsNotified(
+    type: TripNotificationType,
+    requestIds: readonly string[],
+  ): Promise<Set<string>> {
+    if (requestIds.length === 0) {
+      return new Set();
+    }
+    const notices = await this.notificationsRepository.find({
+      select: { requestId: true },
+      where: { type, requestId: In([...requestIds]) },
+    });
+    return new Set(
+      notices.flatMap(({ requestId }) => (requestId ? [requestId] : [])),
+    );
+  }
+
   // Un recordatorio al conductor de cada viaje, una sola vez por viaje (los
   // que ya lo tienen se saltan). Uno tras otro en la misma transacción;
   // devuelve a cuántos se ha avisado

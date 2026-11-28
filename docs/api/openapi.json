@@ -16097,6 +16097,64 @@
           "metrics"
         ]
       }
+    },
+    "/api/admin/calibration": {
+      "get": {
+        "description": "What the twin predicted against what happened, for the last 30 days up to yesterday: the planned pick-up time against boarding, and whether its delay notices were right. With CALIBRATION_SYNTHETIC, days without real pick-ups get synthetic figures, marked with isSynthetic.",
+        "operationId": "CalibrationController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibrationReportResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the calibration report of the digital twin",
+        "tags": [
+          "digital twin"
+        ]
+      }
     }
   },
   "info": {
@@ -24737,6 +24795,105 @@
           "co2Kg",
           "driverKm",
           "passengerKm"
+        ]
+      },
+      "DelayNoticeAccuracyResource": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "number",
+            "example": 9,
+            "description": "Delay notices that were right (the driver was late, or the passenger left the trip)"
+          },
+          "falseAlarms": {
+            "type": "number",
+            "example": 2,
+            "description": "Delay notices whose passenger boarded on time"
+          },
+          "missed": {
+            "type": "number",
+            "example": 1,
+            "description": "Late pick-ups without a delay notice"
+          }
+        },
+        "required": [
+          "hits",
+          "falseAlarms",
+          "missed"
+        ]
+      },
+      "DayCalibrationResource": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-11-28",
+            "description": "Day in Madrid"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "example": false,
+            "description": "Synthetic figures (demo with CALIBRATION_SYNTHETIC, only on days without real pick-ups), never mixed with real ones"
+          },
+          "pickups": {
+            "type": "number",
+            "example": 34,
+            "description": "Pick-ups where the passenger boarded"
+          },
+          "avgDelayMin": {
+            "type": "number",
+            "nullable": true,
+            "example": 1.8,
+            "description": "Average minutes between the planned pick-up and boarding (negative if earlier); null without pick-ups"
+          },
+          "p50DelayMin": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.9
+          },
+          "p90DelayMin": {
+            "type": "number",
+            "nullable": true,
+            "example": 7.4
+          },
+          "notices": {
+            "$ref": "#/components/schemas/DelayNoticeAccuracyResource"
+          }
+        },
+        "required": [
+          "day",
+          "isSynthetic",
+          "pickups",
+          "avgDelayMin",
+          "p50DelayMin",
+          "p90DelayMin",
+          "notices"
+        ]
+      },
+      "CalibrationReportResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "example": "CalibrationReport"
+          },
+          "thresholdMin": {
+            "type": "number",
+            "example": 5,
+            "description": "Minutes of expected wait from which the twin warns of a delay"
+          },
+          "days": {
+            "description": "The last 30 days up to yesterday, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayCalibrationResource"
+            }
+          }
+        },
+        "required": [
+          "@type",
+          "thresholdMin",
+          "days"
         ]
       }
     }

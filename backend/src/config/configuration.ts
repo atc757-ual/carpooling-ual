@@ -15,6 +15,7 @@ export interface AppConfig {
   jwt: { secret: string; accessTtlMinutes: number } & SessionLifetime;
   allowedEmailDomains: string[];
   apiDocsEnabled: boolean;
+  calibrationSynthetic: boolean;
   logFormat: LogFormat;
   osrmUrl: string;
   positionMinIntervalSeconds: number;
@@ -185,6 +186,25 @@ export function parseApiDocsEnabled(rawValue: string | undefined): boolean {
   return rawValue === 'true';
 }
 
+// CALIBRATION_SYNTHETIC: el informe de calibración del gemelo rellena los días
+// sin recogidas reales con cifras sintéticas, marcadas (demostración). Apagado
+// por defecto; nunca en producción
+export function parseCalibrationSynthetic(
+  rawValue: string | undefined,
+): boolean {
+  if (rawValue === undefined || rawValue === '') {
+    return false;
+  }
+  if (rawValue !== 'true' && rawValue !== 'false') {
+    throw new Error(
+      'Invalid CALIBRATION_SYNTHETIC "' +
+        rawValue +
+        '": expected true or false',
+    );
+  }
+  return rawValue === 'true';
+}
+
 // LOG_FORMAT: «text» (por defecto, legible en la consola de desarrollo) o
 // «json» (una línea JSON por mensaje, para que la lea Loki: observabilidad)
 export type LogFormat = 'text' | 'json';
@@ -238,6 +258,9 @@ export function loadConfiguration(): AppConfig {
     },
     allowedEmailDomains: parseEmailDomains(process.env.ALLOWED_EMAIL_DOMAINS),
     apiDocsEnabled: parseApiDocsEnabled(process.env.API_DOCS_ENABLED),
+    calibrationSynthetic: parseCalibrationSynthetic(
+      process.env.CALIBRATION_SYNTHETIC,
+    ),
     logFormat: parseLogFormat(process.env.LOG_FORMAT),
     osrmUrl: parseOsrmUrl(process.env.OSRM_URL),
     positionMinIntervalSeconds: parsePositionMinInterval(
