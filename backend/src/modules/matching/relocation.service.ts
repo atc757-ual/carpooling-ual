@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { SeatRequest } from '../requests/entities/seat-request.entity';
 import { NotRequestPassengerError } from '../requests/errors/not-request-passenger.error';
-import { TRIP_CANCELLED_REASON } from '../requests/request-status';
+import {
+  DRIVER_DELAYED_REASON,
+  TRIP_CANCELLED_REASON,
+} from '../requests/request-status';
 import { RequestsService } from '../requests/requests.service';
 import { TripsService } from '../trips/trips.service';
 import { RequestNotRelocatableError } from './errors/request-not-relocatable.error';
@@ -30,12 +33,19 @@ export interface RelocationOptions {
   sameDayMatches: TripMatch[];
 }
 
-// Una solicitud que se canceló porque el conductor canceló el viaje, en los
-// 30 min siguientes
+// Por qué se canceló una solicitud que se puede reubicar: el conductor canceló
+// el viaje o llegaba tarde y el pasajero soltó la plaza (PR B2)
+const RELOCATABLE_REASONS: ReadonlySet<string> = new Set([
+  TRIP_CANCELLED_REASON,
+  DRIVER_DELAYED_REASON,
+]);
+
+// Una solicitud que se canceló por uno de esos motivos, en los 30 min siguientes
 export function isRelocatable(request: SeatRequest, now: Date): boolean {
   return (
     request.status === 'cancelled' &&
-    request.rejectionReason === TRIP_CANCELLED_REASON &&
+    request.rejectionReason !== null &&
+    RELOCATABLE_REASONS.has(request.rejectionReason) &&
     request.cancelledAt !== null &&
     now.getTime() - request.cancelledAt.getTime() <=
       RELOCATION_WINDOW_MIN * MINUTE_MS

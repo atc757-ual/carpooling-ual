@@ -1,3 +1,5 @@
+import { DriverDelayController } from './driver-delay.controller';
+import { DriverDelayService } from './driver-delay.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
@@ -39,11 +41,13 @@ import { TripParticipantsService } from './trip-participants.service';
   ],
   controllers: [
     RequestsController,
+    DriverDelayController,
     MyTripEntriesController,
     TripParticipantsController,
   ],
   providers: [
     RequestsService,
+    DriverDelayService,
     RequestStatsService,
     MyTripEntriesService,
     TripParticipantsService,
