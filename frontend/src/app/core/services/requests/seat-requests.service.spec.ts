@@ -41,6 +41,20 @@ describe('SeatRequestsService', () => {
     expect(await options).toEqual(body);
   });
 
+  it('asks whether the passenger can leave because the driver is late, and leaves', async () => {
+    const delay = requests.driverDelay('r1');
+    http
+      .expectOne({ method: 'GET', url: '/api/requests/r1/driver-delay' })
+      .flush({ canLeave: true });
+    const left = requests.leaveDelayed('r1');
+    http
+      .expectOne({ method: 'POST', url: '/api/requests/r1/leave-delayed' })
+      .flush({ id: 'r1', status: 'cancelled' });
+
+    expect(await delay).toEqual({ canLeave: true });
+    expect(await left).toEqual({ id: 'r1', status: 'cancelled' });
+  });
+
   it('gets one of my requests by its id, and not a request of someone else', async () => {
     const mine = requests.getMine('r1');
     http.expectOne('/api/requests/r1').flush({ id: 'r1', passenger: { id: 'me' } });

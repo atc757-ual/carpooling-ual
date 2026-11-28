@@ -35,6 +35,13 @@
           <!-- Si el conductor canceló, lo primero: buscarle otro viaje. Después,
                «Tu recorrido» con el estado y el código de recogida. «Conductor y
                coche» va en la columna de 4 -->
+          <!-- El conductor llega tarde (aviso del gemelo): dejar el viaje sin
+               penalización; después sale la tarjeta de reubicación -->
+          <app-driver-delay-notice
+            [request]="request"
+            [trip]="trip"
+            (left)="handleCancelled($event)"
+          />
           @if (isRelocatable(request, now())) {
             <app-relocation-card [request]="request" [trip]="trip" [now]="now()" />
           }

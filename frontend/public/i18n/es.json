@@ -863,8 +863,19 @@
     "send": "Enviar valoración"
   },
   "request": {
+    "driverDelay": {
+      "title": "{{ driver }} llegará tarde a tu recogida.",
+      "text": "Si no puedes esperar, deja este viaje sin penalización y busca otro.",
+      "leave": "Buscar otro viaje",
+      "confirmHeader": "¿Dejar este viaje?",
+      "confirmMessage": "Tu plaza queda libre y no cuenta como cancelación tardía. Después te enseñamos otros viajes como el tuyo.",
+      "confirm": "Dejar el viaje",
+      "keep": "Esperar",
+      "left": "Has dejado el viaje"
+    },
     "relocation": {
       "title": "Tu conductor ha cancelado el viaje",
+      "titleDelayed": "Has dejado el viaje porque tu conductor llegaba tarde",
       "explanation": "Te buscamos viajes como el tuyo y, si alguno encaja al 100 %, te lo enseñamos el primero.",
       "button": "Buscar otro viaje ahora",
       "campus": "Campus",

@@ -40,6 +40,7 @@ import {
 import { LicensePlate } from '../../../shared/components/ui/license-plate/license-plate';
 import { vehicleDisplayName } from '../../../shared/utils/vehicle-display.util';
 import { getFirstName } from '../../matching/trip-driver/trip-driver';
+import { DriverDelayNotice } from '../passenger-requests/driver-delay-notice/driver-delay-notice';
 import { LiveTripMap, LiveTripStatus } from '../passenger-requests/live-trip-map/live-trip-map';
 import {
   headingTo,
@@ -111,6 +112,7 @@ function arriveErrorKey(code: string): string {
 @Component({
   selector: 'app-passenger-live-trip',
   imports: [
+    DriverDelayNotice,
     ParticipantEmail,
     EmptyState,
     LoadingState,
@@ -340,6 +342,13 @@ export class PassengerLiveTripPage {
   ionViewWillLeave(): void {
     void this.sheet.close();
     this.isPageVisible.set(false);
+  }
+
+  // Dejó el viaje por el retraso: al detalle de su solicitud, donde le
+  // buscamos otro viaje (tarjeta de reubicación)
+  async handleLeftForDelay(request: SeatRequest): Promise<void> {
+    await this.sheet.close();
+    await this.router.navigateByUrl('/tabs/trips/requests/' + request.id);
   }
 
   async handleIncidentReported(): Promise<void> {
