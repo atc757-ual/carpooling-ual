@@ -88,7 +88,7 @@ describe('Location retention in events (e2e)', () => {
     expect(toRedact).toContain(tripId);
 
     const at = new Date('2026-11-29T03:30:00Z');
-    await events.redactTripLocations(tripId, 7.25, at);
+    await events.redactTripLocations([{ tripId, travelledKm: 7.25 }], at);
     const [published, accepted, position, finished] = await payloadsOf();
 
     expect(before).toHaveLength(4);

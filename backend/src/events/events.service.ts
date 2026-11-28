@@ -17,6 +17,12 @@ export interface RecordEventInput {
 // Cuántos eventos devuelve como mucho una lectura
 export const MAX_EVENTS_PER_READ = 500;
 
+// Un viaje cerrado cuyas ubicaciones se vacían, con los km que calculó el gemelo
+export interface TripToRedact {
+  tripId: string;
+  travelledKm: number;
+}
+
 // Los eventos que cierran un viaje: el que guarda, al vaciar sus ubicaciones,
 // los km recorridos y cuándo se vaciaron
 const TRIP_CLOSING_EVENTS = ['trip.finished', 'trip.cancelled', 'trip.expired'];
@@ -102,40 +108,46 @@ export class EventsService {
   }
 
   // Conservación de las ubicaciones (RGPD, minimización): vacía las de los
-  // eventos de un viaje cerrado y de sus solicitudes (los extremos y sus
+  // eventos de unos viajes cerrados y de sus solicitudes (los extremos y sus
   // nombres, las paradas, las posiciones del conductor y los puntos de
-  // recogida). No borra filas: el gemelo reproduce todos los eventos al
-  // arrancar y se para ante un hueco en la secuencia. Los km recorridos, que
-  // el gemelo saca de las posiciones, se quedan en el evento que lo cerró
+  // recogida), todos a la vez en una transacción. No borra filas: el gemelo
+  // reproduce todos los eventos al arrancar y se para ante un hueco en la
+  // secuencia. Los km recorridos, que el gemelo saca de las posiciones, se
+  // quedan en el evento que cerró cada viaje
   async redactTripLocations(
-    tripId: string,
-    travelledKm: number,
+    trips: readonly TripToRedact[],
     redactedAt: Date,
   ): Promise<void> {
+    if (trips.length === 0) {
+      return;
+    }
+    const tripIds = trips.map(({ tripId }) => tripId);
+    const kms = trips.map(({ travelledKm }) => travelledKm);
     await this.eventsRepository.manager.transaction(async (manager) => {
       await manager.query(
         `UPDATE events SET payload = payload || '{"origin": null, "destination": null,
             "originName": null, "destinationName": null, "stops": []}'::jsonb
-          WHERE source_entity_id = $1 AND type LIKE 'trip.%'
+          WHERE source_entity_id = ANY($1::uuid[]) AND type LIKE 'trip.%'
             AND type <> 'trip.position_updated' AND payload ? 'origin'`,
-        [tripId],
+        [tripIds],
       );
       await manager.query(
         `UPDATE events SET payload = payload || '{"position": null}'::jsonb
-          WHERE source_entity_id = $1 AND type = 'trip.position_updated'`,
-        [tripId],
+          WHERE source_entity_id = ANY($1::uuid[]) AND type = 'trip.position_updated'`,
+        [tripIds],
       );
       await manager.query(
         `UPDATE events SET payload = payload || '{"pickupLocation": null}'::jsonb
-          WHERE type LIKE 'request.%' AND payload->>'tripId' = $1::text
+          WHERE type LIKE 'request.%' AND payload->>'tripId' = ANY($1::text[])
             AND payload ? 'pickupLocation'`,
-        [tripId],
+        [tripIds],
       );
       await manager.query(
-        `UPDATE events SET payload = payload
-            || jsonb_build_object('travelledKm', $2::numeric, 'locationsRedactedAt', $3::text)
-          WHERE source_entity_id = $1 AND type = ANY($4)`,
-        [tripId, travelledKm, redactedAt.toISOString(), TRIP_CLOSING_EVENTS],
+        `UPDATE events SET payload = events.payload
+            || jsonb_build_object('travelledKm', closed.km, 'locationsRedactedAt', $3::text)
+          FROM unnest($1::uuid[], $2::numeric[]) AS closed(trip_id, km)
+          WHERE events.source_entity_id = closed.trip_id AND events.type = ANY($4)`,
+        [tripIds, kms, redactedAt.toISOString(), TRIP_CLOSING_EVENTS],
       );
     });
   }
