@@ -21,6 +21,16 @@ La plataforma registra cada cambio de estado de sus entidades en la tabla `event
 - Al cambiar la forma del `payload` de un tipo, se sube su versión en `event-versions.ts` y se documenta aquí; el consumidor lee cada evento según su `version`.
 - El consumidor es `DigitalTwinSyncService` (`modules/digital-twin/sync/`): al arrancar reproduce todo desde el principio y después lee cada 250 ms. Un hueco se da por perdido (p. ej. una transacción deshecha, que también gasta su número) cuando lleva 2 s abierto o cuando el evento de después tiene más de 2 s. Los tipos y versiones que lee están en `SUPPORTED_EVENT_VERSIONS` (`model/system-twin.ts`); un test falla si sube la versión de uno de ellos y el gemelo no la acepta.
 
+### Conservación de las ubicaciones
+
+Los eventos no son un histórico de ubicaciones (RGPD, minimización). A las 24 h de cerrarse un viaje (`trip.finished`, `trip.cancelled` o `trip.expired`), cada noche a las 03:30 (`LocationRetentionScheduler`, módulo del gemelo), se vacían:
+
+- en los eventos del viaje: `origin`, `destination`, `originName` y `destinationName` (a `null`) y `stops` (a `[]`);
+- en `trip.position_updated`: `position` (a `null`);
+- en los eventos de sus solicitudes: `pickupLocation` (a `null`).
+
+No se borran filas: el gemelo reproduce todos los eventos al arrancar y se para ante un hueco en la secuencia. Como el gemelo saca los km recorridos de las posiciones, el evento que cerró el viaje recibe `travelledKm` (los que había calculado) y `locationsRedactedAt` (cuándo se vaciaron); al reproducirlo, el gemelo toma de ahí los km.
+
 ## Tipos (en la versión 1 salvo donde se indica)
 
 El `payload` de cada tipo lo construye el fichero indicado.
