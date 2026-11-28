@@ -204,6 +204,7 @@
     "preferenceMatch": "Coincide con tus preferencias",
     "requested": "Ya solicitado",
     "lastSeat": "Última plaza",
+    "expectedDelay": "Puede salir unos {{ minutes }} min tarde: su conductor aún está en otro viaje",
     "facts": {
       "arrival": "Llegada",
       "departure": "Salida",

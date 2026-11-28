@@ -83,6 +83,7 @@ export function toTripResult(match: TripMatch, search: TripSearch): TripResult {
       isEmailVerified: true,
     },
     freeSeats: match.availableSeats,
+    ...(match.expectedDelayMin && { expectedDelayMin: match.expectedDelayMin }),
     pickupDetourMinutes: match.detourMin,
     passengerStop: search.place.name,
     ...(match.pickupAt && { pickupTime: formatTime(match.pickupAt) }),

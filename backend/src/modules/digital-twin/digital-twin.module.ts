@@ -3,6 +3,7 @@ import { EventsModule } from '../../events/events.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { DigitalTwinController } from './digital-twin.controller';
 import { DigitalTwinSnapshotService } from './digital-twin-snapshot.service';
+import { DriverAvailabilityService } from './driver-availability.service';
 import { LocationRetentionScheduler } from './location-retention.scheduler';
 import { DigitalTwinSyncService } from './sync/digital-twin-sync.service';
 import { TripDelayMonitor } from './trip-delay.monitor';
@@ -11,16 +12,18 @@ import { TripDelayMonitor } from './trip-delay.monitor';
 // entidad (model/, puros) y su sincronización con la plataforma (sync/). Solo
 // usa lo que exportan EventsModule y NotificationsModule (los avisos de
 // retraso, PR B), nunca las tablas de otros módulos. Exporta
-// la copia del gemelo vivo, ya protegida, para la simulación
+// la copia del gemelo vivo, ya protegida, para la simulación, y hasta cuándo
+// está ocupado cada conductor, para Buscar
 @Module({
   imports: [EventsModule, NotificationsModule],
   controllers: [DigitalTwinController],
   providers: [
     DigitalTwinSyncService,
     DigitalTwinSnapshotService,
+    DriverAvailabilityService,
     LocationRetentionScheduler,
     TripDelayMonitor,
   ],
-  exports: [DigitalTwinSnapshotService],
+  exports: [DigitalTwinSnapshotService, DriverAvailabilityService],
 })
 export class DigitalTwinModule {}

@@ -1,9 +1,10 @@
+import type { DriverAvailabilityService } from '../digital-twin/driver-availability.service';
 import type { CampusParkingsService } from '../places/campus-parkings.service';
 import type { UsersService } from '../users/users.service';
 import type { VehiclesService } from '../users/vehicles.service';
 import type { CandidateQuery, TripCandidate } from './candidate-source';
 import { SearchTripsDto } from './dto/search-trips.dto';
-import { MatchingService } from './matching.service';
+import { MatchingService, withExpectedDelays } from './matching.service';
 
 const PARKING_LOCATION = {
   type: 'Point' as const,
@@ -39,11 +40,13 @@ describe('MatchingService', () => {
   const getActive = jest.fn();
   const getPublicProfiles = jest.fn();
   const getRecognitionDetails = jest.fn();
+  const busyUntil = jest.fn();
   const service = new MatchingService(
     { findCandidates },
     { getActive } as unknown as CampusParkingsService,
     { getPublicProfiles } as unknown as UsersService,
     { getRecognitionDetails } as unknown as VehiclesService,
+    { busyUntil } as unknown as DriverAvailabilityService,
   );
 
   // La víspera de las búsquedas: el corte de solicitudes no recorta la ventana
@@ -58,6 +61,7 @@ describe('MatchingService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     getActive.mockResolvedValue({ id: 'p1', location: PARKING_LOCATION });
+    busyUntil.mockReturnValue(new Map());
     getPublicProfiles.mockResolvedValue(
       new Map([
         [
@@ -149,11 +153,50 @@ describe('MatchingService', () => {
     jest.setSystemTime(new Date('2026-10-27T12:00:00Z'));
   });
 
+  it('lowers a trip whose driver is still on another trip, with its expected delay', async () => {
+    // El conductor termina el otro viaje 12 min después de esta salida
+    busyUntil.mockReturnValue(
+      new Map([
+        ['d1', new Date(CANDIDATE.departureAt.getTime() + 12 * 60_000)],
+      ]),
+    );
+    findCandidates.mockResolvedValue([CANDIDATE]);
+
+    const [result] = await service.search('passenger-1', SEARCH);
+
+    expect(busyUntil).toHaveBeenCalledWith(['d1']);
+    expect(result.match.candidate.expectedDelayMin).toBe(12);
+    expect(result.match.score).toBeLessThan(0.7);
+  });
+
   it('drops the candidates that do not fit', async () => {
     findCandidates.mockResolvedValue([{ ...CANDIDATE, detourMin: 15 }]);
 
     expect(await service.search('passenger-1', SEARCH)).toEqual([]);
     expect(getPublicProfiles).toHaveBeenCalledWith([]);
     expect(getRecognitionDetails).toHaveBeenCalledWith([]);
+  });
+});
+
+describe('withExpectedDelays', () => {
+  const at = (minutes: number) =>
+    new Date(CANDIDATE.departureAt.getTime() + minutes * 60_000);
+
+  it('rounds the delay up and leaves alone the drivers free in time', () => {
+    const [late, onTime, unknown] = withExpectedDelays(
+      [
+        CANDIDATE,
+        { ...CANDIDATE, driverId: 'd2' },
+        { ...CANDIDATE, driverId: 'd3' },
+      ],
+      new Map([
+        ['d1', at(4.2)],
+        ['d2', at(-1)],
+      ]),
+    );
+
+    expect(late.expectedDelayMin).toBe(5);
+    expect(onTime.expectedDelayMin).toBeUndefined();
+    expect(unknown.expectedDelayMin).toBeUndefined();
   });
 });

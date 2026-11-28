@@ -97,9 +97,19 @@ export class TripMatchResource {
     example: 0.85,
     minimum: 0,
     maximum: 1,
-    description: 'Compatibility: 60 % detour and 40 % time',
+    description:
+      'Compatibility: 60 % detour and 40 % time (the time with the expected delay, if any)',
   })
   score: number;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 12,
+    description:
+      'Minutes it may leave late because its driver is still on another trip that, according to the live digital twin, ends after this departure; null if no delay is expected',
+  })
+  expectedDelayMin: number | null;
 }
 
 const MS_PER_MINUTE = 60_000;
@@ -137,5 +147,6 @@ export function toTripMatchResource({
     stop: candidate.stop,
     timeDifferenceMin,
     score,
+    expectedDelayMin: candidate.expectedDelayMin ?? null,
   };
 }

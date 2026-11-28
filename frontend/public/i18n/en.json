@@ -204,6 +204,7 @@
     "preferenceMatch": "Matches your preferences",
     "requested": "Already requested",
     "lastSeat": "Last seat",
+    "expectedDelay": "May leave about {{ minutes }} min late: the driver is still on another trip",
     "facts": {
       "arrival": "Arrive by",
       "departure": "Leave at",

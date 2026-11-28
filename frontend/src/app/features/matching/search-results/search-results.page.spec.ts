@@ -48,6 +48,7 @@ const MATCH: TripMatch = {
   stop: null,
   timeDifferenceMin: -2,
   score: 0.9,
+  expectedDelayMin: null,
   vehicle: { brand: 'Seat', model: 'Ibiza', color: 'white' },
 };
 

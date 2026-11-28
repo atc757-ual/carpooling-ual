@@ -45,6 +45,17 @@ describe('compatibility', () => {
     });
   });
 
+  it('counts the expected delay in the time fit, without dropping the trip', () => {
+    // 10 min de retraso previsto: la mitad del margen (0,6 + 0,4 × 0,5)
+    expect(
+      scoreCandidate(candidate({ expectedDelayMin: 10 }), ARRIVE_AT_810),
+    ).toMatchObject({ score: 0.8, timeDifferenceMin: 0 });
+    // Más que el margen: el ajuste de la hora se queda en 0, pero sigue
+    expect(
+      scoreCandidate(candidate({ expectedDelayMin: 45 }), ARRIVE_AT_810),
+    ).toMatchObject({ score: 0.6 });
+  });
+
   it('weights the detour 60 % and the time 40 %', () => {
     // Mitad del desvío permitido y mitad del margen (10 min tarde)
     const match = scoreCandidate(

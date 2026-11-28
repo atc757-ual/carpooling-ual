@@ -38,6 +38,7 @@ const MATCH: TripMatch = {
   stop: null,
   timeDifferenceMin: 12,
   score: 0.7,
+  expectedDelayMin: null,
   vehicle: { brand: 'Seat', model: 'Ibiza', color: 'white' },
 };
 
@@ -74,6 +75,12 @@ describe('trip results', () => {
       pickupDetourMinutes: 4,
       passengerStop: ROQUETAS.name,
       vehicle: MATCH.vehicle,
+    });
+  });
+
+  it('keeps the expected delay when the driver is still on another trip', () => {
+    expect(toTripResult({ ...MATCH, expectedDelayMin: 12 }, SEARCH)).toMatchObject({
+      expectedDelayMin: 12,
     });
   });
 

@@ -22032,7 +22032,13 @@
             "example": 0.85,
             "minimum": 0,
             "maximum": 1,
-            "description": "Compatibility: 60 % detour and 40 % time"
+            "description": "Compatibility: 60 % detour and 40 % time (the time with the expected delay, if any)"
+          },
+          "expectedDelayMin": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "Minutes it may leave late because its driver is still on another trip that, according to the live digital twin, ends after this departure; null if no delay is expected"
           }
         },
         "required": [
@@ -22049,7 +22055,8 @@
           "pickupAt",
           "stop",
           "timeDifferenceMin",
-          "score"
+          "score",
+          "expectedDelayMin"
         ]
       },
       "RelocationOptionsResource": {

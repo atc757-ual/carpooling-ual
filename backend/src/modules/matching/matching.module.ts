@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
 import { PlacesModule } from '../places/places.module';
 import { RequestsModule } from '../requests/requests.module';
 import { TripCandidatesService } from '../trips/trip-candidates.service';
@@ -15,7 +16,13 @@ import { RelocationService } from './relocation.service';
 // módulo de viajes, dueño de sus tablas). La reubicación tras la cancelación
 // del conductor usa el matching y pide la plaza con el módulo de solicitudes
 @Module({
-  imports: [TripsModule, PlacesModule, UsersModule, RequestsModule],
+  imports: [
+    TripsModule,
+    PlacesModule,
+    UsersModule,
+    RequestsModule,
+    DigitalTwinModule,
+  ],
   controllers: [MatchingController, RelocationController],
   providers: [
     MatchingService,
