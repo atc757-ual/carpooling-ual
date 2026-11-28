@@ -34,7 +34,10 @@ describe('LocationRetentionScheduler', () => {
       new Date(NOW.getTime() - LOCATION_RETENTION_MS),
     );
     expect(events.redactTripLocations).toHaveBeenCalledTimes(1);
-    expect(events.redactTripLocations).toHaveBeenCalledWith('t-1', 8.5, NOW);
+    expect(events.redactTripLocations).toHaveBeenCalledWith(
+      [{ tripId: 't-1', travelledKm: 8.5 }],
+      NOW,
+    );
     expect(redacted).toBe(1);
   });
 
@@ -42,7 +45,10 @@ describe('LocationRetentionScheduler', () => {
     events.listTripsToRedact.mockResolvedValue([]);
 
     await expect(scheduler.handleCron()).resolves.toBeUndefined();
-    expect(events.redactTripLocations).not.toHaveBeenCalled();
+    expect(events.redactTripLocations).toHaveBeenCalledWith(
+      [],
+      expect.any(Date),
+    );
   });
 
   it('logs how many trips it redacted', async () => {

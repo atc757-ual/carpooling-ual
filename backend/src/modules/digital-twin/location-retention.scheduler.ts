@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { EventsService } from '../../events/events.service';
+import { EventsService, TripToRedact } from '../../events/events.service';
 import { DigitalTwinSyncService } from './sync/digital-twin-sync.service';
 
 // Cuánto se conservan las ubicaciones en los eventos tras cerrarse el viaje
@@ -35,19 +35,13 @@ export class LocationRetentionScheduler {
   async redactExpired(now = new Date()): Promise<number> {
     const cutoff = new Date(now.getTime() - LOCATION_RETENTION_MS);
     const tripIds = await this.events.listTripsToRedact(cutoff);
-    let redacted = 0;
-    for (const tripId of tripIds) {
+    const trips: TripToRedact[] = tripIds.flatMap((tripId) => {
       const trip = this.sync.twin.trips.get(tripId);
-      if (trip === undefined) {
-        continue;
-      }
-      await this.events.redactTripLocations(
-        tripId,
-        trip.route.travelledKm,
-        now,
-      );
-      redacted += 1;
-    }
-    return redacted;
+      return trip === undefined
+        ? []
+        : [{ tripId, travelledKm: trip.route.travelledKm }];
+    });
+    await this.events.redactTripLocations(trips, now);
+    return trips.length;
   }
 }
