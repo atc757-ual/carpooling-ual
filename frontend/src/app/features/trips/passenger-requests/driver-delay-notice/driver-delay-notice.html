@@ -1,0 +1,15 @@
+<!-- El aviso de retraso con su salida: dejar el viaje y buscar otro -->
+@if (canLeave()) {
+  <output class="notice notice--warning">
+    <span>
+      <b>{{ 'request.driverDelay.title' | transloco: { driver: driverName() } }}</b>
+      {{ 'request.driverDelay.text' | transloco }}
+    </span>
+    <ion-button fill="clear" size="small" [disabled]="isLeaving()" (click)="handleLeave()">
+      @if (isLeaving()) {
+        <ion-spinner name="crescent" aria-hidden="true" />
+      }
+      {{ 'request.driverDelay.leave' | transloco }}
+    </ion-button>
+  </output>
+}

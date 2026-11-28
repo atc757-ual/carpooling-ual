@@ -863,8 +863,19 @@
     "send": "Enviar valoración"
   },
   "request": {
+    "driverDelay": {
+      "title": "{{ driver }} llegará tarde a tu recogida.",
+      "text": "Si no puedes esperar, deja este viaje sin penalización y busca otro.",
+      "leave": "Buscar otro viaje",
+      "confirmHeader": "¿Dejar este viaje?",
+      "confirmMessage": "Tu plaza queda libre y no cuenta como cancelación tardía. Después te enseñamos otros viajes como el tuyo.",
+      "confirm": "Dejar el viaje",
+      "keep": "Esperar",
+      "left": "Has dejado el viaje"
+    },
     "relocation": {
       "title": "Tu conductor ha cancelado el viaje",
+      "titleDelayed": "Has dejado el viaje porque tu conductor llegaba tarde",
       "explanation": "Te buscamos viajes como el tuyo y, si alguno encaja al 100 %, te lo enseñamos el primero.",
       "button": "Buscar otro viaje ahora",
       "campus": "Campus",
@@ -2172,6 +2183,7 @@
     "TRIP_NOT_IN_PROGRESS": "Este viaje ya no está en curso.",
     "INVALID_BOARD_CODE": "El código no coincide. Pídele al pasajero sus 4 cifras otra vez.",
     "ALREADY_BOARDED": "Este pasajero ya está validado como a bordo.",
+    "DRIVER_NOT_DELAYED": "No hemos detectado ningún retraso de tu conductor: puedes esperarle o reportar lo que pase.",
     "PASSENGER_NOT_BOARDED": "El pasajero aún no ha subido: valida antes su código de recogida.",
     "REPORT_WINDOW_CLOSED": "Solo puedes reportar un viaje en los 7 días siguientes a terminarlo.",
     "PICKUP_GRACE_PERIOD_ACTIVE": "Espera al menos 5 minutos desde la hora de recogida para marcar que no se presentó.",

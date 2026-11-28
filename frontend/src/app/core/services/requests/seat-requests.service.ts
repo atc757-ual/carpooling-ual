@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiError } from '../../models/api-error.model';
 import { AuthService } from '../auth/auth.service';
+import { DriverDelay } from '../../models/driver-delay.model';
 import { RelocationOptions } from '../../models/relocation.model';
 import { SeatRequest } from '../../models/seat-request.model';
 
@@ -72,6 +73,20 @@ export class SeatRequestsService {
   relocationOptions(requestId: string): Promise<RelocationOptions> {
     return this.call(
       this.http.get<RelocationOptions>(`${this.apiUrl}/requests/${requestId}/relocation-options`),
+    );
+  }
+
+  // Si puede dejar el viaje porque el gemelo avisó de que su conductor llega
+  // tarde (sin penalización y con la reubicación)
+  driverDelay(requestId: string): Promise<DriverDelay> {
+    return this.call(
+      this.http.get<DriverDelay>(`${this.apiUrl}/requests/${requestId}/driver-delay`),
+    );
+  }
+
+  leaveDelayed(requestId: string): Promise<SeatRequest> {
+    return this.call(
+      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/leave-delayed`, null),
     );
   }
 

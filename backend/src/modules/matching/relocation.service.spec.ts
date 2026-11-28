@@ -196,6 +196,29 @@ describe('isRelocatable', () => {
       false,
     );
   });
+
+  it('is relocatable when the passenger left because the driver was late, not for other reasons', () => {
+    const cancelledAt = new Date(now.getTime() - MINUTE_MS);
+
+    expect(
+      isRelocatable(
+        cancelledRequest({ cancelledAt, rejectionReason: 'driver_delayed' }),
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      isRelocatable(
+        cancelledRequest({ cancelledAt, rejectionReason: 'no_show' }),
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isRelocatable(
+        cancelledRequest({ cancelledAt, rejectionReason: null }),
+        now,
+      ),
+    ).toBe(false);
+  });
 });
 
 describe('madridDay', () => {

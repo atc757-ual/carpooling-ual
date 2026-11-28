@@ -1,6 +1,13 @@
 <ion-card class="relocation-card">
   <ion-card-content>
-    <h2 class="relocation-card__title">{{ 'request.relocation.title' | transloco }}</h2>
+    <h2 class="relocation-card__title">
+      {{
+        (request().rejectionReason === 'driver_delayed'
+          ? 'request.relocation.titleDelayed'
+          : 'request.relocation.title'
+        ) | transloco
+      }}
+    </h2>
     <p class="relocation-card__text text-body">
       {{ 'request.relocation.explanation' | transloco }}
     </p>

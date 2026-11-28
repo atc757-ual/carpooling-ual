@@ -44,6 +44,7 @@ import { passengerRequestLabel, passengerTripTab } from '../my-trips/trip-tabs';
 import { PassengerProgress } from './passenger-progress/passenger-progress';
 import { PassengerRequestActions } from './passenger-request-actions/passenger-request-actions';
 import { PassengerRequestRoute } from './passenger-request-route/passenger-request-route';
+import { DriverDelayNotice } from './driver-delay-notice/driver-delay-notice';
 import { isRelocatable, RelocationCard } from './relocation-card/relocation-card';
 import { TripReviewCard } from '../trip-review/trip-review-card';
 import { TripLiveShareService } from '../../../core/services/trips/trip-live-share.service';
@@ -67,6 +68,7 @@ const BOARD_CODE_LEAD_MS = 10 * 60_000;
 @Component({
   selector: 'app-passenger-request-detail',
   imports: [
+    DriverDelayNotice,
     EmptyState,
     LoadingState,
     RouterLink,

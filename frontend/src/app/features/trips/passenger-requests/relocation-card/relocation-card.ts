@@ -22,10 +22,14 @@ export const RELOCATION_WINDOW_MS = 30 * 60_000;
 
 // Solicitud cancelada porque el conductor canceló el viaje (la API la marca
 // con este motivo), en los 30 min siguientes
+// Por qué se canceló una solicitud que se puede reubicar: el conductor canceló
+// el viaje o llegaba tarde y el pasajero dejó el viaje
+const RELOCATABLE_REASONS: ReadonlySet<string> = new Set(['trip_cancelled', 'driver_delayed']);
+
 export function isRelocatable(request: SeatRequest, nowMs: number): boolean {
   return (
     request.status === 'cancelled' &&
-    request.rejectionReason === 'trip_cancelled' &&
+    RELOCATABLE_REASONS.has(request.rejectionReason ?? '') &&
     !!request.cancelledAt &&
     nowMs - Date.parse(request.cancelledAt) <= RELOCATION_WINDOW_MS
   );

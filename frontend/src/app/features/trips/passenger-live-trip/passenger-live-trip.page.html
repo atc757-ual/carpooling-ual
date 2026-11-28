@@ -385,6 +385,13 @@
               [stages]="stages()"
               [warning]="liveStatus()?.isStale ? ('live.map.stalePassenger' | transloco) : null"
             />
+            <!-- El conductor llega tarde (aviso del gemelo): dejar el viaje y
+                 buscar otro en el detalle de la solicitud -->
+            <app-driver-delay-notice
+              [request]="request"
+              [trip]="trip"
+              (left)="handleLeftForDelay($event)"
+            />
           </ng-template>
 
           <div class="ride__layout">

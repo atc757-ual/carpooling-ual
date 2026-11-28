@@ -14,7 +14,8 @@ interface RequestActionOptions {
     | 'board'
     | 'no-show'
     | 'drop-off'
-    | 'arrive';
+    | 'arrive'
+    | 'leave-delayed';
   profile: ProfileType;
   summary: string;
   description?: string;

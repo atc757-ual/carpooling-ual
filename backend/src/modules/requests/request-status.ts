@@ -15,6 +15,9 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
 // Motivo de una solicitud cancelada porque el conductor canceló el viaje
 export const TRIP_CANCELLED_REASON = 'trip_cancelled';
+// Motivo de una plaza que el pasajero suelta porque el gemelo avisó de que su
+// conductor llegaba tarde (PR B2): sin penalización y con reubicación
+export const DRIVER_DELAYED_REASON = 'driver_delayed';
 
 // Quién marcó la bajada de una plaza
 export const DROP_OFF_ACTORS = ['driver', 'passenger', 'system'] as const;

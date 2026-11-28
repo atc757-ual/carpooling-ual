@@ -63,6 +63,11 @@ describe('isRelocatable', () => {
     expect(isRelocatable(cancelled(), cancelledAt + RELOCATION_WINDOW_MS + 1)).toBe(false);
   });
 
+  it('also after leaving the trip because the driver was late', () => {
+    expect(isRelocatable(cancelled({ rejectionReason: 'driver_delayed' }), NOW)).toBe(true);
+    expect(isRelocatable(cancelled({ rejectionReason: 'no_show' }), NOW)).toBe(false);
+  });
+
   it('not for a request cancelled by the passenger or still alive', () => {
     expect(isRelocatable(cancelled({ rejectionReason: null }), NOW)).toBe(false);
     expect(isRelocatable(cancelled({ status: 'accepted' }), NOW)).toBe(false);
@@ -118,7 +123,7 @@ describe('RelocationCard', () => {
   let showError: ReturnType<typeof vi.fn>;
   let loadParkings: ReturnType<typeof vi.fn>;
 
-  function render(now = NOW): HTMLElement {
+  function render(now = NOW, request = cancelled()): HTMLElement {
     navigateByUrl = vi.fn().mockResolvedValue(true);
     setSearch = vi.fn();
     showError = vi.fn().mockResolvedValue(undefined);
@@ -135,7 +140,7 @@ describe('RelocationCard', () => {
       ],
     });
     fixture = TestBed.createComponent(RelocationCard);
-    fixture.componentRef.setInput('request', cancelled());
+    fixture.componentRef.setInput('request', request);
     fixture.componentRef.setInput('trip', TRIP);
     fixture.componentRef.setInput('now', now);
     fixture.detectChanges();
@@ -149,6 +154,12 @@ describe('RelocationCard', () => {
     expect(root.textContent).toContain('Buscar otro viaje ahora');
     // Cancelado hace 6 min: le quedan 24
     expect(root.textContent).toContain('Disponible durante 24 min más');
+  });
+
+  it('says the passenger left because the driver was late', () => {
+    const root = render(NOW, cancelled({ rejectionReason: 'driver_delayed' }));
+
+    expect(root.textContent).toContain('Has dejado el viaje porque tu conductor llegaba tarde');
   });
 
   it('counts at least one minute while it is shown', () => {
