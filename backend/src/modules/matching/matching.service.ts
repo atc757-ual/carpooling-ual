@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Point } from 'typeorm';
+import { DriverAvailabilityService } from '../digital-twin/driver-availability.service';
 import { CampusParkingsService } from '../places/campus-parkings.service';
 import {
   EMPTY_TRAVEL_PREFERENCES,
@@ -61,6 +62,7 @@ export class MatchingService {
     private readonly campusParkingsService: CampusParkingsService,
     private readonly usersService: UsersService,
     private readonly vehiclesService: VehiclesService,
+    private readonly driverAvailability: DriverAvailabilityService,
   ) {}
 
   async search(
@@ -107,7 +109,10 @@ export class MatchingService {
       departureTo: new Date(desiredMs + marginMin * MS_PER_MINUTE),
       seats,
     });
-    const matches = scoreCandidates(candidates, {
+    const busyUntil = this.driverAvailability.busyUntil([
+      ...new Set(candidates.map(({ driverId }) => driverId)),
+    ]);
+    const matches = scoreCandidates(withExpectedDelays(candidates, busyUntil), {
       desiredAt,
       timeReference,
       marginMin,
@@ -137,4 +142,23 @@ export class MatchingService {
       };
     });
   }
+}
+
+// A cada candidato, lo que puede salir tarde porque su conductor sigue en otro
+// viaje que, según el gemelo, termina después de la salida (en minutos, hacia
+// arriba); los demás, igual
+export function withExpectedDelays(
+  candidates: readonly TripCandidate[],
+  busyUntil: ReadonlyMap<string, Date>,
+): TripCandidate[] {
+  return candidates.map((candidate) => {
+    const freeAt = busyUntil.get(candidate.driverId);
+    const delayMs =
+      freeAt === undefined
+        ? 0
+        : freeAt.getTime() - candidate.departureAt.getTime();
+    return delayMs > 0
+      ? { ...candidate, expectedDelayMin: Math.ceil(delayMs / MS_PER_MINUTE) }
+      : candidate;
+  });
 }

@@ -31,6 +31,10 @@ export interface MatchCandidate {
   detourMin: number;
   maxDetourMin: number;
   availableSeats: number;
+  // Minutos que puede salir tarde porque su conductor sigue en otro viaje
+  // (según el gemelo vivo; PR C). Empeora el ajuste de la hora, pero no lo
+  // descarta: es una estimación
+  expectedDelayMin?: number;
 }
 
 export interface ScoredMatch<T extends MatchCandidate = MatchCandidate> {
@@ -76,7 +80,13 @@ export function scoreCandidate<T extends MatchCandidate>(
   // Cada criterio, de 0 (en el límite) a 1 (perfecto); con límite 0 (sin
   // desvío o sin margen permitidos), solo se llega aquí con el valor perfecto
   const detourFit = ratioFit(candidate.detourMin, candidate.maxDetourMin);
-  const timeFit = ratioFit(Math.abs(timeDifferenceMin), criteria.marginMin);
+  // Con el retraso previsto, la hora real se aleja (como mucho hasta el
+  // límite del margen: 0)
+  const expectedDifferenceMin = Math.min(
+    Math.abs(timeDifferenceMin + (candidate.expectedDelayMin ?? 0)),
+    criteria.marginMin,
+  );
+  const timeFit = ratioFit(expectedDifferenceMin, criteria.marginMin);
   const score = DETOUR_WEIGHT * detourFit + TIME_WEIGHT * timeFit;
   return {
     candidate,
