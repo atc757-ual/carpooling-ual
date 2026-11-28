@@ -224,6 +224,12 @@ export class TripTwin {
       this.remainingKm = null;
       this.remainingMin = null;
       this.route.forget();
+      // Con las ubicaciones ya vaciadas de los eventos (24 h tras cerrarse),
+      // los km llegan en el evento que lo cerró
+      const travelledKm = readNumber(payload, 'travelledKm');
+      if (travelledKm !== null) {
+        this.route.restoreTravelledKm(travelledKm);
+      }
       for (const request of this.requests.values()) {
         request.pickupPoint = null;
       }

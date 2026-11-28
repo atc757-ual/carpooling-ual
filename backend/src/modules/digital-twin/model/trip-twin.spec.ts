@@ -294,5 +294,25 @@ describe('TripTwin', () => {
       expect(trip.requests.get('r-1')?.pickupPoint).toBeNull();
       expect(trip.pickups).toHaveLength(1);
     });
+
+    // 24 h tras cerrarse, los eventos ya no traen las posiciones: al
+    // reproducirlos, los km llegan en el evento que lo cerró
+    it('takes the km from the closing event once the positions were redacted', () => {
+      trip.apply(event('trip.started', tripState('in_progress')));
+      trip.apply(event('trip.position_updated', { position: null }));
+      trip.apply(event('trip.position_updated', { position: null }));
+      expect(trip.route.travelledKm).toBe(0);
+
+      trip.apply(
+        event('trip.finished', {
+          ...tripState('finished'),
+          origin: null,
+          travelledKm: 12.34,
+        }),
+      );
+
+      expect(trip.route.travelledKm).toBe(12.34);
+      expect(trip.route.track).toEqual([]);
+    });
   });
 });

@@ -66,6 +66,12 @@ export class TripRoute {
   // Minimización al cerrarse el viaje: olvida de dónde salió el conductor y
   // por dónde pasó; se quedan el destino, las paradas (lugares públicos) y
   // el resumen del recorrido
+  // Los km de un viaje cerrado cuyas posiciones ya se vaciaron de los eventos
+  // (los guarda el evento que lo cerró)
+  restoreTravelledKm(km: number): void {
+    this.travelledKmTotal = km;
+  }
+
   forget(): void {
     this.origin = null;
     this.track = [];

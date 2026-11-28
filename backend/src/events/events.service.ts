@@ -17,6 +17,10 @@ export interface RecordEventInput {
 // Cuántos eventos devuelve como mucho una lectura
 export const MAX_EVENTS_PER_READ = 500;
 
+// Los eventos que cierran un viaje: el que guarda, al vaciar sus ubicaciones,
+// los km recorridos y cuándo se vaciaron
+const TRIP_CLOSING_EVENTS = ['trip.finished', 'trip.cancelled', 'trip.expired'];
+
 // Registro de eventos con el patrón outbox: el evento se guarda con el
 // "manager" de la transacción en curso, es decir, en la MISMA transacción que
 // el cambio que describe. O se guardan los dos o ninguno: nunca hay un cambio
@@ -81,6 +85,58 @@ export class EventsService {
       where: { sourceEntityId: In([...sourceEntityIds]) },
       order: { sequence: 'ASC' },
       take: MAX_EVENTS_PER_READ,
+    });
+  }
+
+  // Los viajes cerrados antes de cutoff con las ubicaciones aún en sus
+  // eventos (como mucho MAX_EVENTS_PER_READ cada vez)
+  async listTripsToRedact(cutoff: Date): Promise<string[]> {
+    const rows: { tripId: string }[] = await this.eventsRepository.query(
+      `SELECT DISTINCT source_entity_id AS "tripId" FROM events
+        WHERE type = ANY($1) AND occurred_at < $2
+          AND NOT payload ? 'locationsRedactedAt'
+        LIMIT $3`,
+      [TRIP_CLOSING_EVENTS, cutoff, MAX_EVENTS_PER_READ],
+    );
+    return rows.map(({ tripId }) => tripId);
+  }
+
+  // Conservación de las ubicaciones (RGPD, minimización): vacía las de los
+  // eventos de un viaje cerrado y de sus solicitudes (los extremos y sus
+  // nombres, las paradas, las posiciones del conductor y los puntos de
+  // recogida). No borra filas: el gemelo reproduce todos los eventos al
+  // arrancar y se para ante un hueco en la secuencia. Los km recorridos, que
+  // el gemelo saca de las posiciones, se quedan en el evento que lo cerró
+  async redactTripLocations(
+    tripId: string,
+    travelledKm: number,
+    redactedAt: Date,
+  ): Promise<void> {
+    await this.eventsRepository.manager.transaction(async (manager) => {
+      await manager.query(
+        `UPDATE events SET payload = payload || '{"origin": null, "destination": null,
+            "originName": null, "destinationName": null, "stops": []}'::jsonb
+          WHERE source_entity_id = $1 AND type LIKE 'trip.%'
+            AND type <> 'trip.position_updated' AND payload ? 'origin'`,
+        [tripId],
+      );
+      await manager.query(
+        `UPDATE events SET payload = payload || '{"position": null}'::jsonb
+          WHERE source_entity_id = $1 AND type = 'trip.position_updated'`,
+        [tripId],
+      );
+      await manager.query(
+        `UPDATE events SET payload = payload || '{"pickupLocation": null}'::jsonb
+          WHERE type LIKE 'request.%' AND payload->>'tripId' = $1::text
+            AND payload ? 'pickupLocation'`,
+        [tripId],
+      );
+      await manager.query(
+        `UPDATE events SET payload = payload
+            || jsonb_build_object('travelledKm', $2::numeric, 'locationsRedactedAt', $3::text)
+          WHERE source_entity_id = $1 AND type = ANY($4)`,
+        [tripId, travelledKm, redactedAt.toISOString(), TRIP_CLOSING_EVENTS],
+      );
     });
   }
 

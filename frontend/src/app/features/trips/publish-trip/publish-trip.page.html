@@ -60,12 +60,12 @@
                   />
                   <!-- El viaje que se dejó a medias, recuperado del dispositivo -->
                   @if (isDraftRestored() && published() === null) {
-                    <div class="notice notice--info" role="status">
+                    <output class="notice notice--info">
                       <span>{{ 'publish.draft.restored' | transloco }}</span>
                       <ion-button fill="clear" size="small" (click)="handleDiscardDraft()">
                         {{ 'publish.draft.discard' | transloco }}
                       </ion-button>
-                    </div>
+                    </output>
                   }
                   <!-- Volver al paso anterior, por su nombre, junto al botón de
                    seguir (también se puede desde los pasos hechos o con
