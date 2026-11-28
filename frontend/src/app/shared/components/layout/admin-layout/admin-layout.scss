@@ -16,6 +16,11 @@
     position: sticky;
     top: 0;
   }
+
+  // Pantallas bajas: baja con el contenido (--admin-header-height pasa a 0)
+  @media (max-height: 31.25rem) {
+    position: static;
+  }
 }
 
 .admin-header__bar {

@@ -178,3 +178,14 @@
     --motion-duration-base: 0ms;
   }
 }
+
+// Pantallas bajas (un móvil en horizontal, el zoom al 200 %): el menú y la
+// cabecera dejan de estar fijos y bajan con el contenido, para no comerse el
+// alto (WCAG 1.4.10). Sin ellos fijos, nada se desplaza bajo su alto
+@media (max-height: 31.25rem) {
+  // 500px
+  :root {
+    --top-nav-height: 0rem;
+    --admin-header-height: 0rem;
+  }
+}

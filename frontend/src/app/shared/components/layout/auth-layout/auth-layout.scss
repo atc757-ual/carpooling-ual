@@ -139,6 +139,14 @@
     height: 100dvh;
   }
 
+  // Pantallas bajas (un móvil en horizontal): sin el panel visual, que no
+  // cabe y se montaba con el lema; el formulario usa todo el ancho
+  @media (max-height: 31.25rem) {
+    .auth-layout__visual {
+      display: none;
+    }
+  }
+
   // Margen uniforme para evitar scroll innecesario en el panel
   .auth-layout__panel {
     padding: var(--space-xl) var(--space-xl);
