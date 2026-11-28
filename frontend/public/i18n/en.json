@@ -2183,6 +2183,7 @@
     "TRIP_NOT_IN_PROGRESS": "This trip is no longer in progress.",
     "INVALID_BOARD_CODE": "The code does not match. Ask the passenger for their 4 digits again.",
     "ALREADY_BOARDED": "This passenger is already checked in as on board.",
+    "DRIVER_NOT_DELAYED": "We haven't detected any delay from your driver: you can wait or report what happens.",
     "PASSENGER_NOT_BOARDED": "The passenger has not boarded yet: validate their pick-up code first.",
     "REPORT_WINDOW_CLOSED": "You can only report a trip in the 7 days after it finishes.",
     "PICKUP_GRACE_PERIOD_ACTIVE": "Wait at least 5 minutes after the pick-up time to mark them as a no-show.",
