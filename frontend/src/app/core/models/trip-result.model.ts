@@ -29,6 +29,8 @@ export interface TripResult {
   destination: string;
   driver: TripDriver;
   freeSeats: number;
+  // Minutos que puede salir tarde (su conductor sigue en otro viaje)
+  expectedDelayMin?: number;
   // Minutos que se desvía el conductor para recoger al pasajero
   pickupDetourMinutes: number;
   // Dirección elegida por el pasajero; ya forma parte del estado de búsqueda

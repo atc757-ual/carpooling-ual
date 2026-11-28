@@ -73,6 +73,14 @@ describe('TripResultCard', () => {
     expect(root.querySelector('.trip-card')?.classList).toBeTruthy();
   });
 
+  it('warns when it may leave late, and not otherwise', () => {
+    expect(text(render({ ...TRIP, expectedDelayMin: 12 }), '.trip-card__delay')).toBe(
+      'Puede salir unos 12 min tarde: su conductor aún está en otro viaje',
+    );
+    TestBed.resetTestingModule();
+    expect(render(TRIP).querySelector('.trip-card__delay')).toBeNull();
+  });
+
   it('says the trip is on its way when there is no detour', () => {
     const root = render({ ...TRIP, pickupDetourMinutes: 0 });
 

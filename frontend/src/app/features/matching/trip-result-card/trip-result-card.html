@@ -43,6 +43,13 @@
       {{ 'screens.tripResultCard.drives' | transloco: { name: trip().driver.name } }}
     </p>
 
+    <!-- Puede salir tarde: su conductor sigue en otro viaje (gemelo vivo) -->
+    @if (trip().expectedDelayMin; as delay) {
+      <p class="trip-card__delay text-body-s">
+        {{ 'searchResults.expectedDelay' | transloco: { minutes: delay } }}
+      </p>
+    }
+
     <!-- Dónde te recoge / en su ruta -->
     <div class="trip-card__pickup">
       <ion-icon [icon]="timeIcon" aria-hidden="true" />

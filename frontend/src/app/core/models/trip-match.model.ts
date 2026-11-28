@@ -38,6 +38,9 @@ export interface TripMatch {
   timeDifferenceMin: number;
   // De 0 a 1
   score: number;
+  // Minutos que puede salir tarde porque su conductor sigue en otro viaje
+  // (según el gemelo vivo); null si no se espera retraso
+  expectedDelayMin: number | null;
   vehicle: { brand: string | null; model: string | null; color: string | null };
 }
 
