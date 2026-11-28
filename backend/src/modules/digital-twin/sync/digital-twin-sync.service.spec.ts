@@ -84,6 +84,19 @@ describe('DigitalTwinSyncService', () => {
     });
   });
 
+  it('tells its listeners each event applied once live, not the initial replay', async () => {
+    const listener = jest.fn();
+    service.onLiveEvent(listener);
+    store.push(event(1, 60_000));
+    await service.syncOnce(() => NOW);
+    store.push(event(2));
+
+    await service.syncOnce(() => NOW);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith(store[1]);
+  });
+
   it('waits for a recent gap and reads again from before it', async () => {
     await service.syncOnce(() => NOW);
     store.push(event(1), event(3));

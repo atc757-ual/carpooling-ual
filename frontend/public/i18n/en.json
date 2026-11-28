@@ -373,6 +373,7 @@
       "trip_completed": "Your trip is over: rate it",
       "trip_auto_finished": "We closed your trip: an hour had passed since arrival",
       "trip_vehicle_changed": "Your driver is using a different car",
+      "trip_delayed": "Your driver will be late for your pick-up",
       "pending_requests_reminder": "You have requests to answer",
       "trip_start_reminder": "It's time for your trip: start it",
       "trip_expired": "Your trip ended up with no passengers",

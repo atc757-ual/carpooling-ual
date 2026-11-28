@@ -28,6 +28,7 @@ const MODES: Record<NotificationType, TravelMode | null> = {
   trip_completed: 'passenger',
   trip_auto_finished: 'driver',
   trip_vehicle_changed: 'passenger',
+  trip_delayed: 'passenger',
   pending_requests_reminder: 'driver',
   trip_start_reminder: 'driver',
   trip_expired: 'driver',

@@ -18049,6 +18049,7 @@
               "trip_expired",
               "trip_auto_finished",
               "trip_vehicle_changed",
+              "trip_delayed",
               "incident_received",
               "incident_in_review",
               "incident_reviewed",

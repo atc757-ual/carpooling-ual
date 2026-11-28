@@ -18,6 +18,8 @@ export type NotificationType =
   | 'trip_completed'
   | 'trip_auto_finished'
   | 'trip_vehicle_changed'
+  // El gemelo estima que el conductor llegará tarde a su recogida
+  | 'trip_delayed'
   // Recordatorios al conductor: solicitudes por responder y empezar el viaje
   | 'pending_requests_reminder'
   | 'trip_start_reminder'
