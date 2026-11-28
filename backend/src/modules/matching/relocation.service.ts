@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { madridDay } from '../../shared/time/madrid-day';
 import type { SeatRequest } from '../requests/entities/seat-request.entity';
 import { NotRequestPassengerError } from '../requests/errors/not-request-passenger.error';
 import {
@@ -15,7 +16,6 @@ import {
 } from './matching.service';
 
 const MINUTE_MS = 60_000;
-const TIME_ZONE = 'Europe/Madrid';
 // «Al 100 %» (decidido con el autor el 15/11/2026): sale como mucho 15 min
 // antes o después que el viaje cancelado y le recoge en su punto
 export const EXACT_MARGIN_MIN = 15;
@@ -50,27 +50,6 @@ export function isRelocatable(request: SeatRequest, now: Date): boolean {
     now.getTime() - request.cancelledAt.getTime() <=
       RELOCATION_WINDOW_MIN * MINUTE_MS
   );
-}
-
-// Minutos que Madrid va por delante de UTC en ese instante (60 o 120)
-function madridOffsetMin(date: Date): number {
-  const inZone = (timeZone: string) =>
-    Date.parse(date.toLocaleString('en-US', { timeZone }));
-  return (inZone(TIME_ZONE) - inZone('UTC')) / MINUTE_MS;
-}
-
-// El día de esa fecha en Madrid, de las 00:00 a las 24:00
-export function madridDay(date: Date): { start: Date; end: Date } {
-  const isoDay = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIME_ZONE,
-  }).format(date);
-  const midnight = (utcMidnight: Date) =>
-    new Date(utcMidnight.getTime() - madridOffsetMin(utcMidnight) * MINUTE_MS);
-  const utcStart = new Date(`${isoDay}T00:00:00Z`);
-  return {
-    start: midnight(utcStart),
-    end: midnight(new Date(utcStart.getTime() + 24 * 60 * MINUTE_MS)),
-  };
 }
 
 // Cuando el conductor cancela, buscar al pasajero viajes como el suyo: mismo

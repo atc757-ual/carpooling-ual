@@ -1,7 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { Between, EntityManager, Repository } from 'typeorm';
 import { SeatRequest } from './entities/seat-request.entity';
+import { DRIVER_DELAYED_REASON } from './request-status';
+
+// Una recogida prevista y lo que pasó: cuándo subió el pasajero o si dejó el
+// viaje porque el conductor llegaba tarde (informe de calibración del gemelo)
+export interface PickupOutcome {
+  requestId: string;
+  pickupAt: Date;
+  boardedAt: Date | null;
+  hasLeftForDelay: boolean;
+}
 
 export interface TripRequestCounts {
   pending: number;
@@ -16,6 +26,26 @@ export class RequestStatsService {
     @InjectRepository(SeatRequest)
     private readonly requestsRepository: Repository<SeatRequest>,
   ) {}
+
+  // Las recogidas previstas entre esas horas en las que el pasajero subió o
+  // dejó el viaje por el retraso (las demás no dicen nada de la puntualidad)
+  async pickupOutcomes(from: Date, to: Date): Promise<PickupOutcome[]> {
+    const requests = await this.requestsRepository.find({
+      select: {
+        id: true,
+        pickupAt: true,
+        boardedAt: true,
+        rejectionReason: true,
+      },
+      where: { pickupAt: Between(from, to) },
+    });
+    return requests.flatMap(({ id, pickupAt, boardedAt, rejectionReason }) => {
+      const hasLeftForDelay = rejectionReason === DRIVER_DELAYED_REASON;
+      return pickupAt !== null && (boardedAt !== null || hasLeftForDelay)
+        ? [{ requestId: id, pickupAt, boardedAt, hasLeftForDelay }]
+        : [];
+    });
+  }
 
   // Los viajes que el pasajero ya hizo (su plaza, completada)
   async completedTripIds(passengerId: string): Promise<string[]> {

@@ -51,6 +51,7 @@ describe('API docs (e2e)', () => {
 
     const { paths } = response.body as { paths: Record<string, object> };
     expect(Object.keys(paths).sort()).toEqual([
+      '/api/admin/calibration',
       '/api/admin/catalogs/avatars',
       '/api/admin/catalogs/avatars/{key}',
       '/api/admin/catalogs/avatars/{key}/image',
