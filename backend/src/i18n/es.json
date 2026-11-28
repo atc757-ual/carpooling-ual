@@ -109,6 +109,10 @@
       "title": "Tu conductor ha cambiado de coche",
       "body": "Mira el coche nuevo para reconocerlo en la recogida."
     },
+    "trip_delayed": {
+      "title": "Tu conductor llegará tarde",
+      "body": "Sigue el viaje para ver por dónde va y cuánto le falta."
+    },
     "pending_requests_reminder": {
       "title": "Tienes solicitudes por responder",
       "body": "Respóndelas antes de 10 min de la salida o caducarán."

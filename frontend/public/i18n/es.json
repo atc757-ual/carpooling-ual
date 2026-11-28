@@ -373,6 +373,7 @@
       "trip_completed": "Tu viaje ha terminado: valóralo",
       "trip_auto_finished": "Hemos cerrado tu viaje: había pasado una hora de la llegada",
       "trip_vehicle_changed": "Tu conductor ha cambiado de coche",
+      "trip_delayed": "Tu conductor llegará tarde a tu recogida",
       "pending_requests_reminder": "Tienes solicitudes por responder",
       "trip_start_reminder": "Es la hora de tu viaje: inícialo",
       "trip_expired": "Tu viaje se ha quedado sin pasajeros",

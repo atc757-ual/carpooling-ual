@@ -7,12 +7,16 @@ import {
 import { TripTwinNotFoundError } from '../errors/trip-twin-not-found.error';
 import { SystemTwin } from '../model/system-twin';
 import type { TripTwin } from '../model/trip-twin';
+import type { TwinEvent } from '../model/twin-event';
 import { LagStats, LagTracker } from './lag-tracker';
 import { PendingGap, selectReady } from './sequence-gaps';
 
 // Cada cuánto se piden los eventos nuevos: deja margen para el p95 ≤ 1 s
 // entre el evento y el gemelo (RNF-07, DP-04)
 export const POLL_INTERVAL_MS = 250;
+
+// Quien reacciona a lo que el gemelo aplica (p. ej. los retrasos, PR B)
+export type LiveEventListener = (event: TwinEvent) => void;
 
 export interface SyncStatus {
   isLive: boolean;
@@ -35,8 +39,15 @@ export class DigitalTwinSyncService {
   private isLive = false;
   private isSyncing = false;
   private syncedAt: Date | null = null;
+  private readonly liveListeners: LiveEventListener[] = [];
 
   constructor(private readonly events: EventsService) {}
+
+  // Avisa de cada evento que el gemelo aplica ya al día (no de la reproducción
+  // inicial al arrancar: serían cosas pasadas), después de aplicarlo
+  onLiveEvent(listener: LiveEventListener): void {
+    this.liveListeners.push(listener);
+  }
 
   @Interval(POLL_INTERVAL_MS)
   async poll(): Promise<void> {
@@ -69,6 +80,7 @@ export class DigitalTwinSyncService {
       for (const event of ready) {
         if (this.twin.apply(event) !== 'duplicate' && isLive) {
           this.lag.record(now() - event.occurredAt.getTime());
+          this.liveListeners.forEach((listener) => listener(event));
         }
       }
       const isCaughtUp = events.length < MAX_EVENTS_PER_READ;

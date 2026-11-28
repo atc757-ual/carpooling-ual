@@ -38,6 +38,9 @@ export const NOTIFICATION_TYPES = [
   // El conductor ha pasado el viaje a otro coche (a los pasajeros aceptados:
   // es como lo reconocen al recogerlos)
   'trip_vehicle_changed',
+  // El gemelo estima que el conductor llegará tarde a su recogida (al
+  // pasajero, una sola vez por viaje)
+  'trip_delayed',
   // El curso de una incidencia, a quien la registró: registrada, alguien la
   // está revisando y atendida (con la resolución)
   'incident_received',
