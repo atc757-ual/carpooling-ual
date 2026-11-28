@@ -69,6 +69,11 @@ ion-tab-button {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-header);
+
+  // Pantallas bajas: baja con el contenido (--top-nav-height pasa a 0)
+  @media (max-height: 31.25rem) {
+    position: static;
+  }
   display: grid;
   grid-template-areas:
     'brand actions'
@@ -155,6 +160,10 @@ ion-tab-button {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-header);
+
+  @media (max-height: 31.25rem) {
+    position: static;
+  }
 
   @include bp.up(md) {
     top: var(--top-nav-height);
@@ -497,6 +506,12 @@ ion-tab-button {
 
   p {
     margin: 0;
+  }
+
+  // Pantallas bajas (el móvil en horizontal): sin el pie, que solo lleva los
+  // derechos y los perfiles y quitaría alto al contenido
+  @media (max-height: 31.25rem) {
+    display: none;
   }
 }
 

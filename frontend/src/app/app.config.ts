@@ -53,6 +53,9 @@ export const appConfig: ApplicationConfig = {
       mode: 'md',
       navAnimation: pageTransition(IS_IOS),
       swipeBackEnabled: IS_IOS,
+      // En el iPhone, con el modo md, Ionic no activa sus ayudas del teclado:
+      // al enfocar un campo, lo sube a la vista (scrollAssist)
+      inputShims: IS_IOS,
       animated: !('Cypress' in globalThis),
     }),
     // withComponentInputBinding: los parámetros de la ruta llegan como inputs.

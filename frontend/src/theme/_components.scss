@@ -319,8 +319,17 @@ ion-select[class] {
 @supports (-webkit-touch-callout: none) {
   ion-input[class],
   ion-textarea[class],
-  ion-searchbar[class] .searchbar-input {
-    font-size: max(var(--font-size-body), 1em); // ≥ 16px
+  ion-searchbar[class] .searchbar-input,
+  // El campo de verdad (iOS mira su tamaño, no el del componente): con dos
+  // clases para ganar a las reglas de Ionic (.native-input.sc-ion-input-md)
+  ion-input .native-input.native-input,
+  ion-textarea .native-textarea.native-textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  textarea,
+  select {
+    // 16px fijos: en iOS, Ionic hace que 1rem siga el tamaño de letra del
+    // sistema (-apple-system-body), así que con la letra pequeña bajaría de 16px
+    font-size: max(var(--font-size-body), 1em, 16px);
   }
 }
 

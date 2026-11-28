@@ -139,6 +139,24 @@
     height: 100dvh;
   }
 
+  // Pantallas bajas (un móvil en horizontal): el panel solo con la
+  // ilustración, que se montaba con el lema; el lema no cabe
+  @media (max-height: 31.25rem) {
+    .auth-layout__visual {
+      align-items: center;
+      padding: var(--space-l);
+    }
+
+    .auth-layout__message {
+      display: none;
+    }
+
+    // Sin el lema, la ilustración puede usar el 80 % del alto
+    .auth-layout__visual-image {
+      max-width: calc(80vh * 384 / 260);
+    }
+  }
+
   // Margen uniforme para evitar scroll innecesario en el panel
   .auth-layout__panel {
     padding: var(--space-xl) var(--space-xl);
