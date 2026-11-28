@@ -139,11 +139,21 @@
     height: 100dvh;
   }
 
-  // Pantallas bajas (un móvil en horizontal): sin el panel visual, que no
-  // cabe y se montaba con el lema; el formulario usa todo el ancho
+  // Pantallas bajas (un móvil en horizontal): el panel solo con la
+  // ilustración, que se montaba con el lema; el lema no cabe
   @media (max-height: 31.25rem) {
     .auth-layout__visual {
+      align-items: center;
+      padding: var(--space-l);
+    }
+
+    .auth-layout__message {
       display: none;
+    }
+
+    // Sin el lema, la ilustración puede usar el 80 % del alto
+    .auth-layout__visual-image {
+      max-width: calc(80vh * 384 / 260);
     }
   }
 
