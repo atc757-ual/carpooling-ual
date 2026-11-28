@@ -12,7 +12,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Pantallas bajas e iPhone:**
   - Safari en el iPhone ya no amplía la pantalla al tocar un campo: los campos tienen al menos 16px, también con la letra del sistema más pequeña.
   - Al enfocar un campo en el iPhone, la pantalla lo sube a la vista (ayudas del teclado de Ionic).
-  - Con menos de 500px de alto (el móvil en horizontal): el menú superior y la cabecera del panel bajan con el contenido en vez de quedarse fijos, el pie no aparece y el acceso no muestra la ilustración, que se montaba sobre el texto.
+  - Con menos de 500px de alto (el móvil en horizontal): el menú superior y la cabecera del panel bajan con el contenido en vez de quedarse fijos, el pie no aparece y el acceso no muestra la ilustración, que se montaba sobre el texto (#468).
 - **Ajustes de la revisión del 28/11/2026:**
   - «¿Tienes coche?» en Buscar sale a quien no tiene ningún coche activo, también si es conductor y los ha quitado todos (antes, solo a quien no tenía perfil de conductor). Se comprueba de nuevo al volver a la pestaña.
   - El calendario y las ruedas de la hora, dentro de una ventana («Mi trayecto habitual», «Editar búsqueda»), se despliegan debajo del campo, en la misma ventana, uno solo a la vez; antes, un desplegable que se salía por debajo de la ventana en escritorio o una hoja sobre otra en el móvil. Con los campos de dos en dos del móvil, la fecha y la hora no se mueven y el selector va debajo de ambos, a todo el ancho.
