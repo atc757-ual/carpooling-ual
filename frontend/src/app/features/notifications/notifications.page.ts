@@ -1,3 +1,4 @@
+import { ChipButton } from '../../shared/directives/chip-button.directive';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -93,6 +94,7 @@ const CATEGORIES: NotificationCategory[] = ['travel', 'account', 'incident'];
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
+    ChipButton,
     IonChip,
     IonContent,
     IonIcon,

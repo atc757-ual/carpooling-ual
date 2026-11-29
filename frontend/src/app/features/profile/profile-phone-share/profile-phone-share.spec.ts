@@ -94,4 +94,11 @@ describe('ProfilePhoneShare', () => {
     await share.handleToggle(false);
     expect(updateMe).not.toHaveBeenCalled();
   });
+
+  it('names the switch itself, the element that gets the focus', () => {
+    render(USER);
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector('ion-toggle');
+
+    expect(toggle?.getAttribute('aria-label')).toBe('Compartir mi teléfono en los viajes');
+  });
 });

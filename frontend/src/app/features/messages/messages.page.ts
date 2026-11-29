@@ -1,3 +1,4 @@
+import { ChipButton } from '../../shared/directives/chip-button.directive';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
@@ -54,6 +55,7 @@ import { rethrowUnlessApiError } from '../../core/models/api-error.model';
     IonButton,
     IonCard,
     IonCardContent,
+    ChipButton,
     IonChip,
     IonContent,
     IonItem,

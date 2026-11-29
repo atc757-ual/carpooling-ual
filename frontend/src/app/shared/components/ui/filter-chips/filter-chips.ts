@@ -1,3 +1,4 @@
+import { ChipButton } from '../../../directives/chip-button.directive';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { IonChip } from '@ionic/angular';
 
@@ -15,7 +16,7 @@ export interface FilterChipOption {
 // aria-pressed. Avisa del valor elegido (null para «Todos»)
 @Component({
   selector: 'app-filter-chips',
-  imports: [IonChip],
+  imports: [ChipButton, IonChip],
   templateUrl: './filter-chips.html',
   styleUrl: './filter-chips.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

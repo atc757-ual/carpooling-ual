@@ -150,11 +150,16 @@
       </div>
 
       <div class="register__terms">
-        <!-- La casilla sin etiqueta propia: si los enlaces fueran parte de la
-             etiqueta de ion-checkbox, al pulsarlos también se marcaría -->
+        <!-- La casilla sin etiqueta visible propia: si los enlaces fueran parte de la
+             etiqueta de ion-checkbox, al pulsarlos también se marcaría. Su nombre,
+             con aria-label: Ionic pasa aria-labelledby al input interno y deja sin
+             nombre el elemento que recibe el foco -->
         <div class="register__terms-row">
-          <ion-checkbox formControlName="acceptedTerms" aria-labelledby="register-terms-label" />
-          <span id="register-terms-label" class="text-body-s">
+          <ion-checkbox
+            formControlName="acceptedTerms"
+            [attr.aria-label]="'auth.register.termsCheckbox' | transloco"
+          />
+          <span class="text-body-s">
             {{ 'auth.register.termsPrefix' | transloco }}
             <button type="button" class="register__link" (click)="openLegal('terms')">
               {{ 'auth.register.termsLink' | transloco }}

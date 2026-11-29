@@ -1079,6 +1079,7 @@
       "termsLink": "terms of service",
       "termsAnd": " and the ",
       "privacyLink": "privacy policy",
+      "termsCheckbox": "I have read and accept the terms of service and the privacy policy",
       "termsError": "You must accept the terms to create your account.",
       "submit": "Create my account",
       "submitting": "Creating account",

@@ -18,14 +18,12 @@ import { getErrorMessage } from '../../../shared/utils/error-message.util';
   template: `
     <div class="phone-share">
       <span class="phone-share__text">
-        <span id="phone-share-title" class="text-body">{{
-          'profile.phoneShare.title' | transloco
-        }}</span>
+        <span class="text-body">{{ 'profile.phoneShare.title' | transloco }}</span>
         <span class="text-body-s text-color-muted">{{ hintKey() | transloco }}</span>
       </span>
       <ion-toggle
         mode="ios"
-        aria-labelledby="phone-share-title"
+        [attr.aria-label]="'profile.phoneShare.title' | transloco"
         [checked]="isChecked()"
         [disabled]="!isVerified() || isSaving()"
         (ionChange)="handleToggle($event.detail.checked)"

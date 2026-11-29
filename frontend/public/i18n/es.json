@@ -1079,6 +1079,7 @@
       "termsLink": "condiciones de uso",
       "termsAnd": " y la ",
       "privacyLink": "política de privacidad",
+      "termsCheckbox": "He leído y acepto las condiciones de uso y la política de privacidad",
       "termsError": "Tienes que aceptar las condiciones para crear la cuenta.",
       "submit": "Crear mi cuenta",
       "submitting": "Creando la cuenta",

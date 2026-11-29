@@ -1,3 +1,4 @@
+import { ChipButton } from '../../../directives/chip-button.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { IonButton, IonCard, IonChip, IonIcon } from '@ionic/angular';
@@ -18,7 +19,7 @@ let nextId = 0;
 // como un chip que se quita con un toque. «Quitar filtros» con alguno puesto
 @Component({
   selector: 'app-filters-card',
-  imports: [IonButton, IonCard, IonChip, IonIcon, TranslocoPipe],
+  imports: [ChipButton, IonButton, IonCard, IonChip, IonIcon, TranslocoPipe],
   templateUrl: './filters-card.html',
   styleUrl: './filters-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

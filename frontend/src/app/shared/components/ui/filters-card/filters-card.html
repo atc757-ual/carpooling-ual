@@ -33,7 +33,7 @@
         @for (filter of activeFilters(); track filter.key) {
           <li>
             <ion-chip
-              button="true"
+              appChipButton
               [attr.aria-label]="'ui.removeFilter' | transloco: { name: filter.label }"
               (click)="removeFilter.emit(filter.key)"
             >
