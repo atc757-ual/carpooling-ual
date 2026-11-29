@@ -872,7 +872,8 @@
       "confirmMessage": "Your seat is freed and it doesn't count as a late cancellation. Then we'll show you other trips like yours.",
       "confirm": "Leave the trip",
       "keep": "Wait",
-      "left": "You left the trip"
+      "left": "You left the trip",
+      "checkFailed": "We couldn't check whether your driver is running late."
     },
     "relocation": {
       "title": "Your driver has cancelled the trip",
