@@ -19,6 +19,7 @@ interface AdminSettingsBody {
   '@type': string;
   href: string;
   multiDayPublishing: boolean;
+  delayThresholdMin: number;
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
@@ -99,9 +100,30 @@ describe('Platform settings (e2e)', () => {
       '@type': 'PlatformSettings',
       href: '/api/admin/settings',
       multiDayPublishing: false,
+      delayThresholdMin: 5,
       updatedAt: null,
       updatedBy: null,
     });
+  });
+
+  it('lets the admin change the delay threshold within its limits', async () => {
+    const admin = await login('ana', true);
+    const pia = await login('pia', false);
+
+    const changed = await api('patch', '/admin/settings', admin.token)
+      .send({ delayThresholdMin: 10 })
+      .expect(200);
+    expect((changed.body as AdminSettingsBody).delayThresholdMin).toBe(10);
+    await Promise.all(
+      [0, 31, 7.5].map((delayThresholdMin) =>
+        api('patch', '/admin/settings', admin.token)
+          .send({ delayThresholdMin })
+          .expect(400),
+      ),
+    );
+    // La app no lo necesita: no sale en sus ajustes
+    const read = await api('get', '/settings', pia.token).expect(200);
+    expect(read.body).not.toHaveProperty('delayThresholdMin');
   });
 
   it('lets the admin turn it on, tells the app and records it once', async () => {

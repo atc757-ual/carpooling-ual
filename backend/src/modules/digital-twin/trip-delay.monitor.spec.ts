@@ -1,5 +1,6 @@
 import type { DataSource, EntityManager } from 'typeorm';
 import type { NotificationsService } from '../notifications/notifications.service';
+import type { SettingsService } from '../settings/settings.service';
 import { TripTwin } from './model/trip-twin';
 import type { TwinEvent } from './model/twin-event';
 import type {
@@ -50,6 +51,7 @@ describe('TripDelayMonitor', () => {
   let listener: LiveEventListener;
   let notifications: { hasNotified: jest.Mock; notify: jest.Mock };
   let monitor: TripDelayMonitor;
+  let settings: { get: jest.Mock };
   const manager = {} as EntityManager;
 
   beforeEach(() => {
@@ -68,9 +70,11 @@ describe('TripDelayMonitor', () => {
       transaction: (work: (manager: EntityManager) => Promise<unknown>) =>
         work(manager),
     };
+    settings = { get: jest.fn().mockResolvedValue({ delayThresholdMin: 5 }) };
     monitor = new TripDelayMonitor(
       sync as unknown as DigitalTwinSyncService,
       notifications as unknown as NotificationsService,
+      settings as unknown as SettingsService,
       dataSource as unknown as DataSource,
     );
     monitor.onModuleInit();
@@ -84,6 +88,13 @@ describe('TripDelayMonitor', () => {
       tripId: 't-1',
       requestId: 'r-1',
     });
+  });
+
+  it('uses the threshold set in the panel', async () => {
+    settings.get.mockResolvedValue({ delayThresholdMin: 120 });
+
+    await expect(monitor.check('t-1', NOW, NOW)).resolves.toBe(0);
+    expect(notifications.notify).not.toHaveBeenCalled();
   });
 
   it('notifies each passenger only once per trip', async () => {

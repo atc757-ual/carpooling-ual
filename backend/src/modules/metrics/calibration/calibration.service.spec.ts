@@ -1,6 +1,7 @@
 import type { ConfigService } from '@nestjs/config';
 import type { NotificationsService } from '../../notifications/notifications.service';
 import type { RequestStatsService } from '../../requests/request-stats.service';
+import type { SettingsService } from '../../settings/settings.service';
 import { CALIBRATION_DAYS, CalibrationService } from './calibration.service';
 
 // Mediodía del 29 en Madrid: el informe va del 30 de octubre al 28 de noviembre
@@ -19,10 +20,15 @@ describe('CalibrationService', () => {
   ]);
   const requestsNotified = jest.fn().mockResolvedValue(new Set(['r1']));
 
+  const settings = {
+    get: jest.fn().mockResolvedValue({ delayThresholdMin: 5 }),
+  };
+
   function service(isSynthetic: boolean): CalibrationService {
     return new CalibrationService(
       { pickupOutcomes } as unknown as RequestStatsService,
       { requestsNotified } as unknown as NotificationsService,
+      settings as unknown as SettingsService,
       { get: () => isSynthetic } as unknown as ConfigService,
     );
   }
@@ -50,5 +56,17 @@ describe('CalibrationService', () => {
     expect(report.days.slice(1).every(({ isSynthetic }) => isSynthetic)).toBe(
       true,
     );
+  });
+
+  it('measures with the threshold set in the panel', async () => {
+    // 9 min de espera: con 10 de umbral, el aviso sobraba
+    settings.get.mockResolvedValueOnce({ delayThresholdMin: 10 });
+
+    const report = await service(false).getReport(NOW);
+
+    expect(report.thresholdMin).toBe(10);
+    expect(report.days[0]).toMatchObject({
+      notices: { hits: 0, falseAlarms: 1, missed: 0 },
+    });
   });
 });

@@ -1,13 +1,11 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { NotificationsService } from '../notifications/notifications.service';
+import { SettingsService } from '../settings/settings.service';
 import { detectPickupDelays, type PickupDelay } from './model/pickup-delays';
 import type { TwinEvent } from './model/twin-event';
 import { DigitalTwinSyncService } from './sync/digital-twin-sync.service';
 
-// Minutos de espera a partir de los que se avisa al pasajero (provisional,
-// 28/11/2026: el umbral se valida con el director)
-export const DELAY_THRESHOLD_MIN = 5;
 // Una posición más antigua no dice dónde está el conductor ahora
 export const MAX_POSITION_AGE_MS = 2 * 60_000;
 
@@ -31,6 +29,7 @@ export class TripDelayMonitor implements OnModuleInit {
   constructor(
     private readonly sync: DigitalTwinSyncService,
     private readonly notifications: NotificationsService,
+    private readonly settings: SettingsService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -67,9 +66,11 @@ export class TripDelayMonitor implements OnModuleInit {
     ) {
       return 0;
     }
+    // El umbral, del panel (ajustes de la plataforma)
+    const { delayThresholdMin } = await this.settings.get();
     const notified = this.notified.get(tripId) ?? new Set<string>();
     this.notified.set(tripId, notified);
-    const delays = detectPickupDelays(trip, DELAY_THRESHOLD_MIN).filter(
+    const delays = detectPickupDelays(trip, delayThresholdMin).filter(
       ({ requestId }) => !notified.has(requestId),
     );
     if (delays.length === 0) {

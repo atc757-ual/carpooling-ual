@@ -26,6 +26,16 @@ export class SettingsEditorResource {
 
 // Lo mismo para el panel, con el último cambio de cualquiera de ellos
 export class AdminPlatformSettingsResource extends PlatformSettingsResource {
+  // Solo para el panel: la app no lo necesita
+  @ApiProperty({
+    description:
+      'Minutes of waiting from which the passenger is told the driver is late',
+    example: 5,
+    minimum: 1,
+    maximum: 30,
+  })
+  delayThresholdMin: number;
+
   @ApiProperty({
     type: String,
     format: 'date-time',
@@ -59,6 +69,7 @@ export function toAdminPlatformSettingsResource(
   return {
     ...toPlatformSettingsResource(settings),
     href: '/api/admin/settings',
+    delayThresholdMin: settings.delayThresholdMin,
     updatedAt: change.updatedAt?.toISOString() ?? null,
     updatedBy: change.updatedBy,
   };

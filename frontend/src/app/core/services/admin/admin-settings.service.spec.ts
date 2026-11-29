@@ -4,7 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../models/api-error.model';
 import { AdminSettingsService } from './admin-settings.service';
 
-const SETTINGS = { multiDayPublishing: false, updatedAt: null, updatedBy: null };
+const SETTINGS = {
+  multiDayPublishing: false,
+  delayThresholdMin: 5,
+  updatedAt: null,
+  updatedBy: null,
+};
 
 describe('AdminSettingsService', () => {
   let service: AdminSettingsService;

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { madridDay, madridDayKey } from '../../../shared/time/madrid-day';
-import { DELAY_THRESHOLD_MIN } from '../../digital-twin/trip-delay.monitor';
+import { SettingsService } from '../../settings/settings.service';
 import { NotificationsService } from '../../notifications/notifications.service';
 import {
   RequestStatsService,
@@ -36,6 +36,7 @@ export class CalibrationService {
   constructor(
     private readonly requestStats: RequestStatsService,
     private readonly notifications: NotificationsService,
+    private readonly settings: SettingsService,
     configService: ConfigService,
   ) {
     this.isSyntheticEnabled = configService.get<boolean>(
@@ -59,18 +60,15 @@ export class CalibrationService {
       outcomes.map(({ requestId }) => requestId),
     );
     const byDay = groupByDay(outcomes);
+    // El umbral de ahora (si se cambia, los días anteriores se miden con él)
+    const { delayThresholdMin } = await this.settings.get();
     return {
-      thresholdMin: DELAY_THRESHOLD_MIN,
+      thresholdMin: delayThresholdMin,
       days: dayKeys.map((day) => {
         const dayOutcomes = byDay.get(day) ?? [];
         return dayOutcomes.length === 0 && this.isSyntheticEnabled
-          ? syntheticDayCalibration(day, DELAY_THRESHOLD_MIN)
-          : buildDayCalibration(
-              day,
-              dayOutcomes,
-              notified,
-              DELAY_THRESHOLD_MIN,
-            );
+          ? syntheticDayCalibration(day, delayThresholdMin)
+          : buildDayCalibration(day, dayOutcomes, notified, delayThresholdMin);
       }),
     };
   }

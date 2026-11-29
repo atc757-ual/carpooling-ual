@@ -45,7 +45,36 @@
           (ionChange)="handleMultiDay($event.detail.checked)"
         />
       </div>
-      <p class="text-body-s text-color-muted settings__change">{{ lastChange() }}</p>
     </ion-card>
+    <ion-card class="settings__card">
+      <h2 class="settings__card-title">Avisos del viaje</h2>
+      <div class="settings__row">
+        <span class="settings__text">
+          <span id="delay-threshold-title" class="text-body"
+            >Avisar de que el conductor llega tarde</span
+          >
+          <span id="delay-threshold-hint" class="text-body-s text-color-muted">
+            A partir de estos minutos de espera en la recogida, el pasajero recibe el aviso y puede
+            dejar el viaje sin penalización.
+          </span>
+        </span>
+        <ion-select
+          class="settings__select"
+          interface="popover"
+          fill="outline"
+          aria-labelledby="delay-threshold-title"
+          aria-describedby="delay-threshold-hint"
+          [value]="delayThresholdMin()"
+          [disabled]="isSaving()"
+          (ionChange)="handleDelayThreshold($event.detail.value)"
+        >
+          @for (minutes of delayThresholdOptions(); track minutes) {
+            <ion-select-option [value]="minutes">{{ minutes }} min</ion-select-option>
+          }
+        </ion-select>
+      </div>
+    </ion-card>
+    <!-- El último cambio, de cualquiera de los ajustes -->
+    <p class="text-body-s text-color-muted settings__change">{{ lastChange() }}</p>
   }
 </div>
