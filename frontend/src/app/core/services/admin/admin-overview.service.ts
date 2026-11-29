@@ -9,6 +9,7 @@ import {
   PlatformOverview,
 } from '../../models/admin-event.model';
 import { ApiError } from '../../models/api-error.model';
+import { CalibrationReport } from '../../models/calibration.model';
 import { DigitalTwinState } from '../../models/digital-twin.model';
 
 export interface AdminEventPage {
@@ -26,6 +27,11 @@ export class AdminOverviewService {
 
   digitalTwin(): Promise<DigitalTwinState> {
     return this.call(this.http.get<DigitalTwinState>(`${this.url}/digital-twin`));
+  }
+
+  // Lo que el gemelo predijo frente a lo que pasó, los últimos 30 días
+  calibration(): Promise<CalibrationReport> {
+    return this.call(this.http.get<CalibrationReport>(`${this.url}/calibration`));
   }
 
   overview(): Promise<PlatformOverview> {

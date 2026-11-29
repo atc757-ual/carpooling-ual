@@ -47,6 +47,7 @@ import {
   isKnownEventType,
   overviewKpis,
 } from './event-labels';
+import { summarizeCalibration } from './calibration-summary';
 import { twinKpis, twinSync } from './twin-kpis';
 
 export const PAGE_SIZE = 20;
@@ -63,6 +64,12 @@ const KPI_ICONS: Record<string, string> = {
   'Plazas ocupadas': personAddOutline,
   'Solicitudes pendientes': hourglassOutline,
 };
+// El día de cada fila del informe de calibración («28 nov.»)
+const CALIBRATION_DAY_FORMAT = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Europe/Madrid',
+});
 // El resumen se refresca solo mientras la pantalla está abierta
 export const OVERVIEW_REFRESH_MS = 30_000;
 const SKELETON_KPIS = [1, 2, 3, 4, 5];
@@ -120,6 +127,21 @@ export class AdminDigitalTwinPage {
     return state ? twinSync(state) : null;
   });
   readonly twinError = computed(() => errorMessageOf(this.twin.error()));
+
+  // ¿Acierta el gemelo? Lo que predijo frente a lo que pasó, 30 días
+  readonly calibration = resource({ loader: () => this.overviewService.calibration() });
+  readonly calibrationSummary = computed(() =>
+    this.calibration.hasValue() ? summarizeCalibration(this.calibration.value()) : null,
+  );
+  readonly calibrationRows = computed(() =>
+    this.calibration.hasValue()
+      ? this.calibration.value().days.map((day) => ({
+          ...day,
+          label: CALIBRATION_DAY_FORMAT.format(new Date(day.day + 'T12:00:00Z')),
+        }))
+      : [],
+  );
+  readonly calibrationError = computed(() => errorMessageOf(this.calibration.error()));
 
   readonly query = computed<AdminEventQuery>(() => {
     const type = this.type();
