@@ -9,7 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
-- **Contraste en el tema oscuro (WCAG 1.4.3):** el chip elegido de Mensajes («Todas» o «Sin leer») va en azul con el texto blanco, como los filtros de Tus viajes (antes, texto azul sobre un fondo apenas teñido: 4,38:1), y la atribución del mapa usa los colores del tema (antes, el azul de Leaflet sobre gris: 3,4:1).
+- **Contraste en el tema oscuro (WCAG 1.4.3):** el chip elegido de Mensajes («Todas» o «Sin leer») va en azul con el texto blanco, como los filtros de Tus viajes (antes, texto azul sobre un fondo apenas teñido: 4,38:1), y la atribución del mapa usa los colores del tema (antes, el azul de Leaflet sobre gris: 3,4:1) (#482).
 - **Accesibilidad, pasada de axe (WCAG 2.1 AA):** los chips que se pulsan (filtros de Mis viajes, Mensajes, Notificaciones y los filtros aplicados de Buscar) ya se usan con el teclado: `ion-chip` no es un botón, y la directiva nueva `appChipButton` les da rol de botón, foco con Tab, Intro y Espacio y el anillo del foco. La casilla de las condiciones del registro y el interruptor «Compartir mi teléfono» tienen su nombre en el elemento que recibe el foco (Ionic pasaba `aria-labelledby` al `input` interno), y el mapa del trayecto es una región con nombre en vez de una imagen que escondía sus controles (#481).
 - **El aviso de retraso del conductor llega con la pantalla abierta:** mientras el pasajero espera con el viaje en curso, el aviso vuelve a preguntar cada 30 s (antes, solo al entrar). Si no se puede comprobar, lo dice con «Reintentar» en vez de desaparecer (#477).
 - **Inglés: el botón de la reubicación dice «Search for another trip now»**, como el resto de búsquedas de la app (antes, «Find another trip now») (#479).
