@@ -73,6 +73,15 @@
   font-family: var(--font-family-body);
 }
 
-.leaflet-control-attribution {
+// La atribución con los colores del tema: la de Leaflet (azul #0078A8 sobre
+// blanco translúcido) no llegaba a 4,5:1 en el tema oscuro (WCAG 1.4.3). Con
+// la misma especificidad que la regla de Leaflet, para ganarle sin !important
+.leaflet-container .leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
   font-size: var(--font-size-caption);
+
+  a {
+    color: var(--color-link);
+  }
 }

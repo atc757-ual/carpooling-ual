@@ -18,7 +18,7 @@
                 <ion-chip
                   appChipButton
                   [outline]="onlyUnread()"
-                  [color]="!onlyUnread() ? 'primary' : undefined"
+                  [class.messages__chip--selected]="!onlyUnread()"
                   [attr.aria-pressed]="!onlyUnread()"
                   (click)="handleFilter(false)"
                 >
@@ -28,7 +28,7 @@
                 <ion-chip
                   appChipButton
                   [outline]="!onlyUnread()"
-                  [color]="onlyUnread() ? 'primary' : undefined"
+                  [class.messages__chip--selected]="onlyUnread()"
                   [attr.aria-pressed]="onlyUnread()"
                   (click)="handleFilter(true)"
                 >
