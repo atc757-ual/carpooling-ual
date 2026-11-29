@@ -9,7 +9,14 @@ import { PlatformSetting } from './entities/platform-setting.entity';
 export interface PlatformSettings {
   // Publicar varios días a la vez (viajes recurrentes, opción A)
   multiDayPublishing: boolean;
+  // Minutos de espera a partir de los que el gemelo avisa al pasajero de que
+  // su conductor llega tarde (PR B; el director fija la cifra)
+  delayThresholdMin: number;
 }
+
+// Los límites del umbral del retraso (los valida el DTO)
+export const MIN_DELAY_THRESHOLD_MIN = 1;
+export const MAX_DELAY_THRESHOLD_MIN = 30;
 
 // Los ajustes y su último cambio (el más reciente de cualquiera de ellos;
 // sin fecha si nadie los ha cambiado desde la migración, y sin quién si su
@@ -21,14 +28,17 @@ export interface PlatformSettingsState {
 }
 
 type SettingName = keyof PlatformSettings;
+type SettingValue = PlatformSettings[SettingName];
 
 const SETTING_KEYS: Record<SettingName, string> = {
   multiDayPublishing: 'multi_day_publishing',
+  delayThresholdMin: 'delay_threshold_min',
 };
 
 // El valor si la fila falta o no es del tipo esperado: el más prudente
 const DEFAULTS: PlatformSettings = {
   multiDayPublishing: false,
+  delayThresholdMin: 5,
 };
 
 const SETTING_NAMES = Object.keys(SETTING_KEYS) as SettingName[];
@@ -66,7 +76,12 @@ export class SettingsService {
       await names.reduce<Promise<void>>(
         (chain, name) =>
           chain.then(() =>
-            this.updateOne(manager, adminId, name, change[name] as boolean),
+            this.updateOne(
+              manager,
+              adminId,
+              name,
+              change[name] as SettingValue,
+            ),
           ),
         Promise.resolve(),
       );
@@ -78,7 +93,7 @@ export class SettingsService {
     manager: EntityManager,
     adminId: string,
     name: SettingName,
-    value: boolean,
+    value: SettingValue,
   ): Promise<void> {
     const key = SETTING_KEYS[name];
     const row = await manager.findOne(PlatformSetting, {
@@ -106,20 +121,19 @@ export class SettingsService {
   }
 }
 
-function valueOf(name: SettingName, row: PlatformSetting): boolean {
+function valueOf(name: SettingName, row: PlatformSetting): SettingValue {
   return typeof row.value === typeof DEFAULTS[name]
-    ? (row.value as boolean)
+    ? (row.value as SettingValue)
     : DEFAULTS[name];
 }
 
 function toState(rows: PlatformSetting[]): PlatformSettingsState {
-  const settings = { ...DEFAULTS };
-  for (const name of SETTING_NAMES) {
-    const row = rows.find(({ key }) => key === SETTING_KEYS[name]);
-    if (row !== undefined) {
-      settings[name] = valueOf(name, row);
-    }
-  }
+  const settings = Object.fromEntries(
+    SETTING_NAMES.map((name) => {
+      const row = rows.find(({ key }) => key === SETTING_KEYS[name]);
+      return [name, row === undefined ? DEFAULTS[name] : valueOf(name, row)];
+    }),
+  ) as unknown as PlatformSettings;
   const changes = rows.filter(
     (row): row is PlatformSetting & { updatedAt: Date } =>
       row.updatedAt !== null,

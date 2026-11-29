@@ -19657,6 +19657,13 @@
             "description": "Drivers can publish the same trip on several days at once",
             "example": false
           },
+          "delayThresholdMin": {
+            "type": "number",
+            "description": "Minutes of waiting from which the passenger is told the driver is late",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 30
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -19678,6 +19685,7 @@
           "@type",
           "href",
           "multiDayPublishing",
+          "delayThresholdMin",
           "updatedAt",
           "updatedBy"
         ]
@@ -19689,6 +19697,13 @@
             "type": "boolean",
             "description": "Drivers can publish the same trip on several days at once",
             "example": true
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "description": "Minutes of waiting from which the passenger is told the driver is late",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 30
           }
         }
       },

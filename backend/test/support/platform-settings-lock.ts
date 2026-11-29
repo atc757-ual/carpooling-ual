@@ -19,8 +19,12 @@ export async function lockPlatformSettings(
     try {
       await runner.query(
         `UPDATE platform_settings
-           SET value = 'false', updated_at = NULL, updated_by = NULL
-         WHERE key = 'multi_day_publishing'`,
+           SET value = CASE key
+                 WHEN 'multi_day_publishing' THEN 'false'::jsonb
+                 ELSE '5'::jsonb
+               END,
+               updated_at = NULL, updated_by = NULL
+         WHERE key IN ('multi_day_publishing', 'delay_threshold_min')`,
       );
       await runner.query('SELECT pg_advisory_unlock($1)', [
         PLATFORM_SETTINGS_LOCK,
