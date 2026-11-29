@@ -52,6 +52,16 @@ describe('applyVariant', () => {
     expect(scenario.modalSplit).toEqual({ own_car: 0.6, other: 0 });
   });
 
+  it('changes the weight of the detour in the matching of the scenario only', () => {
+    const { scenario, baseline } = applyVariant(CONFIGS, {
+      parameter: 'detourWeight',
+      value: 0.7,
+    });
+
+    expect(scenario.parameters).toMatchObject({ detourWeight: 0.7 });
+    expect(baseline).toBe(CONFIGS.baseline);
+  });
+
   it('changes the adoption of the scenario only (the baseline does not carpool)', () => {
     const { scenario, baseline } = applyVariant(CONFIGS, {
       parameter: 'adoptionRate',

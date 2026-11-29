@@ -56,6 +56,16 @@ describe('compatibility', () => {
     ).toMatchObject({ score: 0.6 });
   });
 
+  it('uses another weight of the detour when the criteria bring one', () => {
+    // Sin desvío (1) y 10 min tarde (0,5): 0,6 + 0,2 por defecto; 0,9 + 0,05
+    const late = candidate({ departureAt: new Date('2026-10-28T07:50:00Z') });
+
+    expect(scoreCandidate(late, ARRIVE_AT_810)).toMatchObject({ score: 0.8 });
+    expect(
+      scoreCandidate(late, { ...ARRIVE_AT_810, detourWeight: 0.9 }),
+    ).toMatchObject({ score: 0.95 });
+  });
+
   it('weights the detour 60 % and the time 40 %', () => {
     // Mitad del desvío permitido y mitad del margen (10 min tarde)
     const match = scoreCandidate(

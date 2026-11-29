@@ -20,6 +20,9 @@ export interface MatchCriteria {
   // Minutos que acepta de diferencia, antes o después
   marginMin: number;
   seats: number;
+  // Peso del desvío (0-1; la hora pesa el resto). Sin él, DETOUR_WEIGHT. La
+  // simulación lo cambia para probar otros pesos (filtro por recompensa)
+  detourWeight?: number;
 }
 
 export interface MatchCandidate {
@@ -87,7 +90,8 @@ export function scoreCandidate<T extends MatchCandidate>(
     criteria.marginMin,
   );
   const timeFit = ratioFit(expectedDifferenceMin, criteria.marginMin);
-  const score = DETOUR_WEIGHT * detourFit + TIME_WEIGHT * timeFit;
+  const detourWeight = criteria.detourWeight ?? DETOUR_WEIGHT;
+  const score = detourWeight * detourFit + (1 - detourWeight) * timeFit;
   return {
     candidate,
     referenceAt,

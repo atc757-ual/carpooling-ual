@@ -2,7 +2,7 @@ import { liveTwin } from '../../digital-twin/model/live-twin.testing';
 import { protectSnapshot } from '../../digital-twin/model/twin-snapshot-privacy';
 import type { SimulationJob } from '../runner/simulation-runner';
 import type { ScenarioConfig } from '../scenario-config';
-import { agentReplica, simulateDay } from './agent-replica';
+import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
 import { createRandom } from './population';
 
@@ -34,6 +34,20 @@ function withoutTiming(
   expect(matchingP95Ms).toBeGreaterThanOrEqual(0);
   return rest;
 }
+
+describe('detourWeightOf', () => {
+  it('takes the weight of the detour of the scenario, or the one of the platform', () => {
+    const withWeight = (detourWeight: unknown) => ({
+      ...BASELINE,
+      parameters: { detourWeight },
+    });
+
+    expect(detourWeightOf(withWeight(0.8))).toBe(0.8);
+    expect(detourWeightOf(BASELINE)).toBe(0.6);
+    expect(detourWeightOf(withWeight(1.5))).toBe(0.6);
+    expect(detourWeightOf(withWeight('heavy'))).toBe(0.6);
+  });
+});
 
 describe('simulateDay', () => {
   it('without adoption, every car user drives as today, there and back', () => {

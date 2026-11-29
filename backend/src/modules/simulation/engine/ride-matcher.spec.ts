@@ -80,6 +80,20 @@ describe('distanceToRouteKm', () => {
 });
 
 describe('findRide', () => {
+  it('weighs the detour against the time as the scenario says (reward filter)', () => {
+    // Sin desvío pero 10 min tarde, o a su hora con un pequeño rodeo
+    const late = offer('late', 6);
+    late.driver.desiredArrivalMin = ARRIVAL + 10;
+    const offRoute = offer('on-time', 6, { maxDetourM: 400 });
+    offRoute.driver.origin = { x: 6, y: 0.3 };
+    const offers = [late, offRoute];
+
+    expect(findRide(passenger(5), offers, 1)?.offer.driver.id).toBe('late');
+    expect(findRide(passenger(5), offers, 0.05)?.offer.driver.id).toBe(
+      'on-time',
+    );
+  });
+
   it('picks the driver with the smallest detour', () => {
     const near = offer('near', 6);
     const far = offer('far', -6, { maxDetourM: ANY_DISTANCE_M });

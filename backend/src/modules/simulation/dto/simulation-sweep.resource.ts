@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { API_PREFIX } from '../../../app.setup';
 import type { SimulationRun } from '../entities/simulation-run.entity';
+import type { RewardReason, RewardVerdict } from '../reward-filter';
 import { SWEEP_PARAMETERS } from '../sensitivity';
 import type { SweepParameter } from '../sensitivity';
 import { SIMULATION_RUN_STATUSES } from '../simulation-run-status';
@@ -13,6 +14,37 @@ import { simulationHref } from './simulation-run.resource';
 
 export function simulationSweepHref(id: string): string {
   return `/${API_PREFIX}/admin/simulation-sweeps/${id}`;
+}
+
+const REWARD_REASONS: readonly RewardReason[] = [
+  'better',
+  'not_significant',
+  'coverage_below_criterion',
+  'not_enough_replicas',
+];
+
+// Filtro por recompensa: si se recomienda este valor frente al primero
+class RewardVerdictResource {
+  @ApiProperty({
+    description:
+      'Recommended: fewer vehicles than the first value (paired t, same seeds) covering at least 70 % of the requests',
+  })
+  isAccepted: boolean;
+
+  @ApiProperty({ enum: REWARD_REASONS })
+  reason: RewardReason;
+
+  @ApiProperty({ example: 30, description: 'Replicas paired by seed' })
+  replicas: number;
+
+  @ApiProperty({
+    example: 1.4,
+    description: 'Vehicles saved per replica against the first value (mean)',
+  })
+  vehiclesSavedMean: number;
+
+  @ApiProperty({ example: 74.2, description: 'Mean % of requests covered' })
+  requestsCoveredPct: number;
 }
 
 // Una variante del barrido: su ejecución y, si ha terminado, lo que decide el
@@ -54,6 +86,14 @@ class SweepVariantResource {
 
   @ApiProperty({ nullable: true })
   criterionMet: boolean | null;
+
+  @ApiProperty({
+    type: RewardVerdictResource,
+    nullable: true,
+    description:
+      'Against the first value (the current one); null for the first and while either is not finished',
+  })
+  verdict: RewardVerdictResource | null;
 }
 
 export class SimulationSweepResource {
@@ -97,7 +137,11 @@ export class SimulationSweepResource {
   createdAt: string;
 }
 
-function toVariant(value: number, run?: SimulationRun): SweepVariantResource {
+function toVariant(
+  value: number,
+  run: SimulationRun | undefined,
+  verdict: RewardVerdict | null,
+): SweepVariantResource {
   const summary = run?.summary ?? null;
   return {
     value,
@@ -111,6 +155,7 @@ function toVariant(value: number, run?: SimulationRun): SweepVariantResource {
     requestsCoveredPct: summary?.requestsCoveredPct.mean ?? null,
     rejectsNull: summary?.vehiclesReduction?.rejectsNull ?? null,
     criterionMet: run?.criterionMet ?? null,
+    verdict,
   };
 }
 
@@ -129,7 +174,7 @@ export function toSimulationSweepResource(
     seed: first.seed,
     status: sweep.status,
     variants: sweep.plan.values.map((value, index) =>
-      toVariant(value, sweep.runs[index]),
+      toVariant(value, sweep.runs[index], sweep.verdicts[index] ?? null),
     ),
     createdAt: first.createdAt.toISOString(),
   };
