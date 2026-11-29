@@ -9,6 +9,8 @@ Partir de [`.env.example`](../.env.example) y revisar en especial:
 | Variable | Qué poner fuera de desarrollo |
 | --- | --- |
 | `DATABASE_URL` | La base de datos de ese entorno (nunca la de desarrollo) |
+| `POSTGRES_PASSWORD` | Si la base de datos es el contenedor de `docker compose`: una contraseña **larga y aleatoria**, nunca la de `.env.example` (`carpooling_dev`), y la misma en `DATABASE_URL`. Se fija la primera vez que arranca el contenedor: cambiarla después exige cambiarla también dentro de PostgreSQL (`ALTER USER`) |
+| `OSRM_URL` | La dirección del OSRM de ese entorno (p. ej. el contenedor del perfil `routing`, sección 5). Si no responde, el backend estima las rutas en línea recta y los desvíos salen peor |
 | `JWT_SECRET` | Un valor **aleatorio y distinto en cada entorno**, de al menos 32 caracteres. Nunca el de `.env.example` ni uno del repositorio. Para generarlo: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` |
 | `API_DOCS_ENABLED` | `false` en producción si la documentación interactiva no debe ser pública; `true` en desarrollo y en la demo |
 | `CALIBRATION_SYNTHETIC` | `false` en producción (el informe de calibración solo con datos reales); `true` en la demo, para que los días sin recogidas salgan con cifras sintéticas, marcadas |
@@ -57,6 +59,7 @@ El perfil de administrador no se puede pedir en el registro (RF-01): el primero 
 
 ## 5. Servicios externos de mapas
 
+- **Rutas (OSRM, DP-02):** va en el propio servidor. La primera vez (y para actualizar el mapa), `bash scripts/osrm-prepare.sh` descarga el extracto de Andalucía de OpenStreetMap y lo procesa; después, `docker compose --profile routing up -d` y `OSRM_URL` apuntando a él. Comprobarlo con una búsqueda: si OSRM no responde, el backend sigue funcionando con rutas en línea recta.
 - **Direcciones (CartoCiudad, IGN):** el backend lo llama directamente, sin clave. Hay que dejar salir el tráfico HTTPS hacia `www.cartociudad.es`. Su licencia exige citar «CartoCiudad cedido por © Instituto Geográfico Nacional» (la app ya lo muestra junto a las sugerencias).
 - **Tiles del mapa (OpenStreetMap):** el navegador los pide a `tile.openstreetmap.org`, cuyo uso está limitado a tráfico moderado y con atribución (ya visible en el mapa). Para una demo vale; para un despliegue con usuarios reales, usar un servidor de tiles propio o un proveedor y cambiar `TILES_URL` en `location-modal.ts`.
 
