@@ -3,9 +3,14 @@
 // cuenta ya no existe
 export interface AdminPlatformSettings {
   multiDayPublishing: boolean;
+  // Minutos de espera a partir de los que se avisa al pasajero de que su
+  // conductor llega tarde (solo en el panel)
+  delayThresholdMin: number;
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
 
 // Los ajustes que cambian; los que no van siguen igual
-export type PlatformSettingsChange = Partial<Pick<AdminPlatformSettings, 'multiDayPublishing'>>;
+export type PlatformSettingsChange = Partial<
+  Pick<AdminPlatformSettings, 'multiDayPublishing' | 'delayThresholdMin'>
+>;

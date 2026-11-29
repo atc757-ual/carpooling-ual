@@ -1,7 +1,17 @@
 import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { IonButton, IonCard, IonSkeletonText, IonToggle } from '@ionic/angular';
+import {
+  IonButton,
+  IonCard,
+  IonSelect,
+  IonSelectOption,
+  IonSkeletonText,
+  IonToggle,
+} from '@ionic/angular';
 import { dateTimeFormat } from '../../../core/i18n/app-locale';
-import { AdminPlatformSettings } from '../../../core/models/admin-settings.model';
+import {
+  AdminPlatformSettings,
+  PlatformSettingsChange,
+} from '../../../core/models/admin-settings.model';
 import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
@@ -27,11 +37,30 @@ export function lastChangeText(settings: AdminPlatformSettings): string {
   return `Último cambio: ${when} · ${who}.`;
 }
 
+// El umbral del retraso: el de la instalación y las cifras que se ofrecen
+// (la API admite de 1 a 30 min)
+export const DEFAULT_DELAY_THRESHOLD_MIN = 5;
+const DELAY_THRESHOLD_CHOICES = [3, 5, 7, 10, 15, 20];
+
+export function delayThresholdOptions(saved: number | undefined): number[] {
+  return saved === undefined || DELAY_THRESHOLD_CHOICES.includes(saved)
+    ? DELAY_THRESHOLD_CHOICES
+    : [...DELAY_THRESHOLD_CHOICES, saved].sort((a, b) => a - b);
+}
+
 // Ajustes de la plataforma: lo que el administrador enciende o apaga para
-// todos. Cada interruptor se guarda al tocarlo; si falla, vuelve a como estaba
+// todos. Cada cambio se guarda al momento; si falla, vuelve a como estaba
 @Component({
   selector: 'app-admin-settings-page',
-  imports: [HeadingContent, IonButton, IonCard, IonSkeletonText, IonToggle],
+  imports: [
+    HeadingContent,
+    IonButton,
+    IonCard,
+    IonSelect,
+    IonSelectOption,
+    IonSkeletonText,
+    IonToggle,
+  ],
   templateUrl: './admin-settings.page.html',
   styleUrl: './admin-settings.page.scss',
 })
@@ -55,22 +84,56 @@ export class AdminSettingsPage {
   });
   readonly isSaving = signal(false);
 
+  // El umbral elegido; si falla al guardar, vuelve al guardado
+  readonly delayThresholdMin = linkedSignal(
+    () => this.settings.value()?.delayThresholdMin ?? DEFAULT_DELAY_THRESHOLD_MIN,
+  );
+  // Las opciones, con el valor guardado aunque no esté entre ellas
+  readonly delayThresholdOptions = computed(() =>
+    delayThresholdOptions(this.settings.value()?.delayThresholdMin),
+  );
+
   async handleMultiDay(isChecked: boolean): Promise<void> {
     if (isChecked === this.settings.value()?.multiDayPublishing || this.isSaving()) {
       return;
     }
-    this.isSaving.set(true);
     this.isMultiDayChecked.set(isChecked);
+    const isSaved = await this.save(
+      { multiDayPublishing: isChecked },
+      isChecked
+        ? 'Publicar varios días, activado: los conductores ya lo ven.'
+        : 'Publicar varios días, desactivado.',
+    );
+    if (!isSaved) {
+      this.isMultiDayChecked.set(!isChecked);
+    }
+  }
+
+  async handleDelayThreshold(minutes: number): Promise<void> {
+    const saved = this.settings.value()?.delayThresholdMin;
+    if (minutes === saved || this.isSaving()) {
+      return;
+    }
+    this.delayThresholdMin.set(minutes);
+    const isSaved = await this.save(
+      { delayThresholdMin: minutes },
+      `Se avisará del retraso a partir de ${minutes} min.`,
+    );
+    if (!isSaved && saved !== undefined) {
+      this.delayThresholdMin.set(saved);
+    }
+  }
+
+  // Guarda un cambio y avisa; devuelve si se ha guardado
+  private async save(change: PlatformSettingsChange, successMessage: string): Promise<boolean> {
+    this.isSaving.set(true);
     try {
-      this.settings.set(await this.settingsService.update({ multiDayPublishing: isChecked }));
-      void this.toast.showSuccess(
-        isChecked
-          ? 'Publicar varios días, activado: los conductores ya lo ven.'
-          : 'Publicar varios días, desactivado.',
-      );
+      this.settings.set(await this.settingsService.update(change));
+      void this.toast.showSuccess(successMessage);
+      return true;
     } catch (error) {
       void this.toast.showError(getErrorMessage(ApiError.fromHttpError(error)));
-      this.isMultiDayChecked.set(!isChecked);
+      return false;
     } finally {
       this.isSaving.set(false);
     }

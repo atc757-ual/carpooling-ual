@@ -5,10 +5,11 @@ import { provideAppTransloco } from '../../../core/i18n/testing-transloco';
 import { AdminPlatformSettings } from '../../../core/models/admin-settings.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
-import { AdminSettingsPage, lastChangeText } from './admin-settings.page';
+import { AdminSettingsPage, delayThresholdOptions, lastChangeText } from './admin-settings.page';
 
 const NEVER_CHANGED: AdminPlatformSettings = {
   multiDayPublishing: false,
+  delayThresholdMin: 5,
   updatedAt: null,
   updatedBy: null,
 };
@@ -67,6 +68,7 @@ describe('AdminSettingsPage', () => {
     await render();
     update.mockResolvedValue({
       multiDayPublishing: true,
+      delayThresholdMin: 5,
       updatedAt: '2026-11-24T09:30:00.000Z',
       updatedBy: { id: 'a1', name: 'Ana García' },
     });
@@ -106,5 +108,34 @@ describe('AdminSettingsPage', () => {
 
     expect(get).toHaveBeenCalledTimes(2);
     expect(root.querySelector('ion-toggle')).not.toBeNull();
+  });
+
+  it('offers the delay thresholds, with the saved one even if unusual', () => {
+    expect(delayThresholdOptions(5)).toEqual([3, 5, 7, 10, 15, 20]);
+    expect(delayThresholdOptions(8)).toEqual([3, 5, 7, 8, 10, 15, 20]);
+  });
+
+  it('saves the delay threshold at once', async () => {
+    await render();
+    update.mockResolvedValue({ ...NEVER_CHANGED, delayThresholdMin: 10 });
+
+    await fixture.componentInstance.handleDelayThreshold(10);
+
+    expect(update).toHaveBeenCalledWith({ delayThresholdMin: 10 });
+    expect(showSuccess).toHaveBeenCalledWith('Se avisará del retraso a partir de 10 min.');
+    expect(fixture.componentInstance.delayThresholdMin()).toBe(10);
+
+    await fixture.componentInstance.handleDelayThreshold(10);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts the saved threshold back when saving fails', async () => {
+    await render();
+    update.mockRejectedValue(new Error('down'));
+
+    await fixture.componentInstance.handleDelayThreshold(15);
+
+    expect(showError).toHaveBeenCalled();
+    expect(fixture.componentInstance.delayThresholdMin()).toBe(5);
   });
 });

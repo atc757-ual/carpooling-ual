@@ -39,10 +39,14 @@
   min-width: 0;
 }
 
+// Lo justo para «20 min» y la flecha
+.settings__select {
+  flex: none;
+  width: 7rem; // 112px
+}
+
 .settings__change {
   margin: 0;
-  padding-top: var(--space-s);
-  border-top: var(--border-width-s) solid var(--color-border-subtle);
 }
 
 .settings__skeleton {
