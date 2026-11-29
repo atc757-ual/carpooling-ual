@@ -879,7 +879,7 @@
       "title": "Your driver has cancelled the trip",
       "titleDelayed": "You left the trip because your driver was running late",
       "explanation": "We'll look for trips like yours and, if one matches 100%, we'll show it to you first.",
-      "button": "Find another trip now",
+      "button": "Search for another trip now",
       "campus": "Campus",
       "timeLeft": {
         "one": "Available for 1 more min",
