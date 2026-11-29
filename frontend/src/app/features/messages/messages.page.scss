@@ -164,7 +164,10 @@ ion-content::part(scroll) {
     --padding-end: var(--space-s);
   }
 
-  ion-chip[color='primary'] {
+  // El elegido, en azul con el texto blanco (como los filtros de Tus viajes).
+  // Con una clase y no con color="primary": el color de Ionic pintaba el texto
+  // azul sobre un fondo apenas teñido y, en oscuro, no llegaba a 4,5:1
+  ion-chip.messages__chip--selected {
     font-weight: var(--font-weight-semibold);
     --background: var(--color-primary);
     --color: var(--color-on-primary);
