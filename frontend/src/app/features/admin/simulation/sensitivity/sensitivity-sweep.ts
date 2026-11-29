@@ -75,6 +75,12 @@ export class SensitivitySweep {
       description:
         'Qué parte de quienes van en bus o de otra forma se apunta, sobre todo como pasajeros. No evitan coches, pero ganan una opción de movilidad.',
     },
+    {
+      value: 'detourWeight',
+      label: 'Peso del desvío',
+      description:
+        'Cuánto pesa el desvío en la puntuación del matching (la hora pesa el resto; hoy, 60 %). El primer valor es el actual y los demás, propuestas: cada una se recomienda solo si evita más vehículos con las mismas semillas y cubre al menos el 70 % (filtro por recompensa). Solo cambia el escenario.',
+    },
   ];
   readonly parameterDescription = computed(
     () => this.parameters.find(({ value }) => value === this.parameter())?.description ?? '',

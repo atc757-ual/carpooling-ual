@@ -97,7 +97,20 @@ export interface StartSimulation {
 
 // Análisis de sensibilidad (API /api/admin/simulation-sweeps, capítulo 11):
 // el mismo escenario con varios valores de un supuesto
-export type SweepParameter = 'ownCarShare' | 'adoptionRate' | 'nonCarAdoptionRate';
+export type SweepParameter = 'ownCarShare' | 'adoptionRate' | 'nonCarAdoptionRate' | 'detourWeight';
+
+// Filtro por recompensa: si se recomienda un valor frente al primero (el
+// actual), con las mismas semillas
+export type RewardReason =
+  'better' | 'not_significant' | 'coverage_below_criterion' | 'not_enough_replicas';
+
+export interface RewardVerdict {
+  isAccepted: boolean;
+  reason: RewardReason;
+  replicas: number;
+  vehiclesSavedMean: number;
+  requestsCoveredPct: number;
+}
 export type SweepStatus = 'running' | 'finished' | 'stopped';
 
 export interface SweepVariant {
@@ -112,6 +125,8 @@ export interface SweepVariant {
   requestsCoveredPct: number | null;
   rejectsNull: boolean | null;
   criterionMet: boolean | null;
+  // Frente al primer valor; null en el primero y mientras no han terminado
+  verdict: RewardVerdict | null;
 }
 
 export interface SimulationSweep {

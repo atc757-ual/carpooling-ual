@@ -1,4 +1,6 @@
 import {
+  RewardReason,
+  RewardVerdict,
   SimulationSweep,
   SweepParameter,
   SweepVariant,
@@ -19,6 +21,8 @@ export const DEFAULT_VALUES: Readonly<Record<SweepParameter, string>> = {
   ownCarShare: '20, 30, 50',
   adoptionRate: '10, 30, 50',
   nonCarAdoptionRate: '5, 10, 20',
+  // El primero es el peso actual de la plataforma; los demás, propuestas
+  detourWeight: '60, 50, 70',
 };
 
 // «20, 30, 50» → [0.2, 0.3, 0.5]; null si no son de 2 a 5 porcentajes
@@ -64,6 +68,8 @@ export interface SweepRow {
   covered: string;
   test: string;
   criterion: string;
+  // Filtro por recompensa: lo que dice frente al primer valor
+  verdict: string;
 }
 
 // Una fila de la tabla por variante (la misma información que el gráfico)
@@ -71,7 +77,7 @@ export function sweepRow(variant: SweepVariant): SweepRow {
   const value = `${formatNumber(variant.value * 100, 0)} %`;
   if (variant.vehiclesAvoidedPct === null) {
     const pending = variant.status === null ? 'Pendiente' : 'En curso';
-    return { value, avoided: pending, covered: '—', test: '—', criterion: '—' };
+    return { value, avoided: pending, covered: '—', test: '—', criterion: '—', verdict: '—' };
   }
   const ci = `${formatNumber(variant.vehiclesAvoidedCiLow ?? 0)}–${formatNumber(variant.vehiclesAvoidedCiHigh ?? 0)}`;
   return {
@@ -80,5 +86,22 @@ export function sweepRow(variant: SweepVariant): SweepRow {
     covered: `${formatNumber(variant.requestsCoveredPct ?? 0)} %`,
     test: variant.rejectsNull ? 'Se rechaza' : 'No se rechaza',
     criterion: variant.criterionMet ? 'Cumplido' : 'No cumplido',
+    verdict: verdictLabel(variant.verdict ?? null),
   };
+}
+
+const VERDICT_LABELS: Readonly<Record<Exclude<RewardReason, 'better'>, string>> = {
+  not_significant: 'No mejora: mantener el primero',
+  coverage_below_criterion: 'Evita más, pero cubre menos del 70 %',
+  not_enough_replicas: 'Faltan réplicas con las mismas semillas',
+};
+
+// «Se recomienda: 1,4 vehículos menos por réplica»; «—» en el primer valor
+export function verdictLabel(verdict: RewardVerdict | null): string {
+  if (verdict === null) {
+    return '—';
+  }
+  return verdict.reason === 'better'
+    ? `Se recomienda: ${formatNumber(verdict.vehiclesSavedMean)} vehículos menos por réplica`
+    : VERDICT_LABELS[verdict.reason];
 }
