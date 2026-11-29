@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, output, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  resource,
+  signal,
+} from '@angular/core';
 import { IonButton, IonSpinner } from '@ionic/angular';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { ApiError } from '../../../../core/models/api-error.model';
@@ -13,6 +22,11 @@ import { getFirstName } from '../../../matching/trip-driver/trip-driver';
 // Ciclo de vuelta del gemelo (PR B2): si el gemelo avisó de que el conductor
 // llega tarde, el pasajero que aún no ha subido puede dejar el viaje sin
 // penalización; después le sale la tarjeta de reubicación
+
+// Cada cuánto se vuelve a preguntar mientras espera (el ritmo con el que se
+// refrescan sus pantallas): el aviso puede llegar con la pantalla abierta
+export const DELAY_REFRESH_MS = 30_000;
+
 @Component({
   selector: 'app-driver-delay-notice',
   imports: [IonButton, IonSpinner, TranslocoPipe],
@@ -42,7 +56,24 @@ export class DriverDelayNotice {
   });
 
   readonly canLeave = computed(() => this.delay.hasValue() && this.delay.value().canLeave);
+  // Si no se ha podido comprobar, se dice (y se puede reintentar) en vez de
+  // esconder el aviso
+  readonly hasCheckFailed = computed(() => this.delay.status() === 'error');
   readonly driverName = computed(() => getFirstName(this.trip().driver.name));
+
+  constructor() {
+    effect((onCleanup) => {
+      if (this.watchedRequestId() === undefined) {
+        return;
+      }
+      const timer = setInterval(() => this.delay.reload(), DELAY_REFRESH_MS);
+      onCleanup(() => clearInterval(timer));
+    });
+  }
+
+  handleRetry(): void {
+    this.delay.reload();
+  }
 
   async handleLeave(): Promise<void> {
     if (this.isLeaving()) {

@@ -7,7 +7,7 @@ import { SeatRequest } from '../../../../core/models/seat-request.model';
 import { SeatRequestsService } from '../../../../core/services/requests/seat-requests.service';
 import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { ToastService } from '../../../../core/services/ui/toast.service';
-import { DriverDelayNotice } from './driver-delay-notice';
+import { DELAY_REFRESH_MS, DriverDelayNotice } from './driver-delay-notice';
 
 const WAITING = { id: 'r1', status: 'accepted', boardedAt: null } as SeatRequest;
 const IN_PROGRESS = { id: 't1', status: 'in_progress', driver: { name: 'Dani Ruiz' } } as Trip;
@@ -70,6 +70,56 @@ describe('DriverDelayNotice', () => {
     await render({ request: request as SeatRequest, trip: trip as Trip });
 
     expect(driverDelay).not.toHaveBeenCalled();
+  });
+
+  describe('while the passenger waits', () => {
+    // Solo el intervalo: whenStable y Ionic siguen con los timers reales
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+    afterEach(() => vi.useRealTimers());
+
+    async function refresh(): Promise<HTMLElement> {
+      await vi.advanceTimersByTimeAsync(DELAY_REFRESH_MS);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('shows the notice when the delay arrives with the screen open', async () => {
+      await render({ canLeave: false });
+      driverDelay.mockResolvedValue({ canLeave: true });
+
+      const root = await refresh();
+
+      expect(driverDelay).toHaveBeenCalledTimes(2);
+      expect(root.textContent).toContain('Dani llegará tarde a tu recogida.');
+    });
+
+    it('says so when it cannot check, and checks again on retry', async () => {
+      await render({ canLeave: false });
+      driverDelay.mockRejectedValue(new Error('offline'));
+
+      let root = await refresh();
+      expect(root.textContent).toContain('No hemos podido comprobar si tu conductor llega tarde.');
+
+      driverDelay.mockResolvedValue({ canLeave: true });
+      fixture.componentInstance.handleRetry();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).not.toContain('No hemos podido comprobar');
+      expect(root.textContent).toContain('Buscar otro viaje');
+    });
+
+    it('stops asking once on board', async () => {
+      await render({ canLeave: false });
+      fixture.componentRef.setInput('request', { ...WAITING, boardedAt: '2026-11-30T07:40:00Z' });
+      fixture.detectChanges();
+
+      await refresh();
+
+      expect(driverDelay).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('leaves the trip after confirming and tells the page', async () => {

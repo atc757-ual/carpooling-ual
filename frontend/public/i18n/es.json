@@ -872,7 +872,8 @@
       "confirmMessage": "Tu plaza queda libre y no cuenta como cancelación tardía. Después te enseñamos otros viajes como el tuyo.",
       "confirm": "Dejar el viaje",
       "keep": "Esperar",
-      "left": "Has dejado el viaje"
+      "left": "Has dejado el viaje",
+      "checkFailed": "No hemos podido comprobar si tu conductor llega tarde."
     },
     "relocation": {
       "title": "Tu conductor ha cancelado el viaje",

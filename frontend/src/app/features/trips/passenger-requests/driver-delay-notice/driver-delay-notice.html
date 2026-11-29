@@ -13,3 +13,11 @@
     </ion-button>
   </output>
 }
+@if (hasCheckFailed()) {
+  <output class="notice notice--danger">
+    <span>{{ 'request.driverDelay.checkFailed' | transloco }}</span>
+    <ion-button fill="clear" size="small" (click)="handleRetry()">
+      {{ 'common.retry' | transloco }}
+    </ion-button>
+  </output>
+}

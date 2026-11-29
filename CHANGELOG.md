@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **El aviso de retraso del conductor llega con la pantalla abierta:** mientras el pasajero espera con el viaje en curso, el aviso vuelve a preguntar cada 30 s (antes, solo al entrar). Si no se puede comprobar, lo dice con «Reintentar» en vez de desaparecer (#477).
 - **Pantallas bajas e iPhone:**
   - Safari en el iPhone ya no amplía la pantalla al tocar un campo: los campos tienen al menos 16px, también con la letra del sistema más pequeña.
   - Al enfocar un campo en el iPhone, la pantalla lo sube a la vista (ayudas del teclado de Ionic).
