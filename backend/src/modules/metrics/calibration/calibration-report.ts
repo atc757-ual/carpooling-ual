@@ -124,11 +124,12 @@ function round(value: number | null): number | null {
 // siempre la misma secuencia
 function seededRandom(seedText: string): () => number {
   let seed = [...seedText].reduce(
-    (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619),
+    (hash, char) => Math.imul(hash ^ (char.codePointAt(0) ?? 0), 16777619),
     2166136261,
   );
   return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
+    // Suma con vuelta en 32 bits (las operaciones de bits solo miran esos 32)
+    seed = Math.trunc((seed + 0x6d2b79f5) % 4294967296);
     let mixed = Math.imul(seed ^ (seed >>> 15), seed | 1);
     mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;

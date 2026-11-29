@@ -24,6 +24,12 @@ describe('AdminOverviewService', () => {
     await expect(request).resolves.toEqual({ isLive: true });
   });
 
+  it('gets the calibration report of the twin', async () => {
+    const request = overview.calibration();
+    http.expectOne('/api/admin/calibration').flush({ thresholdMin: 5, days: [] });
+    await expect(request).resolves.toEqual({ thresholdMin: 5, days: [] });
+  });
+
   it('gets the live overview', async () => {
     const request = overview.overview();
     http.expectOne('/api/admin/overview').flush({ tripsPublishedToday: 4 });
