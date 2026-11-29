@@ -31,6 +31,13 @@ ion-content::part(scroll) {
   overscroll-behavior-y: none;
 }
 
+// Los chips que se pulsan (directiva appChipButton): el anillo del foco con
+// el teclado, como el resto de botones
+ion-chip[role='button']:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 // En escritorio, la cabecera va pegada arriba dentro del contenido: al llevar
 // un elemento a la vista (el foco con el teclado, un enlace a un ancla), que
 // no quede debajo de ella (el foco, a la vista: WCAG 2.4.7 y 2.4.11)

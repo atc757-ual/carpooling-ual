@@ -70,7 +70,7 @@ describe('TripRouteMap', () => {
     const root = await render();
 
     expect(legend(root)).toEqual(['S Salida', 'D Destino']);
-    expect(root.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+    expect(root.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe(
       'Ruta del conductor: Roquetas de Mar a Campus UAL',
     );
     expect(root.querySelectorAll('.trip-route-map__marker')).toHaveLength(2);
@@ -80,7 +80,7 @@ describe('TripRouteMap', () => {
     const root = await render(PICKUP);
 
     expect(legend(root)).toEqual(['S Salida', 'R Recogida', 'D Destino']);
-    expect(root.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain(
+    expect(root.querySelector('[role="region"]')?.getAttribute('aria-label')).toContain(
       'recogida en Aguadulce',
     );
     expect(root.querySelectorAll('.trip-route-map__marker--pickup')).toHaveLength(1);
@@ -94,7 +94,7 @@ describe('TripRouteMap', () => {
     });
 
     expect(legend(root)).toEqual(['S Salida', 'R Recogida', 'D Destino', 'Zona aproximada']);
-    expect(root.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain(
+    expect(root.querySelector('[role="region"]')?.getAttribute('aria-label')).toContain(
       'Zona aproximada del viaje: Roquetas de Mar a Campus UAL',
     );
     expect(root.querySelectorAll('.trip-route-map__marker')).toHaveLength(3);
@@ -145,7 +145,7 @@ describe('TripRouteMap', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelectorAll('.trip-live-map__car-marker')).toHaveLength(1);
-    expect(root.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain(
+    expect(root.querySelector('[role="region"]')?.getAttribute('aria-label')).toContain(
       'el coche, ahora',
     );
     expect(legend(root)).toContain('Coche: dónde va ahora');

@@ -218,7 +218,7 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-trip-detail .route-timeline__stop').first().should('contain', 'Roquetas de Mar');
       cy.get('app-trip-detail .route-timeline__stop').last().should('contain', 'Parking P1');
       cy.get('app-trip-detail app-trip-route-map').should('be.visible');
-      cy.get('app-trip-detail .trip-route-map__canvas').should('have.attr', 'role', 'img');
+      cy.get('app-trip-detail .trip-route-map__canvas').should('have.attr', 'role', 'region');
       cy.contains('app-trip-detail app-trip-driver', 'Lucía Cortés').should('be.visible');
       cy.contains('app-trip-detail .notice', 'Primero solicitas y Lucía decide').should(
         'be.visible',

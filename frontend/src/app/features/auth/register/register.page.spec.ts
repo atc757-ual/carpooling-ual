@@ -223,4 +223,13 @@ describe('RegisterPage', () => {
     expect(event.defaultPrevented).toBe(true);
     expect(setFocus).toHaveBeenCalled();
   });
+
+  it('names the terms checkbox itself, the element that gets the focus', () => {
+    fixture.detectChanges();
+    const checkbox = (fixture.nativeElement as HTMLElement).querySelector('ion-checkbox');
+
+    expect(checkbox?.getAttribute('aria-label')).toBe(
+      'He leído y acepto las condiciones de uso y la política de privacidad',
+    );
+  });
 });

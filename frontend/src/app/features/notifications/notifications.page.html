@@ -13,7 +13,7 @@
                 </legend>
                 @for (filter of filterOptions; track filter.key) {
                   <ion-chip
-                    button="true"
+                    appChipButton
                     class="notifications__filter-chip notifications__filter-chip--{{ filter.key }}"
                     [class.notifications__filter-chip--selected]="activeFilter() === filter.key"
                     [attr.aria-pressed]="activeFilter() === filter.key"

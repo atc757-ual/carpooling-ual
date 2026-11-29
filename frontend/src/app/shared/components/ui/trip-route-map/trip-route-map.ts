@@ -47,7 +47,10 @@ interface RouteMarker {
   selector: 'app-trip-route-map',
   imports: [TranslocoPipe],
   template: `
-    <div #map class="trip-route-map__canvas" role="img" [attr.aria-label]="label()"></div>
+    <!-- Una región con nombre y no una imagen: dentro hay controles que reciben
+         el foco (marcadores y zoom de Leaflet), y role="img" los escondería del
+         lector de pantalla (WCAG 4.1.2) -->
+    <div #map class="trip-route-map__canvas" role="region" [attr.aria-label]="label()"></div>
     <p class="trip-route-map__legend text-caption text-color-muted" aria-hidden="true">
       <span class="trip-route-map__legend-item"
         ><b>{{ 'screens.tripRouteMap.letters.start' | transloco }}</b>

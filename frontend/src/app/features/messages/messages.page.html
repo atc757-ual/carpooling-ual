@@ -16,7 +16,7 @@
               <fieldset class="messages__filters">
                 <legend class="visually-hidden">{{ 'messages.filterLegend' | transloco }}</legend>
                 <ion-chip
-                  button="true"
+                  appChipButton
                   [outline]="onlyUnread()"
                   [color]="!onlyUnread() ? 'primary' : undefined"
                   [attr.aria-pressed]="!onlyUnread()"
@@ -26,7 +26,7 @@
                   <span class="messages__chip-count">({{ allTotal() }})</span>
                 </ion-chip>
                 <ion-chip
-                  button="true"
+                  appChipButton
                   [outline]="!onlyUnread()"
                   [color]="onlyUnread() ? 'primary' : undefined"
                   [attr.aria-pressed]="onlyUnread()"
