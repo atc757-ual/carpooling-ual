@@ -15,6 +15,7 @@ export function variant(value: number, overrides: Partial<SweepVariant> = {}): S
     requestsCoveredPct: 60,
     rejectsNull: true,
     criterionMet: value * 40 >= 15,
+    verdict: null,
     ...overrides,
   };
 }

@@ -208,10 +208,12 @@ export interface RideMatch {
 
 // El mejor viaje para un pasajero con la misma puntuación pura que usa la
 // plataforma (matching/compatibility.ts), o null si ninguno encaja. A la ida
-// cuenta la hora de llegada; a la vuelta, la de salida del campus
+// cuenta la hora de llegada; a la vuelta, la de salida del campus. Con
+// detourWeight, otro peso del desvío (sin él, el de la plataforma)
 export function findRide(
   passenger: Commuter,
   offers: readonly RideOffer[],
+  detourWeight?: number,
 ): RideMatch | null {
   const candidates = offers
     .filter((offer) => !offer.isCancelled && offer.free > 0)
@@ -228,6 +230,7 @@ export function findRide(
     timeReference: isToCampus ? 'arrival' : 'departure',
     marginMin: passenger.windowMin,
     seats: 1,
+    detourWeight,
   });
   return best
     ? { offer: best.candidate.offer, meetingPoint: best.candidate.meetingPoint }

@@ -1,3 +1,4 @@
+import { DETOUR_WEIGHT } from '../../matching/compatibility';
 import { performance } from 'node:perf_hooks';
 import type { ReplicaMetrics, TripStates } from '../simulation-metrics';
 import type { SimulationJob } from '../runner/simulation-runner';
@@ -30,6 +31,9 @@ interface ReplicaContext {
   random: Random;
   searchMs: number[];
   twinSnapshot: SystemTwinSnapshot | null;
+  // Peso del desvío en la puntuación (parameters.detourWeight; si no, el de
+  // la plataforma): lo cambia el filtro por recompensa
+  detourWeight: number;
 }
 
 interface LegResult extends LegTally {
@@ -76,6 +80,14 @@ function round(value: number): number {
 
 // Modo de recogida del escenario (parameters.pickupMode): por el camino, si
 // no dice otra cosa. A la vuelta, siempre por el camino, como en la plataforma
+// El peso del desvío del escenario (0-1) o, sin él, el de la plataforma
+export function detourWeightOf(config: ScenarioConfig): number {
+  const value = Number(config.parameters.detourWeight);
+  return Number.isFinite(value) && value >= 0 && value <= 1
+    ? value
+    : DETOUR_WEIGHT;
+}
+
 function pickupModeOf(config: ScenarioConfig, leg: Leg): PickupMode {
   return leg === 'to-campus' && config.parameters.pickupMode === 'stops'
     ? 'stops'
@@ -142,7 +154,7 @@ function matchAll(
   feed: TwinFeed,
   passengers: readonly Commuter[],
   offers: readonly RideOffer[],
-  searchMs: number[],
+  { searchMs, detourWeight }: ReplicaContext,
 ): Commuter[] {
   const unmatched: Commuter[] = [];
   const hourOf = (commuter: Commuter): number =>
@@ -152,7 +164,7 @@ function matchAll(
   const ordered = [...passengers].sort((a, b) => hourOf(a) - hourOf(b));
   for (const passenger of ordered) {
     const startedAt = performance.now();
-    const match = findRide(passenger, offers);
+    const match = findRide(passenger, offers, detourWeight);
     searchMs.push(performance.now() - startedAt);
     if (match === null) {
       unmatched.push(passenger);
@@ -263,17 +275,12 @@ function simulateLeg(
   const offers = population.drivers.map((driver) =>
     publish(feed, driver, leg, config),
   );
-  const { random, searchMs } = context;
-  const firstUnmatched = matchAll(
-    feed,
-    population.passengers,
-    offers,
-    searchMs,
-  );
+  const { random } = context;
+  const firstUnmatched = matchAll(feed, population.passengers, offers, context);
   const rate = Number(config.parameters.cancellationRate ?? 0);
   const affectedIds = new Set(cancelSomeTrips(feed, offers, rate, random));
   const affected = population.passengers.filter((p) => affectedIds.has(p.id));
-  const stillUnmatched = matchAll(feed, affected, offers, searchMs);
+  const stillUnmatched = matchAll(feed, affected, offers, context);
   closeTrips(feed, offers);
 
   const unmatched = [...firstUnmatched, ...stillUnmatched];
@@ -297,7 +304,12 @@ export function simulateDay(
   twinSnapshot: SystemTwinSnapshot | null = null,
 ): DayResult {
   const population = generatePopulation(config, random);
-  const context: ReplicaContext = { random, searchMs: [], twinSnapshot };
+  const context: ReplicaContext = {
+    random,
+    searchMs: [],
+    twinSnapshot,
+    detourWeight: detourWeightOf(config),
+  };
   const toCampus = simulateLeg('to-campus', population, config, context);
   const fromCampus = simulateLeg('from-campus', population, config, context);
   const legs = [toCampus, fromCampus];

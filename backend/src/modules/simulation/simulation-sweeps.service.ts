@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Page, PageRequest } from '../../shared/pagination/page';
+import { SimulationResult } from './entities/simulation-result.entity';
 import { SimulationRun } from './entities/simulation-run.entity';
 import { SimulationAlreadyRunningError } from './errors/simulation-already-running.error';
 import { SimulationSweepNotFoundError } from './errors/simulation-sweep-not-found.error';
+import { rewardVerdict, type RewardVerdict } from './reward-filter';
 import { nextVariant } from './sensitivity';
 import type { SweepParameter, SweepPlan } from './sensitivity';
 import { ACTIVE_RUN_STATUSES } from './simulation-run-status';
@@ -25,6 +27,9 @@ export interface SimulationSweep {
   plan: SweepPlan;
   status: SweepStatus;
   runs: SimulationRun[];
+  // Filtro por recompensa: cada valor frente al primero (el actual), cuando
+  // los dos han terminado; null para el primero y los que no han terminado
+  verdicts: (RewardVerdict | null)[];
 }
 
 const ACTIVE: ReadonlySet<string> = new Set(ACTIVE_RUN_STATUSES);
@@ -54,6 +59,8 @@ export class SimulationSweepsService {
     private readonly simulationsService: SimulationsService,
     @InjectRepository(SimulationRun)
     private readonly runsRepository: Repository<SimulationRun>,
+    @InjectRepository(SimulationResult)
+    private readonly resultsRepository: Repository<SimulationResult>,
   ) {
     simulationsService.onRunEnded((run) => this.handleRunEnded(run));
   }
@@ -81,7 +88,56 @@ export class SimulationSweepsService {
     if (plan === undefined) {
       throw new SimulationSweepNotFoundError(sweepId);
     }
-    return { id: sweepId, plan, status: sweepStatus(plan, runs), runs };
+    return {
+      id: sweepId,
+      plan,
+      status: sweepStatus(plan, runs),
+      runs,
+      verdicts: await this.verdictsOf(runs),
+    };
+  }
+
+  // Las réplicas de las ejecuciones terminadas, en una sola consulta, y el
+  // veredicto de cada una frente a la primera
+  private async verdictsOf(
+    runs: readonly SimulationRun[],
+  ): Promise<(RewardVerdict | null)[]> {
+    const finishedIds = runs
+      .filter(({ status }) => status === 'finished')
+      .map(({ id }) => id);
+    const rows =
+      finishedIds.length < 2
+        ? []
+        : await this.resultsRepository.find({
+            select: {
+              runId: true,
+              seed: true,
+              vehicleCount: true,
+              coveredRequestsRate: true,
+            },
+            where: { runId: In(finishedIds) },
+          });
+    const outcomesOf = (runId: string) =>
+      rows
+        .filter((row) => row.runId === runId)
+        .map(({ seed, vehicleCount, coveredRequestsRate }) => ({
+          seed,
+          vehicles: vehicleCount,
+          requestsCoveredPct: coveredRequestsRate * 100,
+        }));
+    const [current, ...others] = runs;
+    if (current === undefined || !finishedIds.includes(current.id)) {
+      return runs.map(() => null);
+    }
+    const reference = outcomesOf(current.id);
+    return [
+      null,
+      ...others.map((run) =>
+        finishedIds.includes(run.id)
+          ? rewardVerdict(reference, outcomesOf(run.id))
+          : null,
+      ),
+    ];
   }
 
   // Los barridos, el más reciente primero

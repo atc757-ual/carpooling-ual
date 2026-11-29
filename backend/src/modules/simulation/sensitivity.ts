@@ -10,10 +10,15 @@ import type { ScenarioConfig } from './scenario-config';
 //   el escenario: la base (S0) no comparte.
 // - nonCarAdoptionRate: parte de quienes van en transporte público o de otra
 //   forma que se apuntan (parameters del escenario). Solo cambia el escenario.
+// - detourWeight: peso del desvío en la puntuación del matching (0,6 en la
+//   plataforma; la hora pesa el resto). Solo cambia el escenario. Con él, el
+//   barrido es el filtro por recompensa: el primer valor es el actual y los
+//   demás, propuestas que se aceptan solo si mejoran (reward-filter.ts)
 export const SWEEP_PARAMETERS = [
   'ownCarShare',
   'adoptionRate',
   'nonCarAdoptionRate',
+  'detourWeight',
 ] as const;
 export type SweepParameter = (typeof SWEEP_PARAMETERS)[number];
 
@@ -66,13 +71,16 @@ export function applyVariant(
       baseline: withOwnCarShare(configs.baseline, variant.value),
     };
   }
-  if (variant.parameter === 'nonCarAdoptionRate') {
+  if (
+    variant.parameter === 'nonCarAdoptionRate' ||
+    variant.parameter === 'detourWeight'
+  ) {
     return {
       scenario: {
         ...configs.scenario,
         parameters: {
           ...configs.scenario.parameters,
-          nonCarAdoptionRate: variant.value,
+          [variant.parameter]: variant.value,
         },
       },
       baseline: configs.baseline,

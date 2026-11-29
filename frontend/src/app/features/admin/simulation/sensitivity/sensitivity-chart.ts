@@ -35,6 +35,7 @@ const PARAMETER_LABELS: Readonly<Record<SweepParameter, string>> = {
   ownCarShare: 'en coche propio',
   adoptionRate: 'de adopción',
   nonCarAdoptionRate: 'desde otros modos',
+  detourWeight: 'de peso del desvío',
 };
 
 export function parameterLabel(parameter: SweepParameter): string {

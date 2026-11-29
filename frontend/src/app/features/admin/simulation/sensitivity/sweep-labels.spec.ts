@@ -1,4 +1,10 @@
-import { parseValues, sweepProgress, sweepProgressLabel, sweepRow } from './sweep-labels';
+import {
+  parseValues,
+  sweepProgress,
+  sweepProgressLabel,
+  sweepRow,
+  verdictLabel,
+} from './sweep-labels';
 import { PENDING, RUNNING_SWEEP, SWEEP, variant } from './sweep.testing';
 
 describe('sweep labels', () => {
@@ -35,6 +41,7 @@ describe('sweep labels', () => {
       covered: '60 %',
       test: 'Se rechaza',
       criterion: 'Cumplido',
+      verdict: '—',
     });
     expect(sweepRow(variant(0.2, { rejectsNull: false })).test).toBe('No se rechaza');
     expect(sweepRow(variant(0.2)).criterion).toBe('No cumplido');
@@ -43,5 +50,27 @@ describe('sweep labels', () => {
   it('marks the variants without results as pending or running', () => {
     expect(sweepRow(variant(0.5, PENDING)).avoided).toBe('Pendiente');
     expect(sweepRow(variant(0.3, { ...PENDING, status: 'running' })).avoided).toBe('En curso');
+  });
+
+  it('tells whether each proposal is recommended against the first value', () => {
+    const verdict = {
+      isAccepted: true,
+      reason: 'better' as const,
+      replicas: 30,
+      vehiclesSavedMean: 1.4,
+      requestsCoveredPct: 74,
+    };
+
+    expect(verdictLabel(verdict)).toBe('Se recomienda: 1,4 vehículos menos por réplica');
+    expect(verdictLabel({ ...verdict, isAccepted: false, reason: 'not_significant' })).toBe(
+      'No mejora: mantener el primero',
+    );
+    expect(
+      verdictLabel({ ...verdict, isAccepted: false, reason: 'coverage_below_criterion' }),
+    ).toBe('Evita más, pero cubre menos del 70 %');
+    expect(verdictLabel({ ...verdict, isAccepted: false, reason: 'not_enough_replicas' })).toBe(
+      'Faltan réplicas con las mismas semillas',
+    );
+    expect(sweepRow(variant(0.7, { verdict })).verdict).toContain('Se recomienda');
   });
 });
