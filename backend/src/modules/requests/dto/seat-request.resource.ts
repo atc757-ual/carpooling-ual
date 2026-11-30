@@ -210,27 +210,36 @@ export function toSeatRequestResource(
     status: request.status,
     seats: request.seats,
     direction: request.direction,
-    pickupLocation: request.pickupLocation
-      ? {
-          type: 'Point',
-          coordinates: [
-            request.pickupLocation.coordinates[0],
-            request.pickupLocation.coordinates[1],
-          ],
-        }
-      : null,
+    pickupLocation: toGeoPoint(request.pickupLocation),
     pickupName: request.pickupName,
     stopId: request.stopId ?? null,
-    pickupAt: request.pickupAt?.toISOString() ?? null,
+    pickupAt: isoOrNull(request.pickupAt),
     isPriority: request.isPriority,
     requestedAt: request.requestedAt.toISOString(),
-    answeredAt: request.answeredAt?.toISOString() ?? null,
-    cancelledAt: request.cancelledAt?.toISOString() ?? null,
+    answeredAt: isoOrNull(request.answeredAt),
+    cancelledAt: isoOrNull(request.cancelledAt),
     vehiclePlate,
     rejectionReason: request.rejectionReason ?? null,
+    // El código para subir, solo para el pasajero
     boardCode: isPassenger ? (request.boardCode ?? null) : null,
-    boardedAt: request.boardedAt?.toISOString() ?? null,
-    droppedOffAt: request.droppedOffAt?.toISOString() ?? null,
+    boardedAt: isoOrNull(request.boardedAt),
+    droppedOffAt: isoOrNull(request.droppedOffAt),
     droppedOffBy: request.droppedOffBy ?? null,
   };
+}
+
+function isoOrNull(date: Date | null | undefined): string | null {
+  return date ? date.toISOString() : null;
+}
+
+// Punto GeoJSON solo con la longitud y la latitud (RFC 7946)
+function toGeoPoint(
+  point: RequestView['request']['pickupLocation'] | undefined,
+): GeoPointDto | null {
+  return point
+    ? {
+        type: 'Point',
+        coordinates: [point.coordinates[0], point.coordinates[1]],
+      }
+    : null;
 }

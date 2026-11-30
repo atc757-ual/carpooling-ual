@@ -142,20 +142,51 @@ function toVariant(
   run: SimulationRun | undefined,
   verdict: RewardVerdict | null,
 ): SweepVariantResource {
-  const summary = run?.summary ?? null;
   return {
     value,
-    runId: run?.id ?? null,
-    runHref: run ? simulationHref(run.id) : null,
-    status: run?.status ?? null,
-    progress: run?.progress ?? 0,
-    vehiclesAvoidedPct: summary?.vehiclesAvoidedPct.mean ?? null,
-    vehiclesAvoidedCiLow: summary?.vehiclesAvoidedPct.ciLow ?? null,
-    vehiclesAvoidedCiHigh: summary?.vehiclesAvoidedPct.ciHigh ?? null,
-    requestsCoveredPct: summary?.requestsCoveredPct.mean ?? null,
-    rejectsNull: summary?.vehiclesReduction?.rejectsNull ?? null,
-    criterionMet: run?.criterionMet ?? null,
+    ...runFields(run),
+    ...summaryFields(run?.summary ?? null),
     verdict,
+  };
+}
+
+// La ejecución de la variante (sin ella, aún no ha empezado)
+function runFields(run: SimulationRun | undefined) {
+  if (run === undefined) {
+    return {
+      runId: null,
+      runHref: null,
+      status: null,
+      progress: 0,
+      criterionMet: null,
+    };
+  }
+  return {
+    runId: run.id,
+    runHref: simulationHref(run.id),
+    status: run.status,
+    progress: run.progress,
+    criterionMet: run.criterionMet,
+  };
+}
+
+// Sus cifras, cuando ha terminado
+function summaryFields(summary: SimulationRun['summary']) {
+  if (summary === null) {
+    return {
+      vehiclesAvoidedPct: null,
+      vehiclesAvoidedCiLow: null,
+      vehiclesAvoidedCiHigh: null,
+      requestsCoveredPct: null,
+      rejectsNull: null,
+    };
+  }
+  return {
+    vehiclesAvoidedPct: summary.vehiclesAvoidedPct.mean,
+    vehiclesAvoidedCiLow: summary.vehiclesAvoidedPct.ciLow,
+    vehiclesAvoidedCiHigh: summary.vehiclesAvoidedPct.ciHigh,
+    requestsCoveredPct: summary.requestsCoveredPct.mean,
+    rejectsNull: summary.vehiclesReduction?.rejectsNull ?? null,
   };
 }
 

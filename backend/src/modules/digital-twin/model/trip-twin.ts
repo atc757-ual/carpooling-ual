@@ -253,19 +253,42 @@ export class TripTwin {
   private applyRequest({ payload, sourceEntityId }: TwinEvent): void {
     const previous = this.requests.get(sourceEntityId);
     this.requests.set(sourceEntityId, {
-      passengerId:
-        readString(payload, 'passengerId') ?? previous?.passengerId ?? null,
-      seats: readNumber(payload, 'seats') ?? previous?.seats ?? 1,
-      status: readString(payload, 'status') ?? previous?.status ?? 'pending',
+      passengerId: orPrevious(
+        readString(payload, 'passengerId'),
+        previous?.passengerId,
+        null,
+      ),
+      seats: orPrevious(readNumber(payload, 'seats'), previous?.seats, 1),
+      status: orPrevious(
+        readString(payload, 'status'),
+        previous?.status,
+        'pending',
+      ),
       isBoarded: readString(payload, 'boardedAt') !== null,
       // Con el viaje cerrado, el punto de recogida ya no se guarda
       pickupPoint: this.isClosed
         ? null
-        : (readPoint(payload, 'pickupLocation') ??
-          previous?.pickupPoint ??
-          null),
-      stopId: readString(payload, 'stopId') ?? previous?.stopId ?? null,
-      pickupAt: readDate(payload, 'pickupAt') ?? previous?.pickupAt ?? null,
+        : orPrevious(
+            readPoint(payload, 'pickupLocation'),
+            previous?.pickupPoint,
+            null,
+          ),
+      stopId: orPrevious(readString(payload, 'stopId'), previous?.stopId, null),
+      pickupAt: orPrevious(
+        readDate(payload, 'pickupAt'),
+        previous?.pickupAt,
+        null,
+      ),
     });
   }
+}
+
+// Lo que trae el evento; si no lo trae, lo que había; si no había, el valor
+// por defecto
+function orPrevious<T>(
+  value: T | null,
+  previous: T | undefined,
+  fallback: T,
+): T {
+  return value ?? previous ?? fallback;
 }

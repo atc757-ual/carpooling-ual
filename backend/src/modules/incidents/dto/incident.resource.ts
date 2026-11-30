@@ -173,36 +173,14 @@ export function incidentHref(id: string): string {
   return `/${API_PREFIX}/incidents/${id}`;
 }
 
-export function toIncidentResource({
-  incident,
-  reporterName,
-  reporterRole,
-  reviewStartedByName,
-  reviewedByName,
-  isViewerInvolved,
-  trip,
-}: IncidentView): IncidentResource {
-  const {
-    reviewedAt,
-    reviewedBy,
-    resolution,
-    reviewStartedBy,
-    reviewStartedAt,
-  } = incident;
+export function toIncidentResource(view: IncidentView): IncidentResource {
+  const { incident, reporterName, reporterRole, isViewerInvolved } = view;
   return {
     '@type': 'Incident',
     id: incident.id,
     href: incidentHref(incident.id),
     code: incidentCode(incident.number),
-    trip: {
-      id: incident.tripId,
-      href: tripHref(incident.tripId),
-      code: trip ? tripCode(trip.number) : null,
-      originName: trip?.originName ?? null,
-      destinationName: trip?.destinationName ?? null,
-      departureAt: trip?.departureAt.toISOString() ?? null,
-      driver: trip ? { id: trip.driverId, name: trip.driverName } : null,
-    },
+    trip: toIncidentTrip(incident.tripId, view.trip),
     reporter: {
       id: incident.reporterId,
       name: reporterName,
@@ -214,26 +192,52 @@ export function toIncidentResource({
     reportedAt: incident.createdAt.toISOString(),
     status: incident.status,
     isViewerInvolved,
-    reviewInProgress:
-      incident.status === 'in_review' &&
-      reviewStartedBy !== null &&
-      reviewStartedAt !== null
-        ? {
-            by: { id: reviewStartedBy, name: reviewStartedByName ?? '' },
-            since: reviewStartedAt.toISOString(),
-          }
-        : null,
-    review:
-      reviewedAt !== null && reviewedBy !== null && resolution !== null
-        ? {
-            by: { id: reviewedBy, name: reviewedByName ?? '' },
-            // Solo quien la empezó puede atenderla: su inicio es el de esta
-            // revisión
-            startedAt: reviewStartedAt?.toISOString() ?? null,
-            reviewedAt: reviewedAt.toISOString(),
-            resolution,
-          }
-        : null,
+    reviewInProgress: toReviewInProgress(view),
+    review: toReview(view),
+  };
+}
+
+// El viaje de la incidencia (sin sus datos si ya no se pueden leer)
+function toIncidentTrip(tripId: string, trip: IncidentView['trip']) {
+  return {
+    id: tripId,
+    href: tripHref(tripId),
+    code: trip ? tripCode(trip.number) : null,
+    originName: trip?.originName ?? null,
+    destinationName: trip?.destinationName ?? null,
+    departureAt: trip?.departureAt.toISOString() ?? null,
+    driver: trip ? { id: trip.driverId, name: trip.driverName } : null,
+  };
+}
+
+// Quién la está revisando y desde cuándo, mientras está en revisión
+function toReviewInProgress({ incident, reviewStartedByName }: IncidentView) {
+  const { status, reviewStartedBy, reviewStartedAt } = incident;
+  if (
+    status !== 'in_review' ||
+    reviewStartedBy === null ||
+    reviewStartedAt === null
+  ) {
+    return null;
+  }
+  return {
+    by: { id: reviewStartedBy, name: reviewStartedByName ?? '' },
+    since: reviewStartedAt.toISOString(),
+  };
+}
+
+// Cómo se resolvió, cuando ya está atendida
+function toReview({ incident, reviewedByName }: IncidentView) {
+  const { reviewedAt, reviewedBy, resolution, reviewStartedAt } = incident;
+  if (reviewedAt === null || reviewedBy === null || resolution === null) {
+    return null;
+  }
+  return {
+    by: { id: reviewedBy, name: reviewedByName ?? '' },
+    // Solo quien la empezó puede atenderla: su inicio es el de esta revisión
+    startedAt: reviewStartedAt?.toISOString() ?? null,
+    reviewedAt: reviewedAt.toISOString(),
+    resolution,
   };
 }
 
