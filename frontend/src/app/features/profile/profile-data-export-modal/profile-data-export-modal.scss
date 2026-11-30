@@ -1,0 +1,35 @@
+.profile-data-export-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  form,
+  ion-button,
+  p {
+    margin: 0;
+  }
+}
+
+// Avisos de la guía: verde al tener los datos, rojo en los errores
+.profile-data-export-modal__notice {
+  ion-icon {
+    flex-shrink: 0;
+    color: var(--notice-tone); // el del borde de su aviso
+    font-size: var(--icon-size-base);
+  }
+}
+
+// «Fichero» y su nombre, que puede ser largo en pantallas estrechas
+.profile-data-export-modal__file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.profile-data-export-modal__file-name {
+  overflow-wrap: anywhere;
+}
+
+.profile-data-export-modal__hint {
+  text-align: center;
+}

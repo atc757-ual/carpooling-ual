@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiError } from '../../models/api-error.model';
 import { RegisterProfile } from '../../models/auth.model';
+import { DataExport } from '../../models/data-export.model';
 import { UserImpact } from '../../models/my-trips.model';
 import {
   ConsentAction,
@@ -82,6 +83,16 @@ export class UsersService {
 
   confirmAccountDeletion(code: string): Promise<void> {
     return this.send(this.http.post<void>(`${this.meUrl}/account-deletion/confirm`, { code }));
+  }
+
+  // Descargar mis datos en dos pasos: envía un código de 6 cifras al correo y,
+  // con él (un solo uso), devuelve todos sus datos en un JSON
+  requestDataExport(): Promise<void> {
+    return this.send(this.http.post<void>(`${this.meUrl}/data-export`, null));
+  }
+
+  confirmDataExport(code: string): Promise<DataExport> {
+    return this.send(this.http.post<DataExport>(`${this.meUrl}/data-export/confirm`, { code }));
   }
 
   private async send<T>(request: Observable<T>): Promise<T> {

@@ -171,4 +171,29 @@ describe('UsersService', () => {
 
     await expect(confirmPromise).resolves.toBeNull();
   });
+
+  it('requests a data export code', async () => {
+    const requestPromise = users.requestDataExport();
+    const req = http.expectOne('/api/users/me/data-export');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBeNull();
+    req.flush(null);
+
+    await expect(requestPromise).resolves.toBeNull();
+  });
+
+  it('confirms the data export with the code and returns the data', async () => {
+    const data = {
+      '@type': 'DataExport',
+      formatVersion: 1,
+      generatedAt: '2026-11-30T10:00:00.000Z',
+    };
+    const confirmPromise = users.confirmDataExport('123456');
+    const req = http.expectOne('/api/users/me/data-export/confirm');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ code: '123456' });
+    req.flush(data);
+
+    await expect(confirmPromise).resolves.toEqual(data);
+  });
 });

@@ -164,6 +164,29 @@
                 </ion-label>
               </ion-item>
 
+              <!-- Descargar mis datos (RGPD, acceso y portabilidad) -->
+              <ion-item
+                class="profile__legal-row"
+                [button]="true"
+                [detail]="true"
+                (click)="handleOpenDataExport()"
+              >
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon"
+                  [icon]="downloadIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="text-body text-body--strong">{{
+                    'profile.account.dataExport' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.account.dataExportDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+
               <!-- Darse de baja / Eliminar cuenta -->
               <ion-item
                 class="profile__legal-row profile__legal-row--danger"

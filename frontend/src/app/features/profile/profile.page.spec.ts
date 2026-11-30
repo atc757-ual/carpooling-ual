@@ -8,6 +8,7 @@ import { Profile, User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { UsersService } from '../../core/services/users/users.service';
 import { ConfirmService } from '../../core/services/ui/confirm.service';
+import { ProfileDataExportModal } from './profile-data-export-modal/profile-data-export-modal';
 import { ProfilePage } from './profile.page';
 
 describe('ProfilePage', () => {
@@ -153,6 +154,22 @@ describe('ProfilePage', () => {
 
     await page.handleOpenDeleteAccount();
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ cssClass: 'info-dialog' }));
+    expect(present).toHaveBeenCalled();
+  });
+
+  it('opens the data export modal from «Descargar mis datos»', async () => {
+    const { page, root } = render();
+    const present = vi.fn().mockResolvedValue(undefined);
+    const create = vi
+      .spyOn(TestBed.inject(ModalController), 'create')
+      .mockResolvedValue({ present } as unknown as HTMLIonModalElement);
+
+    expect(root.textContent).toContain('Descargar mis datos');
+    await page.handleOpenDataExport();
+    expect(create).toHaveBeenCalledWith({
+      component: ProfileDataExportModal,
+      cssClass: 'info-dialog',
+    });
     expect(present).toHaveBeenCalled();
   });
 

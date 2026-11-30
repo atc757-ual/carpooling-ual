@@ -589,7 +589,25 @@
       "help": "Help & support",
       "deleteAccount": "Delete account",
       "deleteAccountDesc": "Your account and personal data will be permanently deleted",
-      "helpDesc": "Frequently asked questions and contact with support."
+      "helpDesc": "Frequently asked questions and contact with support.",
+      "dataExport": "Download my data",
+      "dataExportDesc": "A copy of all your data in a file"
+    },
+    "dataExportModal": {
+      "title": "Download my data",
+      "contentsTitle": "What the file includes",
+      "includesAccount": "Your account, your profiles, your vehicles and the consents you have given.",
+      "includesTrips": "The trips you have published and the seats you have requested.",
+      "includesMessages": "The messages you have written.",
+      "includesReviews": "Your reviews, your incidents and your notifications.",
+      "excludesOthers": "It does not include other people's data or your password.",
+      "readyTitle": "Your data is ready.",
+      "readyDesc": "Save it now: to download it again you will need another code.",
+      "fileLabel": "File",
+      "download": "Download",
+      "share": "Save or share",
+      "formatHint": "JSON format, which you can open with any text editor or take to another service.",
+      "saveError": "We couldn't save the file. Please try again."
     },
     "passwordModal": {
       "title": "Change password",
