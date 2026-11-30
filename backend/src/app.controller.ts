@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   HttpStatus,
+  Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
@@ -32,6 +33,8 @@ export class Health {
 @ApiTags('health')
 @Controller()
 export class AppController {
+  private readonly logger = new Logger(AppController.name);
+
   // NestJS inyecta la conexión de TypeORM creada en app.module.ts
   constructor(private readonly dataSource: DataSource) {}
 
@@ -65,7 +68,11 @@ export class AppController {
     try {
       await this.dataSource.query('SELECT 1');
       return true;
-    } catch {
+    } catch (error) {
+      // El 503 basta para quien comprueba la salud; la causa, en el log
+      this.logger.warn(
+        `Database health check failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       return false;
     }
   }

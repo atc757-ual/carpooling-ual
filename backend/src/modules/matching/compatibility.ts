@@ -3,10 +3,9 @@
 // sola. Recibe los candidatos con su desvío ya calculado, descarta los que no
 // encajan y ordena el resto de más a menos compatible.
 
-// Peso de cada criterio en la puntuación (suman 1): el desvío pesa más porque
-// es lo que el conductor tiene que aceptar
+// Peso del desvío en la puntuación (la hora pesa el resto: 1 - DETOUR_WEIGHT):
+// pesa más porque es lo que el conductor tiene que aceptar
 export const DETOUR_WEIGHT = 0.6;
-export const TIME_WEIGHT = 0.4;
 
 const MS_PER_MINUTE = 60_000;
 
