@@ -21,13 +21,13 @@
     />
   } @else {
     <!-- Último paso: los datos ya están en la app, falta guardarlos -->
-    <div class="notice notice--success profile-data-export-modal__notice" role="status">
+    <output class="notice notice--success profile-data-export-modal__notice">
       <ion-icon [icon]="readyIcon" aria-hidden="true" />
       <span>
         <b>{{ 'profile.dataExportModal.readyTitle' | transloco }}</b>
         {{ 'profile.dataExportModal.readyDesc' | transloco }}
       </span>
-    </div>
+    </output>
     <p class="profile-data-export-modal__file text-body-s">
       <span class="text-color-muted">{{ 'profile.dataExportModal.fileLabel' | transloco }}</span>
       <span class="profile-data-export-modal__file-name text-body--strong">{{ fileName() }}</span>
