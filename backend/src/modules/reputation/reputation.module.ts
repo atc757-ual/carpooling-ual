@@ -1,3 +1,4 @@
+import { ReviewDataExportService } from './review-data-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
@@ -23,7 +24,12 @@ import { RoleRatingsService } from './role-ratings.service';
     EventsModule,
   ],
   controllers: [ReputationController, DriverReviewsController],
-  providers: [ReputationService, DriverReviewsService, RoleRatingsService],
-  exports: [ReputationService],
+  providers: [
+    ReputationService,
+    DriverReviewsService,
+    RoleRatingsService,
+    ReviewDataExportService,
+  ],
+  exports: [ReputationService, ReviewDataExportService],
 })
 export class ReputationModule {}

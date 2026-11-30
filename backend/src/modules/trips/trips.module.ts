@@ -1,3 +1,4 @@
+import { TripDataExportService } from './trip-data-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditModule } from '../../audit/audit.module';
@@ -54,6 +55,7 @@ import { TripAutoFinishService } from './trip-auto-finish.service';
   ],
   controllers: [TripsController, TripVehiclesController],
   providers: [
+    TripDataExportService,
     TripVehiclesService,
     TripsService,
     TripStatusService,
@@ -76,6 +78,7 @@ import { TripAutoFinishService } from './trip-auto-finish.service';
   // lo que queda hasta el destino) y el matching (los candidatos); las
   // solicitudes también, las cancelaciones tardías del pasajero
   exports: [
+    TripDataExportService,
     TripVehiclesService,
     TripsService,
     TripStatusService,

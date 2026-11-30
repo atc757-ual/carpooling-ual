@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
 import { AccountDeletionController } from './account-deletion.controller';
 import { AccountDeletionService } from './account-deletion.service';
+import { DataExportCodesService } from './data-export-codes.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { MailModule } from '../../shared/mail/mail.module';
@@ -65,10 +66,13 @@ import { OtpSendLimitsService } from './otp-send-limits.service';
     PasswordResetService,
     PhoneVerificationService,
     AccountDeletionService,
+    DataExportCodesService,
     // Guards globales (se aplican a toda la API, en este orden): primero el
     // token (salvo @Public) y después los perfiles (@Profiles)
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: ProfilesGuard },
   ],
+  // El código de «Descargar mis datos», para el módulo data-export
+  exports: [DataExportCodesService],
 })
 export class AuthModule {}

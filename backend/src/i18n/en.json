@@ -17,6 +17,11 @@
         "subject": "Your code to delete your Carpooling UAL account",
         "intro": "Your code to confirm the deletion of your Carpooling UAL account is:",
         "ignore": "If you did not ask for it, ignore this email: your account will not be deleted without this code."
+      },
+      "dataExport": {
+        "subject": "Your code to download your Carpooling UAL data",
+        "intro": "Your code to download a copy of your Carpooling UAL data is:",
+        "ignore": "If you did not ask for it, ignore this email and change your password: nobody can download your data without this code."
       }
     },
     "trip": {

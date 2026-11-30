@@ -24,6 +24,7 @@ import { TrackingModule } from './modules/tracking/tracking.module';
 import { TripsModule } from './modules/trips/trips.module';
 import { UsersModule } from './modules/users/users.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { DataExportModule } from './modules/data-export/data-export.module';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     SimulationModule,
     AdminModule,
     MetricsModule,
+    DataExportModule,
   ],
   controllers: [AppController],
 })

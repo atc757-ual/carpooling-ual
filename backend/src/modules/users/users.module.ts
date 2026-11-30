@@ -1,3 +1,4 @@
+import { UserDataExportService } from './user-data-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditModule } from '../../audit/audit.module';
@@ -62,6 +63,7 @@ import { VehiclesService } from './vehicles.service';
     AdminAvatarUploadsController,
   ],
   providers: [
+    UserDataExportService,
     UsersService,
     AccountAccessService,
     VehiclesService,
@@ -73,6 +75,7 @@ import { VehiclesService } from './vehicles.service';
   // Lo único visible desde otros módulos (p. ej. auth, trips): las fronteras entre
   // módulos se respetan porque nadie más puede usar sus repositorios
   exports: [
+    UserDataExportService,
     UsersService,
     VehiclesService,
     UserProfilesService,

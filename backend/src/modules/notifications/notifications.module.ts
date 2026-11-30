@@ -1,3 +1,4 @@
+import { NotificationDataExportService } from './notification-data-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PushModule } from '../push/push.module';
@@ -11,7 +12,7 @@ import { NotificationsService } from './notifications.service';
 @Module({
   imports: [TypeOrmModule.forFeature([Notification]), PushModule],
   controllers: [NotificationsController],
-  providers: [NotificationsService],
-  exports: [NotificationsService],
+  providers: [NotificationsService, NotificationDataExportService],
+  exports: [NotificationsService, NotificationDataExportService],
 })
 export class NotificationsModule {}
