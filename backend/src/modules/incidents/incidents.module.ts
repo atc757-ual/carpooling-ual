@@ -1,3 +1,4 @@
+import { IncidentDataExportService } from './incident-data-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
@@ -31,6 +32,7 @@ import { ConversationReportsService } from './conversation-reports.service';
   ],
   controllers: [IncidentsController],
   providers: [
+    IncidentDataExportService,
     IncidentsService,
     IncidentReviewService,
     IncidentNoticesService,
@@ -39,6 +41,10 @@ import { ConversationReportsService } from './conversation-reports.service';
     ConversationReportsService,
   ],
   // Lo usa el panel de administración (incidencias abiertas por usuario)
-  exports: [IncidentsService, ConversationReportsService],
+  exports: [
+    IncidentsService,
+    ConversationReportsService,
+    IncidentDataExportService,
+  ],
 })
 export class IncidentsModule {}

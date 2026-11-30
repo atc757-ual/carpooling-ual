@@ -1,3 +1,4 @@
+import { ChatDataExportService } from './chat-data-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
@@ -30,10 +31,12 @@ import { ChatRead } from './entities/chat-read.entity';
   ],
   controllers: [ChatController],
   providers: [
+    ChatDataExportService,
     ChatService,
     ConversationsService,
     ChatRetentionScheduler,
     ChatReportsService,
   ],
+  exports: [ChatDataExportService],
 })
 export class ChatModule {}

@@ -6,13 +6,15 @@ import {
 } from 'typeorm';
 
 // Para qué sirve el código: verificar el correo, verificar el teléfono por SMS,
-// recuperar la contraseña o confirmar la eliminación de la cuenta. Cada uno es
-// independiente (un código de un tipo no sirve para otro)
+// recuperar la contraseña, confirmar la eliminación de la cuenta o descargar
+// sus datos. Cada uno es independiente (un código de un tipo no sirve para
+// otro)
 export type EmailCodePurpose =
   | 'email_verification'
   | 'password_reset'
   | 'phone_verification'
-  | 'account_deletion';
+  | 'account_deletion'
+  | 'data_export';
 
 // Tabla email_codes: el código de un solo uso que se envía por correo o SMS.
 // Pertenece al módulo auth, como refresh_tokens
@@ -33,6 +35,7 @@ export class EmailCode {
       'password_reset',
       'phone_verification',
       'account_deletion',
+      'data_export',
     ],
     enumName: 'email_code_purpose',
   })

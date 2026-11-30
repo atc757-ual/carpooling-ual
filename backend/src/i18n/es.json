@@ -17,6 +17,11 @@
         "subject": "Tu código para eliminar la cuenta de Carpooling UAL",
         "intro": "Tu código para confirmar la eliminación de tu cuenta en Carpooling UAL es:",
         "ignore": "Si no lo has pedido tú, ignora este correo: tu cuenta no se eliminará sin este código."
+      },
+      "dataExport": {
+        "subject": "Tu código para descargar tus datos de Carpooling UAL",
+        "intro": "Tu código para descargar una copia de tus datos de Carpooling UAL es:",
+        "ignore": "Si no lo has pedido tú, ignora este correo y cambia tu contraseña: nadie puede descargar tus datos sin este código."
       }
     },
     "trip": {

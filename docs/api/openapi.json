@@ -16155,6 +16155,162 @@
           "digital twin"
         ]
       }
+    },
+    "/api/users/me/data-export": {
+      "post": {
+        "description": "Right of access and portability (GDPR arts. 15 and 20). Sends a 6-digit code by email to the authenticated user (purpose data_export, valid for 15 minutes, at most one code per minute and 5 requests per recipient per 15 minutes; further requests are locked for 5 minutes).",
+        "operationId": "DataExportController_requestCode",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Data export code queued"
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TMF630 error: OTP_SEND_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a 6-digit email code to download my data",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/me/data-export/confirm": {
+      "post": {
+        "description": "Spends the code (single use) and returns all the data of the user as a JSON file (Content-Disposition: attachment): account, profiles, vehicles, consents, trips as driver, seat requests, own chat messages, reviews given and published reviews received, reported incidents and notifications. Never the password nor personal data of other people.",
+        "operationId": "DataExportController_confirm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDataExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED, INVALID_VERIFICATION_CODE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TmfValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TmfError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TMF630 error: TOO_MANY_ATTEMPTS, OTP_SEND_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download my data with the 6-digit email code",
+        "tags": [
+          "users"
+        ]
+      }
     }
   },
   "info": {
@@ -24962,6 +25118,146 @@
           "@type",
           "thresholdMin",
           "days"
+        ]
+      },
+      "ConfirmDataExportDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "DataExportReviewsResource": {
+        "type": "object",
+        "properties": {
+          "given": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Reviews written by the user"
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Published reviews received, without their author"
+          }
+        },
+        "required": [
+          "given",
+          "received"
+        ]
+      },
+      "DataExportResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "example": "DataExport"
+          },
+          "formatVersion": {
+            "type": "number",
+            "example": 1,
+            "description": "Version of this format"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "account": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Account: name, email, phone, language, bio, preferences"
+          },
+          "profiles": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Driver and passenger profiles (null if not enrolled)"
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Vehicles of the user"
+          },
+          "consents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Consents and legal acceptances, in order"
+          },
+          "tripsAsDriver": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Trips published as driver"
+          },
+          "seatRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Seat requests as passenger"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Chat messages written by the user"
+          },
+          "reviews": {
+            "$ref": "#/components/schemas/DataExportReviewsResource"
+          },
+          "incidents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Incidents reported by the user"
+          },
+          "notifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Notifications of the user"
+          }
+        },
+        "required": [
+          "@type",
+          "formatVersion",
+          "generatedAt",
+          "account",
+          "profiles",
+          "vehicles",
+          "consents",
+          "tripsAsDriver",
+          "seatRequests",
+          "messages",
+          "reviews",
+          "incidents",
+          "notifications"
         ]
       }
     }

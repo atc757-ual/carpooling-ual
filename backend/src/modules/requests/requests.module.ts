@@ -1,3 +1,4 @@
+import { RequestDataExportService } from './request-data-export.service';
 import { DriverDelayController } from './driver-delay.controller';
 import { DriverDelayService } from './driver-delay.service';
 import { Module } from '@nestjs/common';
@@ -46,6 +47,7 @@ import { TripParticipantsService } from './trip-participants.service';
     TripParticipantsController,
   ],
   providers: [
+    RequestDataExportService,
     RequestsService,
     DriverDelayService,
     RequestStatsService,
@@ -64,6 +66,11 @@ import { TripParticipantsService } from './trip-participants.service';
   ],
   // Lo usan las incidencias (el pasajero abandona un viaje en curso) y el
   // panel de administración (los recuentos)
-  exports: [RequestsService, RequestStatsService, RequestLifecycleScheduler],
+  exports: [
+    RequestsService,
+    RequestStatsService,
+    RequestLifecycleScheduler,
+    RequestDataExportService,
+  ],
 })
 export class RequestsModule {}
