@@ -12,9 +12,7 @@ export class ReviewDataExportService {
     @InjectRepository(Review) private readonly reviews: Repository<Review>,
   ) {}
 
-  async exportForUser(
-    userId: string,
-  ): Promise<{
+  async exportForUser(userId: string): Promise<{
     given: Record<string, unknown>[];
     received: Record<string, unknown>[];
   }> {

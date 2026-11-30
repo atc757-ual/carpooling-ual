@@ -176,6 +176,8 @@ describe('API docs (e2e)', () => {
       '/api/users/me/consents',
       '/api/users/me/consents/location',
       '/api/users/me/conversations',
+      '/api/users/me/data-export',
+      '/api/users/me/data-export/confirm',
       '/api/users/me/driver-declaration',
       '/api/users/me/driver-status',
       '/api/users/me/impact',
