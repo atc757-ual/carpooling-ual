@@ -589,7 +589,25 @@
       "help": "Ayuda y soporte",
       "deleteAccount": "Eliminar cuenta",
       "deleteAccountDesc": "Se eliminará tu cuenta y tus datos personales definitivamente",
-      "helpDesc": "Preguntas frecuentes y contacto con soporte."
+      "helpDesc": "Preguntas frecuentes y contacto con soporte.",
+      "dataExport": "Descargar mis datos",
+      "dataExportDesc": "Una copia de todos tus datos en un fichero"
+    },
+    "dataExportModal": {
+      "title": "Descargar mis datos",
+      "contentsTitle": "Qué incluye el fichero",
+      "includesAccount": "Tu cuenta, tus perfiles, tus vehículos y los consentimientos que has dado.",
+      "includesTrips": "Los viajes que has publicado y las plazas que has pedido.",
+      "includesMessages": "Los mensajes que has escrito.",
+      "includesReviews": "Tus valoraciones, tus incidencias y tus avisos.",
+      "excludesOthers": "No incluye datos de otras personas ni tu contraseña.",
+      "readyTitle": "Tus datos están listos.",
+      "readyDesc": "Guárdalos ahora: para volver a descargarlos tendrás que pedir otro código.",
+      "fileLabel": "Fichero",
+      "download": "Descargar",
+      "share": "Guardar o compartir",
+      "formatHint": "Formato JSON, que puedes abrir con cualquier editor de texto o llevar a otro servicio.",
+      "saveError": "No hemos podido guardar el fichero. Inténtalo de nuevo."
     },
     "passwordModal": {
       "title": "Cambiar contraseña",

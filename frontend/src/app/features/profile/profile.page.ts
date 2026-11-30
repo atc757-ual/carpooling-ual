@@ -16,6 +16,7 @@ import {
 import {
   carSportOutline,
   createOutline,
+  downloadOutline,
   helpCircleOutline,
   keyOutline,
   logOutOutline,
@@ -36,6 +37,7 @@ import { getInitials } from '../matching/trip-driver/trip-driver';
 import { ProfilePublicModal } from './profile-public-modal/profile-public-modal';
 import { BiometricSetting } from './biometric-setting/biometric-setting';
 import { ProfilePasswordModal } from './profile-password-modal/profile-password-modal';
+import { ProfileDataExportModal } from './profile-data-export-modal/profile-data-export-modal';
 import { ProfileDeleteModal } from './profile-delete-modal/profile-delete-modal';
 import { rethrowUnlessApiError } from '../../core/models/api-error.model';
 
@@ -86,6 +88,7 @@ export class ProfilePage implements OnInit {
   protected readonly keyIcon = keyOutline;
   protected readonly helpIcon = helpCircleOutline;
   protected readonly trashIcon = trashOutline;
+  protected readonly downloadIcon = downloadOutline;
   protected readonly carIcon = carSportOutline;
   protected readonly settingsIcon = settingsOutline;
 
@@ -118,6 +121,14 @@ export class ProfilePage implements OnInit {
   async handleOpenPassword(): Promise<void> {
     const modal = await this.modalController.create({
       component: ProfilePasswordModal,
+      cssClass: 'info-dialog',
+    });
+    await modal.present();
+  }
+
+  async handleOpenDataExport(): Promise<void> {
+    const modal = await this.modalController.create({
+      component: ProfileDataExportModal,
       cssClass: 'info-dialog',
     });
     await modal.present();
