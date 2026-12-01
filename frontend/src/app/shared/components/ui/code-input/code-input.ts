@@ -23,6 +23,16 @@ import { TRANSLOCO_TRANSPILER, TranslocoService } from '@jsverse/transloco';
 const CODE_LENGTH = 6;
 // Cuántos fotogramas se espera, como mucho, a que Ionic pinte las casillas
 const MAX_RENDER_FRAMES = 30;
+
+// Fotograma a fotograma, hasta que estén las seis casillas o se acabe la espera
+function waitForDigits(root: ParentNode, framesLeft: number): Promise<void> {
+  if (framesLeft <= 0 || root.querySelectorAll('input').length >= CODE_LENGTH) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => resolve(waitForDigits(root, framesLeft - 1))),
+  );
+}
 // Lo que dura el tintineo (el de code-input.scss)
 const SHAKE_MS = 400;
 // Lo que admite cada casilla: una cifra
@@ -106,12 +116,7 @@ export class CodeInput implements ControlValueAccessor {
   private async labelDigits(element: HTMLIonInputOtpElement): Promise<void> {
     // Ionic pinta las casillas un poco después: se espera a que estén todas
     const root = element.shadowRoot ?? element;
-    for (let frame = 0; frame < MAX_RENDER_FRAMES; frame++) {
-      if (root.querySelectorAll('input').length >= CODE_LENGTH) {
-        break;
-      }
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
+    await waitForDigits(root, MAX_RENDER_FRAMES);
     root.querySelectorAll('input').forEach((digit, index) => {
       const params = { position: index + 1, total: CODE_LENGTH };
       const label =

@@ -23,7 +23,7 @@ import { Combobox } from '../../../shared/components/ui/combobox/combobox';
 import { EmailSuggestions } from '../../../shared/components/ui/email-suggestions/email-suggestions';
 import { IonicFormStatus } from '../../../shared/directives/ionic-form-status.directive';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
-import { focusFirstInvalidField } from '../../../shared/utils/focus-first-invalid.util';
+import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import { getUalEmailErrorKey, ualEmailValidator } from '../../../shared/utils/ual-email.util';
 
 // Recuperar la contraseña, paso 1 (diseño 06): el correo al que enviar el
@@ -76,12 +76,12 @@ export class ForgotPasswordPage {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.isSubmitting()) {
-      return;
-    }
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      void focusFirstInvalidField(this.host.nativeElement);
+    const guard = {
+      form: this.form,
+      isSubmitting: this.isSubmitting,
+      root: this.host.nativeElement,
+    };
+    if (shouldSkipSubmit(guard)) {
       return;
     }
     this.isSubmitting.set(true);

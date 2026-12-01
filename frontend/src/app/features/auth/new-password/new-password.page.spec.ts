@@ -20,6 +20,8 @@ describe('NewPasswordPage', () => {
   let hasVerifiedCode: boolean;
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     hasVerifiedCode = true;
     resetPassword = vi.fn().mockResolvedValue(undefined);
     showError = vi.fn().mockResolvedValue(undefined);

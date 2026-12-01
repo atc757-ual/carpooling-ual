@@ -37,7 +37,7 @@ import { ToastService } from '../../../core/services/ui/toast.service';
 import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-layout';
 import { IonicFormStatus } from '../../../shared/directives/ionic-form-status.directive';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
-import { focusFirstInvalidField } from '../../../shared/utils/focus-first-invalid.util';
+import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import { NEW_PASSWORD_VALIDATORS } from '../../../shared/utils/password.util';
 
 // El código ha dejado de valer entre la pantalla anterior y esta (caducado o
@@ -134,12 +134,12 @@ export class NewPasswordPage implements OnInit {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.isSubmitting()) {
-      return;
-    }
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      void focusFirstInvalidField(this.host.nativeElement);
+    const guard = {
+      form: this.form,
+      isSubmitting: this.isSubmitting,
+      root: this.host.nativeElement,
+    };
+    if (shouldSkipSubmit(guard)) {
       return;
     }
     this.isSubmitting.set(true);

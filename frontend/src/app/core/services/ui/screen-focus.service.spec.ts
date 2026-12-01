@@ -82,6 +82,9 @@ describe('ScreenFocusService', () => {
   }
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
+    (document.activeElement as HTMLElement | null)?.blur();
     vi.useFakeTimers();
     mockVisibility();
     events = new Subject<Event>();
