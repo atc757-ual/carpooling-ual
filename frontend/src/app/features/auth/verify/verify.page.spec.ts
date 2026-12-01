@@ -19,6 +19,8 @@ describe('VerifyPage', () => {
   let pendingEmail: string | null;
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     vi.useFakeTimers();
     showError = vi.fn().mockResolvedValue(undefined);
     showSuccess = vi.fn().mockResolvedValue(undefined);

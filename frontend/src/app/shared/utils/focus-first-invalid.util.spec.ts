@@ -5,6 +5,8 @@ describe('focusFirstInvalidField', () => {
   let form: HTMLElement;
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     form = document.createElement('form');
     document.body.appendChild(form);
   });

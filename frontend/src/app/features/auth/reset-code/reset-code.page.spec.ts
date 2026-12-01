@@ -20,6 +20,8 @@ describe('ResetCodePage', () => {
   const email = signal('');
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     vi.useFakeTimers();
     checkCode = vi.fn().mockResolvedValue(undefined);
     resendCode = vi.fn().mockResolvedValue(undefined);
