@@ -62,6 +62,15 @@ const EVENT_ENTITIES: Readonly<Record<string, EventEntity>> = {
       cancelled: 'Solicitud cancelada',
       expired: 'Solicitud caducada',
       boarded: 'Pasajero a bordo',
+      completed: 'Pasajero bajado',
+    },
+  },
+  trip_share: {
+    group: 'Viajes compartidos',
+    entity: 'Enlace del viaje',
+    actions: {
+      created: 'Enlace del viaje compartido',
+      revoked: 'Enlace del viaje retirado',
     },
   },
   chat_message: {
@@ -97,6 +106,22 @@ const EVENT_ENTITIES: Readonly<Record<string, EventEntity>> = {
       item_updated: 'Elemento de catálogo cambiado',
       item_deactivated: 'Elemento de catálogo desactivado',
     },
+  },
+  faq: {
+    group: 'Ayuda',
+    entity: 'Pregunta frecuente',
+    actions: {
+      created: 'Pregunta frecuente creada',
+      updated: 'Pregunta frecuente editada',
+      published: 'Pregunta frecuente publicada',
+      unpublished: 'Pregunta frecuente retirada',
+      deleted: 'Pregunta frecuente borrada',
+    },
+  },
+  faq_topic: {
+    group: 'Temas de ayuda',
+    entity: 'Tema de ayuda',
+    actions: { updated: 'Tema de ayuda editado' },
   },
   legal_document: {
     group: 'Documentos legales',

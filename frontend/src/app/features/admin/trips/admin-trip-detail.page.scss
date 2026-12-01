@@ -194,3 +194,31 @@
     }
   }
 }
+
+// Las posiciones seguidas del conductor: una fila que se despliega
+.trip-detail__positions {
+  grid-column: 3;
+  min-width: 0;
+}
+
+.trip-detail__positions-summary {
+  width: fit-content;
+  color: var(--color-link);
+  cursor: pointer;
+
+  &:focus-visible {
+    border-radius: var(--radius-xs);
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// Las horas, en columnas que se adaptan al ancho
+.trip-detail__positions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); // 104px
+  gap: var(--space-xxs) var(--space-s);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}

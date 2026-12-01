@@ -129,13 +129,41 @@
           <p class="text-body-s admin-detail__muted">Sin eventos.</p>
         } @else {
           <ol class="trip-detail__timeline">
-            @for (event of trip.timeline; track event.id) {
-              <li class="trip-detail__event">
-                <time class="text-caption admin-detail__muted" [attr.datetime]="event.occurredAt">{{
-                  event.time
-                }}</time>
-                <span class="text-body-s">{{ event.label }}</span>
-              </li>
+            @for (
+              entry of trip.timeline;
+              track entry.kind === 'event' ? entry.event.id : entry.id
+            ) {
+              @if (entry.kind === 'event') {
+                <li class="trip-detail__event">
+                  <time
+                    class="text-caption admin-detail__muted"
+                    [attr.datetime]="entry.event.occurredAt"
+                    >{{ entry.event.time }}</time
+                  >
+                  <span class="text-body-s">{{ entry.event.label }}</span>
+                </li>
+              } @else {
+                <!-- Las posiciones seguidas, en una fila que se despliega -->
+                <li class="trip-detail__event">
+                  <time
+                    class="text-caption admin-detail__muted"
+                    [attr.datetime]="entry.occurredAt"
+                    >{{ entry.time }}</time
+                  >
+                  <details class="trip-detail__positions">
+                    <summary class="text-body-s trip-detail__positions-summary">
+                      {{ entry.summary }}
+                    </summary>
+                    <ol class="trip-detail__positions-list">
+                      @for (position of entry.events; track position.id) {
+                        <li class="text-caption admin-detail__muted">
+                          <time [attr.datetime]="position.occurredAt">{{ position.time }}</time>
+                        </li>
+                      }
+                    </ol>
+                  </details>
+                </li>
+              }
             }
           </ol>
         }

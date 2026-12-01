@@ -34,6 +34,7 @@ import {
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { eventTypeLabel } from '../digital-twin/event-labels';
+import { toTimelineEntries } from './timeline-entries';
 import {
   formatDateTime,
   requestStatusLabel,
@@ -104,12 +105,15 @@ export class AdminTripDetailPage {
         isPriority: request.isPriority,
         pickup: pickupLabel(request.pickupName, request.pickupAt),
       })),
-      timeline: trip.timeline.map((event) => ({
-        id: event.id,
-        label: eventTypeLabel(event.type),
-        time: formatDateTime(event.occurredAt),
-        occurredAt: event.occurredAt,
-      })),
+      timeline: toTimelineEntries(
+        trip.timeline.map((event) => ({
+          id: event.id,
+          type: event.type,
+          label: eventTypeLabel(event.type),
+          time: formatDateTime(event.occurredAt),
+          occurredAt: event.occurredAt,
+        })),
+      ),
     };
   });
   readonly error = computed(() => {

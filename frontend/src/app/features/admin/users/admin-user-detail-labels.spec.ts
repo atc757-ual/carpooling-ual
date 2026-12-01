@@ -17,6 +17,7 @@ describe('admin user detail labels', () => {
     expect(tripStatusLabel('in_progress')).toBe('En curso');
     expect(tripStatusLabel('teleported')).toBe('teleported');
     expect(requestStatusLabel('accepted')).toBe('Aceptada');
+    expect(requestStatusLabel('completed')).toBe('Completada');
     expect(incidentLabel({ category: 'technical', status: 'open' })).toBe(
       'Problema técnico · Registrada',
     );
