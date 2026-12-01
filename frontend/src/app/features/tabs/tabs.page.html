@@ -42,8 +42,8 @@
     <span class="header-action__icon">
       <ion-icon [icon]="bellIcon" aria-hidden="true" />
       @if (unreadCount() > 0) {
-        <span class="bell-button__badge" aria-hidden="true">{{
-          unreadCount() > 9 ? '9+' : unreadCount()
+        <span class="count-badge bell-button__badge" aria-hidden="true">{{
+          unreadCountLabel()
         }}</span>
       }
     </span>
@@ -155,8 +155,10 @@
           [routerLinkActive]="isOnLiveTrip() ? '' : 'top-nav__link--active'"
           [ariaCurrentWhenActive]="isOnLiveTrip() ? undefined : 'page'"
           >{{ tab.labelKey | transloco }}
-          @if (tab.path === 'messages' && hasUnreadMessages()) {
-            <span class="tab-dot" aria-hidden="true"></span>
+          @if (tab.path === 'messages' && unreadMessages() > 0) {
+            <span class="count-badge tab-badge" aria-hidden="true">{{
+              unreadMessagesLabel()
+            }}</span>
             <span class="visually-hidden">{{ 'common.nav.newMessages' | transloco }}</span>
           }
         </a>
@@ -238,12 +240,14 @@
       }
       <ion-tab-button [tab]="tab.path">
         <ion-icon [icon]="tab.icon" aria-hidden="true" />
-        @if (tab.path === 'messages' && hasUnreadMessages()) {
-          <span class="tab-dot tab-dot--icon" aria-hidden="true"></span>
+        @if (tab.path === 'messages' && unreadMessages() > 0) {
+          <span class="count-badge tab-badge--icon" aria-hidden="true">{{
+            unreadMessagesLabel()
+          }}</span>
         }
         <ion-label>
           {{ tab.labelKey | transloco }}
-          @if (tab.path === 'messages' && hasUnreadMessages()) {
+          @if (tab.path === 'messages' && unreadMessages() > 0) {
             <span class="visually-hidden">{{ 'common.nav.newMessages' | transloco }}</span>
           }
         </ion-label>

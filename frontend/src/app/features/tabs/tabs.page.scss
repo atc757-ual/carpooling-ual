@@ -321,29 +321,30 @@ ion-tab-button {
   }
 }
 
-// Notificaciones sin leer: contador compacto en la esquina de la campana
-.bell-button {
-  .bell-button__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: -0.3125rem; // -5px
-    right: -0.3125rem;
-    min-width: var(--icon-size-base); // La cifra de 12px, con aire dentro del borde
-    width: auto;
-    height: var(--icon-size-base);
-    padding-inline: var(--space-xxs);
-    border: var(--border-width-s) solid var(--color-surface);
-    border-radius: var(--radius-full);
-    background: var(--color-danger);
-    // Blanco sobre rojo en claro (5:1); en oscuro, oscuro sobre rojo claro
-    color: var(--color-on-danger);
-    font-size: var(--font-size-caption);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1;
-    pointer-events: none;
-  }
+// Lo sin leer: contador compacto (la campana y la pestaña Mensajes)
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--icon-size-base); // La cifra de 12px, con aire dentro del borde
+  height: var(--icon-size-base);
+  padding-inline: var(--space-xxs);
+  border: var(--border-width-s) solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  // Blanco sobre rojo en claro (5:1); en oscuro, oscuro sobre rojo claro
+  color: var(--color-on-danger);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  pointer-events: none;
+}
+
+// En la esquina de la campana
+.bell-button .bell-button__badge {
+  position: absolute;
+  top: -0.3125rem; // -5px
+  right: -0.3125rem;
 }
 
 .bell-button--pulse ion-icon {
@@ -536,21 +537,14 @@ ion-tab-button {
   }
 }
 
-// Mensajes nuevos: un punto en el color de acento, como el de la campana. En
-// escritorio, junto al nombre; en el móvil, sobre el icono
-.tab-dot {
-  display: inline-block;
-  width: var(--dot-size-s);
-  height: var(--dot-size-s);
+// Mensajes sin leer: en escritorio, junto al nombre de la pestaña
+.tab-badge {
   margin-inline-start: var(--space-xs);
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
 }
 
-.tab-dot--icon {
+// En el móvil, en la esquina del icono (8px a la derecha de su centro)
+.tab-badge--icon {
   position: absolute;
-  top: var(--space-s);
-  left: calc(50% + 0.5rem); // 8px a la derecha del centro del icono
-  margin: 0;
-  border: var(--border-width-s) solid var(--color-surface);
+  top: var(--space-xs);
+  left: calc(50% + 0.5rem);
 }
