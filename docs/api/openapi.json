@@ -5951,7 +5951,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: PUBLISHING_SUSPENDED, VEHICLE_DECLARATION_REQUIRED, TRIP_OVERLAPS, DAILY_TRIP_LIMIT, RETURN_TRIP_REJECTED, MULTI_DAY_PUBLISHING_DISABLED, REPEAT_DATE_REJECTED",
+            "description": "TMF630 error: PUBLISHING_SUSPENDED, VEHICLE_DECLARATION_REQUIRED, TRIP_OVERLAPS, TRIP_OVERLAPS_SEAT, DAILY_TRIP_LIMIT, RETURN_TRIP_REJECTED, MULTI_DAY_PUBLISHING_DISABLED, REPEAT_DATE_REJECTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6142,7 +6142,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: TRIP_NOT_EDITABLE, VEHICLE_DECLARATION_REQUIRED, TRIP_OVERLAPS, DAILY_TRIP_LIMIT",
+            "description": "TMF630 error: TRIP_NOT_EDITABLE, VEHICLE_DECLARATION_REQUIRED, TRIP_OVERLAPS, TRIP_OVERLAPS_SEAT, DAILY_TRIP_LIMIT",
             "content": {
               "application/json": {
                 "schema": {
@@ -8185,7 +8185,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: TRIP_NOT_OPEN, TRIP_FULL, CANNOT_REQUEST_OWN_TRIP, REQUEST_ALREADY_EXISTS, TOO_MANY_PENDING_REQUESTS, REQUESTING_SUSPENDED, TRIP_CHANGED_RETRY",
+            "description": "TMF630 error: TRIP_NOT_OPEN, TRIP_FULL, CANNOT_REQUEST_OWN_TRIP, REQUEST_OVERLAPS_OWN_TRIP, REQUEST_ALREADY_EXISTS, TOO_MANY_PENDING_REQUESTS, REQUESTING_SUSPENDED, TRIP_CHANGED_RETRY",
             "content": {
               "application/json": {
                 "schema": {
@@ -8680,7 +8680,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: TRIP_FULL, TRIP_NOT_OPEN, INVALID_REQUEST_TRANSITION",
+            "description": "TMF630 error: TRIP_FULL, TRIP_NOT_OPEN, INVALID_REQUEST_TRANSITION, PASSENGER_DRIVES_THEN",
             "content": {
               "application/json": {
                 "schema": {

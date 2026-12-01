@@ -78,7 +78,11 @@ const TRIP_RULE_ERRORS = [
 ];
 
 // Límites del calendario del conductor al publicar o mover un viaje
-const SCHEDULE_ERRORS = ['TRIP_OVERLAPS', 'DAILY_TRIP_LIMIT'];
+const SCHEDULE_ERRORS = [
+  'TRIP_OVERLAPS',
+  'TRIP_OVERLAPS_SEAT',
+  'DAILY_TRIP_LIMIT',
+];
 
 // Viajes (RF-04, RF-05). Cualquier usuario autenticado puede ver un viaje;
 // publicar, modificar y cancelar es del conductor
