@@ -2187,7 +2187,7 @@
     "PROFILE_DEACTIVATED_BY_ADMIN": "This profile was deactivated by an administrator. Contact support if you believe this is an error.",
     "AVATAR_NOT_FOUND": "Selected avatar is not available. Please choose another one.",
     "PHONE_REQUIRED": "Add and save a phone number before verifying it.",
-    "VEHICLE_ALREADY_REGISTERED": "You already have a vehicle registered with this number plate.",
+    "VEHICLE_ALREADY_REGISTERED": "This number plate is already registered. If it is your vehicle, write to us from Help & support.",
     "DRIVER_NOT_READY": "Register a vehicle and accept the declaration before publishing.",
     "PUBLISHING_SUSPENDED": "Publishing is temporarily suspended due to late cancellations. Check the notice in Publish.",
     "DEPARTURE_TOO_SOON": "The trip must depart at least one hour from now.",
