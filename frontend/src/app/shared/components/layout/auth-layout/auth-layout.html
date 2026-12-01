@@ -1,5 +1,7 @@
 <div class="auth-layout" [class.auth-layout--welcome]="isWelcome()">
-  <main class="auth-layout__panel">
+  <!-- div y no main: Ionic ya pone role="main" al ion-content de la pantalla,
+       y dos «principal», uno dentro de otro, confunden al lector -->
+  <div class="auth-layout__panel">
     <div class="auth-layout__content">
       <!-- Lo que la pantalla marque con authLayoutTop (p. ej. «Volver» en
            escritorio) va encima del logotipo -->
@@ -53,7 +55,7 @@
         </p>
       </footer>
     </div>
-  </main>
+  </div>
 
   <!-- Solo en escritorio, a la izquierda y igual en todas las pantallas de
        acceso: la ilustración y el lema debajo -->

@@ -1,4 +1,13 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -28,6 +37,7 @@ import { ToastService } from '../../../core/services/ui/toast.service';
 import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-layout';
 import { IonicFormStatus } from '../../../shared/directives/ionic-form-status.directive';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
+import { focusFirstInvalidField } from '../../../shared/utils/focus-first-invalid.util';
 import { NEW_PASSWORD_VALIDATORS } from '../../../shared/utils/password.util';
 
 // El código ha dejado de valer entre la pantalla anterior y esta (caducado o
@@ -69,6 +79,7 @@ function matchesPassword(confirmation: AbstractControl<string>): ValidationError
 export class NewPasswordPage implements OnInit {
   private readonly passwordReset = inject(PasswordResetService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
 
@@ -81,6 +92,10 @@ export class NewPasswordPage implements OnInit {
   readonly isConfirmationVisible = signal(false);
   // Contraseña cambiada: en lugar del formulario, el aviso verde
   readonly isDone = signal(false);
+  // «Contraseña actualizada»: recibe el foco al terminar, porque la pantalla
+  // no cambia (sin navegación, ScreenFocusService no actúa)
+  private readonly doneTitle = viewChild<ElementRef<HTMLElement>>('doneTitle');
+  private readonly injector = inject(Injector);
   // El código ya no vale: en lugar del formulario, el aviso ámbar
   readonly isCodeExpired = signal(false);
 
@@ -119,14 +134,20 @@ export class NewPasswordPage implements OnInit {
   }
 
   async handleSubmit(): Promise<void> {
+    if (this.isSubmitting()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      void focusFirstInvalidField(this.host.nativeElement);
       return;
     }
     this.isSubmitting.set(true);
     try {
       await this.passwordReset.resetPassword(this.form.getRawValue().password);
       this.isDone.set(true);
+      void this.toast.showSuccess(this.transloco.translate('auth.newPassword.updated'));
+      afterNextRender(() => this.doneTitle()?.nativeElement.focus(), { injector: this.injector });
     } catch (error) {
       const apiError = ApiError.fromHttpError(error);
       if (EXPIRED_CODE_ERRORS.has(apiError.code)) {

@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -69,7 +78,6 @@ export class VerifyPage implements OnInit {
     code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
   readonly isSubmitting = signal(false);
-  readonly hasResent = signal(false);
   // Tras 3 fallos el código queda anulado: no se puede escribir otro hasta
   // pedir uno nuevo
   readonly isLocked = signal(false);
@@ -78,6 +86,10 @@ export class VerifyPage implements OnInit {
   private readonly resendCountdown = createCountdown(RESEND_WAIT_SECONDS, inject(DestroyRef));
   readonly secondsToResend = this.resendCountdown.seconds;
   readonly resendTime = computed(() => formatMinutesSeconds(this.secondsToResend()));
+  // Mientras corre la espera (o se está enviando), «Reenviar código» no hace
+  // nada, pero no se desactiva: sigue en el orden del teclado y el lector lee
+  // su texto con el tiempo que falta («Reenviar código en 0:45»)
+  readonly isResendBlocked = computed(() => this.secondsToResend() > 0 || this.isSubmitting());
 
   private readonly unlockAfterRateLimit = effect(() => {
     if (this.isRateLimited() && this.secondsToResend() === 0) {
@@ -123,7 +135,12 @@ export class VerifyPage implements OnInit {
       if (apiError.code === TOO_MANY_ATTEMPTS) {
         this.lock();
       } else if (apiError.code === 'OTP_SEND_RATE_LIMITED') {
-        applyOtpRateLimit(apiError, this.isRateLimited, this.form.controls.code, this.resendCountdown);
+        applyOtpRateLimit(
+          apiError,
+          this.isRateLimited,
+          this.form.controls.code,
+          this.resendCountdown,
+        );
       }
     } finally {
       this.isSubmitting.set(false);
@@ -131,17 +148,28 @@ export class VerifyPage implements OnInit {
   }
 
   async handleResend(): Promise<void> {
+    if (this.isResendBlocked()) {
+      return;
+    }
     try {
       await this.auth.resendVerificationCode(this.email());
-      this.hasResent.set(true);
       this.form.reset();
       this.unlock();
       this.resendCountdown.restart();
+      // Confirmación en cada reenvío (el aviso lo anuncia el lector) y el
+      // foco a la primera casilla, donde sigue la tarea
+      void this.toast.showSuccess(this.transloco.translate('auth.verify.resent'));
+      this.codeInput()?.focusFirst();
     } catch (error) {
       const apiError = ApiError.fromHttpError(error);
       void this.toast.showError(getAuthErrorMessage(apiError, this.transloco));
       if (apiError.code === 'OTP_SEND_RATE_LIMITED') {
-        applyOtpRateLimit(apiError, this.isRateLimited, this.form.controls.code, this.resendCountdown);
+        applyOtpRateLimit(
+          apiError,
+          this.isRateLimited,
+          this.form.controls.code,
+          this.resendCountdown,
+        );
       }
     }
   }

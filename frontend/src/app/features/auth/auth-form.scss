@@ -105,6 +105,12 @@
 
   .auth-notice__title {
     color: var(--color-success);
+
+    // Recibe el foco por código para que el lector lo anuncie (p. ej.
+    // «Contraseña actualizada»): sin anillo, como el h1 de Ionic
+    &[tabindex='-1']:focus {
+      outline: none;
+    }
   }
 }
 
@@ -122,4 +128,12 @@
   margin: 0;
   border: 0;
   border-top: var(--border-width-s) solid var(--color-border);
+}
+
+// «Reenviar código» durante la espera: se ve apagado como un botón
+// desactivado de Ionic (opacidad 0,5), pero no se desactiva: sigue en el
+// orden del teclado y el lector lee su texto con el tiempo que falta
+.auth-resend--blocked {
+  cursor: default;
+  opacity: 0.5;
 }

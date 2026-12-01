@@ -6,6 +6,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { IonApp } from '@ionic/angular/ion-app';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { filter } from 'rxjs';
+import { ScreenFocusService } from './core/services/ui/screen-focus.service';
 import { ThemeService } from './core/services/ui/theme.service';
 
 // Raíz de la aplicación: el contenedor de Ionic y el router, donde se cargan
@@ -28,6 +29,8 @@ export class App implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe(() => (document.activeElement as HTMLElement | null)?.blur());
+    // Y al llegar, al título de la pantalla nueva, para que se anuncie
+    inject(ScreenFocusService).start();
   }
 
   // El modo claro u oscuro que eligió el usuario en Perfil, si eligió alguno

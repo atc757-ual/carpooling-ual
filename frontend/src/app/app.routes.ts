@@ -47,25 +47,30 @@ export const routes: Routes = [
       { path: '', redirectTo: 'welcome', pathMatch: 'full' },
       {
         path: 'welcome',
+        title: 'routes.pageTitles.welcome',
         loadComponent: () =>
           import('./features/auth/welcome/welcome.page').then((m) => m.WelcomePage),
       },
       {
         path: 'login',
+        title: 'routes.pageTitles.login',
         loadComponent: () => import('./features/auth/login/login.page').then((m) => m.LoginPage),
       },
       {
         path: 'verify',
+        title: 'routes.pageTitles.verify',
         loadComponent: () => import('./features/auth/verify/verify.page').then((m) => m.VerifyPage),
       },
       {
         path: 'register',
+        title: 'routes.pageTitles.register',
         loadComponent: () =>
           import('./features/auth/register/register.page').then((m) => m.RegisterPage),
       },
       // Recuperar la contraseña: correo → código → contraseña nueva
       {
         path: 'forgot-password',
+        title: 'routes.pageTitles.forgotPassword',
         loadComponent: () =>
           import('./features/auth/forgot-password/forgot-password.page').then(
             (m) => m.ForgotPasswordPage,
@@ -73,11 +78,13 @@ export const routes: Routes = [
       },
       {
         path: 'reset-code',
+        title: 'routes.pageTitles.resetCode',
         loadComponent: () =>
           import('./features/auth/reset-code/reset-code.page').then((m) => m.ResetCodePage),
       },
       {
         path: 'new-password',
+        title: 'routes.pageTitles.newPassword',
         loadComponent: () =>
           import('./features/auth/new-password/new-password.page').then((m) => m.NewPasswordPage),
       },
@@ -385,6 +392,7 @@ export const routes: Routes = [
     // Final del registro: fuera de las dos áreas porque la sesión ya está
     // abierta (no entra en las pantallas de invitado) y no es una pestaña
     path: 'account-created',
+    title: 'routes.pageTitles.accountCreated',
     canActivate: [sessionOnly],
     loadComponent: () =>
       import('./features/auth/account-created/account-created.page').then(
