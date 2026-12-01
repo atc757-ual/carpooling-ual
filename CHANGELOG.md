@@ -9,6 +9,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Lector de pantalla en el acceso (prueba con NVDA, RNF-20):**
+  - Al cambiar de pantalla, el foco va a su título (`h1`) y el lector la anuncia (antes, callaba hasta mover el cursor). Lo hace `ScreenFocusService` en toda la app, salvo en la primera carga, si solo cambian los filtros, con una ventana abierta o si ya se ha puesto el foco en un campo (WCAG 2.4.3).
+  - Los botones de enviar de entrar, registro, recuperar contraseña y contraseña nueva ya no se desactivan: con `Tab` no se encontraban y el lector decía «no disponible». Al pulsarlos con algo mal, marcan los errores y llevan el foco al primero; mientras envían, ignoran el segundo clic.
+  - «Reenviar código» tampoco se desactiva durante la espera: se ve apagado, no hace nada y el lector lee «Reenviar código en 0:45».
+  - Avisos verdes: «Te hemos enviado un código nuevo.» al reenviar (con el foco en la primera casilla), «Te hemos enviado un código a tu correo.» al crear la cuenta y «Contraseña actualizada.» al guardarla (con el foco en el recuadro verde, porque la pantalla no cambia) (WCAG 4.1.3).
+  - En las pantallas del código, el foco va al título «Introduce el código» y no a la primera casilla, y cada casilla se llama «Dígito 1 de 6» (Ionic las llamaba «Input 1 of 6», en inglés; WCAG 3.1.2).
+  - Título de pestaña en las pantallas de acceso («Recuperar contraseña · Carpooling UAL»; antes, «Carpooling UAL» en todas; WCAG 2.4.2) y una sola región «principal» (el diseño de acceso tenía un `<main>` dentro del de Ionic).
+
 - **«Tus datos están listos» en un `<output>`** en vez de un `div` con `role="status"`: el mismo anuncio para el lector de pantalla, con el elemento nativo (aviso de Sonar del #485).
 - **Contraste en el tema oscuro (WCAG 1.4.3):** el chip elegido de Mensajes («Todas» o «Sin leer») va en azul con el texto blanco, como los filtros de Tus viajes (antes, texto azul sobre un fondo apenas teñido: 4,38:1), y la atribución del mapa usa los colores del tema (antes, el azul de Leaflet sobre gris: 3,4:1) (#482).
 - **Accesibilidad, pasada de axe (WCAG 2.1 AA):** los chips que se pulsan (filtros de Mis viajes, Mensajes, Notificaciones y los filtros aplicados de Buscar) ya se usan con el teclado: `ion-chip` no es un botón, y la directiva nueva `appChipButton` les da rol de botón, foco con Tab, Intro y Espacio y el anillo del foco. La casilla de las condiciones del registro y el interruptor «Compartir mi teléfono» tienen su nombre en el elemento que recibe el foco (Ionic pasaba `aria-labelledby` al `input` interno), y el mapa del trayecto es una región con nombre en vez de una imagen que escondía sus controles (#481).
