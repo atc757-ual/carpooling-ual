@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Mejoras de una prueba con usuarios:** al registrar un vehículo con una matrícula que ya existe, el mensaje ya no dice «Ya tienes un vehículo con esta matrícula» (era falso si la tenía otra persona): «Esta matrícula ya está registrada. Si es tu vehículo, escríbenos desde Ayuda y soporte.». En Mensajes, el número de conversaciones con algo sin leer, con la misma insignia que la campana (antes, un punto que pasaba desapercibido). En escritorio, «Cerrar sesión» ya no se repite en Mi perfil (está «Salir» en la cabecera). Las preguntas frecuentes de Buscar y Publicar, del color de su tarjeta en modo oscuro.
 - **Línea de tiempo del viaje en el panel:** las posiciones seguidas del conductor van en una sola fila que se despliega («Posiciones del conductor · 260 (19:36–20:43)»; antes, una fila por posición, cientos en un viaje de una hora), y todos los tipos de evento tienen su nombre: «Pasajero bajado» (`request.completed`), el enlace del viaje compartido, las preguntas frecuentes y los temas de ayuda (antes salían en crudo). La solicitud de un pasajero que se ha bajado sale como «Completada» (antes, `completed`).
 
 - **Lector de pantalla en el acceso (prueba con NVDA, RNF-20):**

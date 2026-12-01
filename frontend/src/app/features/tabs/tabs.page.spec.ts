@@ -68,7 +68,7 @@ describe('TabsPage', () => {
   const unread = signal(0);
   const arrivalVersion = signal(0);
   const refreshUnread = vi.fn().mockResolvedValue(undefined);
-  const hasUnreadMessages = signal(false);
+  const unreadMessages = signal(0);
   const refreshUnreadMessages = vi.fn().mockResolvedValue(undefined);
   const liveTrip = signal<LiveTrip | null>(null);
   const refreshLiveTrip = vi.fn().mockResolvedValue(undefined);
@@ -119,7 +119,7 @@ describe('TabsPage', () => {
         {
           provide: ChatService,
           useValue: {
-            hasUnread: hasUnreadMessages,
+            unreadConversationCount: unreadMessages,
             refreshUnread: refreshUnreadMessages,
             liveTrip,
             refreshLiveTrip,
@@ -149,7 +149,7 @@ describe('TabsPage', () => {
     unread.set(0);
     arrivalVersion.set(0);
     refreshUnread.mockClear();
-    hasUnreadMessages.set(false);
+    unreadMessages.set(0);
     refreshUnreadMessages.mockClear();
     liveTrip.set(null);
     setMode.mockClear();
@@ -315,17 +315,18 @@ describe('TabsPage', () => {
     expect(bell?.querySelector('ion-badge')).toBeNull();
   });
 
-  it('marks the Messages tab with a dot when there are new messages', async () => {
+  it('marks the Messages tab with how many conversations have new messages', async () => {
     vi.useFakeTimers();
     try {
       render();
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.tab-dot')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.tab-badge, .tab-badge--icon')).toBeNull();
       expect(refreshUnreadMessages).toHaveBeenCalled();
 
-      hasUnreadMessages.set(true);
+      unreadMessages.set(12);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelectorAll('.tab-dot')).toHaveLength(2);
+      const badges = [...fixture.nativeElement.querySelectorAll('.tab-badge, .tab-badge--icon')];
+      expect(badges.map((badge) => badge.textContent?.trim())).toEqual(['9+', '9+']);
       expect(fixture.nativeElement.textContent).toContain('(mensajes nuevos)');
 
       // Cada 30 s se vuelve a mirar, solo con la sesión abierta

@@ -118,23 +118,28 @@ for (const viewport of VIEWPORTS) {
       cy.contains('app-messages', 'Aún no tienes conversaciones').should('be.visible');
     });
 
-    it('logs out from Mi perfil after confirming it', () => {
-      cy.intercept('POST', '/api/auth/logout', { statusCode: 204 }).as('logout');
-      logIn(['passenger']);
-
-      goTo('Mi perfil');
-      cy.get('.profile__logout').filter(':visible').click();
-      cy.contains('app-confirm-modal ion-button', 'Cerrar sesión').click();
-
-      cy.wait('@logout');
-      cy.location('pathname').should('eq', '/auth/welcome');
-    });
-
-    if (isDesktop) {
-      it('logs out from the header after confirming it', () => {
+    if (!isDesktop) {
+      it('logs out from Mi perfil after confirming it', () => {
         cy.intercept('POST', '/api/auth/logout', { statusCode: 204 }).as('logout');
         logIn(['passenger']);
 
+        goTo('Mi perfil');
+        cy.get('.profile__logout').filter(':visible').click();
+        cy.contains('app-confirm-modal ion-button', 'Cerrar sesión').click();
+
+        cy.wait('@logout');
+        cy.location('pathname').should('eq', '/auth/welcome');
+      });
+    }
+
+    if (isDesktop) {
+      it('logs out from the header after confirming it, and only there', () => {
+        cy.intercept('POST', '/api/auth/logout', { statusCode: 204 }).as('logout');
+        logIn(['passenger']);
+
+        // En escritorio no se repite en Mi perfil
+        goTo('Mi perfil');
+        cy.get('.profile__logout').should('not.be.visible');
         cy.get('app-tabs .top-nav .logout-button').click();
         cy.contains('app-confirm-modal ion-button', 'Cerrar sesión').click();
 

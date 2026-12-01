@@ -91,6 +91,11 @@ const MESSAGES_TAB: Tab = {
 export const MESSAGES_REFRESH_MS = 30_000;
 export const NOTIFICATIONS_REFRESH_MS = 15_000;
 // El coche va entre Publicar y Tus viajes
+// La cifra de una insignia: hasta 9, y luego «9+» para que quepa
+export function badgeLabel(count: number): string {
+  return count > 9 ? '9+' : String(count);
+}
+
 const LIVE_TAB_INDEX = 2;
 // Las pantallas En curso (pasajero y conductor): cuelgan de Tus viajes, pero
 // en la navegación se marca el coche, no Tus viajes
@@ -209,6 +214,7 @@ export class TabsPage implements OnInit {
   // Notificaciones sin leer: la campana se sincroniza al navegar, al volver y
   // cada 15 segundos mientras la aplicación está visible.
   readonly unreadCount = this.notifications.unreadCount;
+  readonly unreadCountLabel = computed(() => badgeLabel(this.unreadCount()));
   readonly bellPulse = signal(false);
   readonly bellLabel = computed(() => {
     this.language.currentLanguage();
@@ -223,9 +229,11 @@ export class TabsPage implements OnInit {
     return this.transloco.translate(key, { count });
   });
 
-  // Mensajes nuevos: un punto en la pestaña Mensajes. Al entrar, en cada
-  // navegación y cada 30 s (llegan sin que el usuario haga nada)
-  readonly hasUnreadMessages = this.chat.hasUnread;
+  // Mensajes nuevos: en la pestaña Mensajes, cuántas conversaciones tienen
+  // algo sin leer, con la misma insignia que la campana (un punto pasaba
+  // desapercibido). Al entrar, en cada navegación y cada 30 s
+  readonly unreadMessages = this.chat.unreadConversationCount;
+  readonly unreadMessagesLabel = computed(() => badgeLabel(this.unreadMessages()));
 
   constructor() {
     keepChromeInActivePage({

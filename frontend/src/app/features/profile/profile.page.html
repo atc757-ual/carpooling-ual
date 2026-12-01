@@ -211,8 +211,9 @@
               </ion-item>
             </ion-list>
 
+            <!-- Solo en el móvil: en escritorio, «Salir» ya está en la cabecera -->
             <ion-button
-              class="profile__logout"
+              class="profile__logout ion-hide-md-up"
               type="button"
               expand="block"
               (click)="handleLogout()"
