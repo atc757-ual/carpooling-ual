@@ -12,6 +12,12 @@ ion-card {
   text-align: start;
 }
 
+// Del color de la tarjeta: Ionic pinta cada pregunta con el fondo de la
+// página, que en modo oscuro es más oscuro que la tarjeta
+ion-accordion {
+  background-color: transparent;
+}
+
 // Sin fondo al pasar el ratón ni al pulsar: la flecha ya dice que se abre
 ion-accordion ion-item {
   --padding-start: 0;
