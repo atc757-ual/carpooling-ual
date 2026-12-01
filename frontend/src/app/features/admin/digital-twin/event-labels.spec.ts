@@ -11,7 +11,12 @@ describe('event labels', () => {
   it('names every event type once', () => {
     const types = EVENT_TYPE_GROUPS.flatMap((group) => group.types.map(([type]) => type));
     expect(new Set(types).size).toBe(types.length);
-    expect(types).toHaveLength(45);
+    // Todos los de backend/src/events/domain-event-type.ts: al añadir uno
+    // allí, se le pone nombre aquí
+    expect(types).toHaveLength(54);
+    expect(eventTypeLabel('request.completed')).toBe('Pasajero bajado');
+    expect(eventTypeLabel('trip_share.created')).toBe('Enlace del viaje compartido');
+    expect(eventTypeLabel('faq.published')).toBe('Pregunta frecuente publicada');
   });
 
   it('names known types and keeps unknown ones as they are', () => {

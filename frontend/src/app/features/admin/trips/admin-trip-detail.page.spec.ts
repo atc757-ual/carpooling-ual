@@ -167,6 +167,38 @@ describe('AdminTripDetailPage', () => {
     expect(events[1]).toContain('Solicitud aceptada');
   });
 
+  it('groups the driver positions in one row that unfolds and names the new event types', async () => {
+    const at = (sequence: number, type: string, minute: string): object => ({
+      id: `e${sequence}`,
+      href: `/api/admin/events/e${sequence}`,
+      sequence,
+      type,
+      version: 1,
+      sourceEntityId: 't1',
+      occurredAt: `2026-11-02T07:${minute}:00.000Z`,
+    });
+    get.mockResolvedValue({
+      ...DETAIL,
+      timeline: [
+        at(1, 'trip.started', '30'),
+        at(2, 'trip.position_updated', '31'),
+        at(3, 'trip.position_updated', '35'),
+        at(4, 'trip.position_updated', '40'),
+        at(5, 'request.completed', '45'),
+      ],
+    });
+    const root = await render();
+
+    const events = [...root.querySelectorAll('.trip-detail__event')];
+    expect(events).toHaveLength(3);
+    const positions = events[1].querySelector('details');
+    expect(positions?.querySelector('summary')?.textContent).toContain(
+      'Posiciones del conductor · 3',
+    );
+    expect(positions?.querySelectorAll('ol li')).toHaveLength(3);
+    expect(events[2].textContent).toContain('Pasajero bajado');
+  });
+
   it('names the stops generically when the trip has no place names', async () => {
     get.mockResolvedValue({ ...DETAIL, originName: null, destinationName: null });
     await render();
