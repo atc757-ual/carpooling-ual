@@ -9,6 +9,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Línea de tiempo del viaje en el panel:** las posiciones seguidas del conductor van en una sola fila que se despliega («Posiciones del conductor · 260 (19:36–20:43)»; antes, una fila por posición, cientos en un viaje de una hora), y todos los tipos de evento tienen su nombre: «Pasajero bajado» (`request.completed`), el enlace del viaje compartido, las preguntas frecuentes y los temas de ayuda (antes salían en crudo). La solicitud de un pasajero que se ha bajado sale como «Completada» (antes, `completed`).
+
 - **Lector de pantalla en el acceso (prueba con NVDA, RNF-20):**
   - Al cambiar de pantalla, el foco va a su título (`h1`) y el lector la anuncia (antes, callaba hasta mover el cursor). Lo hace `ScreenFocusService` en toda la app, salvo en la primera carga, si solo cambian los filtros, con una ventana abierta o si ya se ha puesto el foco en un campo (WCAG 2.4.3).
   - Los botones de enviar de entrar, registro, recuperar contraseña y contraseña nueva ya no se desactivan: con `Tab` no se encontraban y el lector decía «no disponible». Al pulsarlos con algo mal, marcan los errores y llevan el foco al primero; mientras envían, ignoran el segundo clic.
