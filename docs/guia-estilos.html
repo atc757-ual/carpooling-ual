@@ -369,6 +369,7 @@
   .admin-bar__nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
   .admin-bar__nav a { display: flex; align-items: center; gap: var(--space-xs); min-height: var(--control-height); padding: 0 var(--space-base); border-bottom: 0.1875rem solid transparent; color: inherit; font-size: var(--font-size-label); text-decoration: none; }
   .admin-bar__nav a.on { border-bottom-color: var(--color-on-admin); font-weight: 600; }
+  .admin-bar__tabs a { padding: 0 var(--space-s); border-bottom-width: 0.25rem; }
   .admin-bar__badge { min-width: 1.5rem; padding: 0 var(--space-xs); border-radius: var(--radius-full); background: var(--color-on-admin); color: var(--color-admin); font-size: var(--font-size-meta); font-weight: 700; text-align: center; }
   .filter-bar { display: grid; gap: var(--space-base); grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); margin: var(--space-l) 0 var(--space-base); }
   .scroll--sticky { max-height: 16rem; overflow: auto; border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-base); }
@@ -908,10 +909,14 @@
       <span class="admin-bar__brand">Carpooling UAL · Admin</span>
       <span class="admin-bar__account">admin@ual.es ▾</span>
       <nav class="admin-bar__nav" aria-label="Ejemplo de navegación del panel">
-        <a class="on" href="#administracion">Simulación</a><a href="#administracion">Gemelo digital</a><a href="#administracion">Usuarios</a><a href="#administracion">Incidencias <span class="admin-bar__badge">3</span></a><a href="#administracion">Viajes</a><a href="#administracion">Catálogos</a>
+        <a class="on" href="#administracion">Gemelo digital</a><a href="#administracion">Usuarios</a><a href="#administracion">Viajes</a><a href="#administracion">Incidencias <span class="admin-bar__badge">3</span></a><a href="#administracion">Configuración</a>
+      </nav>
+      <nav class="admin-bar__nav admin-bar__tabs" aria-label="Ejemplo de pestañas de una sección">
+        <a href="#administracion">En vivo</a><a class="on" href="#administracion" aria-current="page">Simulación</a><a href="#administracion">Calibración</a>
       </nav>
     </div>
-    <p class="text-meta">Cabecera: logotipo, cuenta y las seis secciones en este orden. La activa se subraya; Incidencias lleva el número de abiertas (y «abiertas» para el lector de pantalla). El correo abre el menú de la cuenta: «Ir a la app» (solo si también conduce o viaja) y «Cerrar sesión» (con la misma confirmación que la app; cierra las dos partes).</p>
+    <p class="text-meta">Cabecera: logotipo, cuenta y las cinco secciones en este orden (Gemelo digital, Usuarios, Viajes, Incidencias y Configuración). La activa se subraya, también cuando está abierta una de sus pestañas o un detalle; Incidencias lleva el número de abiertas (y «abiertas» para el lector de pantalla). El correo abre el menú de la cuenta: «Ir a la app» (solo si también conduce o viaja) y «Cerrar sesión» (con la misma confirmación que la app; cierra las dos partes).</p>
+    <p class="text-meta"><b>Pestañas de sección</b> (<code>app-admin-section-tabs</code>, en <code>admin-sections.ts</code>): las secciones que juntan varias pantallas las enseñan como enlaces en la franja del título, bajo el subtítulo, en el color de la franja y con la elegida subrayada con el borde de acento de 4&nbsp;px y en seminegrita. Son enlaces con <code>aria-current="page"</code> dentro de un <code>nav</code> con su nombre («Pantallas de Gemelo digital»), no un <code>ion-segment</code>: cada pestaña es una pantalla con su ruta, y las rutas de antes siguen valiendo. Gemelo digital: En vivo (<code>/admin/digital-twin</code>), Simulación (<code>/admin/simulation</code>, la de entrada al panel) y Calibración (<code>/admin/digital-twin/calibration</code>: «¿Acierta el gemelo?» a todo el ancho, con las cifras en fila y la tabla por días en una caja que se desplaza de lado si no cabe). Configuración: Ajustes y Catálogos (con sus listas, las preguntas frecuentes y los documentos legales). El enlace del menú lleva a la primera pestaña.</p>
     <p class="text-meta">Una cuenta, dos partes: tras iniciar sesión se entra en la última parte usada (el administrador que solo es administrador, siempre al panel), sin pantalla intermedia. Desde la app, quien es administrador vuelve al panel con el escudo de la cabecera.</p>
 
     <div class="filter-bar">
