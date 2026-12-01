@@ -36,6 +36,7 @@ import { RequestingSuspendedError } from './errors/requesting-suspended.error';
 import { TooManyPendingRequestsError } from './errors/too-many-pending-requests.error';
 import { RequestView, RequestViewsService } from './request-views.service';
 import { RequestChangesRecorder, requestPayload } from './request-changes';
+import { RequestOverlapsOwnTripError } from './errors/request-overlaps-own-trip.error';
 import { RequestOverlapService } from './request-overlap.service';
 import { RequestPickupsService, samePoint } from './request-pickups.service';
 import type {
@@ -173,7 +174,7 @@ export class RequestsService {
   // leído antes de la transacción para comprobar después que no ha cambiado
   // Con el viaje ya bloqueado: que no haya cambiado desde que se calculó la
   // recogida, que admita solicitudes, que no sea suyo, que tenga plazas y que
-  // el pasajero no tenga ya demasiadas pendientes a la misma hora
+  // el pasajero no conduzca ni tenga ya demasiadas pendientes a la misma hora
   private async assertCanRequest(
     manager: EntityManager,
     trip: Trip,
@@ -190,6 +191,13 @@ export class RequestsService {
       throw new TripFullError(trip.id);
     }
     const schedule = await this.overlaps.scheduleForTrip(manager, trip);
+    const drivingAt = await this.overlaps.ownTripOverlap(manager, passengerId, {
+      trip,
+      durationMin: schedule.durationMin,
+    });
+    if (drivingAt !== undefined) {
+      throw new RequestOverlapsOwnTripError(drivingAt);
+    }
     const overlapping = await this.overlaps.overlappingPendingRequests(
       manager,
       { passengerId, schedule },
@@ -400,11 +408,12 @@ export class RequestsService {
       if (trip === undefined) {
         throw new RequestNotFoundError(requestId);
       }
+      const tripSchedule = await this.overlaps.scheduleForTrip(manager, trip);
       const currentOverlaps = await this.overlaps.overlappingPendingRequests(
         manager,
         {
           passengerId: found.passengerId,
-          schedule: await this.overlaps.scheduleForTrip(manager, trip),
+          schedule: tripSchedule,
           excludedRequestId: requestId,
         },
       );
@@ -425,6 +434,12 @@ export class RequestsService {
         throw new TripFullError(trip.id);
       }
       assertRequestTransition(request.status, 'accepted');
+      // Pudo publicar un viaje propio a esa hora después de pedir la plaza
+      await this.overlaps.assertPassengerNotDriving(manager, {
+        request,
+        trip,
+        durationMin: tripSchedule.durationMin,
+      });
 
       await this.tripStatus.reserveSeat(manager, trip, request.seats);
       if (pickupPlan !== null) {

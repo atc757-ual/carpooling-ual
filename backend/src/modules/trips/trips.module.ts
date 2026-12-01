@@ -91,6 +91,7 @@ import { TripAutoFinishService } from './trip-auto-finish.service';
     TripLookupService,
     TripPickupsService,
     TripStopsService,
+    PublishingLimitsService,
   ],
 })
 export class TripsModule {}

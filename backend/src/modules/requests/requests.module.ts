@@ -14,6 +14,7 @@ import { RequestAcceptanceListener } from './request-acceptance.listener';
 import { RequestPickupsService } from './request-pickups.service';
 import { RequestDropOffService } from './request-drop-off.service';
 import { RequestOverlapService } from './request-overlap.service';
+import { SeatScheduleRegistration } from './seat-schedule.registration';
 import { RequestsController } from './requests.controller';
 import { RequestViewsService } from './request-views.service';
 import { MyTripEntriesController } from './my-trip-entries.controller';
@@ -63,6 +64,7 @@ import { TripParticipantsService } from './trip-participants.service';
     TripEmailsListener,
     RequestLifecycleScheduler,
     TripParticipantsRegistration,
+    SeatScheduleRegistration,
   ],
   // Lo usan las incidencias (el pasajero abandona un viaje en curso) y el
   // panel de administración (los recuentos)

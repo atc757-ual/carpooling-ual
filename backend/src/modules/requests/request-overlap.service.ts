@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager, In, Not } from 'typeorm';
 import type { Trip } from '../trips/entities/trip.entity';
+import type { ScheduledTrip } from '../trips/publishing-limits';
+import { PublishingLimitsService } from '../trips/publishing-limits.service';
 import { TripLookupService } from '../trips/trip-lookup.service';
 import { TripStatusService } from '../trips/trip-status.service';
 import { SeatRequest } from './entities/seat-request.entity';
+import { PassengerDrivesThenError } from './errors/passenger-drives-then.error';
 import { RequestSchedule, schedulesOverlap } from './request-schedule';
 
 interface OverlappingRequest {
@@ -27,6 +30,7 @@ export class RequestOverlapService {
   constructor(
     private readonly tripStatus: TripStatusService,
     private readonly tripLookup: TripLookupService,
+    private readonly publishingLimits: PublishingLimitsService,
   ) {}
 
   async lockPassenger(
@@ -85,6 +89,72 @@ export class RequestOverlapService {
       })
       .map(({ id, tripId }) => ({ requestId: id, tripId }))
       .sort(byTripThenRequest);
+  }
+
+  // ¿Conduce el usuario un viaje activo que se cruza con este? La salida de
+  // ese viaje, o undefined. Un usuario no puede ir de pasajero y conducir a
+  // la vez
+  async ownTripOverlap(
+    manager: EntityManager,
+    userId: string,
+    {
+      trip,
+      durationMin,
+    }: {
+      trip: Pick<Trip, 'id' | 'departureAt' | 'maxDetourMin'>;
+      durationMin: number;
+    },
+  ): Promise<Date | undefined> {
+    return this.publishingLimits.driverOverlap(manager, {
+      driverId: userId,
+      departureAt: trip.departureAt,
+      durationMin,
+      maxDetourMin: trip.maxDetourMin,
+      excludeTripId: trip.id,
+    });
+  }
+
+  // Al aceptar: el pasajero no puede conducir a esa hora (pudo publicar un
+  // viaje propio después de pedir la plaza, con la solicitud aún pendiente)
+  async assertPassengerNotDriving(
+    manager: EntityManager,
+    {
+      request,
+      trip,
+      durationMin,
+    }: {
+      request: Pick<SeatRequest, 'id' | 'passengerId'>;
+      trip: Pick<Trip, 'id' | 'departureAt' | 'maxDetourMin'>;
+      durationMin: number;
+    },
+  ): Promise<void> {
+    const drivingAt = await this.ownTripOverlap(manager, request.passengerId, {
+      trip,
+      durationMin,
+    });
+    if (drivingAt !== undefined) {
+      throw new PassengerDrivesThenError(request.id);
+    }
+  }
+
+  // ¿Tiene el usuario plaza aceptada en un viaje que se cruza con el que
+  // quiere publicar? La salida de ese viaje, o undefined. Bloquea antes al
+  // pasajero, como aceptar una plaza: no puede colarse una aceptación a la vez
+  async acceptedSeatOverlap(
+    manager: EntityManager,
+    userId: string,
+    slot: ScheduledTrip,
+  ): Promise<Date | undefined> {
+    await this.lockPassenger(manager, userId);
+    const seats = await manager.find(SeatRequest, {
+      where: { passengerId: userId, status: 'accepted' },
+      select: { id: true, tripId: true },
+    });
+    return this.publishingLimits.firstOverlap(
+      manager,
+      seats.map(({ tripId }) => tripId),
+      slot,
+    );
   }
 
   async lockTripsInOrder(

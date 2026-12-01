@@ -86,6 +86,7 @@ export class RequestsController {
       'TRIP_NOT_OPEN',
       'TRIP_FULL',
       'CANNOT_REQUEST_OWN_TRIP',
+      'REQUEST_OVERLAPS_OWN_TRIP',
       'REQUEST_ALREADY_EXISTS',
       'TOO_MANY_PENDING_REQUESTS',
       'REQUESTING_SUSPENDED',
@@ -222,7 +223,12 @@ export class RequestsController {
     description:
       'RF-09/RF-10. Takes a seat; the first acceptance confirms the trip.',
     notAllowedCode: 'NOT_TRIP_DRIVER',
-    conflictCodes: ['TRIP_FULL', 'TRIP_NOT_OPEN', 'INVALID_REQUEST_TRANSITION'],
+    conflictCodes: [
+      'TRIP_FULL',
+      'TRIP_NOT_OPEN',
+      'INVALID_REQUEST_TRANSITION',
+      'PASSENGER_DRIVES_THEN',
+    ],
   })
   async accept(
     @CurrentUser() driver: AccessTokenPayload,
