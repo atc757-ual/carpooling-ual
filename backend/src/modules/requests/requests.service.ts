@@ -101,35 +101,17 @@ export class RequestsService {
       async (manager) => {
         await this.overlaps.lockPassenger(manager, passengerId);
         const trip = await this.tripStatus.lockTrip(manager, tripId);
-        if (pickup && !sameTripSchedule(trip, pickup.trip)) {
-          throw new TripChangedError(tripId);
-        }
-        this.tripStatus.assertOpenForRequests(trip);
-        if (trip.driverId === passengerId) {
-          throw new CannotRequestOwnTripError(tripId);
-        }
-        if (trip.availableSeats < seats) {
-          throw new TripFullError(tripId);
-        }
-        const schedule = await this.overlaps.scheduleForTrip(manager, trip);
-        const overlapping = await this.overlaps.overlappingPendingRequests(
-          manager,
+        await this.assertCanRequest(manager, trip, {
           passengerId,
-          schedule,
-        );
-        if (overlapping.length >= MAX_OVERLAPPING_PENDING_REQUESTS) {
-          throw new TooManyPendingRequestsError();
-        }
+          seats,
+          pickupTrip: pickup?.trip ?? null,
+        });
         const created = await this.saveNew(manager, {
           tripId,
           passengerId,
           seats,
           isPriority,
-          pickupLocation: pickup?.location ?? null,
-          pickupName: pickup?.name ?? null,
-          direction: pickup?.direction ?? null,
-          pickupAt: pickup?.pickupAt ?? null,
-          stopId: pickup?.stopId ?? null,
+          ...pickupColumns(pickup),
         });
         // Con la aceptación automática, al conductor se le avisa después
         if (trip.autoAccept) {
@@ -184,6 +166,35 @@ export class RequestsService {
 
   // Dónde y a qué hora le recogerían (RequestPickupsService), con el viaje
   // leído antes de la transacción para comprobar después que no ha cambiado
+  // Con el viaje ya bloqueado: que no haya cambiado desde que se calculó la
+  // recogida, que admita solicitudes, que no sea suyo, que tenga plazas y que
+  // el pasajero no tenga ya demasiadas pendientes a la misma hora
+  private async assertCanRequest(
+    manager: EntityManager,
+    trip: Trip,
+    { passengerId, seats, pickupTrip }: RequestCheck,
+  ): Promise<void> {
+    if (pickupTrip && !sameTripSchedule(trip, pickupTrip)) {
+      throw new TripChangedError(trip.id);
+    }
+    this.tripStatus.assertOpenForRequests(trip);
+    if (trip.driverId === passengerId) {
+      throw new CannotRequestOwnTripError(trip.id);
+    }
+    if (trip.availableSeats < seats) {
+      throw new TripFullError(trip.id);
+    }
+    const schedule = await this.overlaps.scheduleForTrip(manager, trip);
+    const overlapping = await this.overlaps.overlappingPendingRequests(
+      manager,
+      passengerId,
+      schedule,
+    );
+    if (overlapping.length >= MAX_OVERLAPPING_PENDING_REQUESTS) {
+      throw new TooManyPendingRequestsError();
+    }
+  }
+
   private async preparePickup(
     tripId: string,
     context: RequestPickupContext,
@@ -769,6 +780,27 @@ export class RequestsService {
       throw error;
     }
   }
+}
+
+interface RequestCheck {
+  passengerId: string;
+  seats: number;
+  // El viaje con el que se calculó la recogida (null si no hay recogida)
+  pickupTrip: Trip | null;
+}
+
+// Las columnas de la recogida (todas null si el pasajero no elige punto)
+function pickupColumns(
+  pickup:
+    (ResolvedPickup & { direction: RequestPickupContext['direction'] }) | null,
+) {
+  return {
+    pickupLocation: pickup?.location ?? null,
+    pickupName: pickup?.name ?? null,
+    direction: pickup?.direction ?? null,
+    pickupAt: pickup?.pickupAt ?? null,
+    stopId: pickup?.stopId ?? null,
+  };
 }
 
 function sameTripSchedule(first: Trip, second: Trip): boolean {

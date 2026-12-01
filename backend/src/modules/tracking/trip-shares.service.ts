@@ -119,16 +119,7 @@ export class TripSharesService {
   // Lo que ve quien abre el enlace. Cualquier enlace que no vale (mal
   // formado, desconocido, revocado, sin plaza o caducado) da el mismo error
   async getByToken(token: string, now = new Date()): Promise<SharedTripView> {
-    if (!isWellFormedShareToken(token)) {
-      throw new ShareNotFoundError();
-    }
-    const share = await this.sharesRepository.findOneBy({
-      tokenHash: hashShareToken(token),
-      revokedAt: IsNull(),
-    });
-    if (share === null) {
-      throw new ShareNotFoundError();
-    }
+    const share = await this.findActiveShare(token);
     const { trip, driverName, vehicle } = await this.tripsService.getById(
       share.tripId,
     );
@@ -160,6 +151,22 @@ export class TripSharesService {
       position,
       routeGeometry: isLive ? (route?.geometry ?? null) : null,
     };
+  }
+
+  // El enlace sin retirar de ese token; si está mal formado o no existe, el
+  // mismo error que los demás casos
+  private async findActiveShare(token: string): Promise<TripShare> {
+    if (!isWellFormedShareToken(token)) {
+      throw new ShareNotFoundError();
+    }
+    const share = await this.sharesRepository.findOneBy({
+      tokenHash: hashShareToken(token),
+      revokedAt: IsNull(),
+    });
+    if (share === null) {
+      throw new ShareNotFoundError();
+    }
+    return share;
   }
 
   private findLatestPosition(tripId: string): Promise<TripPosition | null> {

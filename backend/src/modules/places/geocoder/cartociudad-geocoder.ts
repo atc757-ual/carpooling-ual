@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { GeocoderUnavailableError } from '../errors/geocoder-unavailable.error';
 import { formatAddress, formatLocality } from './address-format';
 import type {
@@ -75,6 +75,8 @@ function isAddress(value: unknown): value is CartoCiudadAddress {
 
 @Injectable()
 export class CartoCiudadGeocoder implements Geocoder {
+  private readonly logger = new Logger(CartoCiudadGeocoder.name);
+
   async suggest(text: string, limit: number): Promise<GeocodedSuggestion[]> {
     const results = await this.get('candidates', {
       q: text,
@@ -118,11 +120,11 @@ export class CartoCiudadGeocoder implements Geocoder {
     let response: Response;
     try {
       response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    } catch {
-      throw new GeocoderUnavailableError();
+    } catch (error) {
+      throw this.unavailable(path, error);
     }
     if (!response.ok) {
-      throw new GeocoderUnavailableError();
+      throw this.unavailable(path, `HTTP ${response.status}`);
     }
     const body = await response.text();
     if (!body.trim()) {
@@ -130,8 +132,16 @@ export class CartoCiudadGeocoder implements Geocoder {
     }
     try {
       return JSON.parse(body) as unknown;
-    } catch {
-      throw new GeocoderUnavailableError();
+    } catch (error) {
+      throw this.unavailable(path, error);
     }
+  }
+
+  // Para el cliente, «no disponible» (503); la causa, en el log (sin la
+  // dirección buscada: es un dato personal)
+  private unavailable(path: string, cause: unknown): GeocoderUnavailableError {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    this.logger.warn(`CartoCiudad ${path} failed: ${reason}`);
+    return new GeocoderUnavailableError();
   }
 }

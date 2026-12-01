@@ -87,9 +87,13 @@ export class FakeSimulationRunner implements SimulationRunner, OnModuleDestroy {
   ): Promise<void> {
     try {
       await listener.onFailed(runId, 'RUNNER_ERROR');
-    } catch {
+    } catch (error) {
       // Si tampoco se puede guardar el fallo, la ejecución acabará como
-      // perdida (RUNNER_LOST) cuando se lance la siguiente
+      // perdida (RUNNER_LOST) cuando se lance la siguiente; la causa, en el log
+      this.logger.error(
+        'Could not record the failure of simulation ' + runId,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 }
