@@ -1,6 +1,5 @@
 import {
   Component,
-  computed,
   DestroyRef,
   effect,
   inject,
@@ -29,15 +28,13 @@ import { PasswordResetService } from '../../../core/services/auth/password-reset
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-layout';
 import { CodeInput } from '../../../shared/components/ui/code-input/code-input';
-import { createCountdown, formatMinutesSeconds } from '../../../shared/utils/countdown.util';
+import { confirmCodeResent, createCodeResend } from '../../../shared/utils/code-resend.util';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
 import { applyOtpRateLimit } from '../../../shared/utils/otp-rate-limit.util';
 
 const FORGOT_PASSWORD_PATH = '/auth/forgot-password';
 // La API anula el código al tercer intento fallido
 const TOO_MANY_ATTEMPTS = 'TOO_MANY_ATTEMPTS';
-// La API envía como mucho un código por minuto
-const RESEND_WAIT_SECONDS = 60;
 
 // Recuperar la contraseña, paso 2: el código de 6 cifras enviado al correo.
 // Se comprueba sin gastarlo (la API lo vuelve a pedir con la contraseña
@@ -79,13 +76,11 @@ export class ResetCodePage implements OnInit {
   readonly isLocked = signal(false);
   readonly isRateLimited = signal(false);
   private readonly codeInput = viewChild(CodeInput);
-  private readonly resendCountdown = createCountdown(RESEND_WAIT_SECONDS, inject(DestroyRef));
+  private readonly resend = createCodeResend(this.isSubmitting, inject(DestroyRef));
+  private readonly resendCountdown = this.resend.countdown;
   readonly secondsToResend = this.resendCountdown.seconds;
-  readonly resendTime = computed(() => formatMinutesSeconds(this.secondsToResend()));
-  // Mientras corre la espera (o se está enviando), «Reenviar código» no hace
-  // nada, pero no se desactiva: sigue en el orden del teclado y el lector lee
-  // su texto con el tiempo que falta («Reenviar código en 0:45»)
-  readonly isResendBlocked = computed(() => this.secondsToResend() > 0 || this.isSubmitting());
+  readonly resendTime = this.resend.time;
+  readonly isResendBlocked = this.resend.isBlocked;
 
   private readonly unlockAfterRateLimit = effect(() => {
     if (this.isRateLimited() && this.secondsToResend() === 0) {
@@ -148,10 +143,11 @@ export class ResetCodePage implements OnInit {
       this.form.reset();
       this.setLocked(false);
       this.resendCountdown.restart();
-      // Confirmación en cada reenvío (el aviso lo anuncia el lector) y el
-      // foco a la primera casilla, donde sigue la tarea
-      void this.toast.showSuccess(this.transloco.translate('auth.resetCode.resent'));
-      this.codeInput()?.focusFirst();
+      confirmCodeResent(
+        this.toast,
+        this.transloco.translate('auth.resetCode.resent'),
+        this.codeInput(),
+      );
     } catch (error) {
       const apiError = ApiError.fromHttpError(error);
       void this.toast.showError(getAuthErrorMessage(apiError, this.transloco));
