@@ -15,8 +15,10 @@ import {
 import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
+import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
+import { CONFIGURATION_TABS } from '../admin-sections';
 
 const CHANGED_AT = () =>
   dateTimeFormat({
@@ -53,6 +55,7 @@ export function delayThresholdOptions(saved: number | undefined): number[] {
 @Component({
   selector: 'app-admin-settings-page',
   imports: [
+    AdminSectionTabs,
     HeadingContent,
     IonButton,
     IonCard,
@@ -65,6 +68,7 @@ export function delayThresholdOptions(saved: number | undefined): number[] {
   styleUrl: './admin-settings.page.scss',
 })
 export class AdminSettingsPage {
+  protected readonly sectionTabs = CONFIGURATION_TABS;
   private readonly settingsService = inject(AdminSettingsService);
   private readonly toast = inject(ToastService);
 

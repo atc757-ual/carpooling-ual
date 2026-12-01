@@ -1,0 +1,21 @@
+// Las cifras en fila cuando hay sitio (la tarjeta va a todo el ancho): de
+// dos en dos en el móvil y las cuatro juntas en escritorio
+.twin__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); // 224px
+  column-gap: var(--space-l);
+}
+
+// En fila, sin la línea de separación entre cifras (solo en la lista)
+.twin__kpi + .twin__kpi {
+  border-top: 0;
+}
+
+// La tabla se desplaza de lado si no cabe (en el móvil): sin cortar columnas
+.calibration__table-scroll {
+  overflow-x: auto;
+}
+
+.calibration__table-scroll .twin__table {
+  min-width: 40rem; // 640px: las siete columnas sin partir las cifras
+}

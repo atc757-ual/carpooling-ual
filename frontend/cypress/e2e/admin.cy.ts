@@ -123,7 +123,7 @@ for (const viewport of VIEWPORTS) {
       });
     });
 
-    it('opens the simulation with the six sections and the open incidents', () => {
+    it('opens the simulation, inside Gemelo digital, with the five sections and the open incidents', () => {
       visitWithSession('/admin', ['admin']);
 
       cy.location('pathname').should('eq', '/admin/simulation');
@@ -150,9 +150,15 @@ for (const viewport of VIEWPORTS) {
           );
         });
       }
-      cy.get(adminNavSelector).should('have.length', 7);
+      cy.get(adminNavSelector).should('have.length', 5);
+      cy.contains(adminNavSelector, 'Gemelo digital').should('have.attr', 'aria-current', 'page');
       cy.contains(adminNavSelector, 'Incidencias').find('.admin-nav__badge').should('contain', '2');
+      if (viewport.name === 'mobile') {
+        cy.get('.admin-mobile-header__menu-button').click();
+      }
       cy.contains('h1', 'Simulación de escenarios');
+      cy.get('.section-tabs__link').should('have.length', 3);
+      cy.contains('.section-tabs__link', 'Simulación').should('have.attr', 'aria-current', 'page');
     });
 
     it('moves between sections and manages a catalog', () => {
@@ -165,13 +171,17 @@ for (const viewport of VIEWPORTS) {
       }).as('move');
       visitWithSession('/admin', ['admin']);
 
-      openAdminSection('Catálogos');
+      openAdminSection('Configuración');
+
+      cy.location('pathname').should('eq', '/admin/settings');
+      cy.contains('.section-tabs__link', 'Catálogos').click();
 
       cy.location('pathname').should('eq', '/admin/catalogs');
+      cy.contains('.section-tabs__link', 'Catálogos').should('have.attr', 'aria-current', 'page');
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header__menu-button').click();
       }
-      cy.contains(adminNavSelector, 'Catálogos').should('have.attr', 'aria-current', 'page');
+      cy.contains(adminNavSelector, 'Configuración').should('have.attr', 'aria-current', 'page');
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header__menu-button').click();
       }

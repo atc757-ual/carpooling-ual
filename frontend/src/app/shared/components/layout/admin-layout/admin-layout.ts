@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, NavController } from '@ionic/angular';
 import {
   arrowBackOutline,
@@ -30,7 +30,11 @@ import { AppContextService, canUseApp } from '../../../../core/services/ui/app-c
 import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { HeadingContentService } from '../../../../core/services/ui/heading-content.service';
 import { ThemeService } from '../../../../core/services/ui/theme.service';
-import { ADMIN_SECTIONS, INCIDENTS_SECTION_PATH } from '../../../../features/admin/admin-sections';
+import {
+  ADMIN_SECTIONS,
+  INCIDENTS_SECTION_PATH,
+  sectionOfUrl,
+} from '../../../../features/admin/admin-sections';
 
 // El punto de corte md de theme/_breakpoints.scss
 const DESKTOP_QUERY = '(min-width: 768px)';
@@ -41,15 +45,7 @@ const DESKTOP_QUERY = '(min-width: 768px)';
 // escritorio; en el móvil todo va en una columna
 @Component({
   selector: 'app-admin-layout',
-  imports: [
-    IonHeader,
-    IonContent,
-    IonIcon,
-    NgTemplateOutlet,
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet,
-  ],
+  imports: [IonHeader, IonContent, IonIcon, NgTemplateOutlet, RouterLink, RouterOutlet],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +81,16 @@ export class AdminLayout implements OnInit {
   );
 
   protected readonly sections = ADMIN_SECTIONS;
+  // La sección marcada en el menú: también con una de sus pestañas abierta
+  // (la Simulación es de Gemelo digital) o con un detalle
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly activeSection = computed(() => sectionOfUrl(this.url()));
   protected readonly incidentsPath = INCIDENTS_SECTION_PATH;
   protected readonly logoutIcon = logOutOutline;
   protected readonly appIcon = personOutline;

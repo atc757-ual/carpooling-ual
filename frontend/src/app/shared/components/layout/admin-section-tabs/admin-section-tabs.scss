@@ -1,0 +1,35 @@
+// En la franja índigo del título, como la navegación del panel: texto claro
+// y la pestaña marcada subrayada (borde de acento de 4px)
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-s);
+}
+
+.section-tabs__link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height-base);
+  padding-inline: var(--space-s);
+  border-bottom: var(--border-width-xl) solid transparent;
+  color: var(--color-on-admin);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+
+  &:hover {
+    border-bottom-color: color-mix(in srgb, var(--color-on-admin) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-m) solid var(--color-on-admin);
+    outline-offset: var(--focus-ring-offset-inset);
+  }
+}
+
+.section-tabs__link--active,
+.section-tabs__link--active:hover {
+  border-bottom-color: var(--color-on-admin);
+  font-weight: var(--font-weight-semibold);
+}

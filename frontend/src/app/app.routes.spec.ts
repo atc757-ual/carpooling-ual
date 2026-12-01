@@ -40,17 +40,18 @@ describe('application routes', () => {
     expect(landingFor(false)).toBe('/tabs/publish');
   });
 
-  it('opens the admin panel on the simulation and has one route per section', () => {
+  it('opens the admin panel on the simulation and has one route per screen', () => {
     const adminRoute = routes.find(({ path }) => path === 'admin');
     const [entry, ...sections] = adminRoute?.children ?? [];
 
     expect(entry.redirectTo).toBe('simulation');
-    // Usuarios, Incidencias y Viajes ya tienen pantalla, con su detalle; el
-    // resto, su marcador
+    // Una por pantalla (las pestañas también: la Calibración del gemelo), y
+    // Usuarios, Incidencias y Viajes con su detalle
     expect(sections.map(({ path }) => path).sort()).toEqual(
       [
         'simulation',
         'digital-twin',
+        'digital-twin/calibration',
         'users',
         'users/:id',
         'incidents',
