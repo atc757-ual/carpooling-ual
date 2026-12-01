@@ -47,12 +47,12 @@ export const DEFAULT_PLATE_COUNTRY: PlateCountry = 'ES';
 // - actual (desde 2000): 4 cifras + 3 consonantes, sin vocales, Ñ ni Q
 // - provincial anterior, aún en circulación: provincia + cifras + letras
 //   (p. ej. AL1234AB, M1234Z)
-export const SPANISH_PLATE_PATTERN =
+const SPANISH_PLATE_PATTERN =
   /^(?:\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}|[A-Z]{1,2}\d{4}[A-Z]{0,2})$/;
 
 // Las de otros países, con una regla común: de 2 a 10 letras y cifras, con al
 // menos una cifra (cada país tiene su formato y hay matrículas personalizadas)
-export const FOREIGN_PLATE_PATTERN = /^(?=.*\d)[A-Z\d]{2,10}$/;
+const FOREIGN_PLATE_PATTERN = /^(?=.*\d)[A-Z\d]{2,10}$/;
 
 export function isValidPlate(
   plate: string,

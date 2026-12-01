@@ -100,12 +100,11 @@ describe('DataExportCodesService', () => {
       await service.consumeCode('user-1', '123456');
 
       expect(otpSendLimits.assertNotLocked).toHaveBeenCalledWith('ana@ual.es');
-      expect(emailCodes.consume).toHaveBeenCalledWith(
-        'user-1',
-        'data_export',
-        '123456',
-        expect.any(Function),
-      );
+      expect(emailCodes.consume).toHaveBeenCalledWith('user-1', {
+        purpose: 'data_export',
+        code: '123456',
+        onValid: expect.any(Function) as unknown,
+      });
     });
   });
 });

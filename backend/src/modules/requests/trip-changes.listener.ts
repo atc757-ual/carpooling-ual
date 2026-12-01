@@ -52,19 +52,22 @@ export class TripChangesListener implements OnModuleInit {
           from === 'in_progress'
             ? await this.acceptedPassengersOf(manager, trip.id)
             : [];
-        await this.closeRequestsOfTrip(
-          manager,
+        await this.closeRequestsOfTrip(manager, {
           trip,
-          LIVE_REQUEST_STATUSES,
-          'cancelled',
-        );
+          statuses: LIVE_REQUEST_STATUSES,
+          to: 'cancelled',
+        });
         await this.usersService.grantPassengerPriority(
           manager,
           affectedPassengers,
         );
       }
       if (to === 'in_progress') {
-        await this.closeRequestsOfTrip(manager, trip, ['pending'], 'rejected');
+        await this.closeRequestsOfTrip(manager, {
+          trip,
+          statuses: ['pending'],
+          to: 'rejected',
+        });
         await this.notifyAcceptedPassengers(manager, trip, 'trip_started');
       }
       if (to === 'finished') {
@@ -150,12 +153,11 @@ export class TripChangesListener implements OnModuleInit {
       request.cancelledAt = new Date();
       const savePromise = manager.save(request);
       const closed = await savePromise; // NOSONAR: dentro de la misma transacción
-      const recordPromise = this.changes.record(
-        manager,
-        'request.cancelled',
-        closed,
+      const recordPromise = this.changes.record(manager, {
+        type: 'request.cancelled',
+        request: closed,
         trip,
-      );
+      });
       await recordPromise; // NOSONAR: dentro de la misma transacción
     }
   }
@@ -221,9 +223,15 @@ export class TripChangesListener implements OnModuleInit {
   // plazas no se tocan: el viaje ya está cancelado o en curso
   private async closeRequestsOfTrip(
     manager: EntityManager,
-    trip: Trip,
-    statuses: readonly RequestStatus[],
-    to: 'cancelled' | 'rejected',
+    {
+      trip,
+      statuses,
+      to,
+    }: {
+      trip: Trip;
+      statuses: readonly RequestStatus[];
+      to: 'cancelled' | 'rejected';
+    },
   ): Promise<void> {
     const requests = await manager.find(SeatRequest, {
       where: { tripId: trip.id, status: In([...statuses]) },
@@ -241,12 +249,11 @@ export class TripChangesListener implements OnModuleInit {
           request.answeredAt = new Date();
         }
         const closed = await manager.save(request);
-        await this.changes.record(
-          manager,
-          to === 'cancelled' ? 'request.cancelled' : 'request.rejected',
-          closed,
+        await this.changes.record(manager, {
+          type: to === 'cancelled' ? 'request.cancelled' : 'request.rejected',
+          request: closed,
           trip,
-        );
+        });
       }),
     );
   }

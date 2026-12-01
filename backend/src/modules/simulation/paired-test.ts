@@ -13,10 +13,10 @@
 // - Wilcoxon de rangos con signo: comprobación sin suponer normalidad, con la
 //   aproximación normal (solo con 10 o más diferencias distintas de cero).
 
-export const COMPARISONS = 5;
-export const FAMILY_ALPHA = 0.05;
+const COMPARISONS = 5;
+const FAMILY_ALPHA = 0.05;
 export const ALPHA = FAMILY_ALPHA / COMPARISONS;
-export const MIN_WILCOXON_PAIRS = 10;
+const MIN_WILCOXON_PAIRS = 10;
 
 // Valor crítico de la t de Student, una cola, alfa = 0,01, para 1-30 grados
 // de libertad; a partir de ahí, la normal
@@ -27,7 +27,7 @@ const T_CRITICAL_ONE_SIDED_99 = [
 ];
 const Z_CRITICAL_ONE_SIDED_99 = 2.326;
 
-export interface WilcoxonResult {
+interface WilcoxonResult {
   // Pares con diferencia distinta de cero (los que cuentan)
   pairs: number;
   z: number;

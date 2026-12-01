@@ -27,7 +27,7 @@ export const LEGAL_LANGS = ['es', 'en'] as const;
 export type LegalLang = (typeof LEGAL_LANGS)[number];
 
 export const LEGAL_DOCUMENT_STATUSES = ['draft', 'published'] as const;
-export type LegalDocumentStatus = (typeof LEGAL_DOCUMENT_STATUSES)[number];
+type LegalDocumentStatus = (typeof LEGAL_DOCUMENT_STATUSES)[number];
 
 // major: sube la versión mayor (1.x → 2.0) y hay que volver a aceptarla;
 // minor: sube la menor (1.0 → 1.1) y solo se avisa

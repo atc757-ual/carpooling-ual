@@ -68,7 +68,11 @@ export class CalibrationService {
         const dayOutcomes = byDay.get(day) ?? [];
         return dayOutcomes.length === 0 && this.isSyntheticEnabled
           ? syntheticDayCalibration(day, delayThresholdMin)
-          : buildDayCalibration(day, dayOutcomes, notified, delayThresholdMin);
+          : buildDayCalibration(day, {
+              outcomes: dayOutcomes,
+              notified,
+              thresholdMin: delayThresholdMin,
+            });
       }),
     };
   }

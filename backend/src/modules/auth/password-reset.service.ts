@@ -11,7 +11,7 @@ import { buildCodeMail } from './mail/code-mail';
 import { RefreshTokensService } from './refresh-tokens.service';
 import { OtpSendLimitsService } from './otp-send-limits.service';
 
-export interface PasswordReset {
+interface PasswordReset {
   email: string;
   code: string;
   password: string;
@@ -73,11 +73,10 @@ export class PasswordResetService {
     await this.otpSendLimits.assertNotLocked(email);
     const user = await this.findUser(email);
     const passwordHash = await hash(password, BCRYPT_COST);
-    await this.emailCodes.consume(
-      user.id,
-      'password_reset',
+    await this.emailCodes.consume(user.id, {
+      purpose: 'password_reset',
       code,
-      async (manager) => {
+      onValid: async (manager) => {
         if (await compare(password, user.passwordHash)) {
           throw new PasswordUnchangedError();
         }
@@ -92,7 +91,7 @@ export class PasswordResetService {
           await this.refreshTokens.revokeAllOfUser(manager, user.id);
         }
       },
-    );
+    });
   }
 
   private async findUser(email: string): Promise<User> {

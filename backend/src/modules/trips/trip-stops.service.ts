@@ -24,7 +24,7 @@ export interface StopInput {
   location: Point;
 }
 
-export interface PlannedStop extends StopInput {
+interface PlannedStop extends StopInput {
   position: number;
   etaOffsetMin: number;
 }

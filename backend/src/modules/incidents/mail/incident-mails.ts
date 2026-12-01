@@ -19,7 +19,7 @@ interface IncidentMailBase {
 
 // A cada administrador que puede gestionarla, al registrarse una del viaje
 // en curso (las que cancelan el viaje o la plaza)
-export interface UrgentIncidentMailData extends IncidentMailBase {
+interface UrgentIncidentMailData extends IncidentMailBase {
   category: IncidentCategory;
   // «Roquetas de Mar → Campus UAL»
   route: string;
@@ -27,7 +27,7 @@ export interface UrgentIncidentMailData extends IncidentMailBase {
 }
 
 // A quien la registró, al atenderla
-export interface ReviewedIncidentMailData extends IncidentMailBase {
+interface ReviewedIncidentMailData extends IncidentMailBase {
   resolution: string;
   helpUrl: string;
 }

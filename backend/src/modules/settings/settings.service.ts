@@ -76,12 +76,11 @@ export class SettingsService {
       await names.reduce<Promise<void>>(
         (chain, name) =>
           chain.then(() =>
-            this.updateOne(
-              manager,
+            this.updateOne(manager, {
               adminId,
               name,
-              change[name] as SettingValue,
-            ),
+              value: change[name] as SettingValue,
+            }),
           ),
         Promise.resolve(),
       );
@@ -91,9 +90,11 @@ export class SettingsService {
 
   private async updateOne(
     manager: EntityManager,
-    adminId: string,
-    name: SettingName,
-    value: SettingValue,
+    {
+      adminId,
+      name,
+      value,
+    }: { adminId: string; name: SettingName; value: SettingValue },
   ): Promise<void> {
     const key = SETTING_KEYS[name];
     const row = await manager.findOne(PlatformSetting, {

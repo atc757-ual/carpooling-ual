@@ -18,7 +18,7 @@ import {
 const MINUTE_MS = 60_000;
 // «Al 100 %» (decidido con el autor el 15/11/2026): sale como mucho 15 min
 // antes o después que el viaje cancelado y le recoge en su punto
-export const EXACT_MARGIN_MIN = 15;
+const EXACT_MARGIN_MIN = 15;
 // Los que encajan con su horario: el margen más amplio de Buscar
 export const OPTIONS_MARGIN_MIN = 20;
 // Se le ofrece durante los 30 min siguientes a la cancelación (22/11/2026)

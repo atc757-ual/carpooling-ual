@@ -12,7 +12,7 @@ import type {
 } from '../simulation-sweeps.service';
 import { simulationHref } from './simulation-run.resource';
 
-export function simulationSweepHref(id: string): string {
+function simulationSweepHref(id: string): string {
   return `/${API_PREFIX}/admin/simulation-sweeps/${id}`;
 }
 

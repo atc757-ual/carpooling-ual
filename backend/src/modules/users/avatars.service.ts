@@ -6,7 +6,7 @@ import { checkAvatarImage } from './avatar-image';
 import { Avatar, AvatarImageType } from './entities/avatar.entity';
 import { AvatarNotFoundError } from './errors/avatar-not-found.error';
 
-export interface AvatarImage {
+interface AvatarImage {
   image: Buffer;
   contentType: AvatarImageType;
 }

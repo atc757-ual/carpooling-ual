@@ -42,7 +42,7 @@ export class RequestDropOffService {
           ? new NotTripDriverError(trip.id)
           : new RequestNotFoundError(requestId);
       }
-      return this.closeSeat(manager, trip, request, 'driver');
+      return this.closeSeat(manager, { trip, request, actor: 'driver' });
     });
     return this.views.toView(request);
   }
@@ -59,7 +59,7 @@ export class RequestDropOffService {
           ? new NotRequestPassengerError(requestId)
           : new RequestNotFoundError(requestId);
       }
-      return this.closeSeat(manager, trip, request, 'passenger');
+      return this.closeSeat(manager, { trip, request, actor: 'passenger' });
     });
     return this.views.toView(request);
   }
@@ -80,7 +80,7 @@ export class RequestDropOffService {
     await open.reduce<Promise<void>>(
       (chain, request) =>
         chain.then(async () => {
-          await this.markCompleted(manager, trip, request, actor);
+          await this.markCompleted(manager, { trip, request, actor });
         }),
       Promise.resolve(),
     );
@@ -88,9 +88,11 @@ export class RequestDropOffService {
 
   private async closeSeat(
     manager: EntityManager,
-    trip: Trip,
-    request: SeatRequest,
-    actor: DropOffActor,
+    {
+      trip,
+      request,
+      actor,
+    }: { trip: Trip; request: SeatRequest; actor: DropOffActor },
   ): Promise<SeatRequest> {
     // Idempotente: ya la cerró la otra parte (o el sistema)
     if (request.status === 'completed') {
@@ -105,7 +107,11 @@ export class RequestDropOffService {
     if (request.boardedAt === null) {
       throw new PassengerNotBoardedError(request.id);
     }
-    const completed = await this.markCompleted(manager, trip, request, actor);
+    const completed = await this.markCompleted(manager, {
+      trip,
+      request,
+      actor,
+    });
     const remaining = await manager.count(SeatRequest, {
       where: { tripId: trip.id, status: 'accepted' },
     });
@@ -117,16 +123,22 @@ export class RequestDropOffService {
 
   private async markCompleted(
     manager: EntityManager,
-    trip: Trip,
-    request: SeatRequest,
-    actor: DropOffActor,
+    {
+      trip,
+      request,
+      actor,
+    }: { trip: Trip; request: SeatRequest; actor: DropOffActor },
   ): Promise<SeatRequest> {
     assertRequestTransition(request.status, 'completed');
     request.status = 'completed';
     request.droppedOffAt = new Date();
     request.droppedOffBy = actor;
     const completed = await manager.save(request);
-    await this.changes.record(manager, 'request.completed', completed, trip);
+    await this.changes.record(manager, {
+      type: 'request.completed',
+      request: completed,
+      trip,
+    });
     return completed;
   }
 

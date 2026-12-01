@@ -7,7 +7,7 @@ import {
 } from '../entities/review.entity';
 import type { ReviewView } from '../reputation.service';
 
-export class ReviewTripSummaryResource {
+class ReviewTripSummaryResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -28,7 +28,7 @@ export class ReviewTripSummaryResource {
   departureAt: string;
 }
 
-export class ReviewParticipantResource {
+class ReviewParticipantResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 

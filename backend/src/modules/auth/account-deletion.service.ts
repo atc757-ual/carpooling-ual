@@ -56,15 +56,14 @@ export class AccountDeletionService {
       throw new UserNotFoundError(userId);
     }
     await this.otpSendLimits.assertNotLocked(user.email);
-    await this.emailCodes.consume(
-      user.id,
-      'account_deletion',
+    await this.emailCodes.consume(user.id, {
+      purpose: 'account_deletion',
       code,
-      async (manager) => {
+      onValid: async (manager) => {
         await this.usersService.deactivateAccount(manager, user.id);
         await this.refreshTokens.revokeAllOfUser(manager, user.id);
       },
-    );
+    });
   }
 
   private async sendCode(user: User, code: string): Promise<void> {

@@ -22,7 +22,7 @@ export interface TripEntryKey {
 }
 
 // Cuándo sale un viaje y cuánto dura (su ruta)
-export interface TripWindow {
+interface TripWindow {
   departureAt: Date;
   durationMin: number;
 }

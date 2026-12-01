@@ -6,7 +6,7 @@ import { TripStatusService } from '../trips/trip-status.service';
 import { SeatRequest } from './entities/seat-request.entity';
 import { RequestSchedule, schedulesOverlap } from './request-schedule';
 
-export interface OverlappingRequest {
+interface OverlappingRequest {
   requestId: string;
   tripId: string;
 }
@@ -56,9 +56,15 @@ export class RequestOverlapService {
   // no consulta sus tablas
   async overlappingPendingRequests(
     manager: EntityManager,
-    passengerId: string,
-    schedule: RequestSchedule,
-    excludedRequestId?: string,
+    {
+      passengerId,
+      schedule,
+      excludedRequestId,
+    }: {
+      passengerId: string;
+      schedule: RequestSchedule;
+      excludedRequestId?: string;
+    },
   ): Promise<OverlappingRequest[]> {
     const pending = await manager.find(SeatRequest, {
       where: {

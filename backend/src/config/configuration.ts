@@ -9,7 +9,7 @@ import { parseSmsConfig, SmsConfig } from './sms.config';
 
 // Forma de la configuración que usa el resto de la aplicación
 // (se lee con ConfigService, p. ej. configService.get('port')).
-export interface AppConfig {
+interface AppConfig {
   port: number;
   databaseUrl: string;
   jwt: { secret: string; accessTtlMinutes: number } & SessionLifetime;
@@ -25,7 +25,7 @@ export interface AppConfig {
 }
 
 // Duración de la sesión (token de renovación), en días
-export interface SessionLifetime {
+interface SessionLifetime {
   refreshTtlDays: number;
   sessionMaxDays: number;
 }

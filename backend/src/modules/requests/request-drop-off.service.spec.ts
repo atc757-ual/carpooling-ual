@@ -96,12 +96,11 @@ describe('RequestDropOffService', () => {
       droppedOffBy: 'driver',
     });
     expect(result.request.droppedOffAt).toBeInstanceOf(Date);
-    expect(changes.record).toHaveBeenCalledWith(
-      manager,
-      'request.completed',
-      expect.objectContaining({ id: 'req-1' }),
-      expect.objectContaining({ id: 'trip-1' }),
-    );
+    expect(changes.record).toHaveBeenCalledWith(manager, {
+      type: 'request.completed',
+      request: expect.objectContaining({ id: 'req-1' }) as unknown,
+      trip: expect.objectContaining({ id: 'trip-1' }) as unknown,
+    });
     expect(tripsService.finishWithoutPassengers).not.toHaveBeenCalled();
   });
 

@@ -2,7 +2,7 @@ import type { AppLanguage } from '../../../shared/i18n/app-language';
 import { DEFAULT_LANGUAGE } from '../../../shared/i18n/app-language';
 import type { SmsMessage } from '../../../shared/sms/sms-sender';
 
-export interface PhoneVerificationCodeSms {
+interface PhoneVerificationCodeSms {
   to: string;
   code: string;
   expiresInMinutes: number;

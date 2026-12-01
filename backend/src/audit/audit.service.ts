@@ -3,7 +3,7 @@ import { EntityManager } from 'typeorm';
 import type { AdminActionType } from './admin-action-type';
 import { AdminAction } from './entities/admin-action.entity';
 
-export interface RecordAdminActionInput {
+interface RecordAdminActionInput {
   adminId: string;
   action: AdminActionType;
   // null en lo que no va contra una persona (p. ej. un ajuste de la

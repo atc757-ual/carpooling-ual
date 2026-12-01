@@ -9,7 +9,7 @@ import type { QuickReply } from './entities/chat-message.entity';
 
 // Cuántos mensajes se copian como mucho en la denuncia (los últimos): los
 // chats son cortos, es un tope por si acaso
-export const MAX_REPORTED_MESSAGES = 200;
+const MAX_REPORTED_MESSAGES = 200;
 
 // El texto de cada respuesta rápida, como lo vio quien la recibió (los de la
 // app en español). La copia es un texto fijo para el administrador: la clave

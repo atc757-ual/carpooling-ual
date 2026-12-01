@@ -12,7 +12,7 @@ import { assertTransition } from './trip-status';
 import { MINUTE_MS, REQUEST_CUTOFF_MIN } from './trip-timing';
 import type { TripStatus } from './trip-status';
 
-export interface TripStatusChange {
+interface TripStatusChange {
   trip: Trip;
   from: TripStatus;
   to: TripStatus;
@@ -20,7 +20,7 @@ export interface TripStatusChange {
 
 // Suscriptor de los cambios de estado de un viaje (patrón observador). Se
 // ejecuta DENTRO de la transacción del cambio: si falla, se deshace todo
-export type TripStatusListener = (
+type TripStatusListener = (
   manager: EntityManager,
   change: TripStatusChange,
 ) => Promise<void>;

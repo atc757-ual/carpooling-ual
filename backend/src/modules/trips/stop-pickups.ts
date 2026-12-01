@@ -7,13 +7,13 @@ import type { RoutePlan } from './route-plan';
 // las paradas (se calculó al publicar), así que recoger a alguien solo gasta
 // el tiempo de su parada si aún no sube nadie en ella
 
-export interface StopPickupPoint {
+interface StopPickupPoint {
   id: string;
   location: Point;
   stopId: string | null;
 }
 
-export interface PlannedStopPickup {
+interface PlannedStopPickup {
   requestId: string;
   location: Point;
   stopId: string | null;
@@ -21,7 +21,7 @@ export interface PlannedStopPickup {
   etaOffsetMin: number;
 }
 
-export interface StopPickupsPlan {
+interface StopPickupsPlan {
   pickups: PlannedStopPickup[];
   usedDetourMin: number;
 }

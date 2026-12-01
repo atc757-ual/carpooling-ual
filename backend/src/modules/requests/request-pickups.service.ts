@@ -166,9 +166,11 @@ export class RequestPickupsService implements OnModuleInit {
   // solicitud aceptada y a las demás del viaje
   async applyAcceptance(
     manager: EntityManager,
-    trip: Trip,
-    request: SeatRequest,
-    plan: PickupPlan,
+    {
+      trip,
+      request,
+      plan,
+    }: { trip: Trip; request: SeatRequest; plan: PickupPlan },
   ): Promise<void> {
     const times = await this.tripPickups.apply(manager, trip, plan);
     request.pickupAt = times.get(request.id) ?? request.pickupAt;

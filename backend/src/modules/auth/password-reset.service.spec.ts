@@ -54,9 +54,7 @@ describe('PasswordResetService', () => {
     emailCodes.consume.mockImplementation(
       async (
         _userId: string,
-        _purpose: string,
-        _code: string,
-        onValid: (manager: EntityManager) => Promise<void>,
+        { onValid }: { onValid: (manager: EntityManager) => Promise<void> },
       ) => onValid(manager),
     );
     const moduleRef = await Test.createTestingModule({

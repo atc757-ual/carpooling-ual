@@ -3,7 +3,7 @@
 //   con cabecera X-Tags: SMS para verlo en http://localhost:8025 sin coste.
 // memory: se queda en memoria y no sale de la aplicación (tests).
 // El proveedor real queda para el despliegue (ver docs/despliegue.md).
-export type SmsTransport = 'mailpit' | 'memory';
+type SmsTransport = 'mailpit' | 'memory';
 
 export interface SmsConfig {
   transport: SmsTransport;
@@ -11,7 +11,7 @@ export interface SmsConfig {
   otpDomain: string | null;
 }
 
-export interface SmsEnvironment {
+interface SmsEnvironment {
   NODE_ENV?: string;
   SMS_TRANSPORT?: string;
   SMS_OTP_DOMAIN?: string;

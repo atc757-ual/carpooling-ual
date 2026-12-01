@@ -14,7 +14,7 @@ import {
 const CHAT_ROLES = ['driver', 'passenger'] as const;
 type ChatRoleValue = (typeof CHAT_ROLES)[number];
 
-export class ChatAuthorResource {
+class ChatAuthorResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -108,7 +108,7 @@ export function toChatContactResource(
   };
 }
 
-export class ConversationTripResource {
+class ConversationTripResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 

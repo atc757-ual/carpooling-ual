@@ -3,11 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 import { PaginationQueryDto } from '../../../shared/pagination/pagination-query.dto';
 
-export const NOTIFICATION_CATEGORIES = [
-  'travel',
-  'account',
-  'incident',
-] as const;
+const NOTIFICATION_CATEGORIES = ['travel', 'account', 'incident'] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
 // Parámetros de GET /api/users/me/notifications: la paginación y,

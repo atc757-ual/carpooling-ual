@@ -2,8 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 
 // Swagger UI (documentación interactiva) y el documento OpenAPI en JSON
-export const API_DOCS_PATH = 'api/docs';
-export const OPENAPI_JSON_PATH = 'api/docs/openapi.json';
+const API_DOCS_PATH = 'api/docs';
+const OPENAPI_JSON_PATH = 'api/docs/openapi.json';
 
 // Documento OpenAPI generado a partir del código: los decoradores @Api* de los
 // controllers y de los DTOs. Así la documentación no se desfasa del código

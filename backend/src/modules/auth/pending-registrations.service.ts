@@ -15,7 +15,7 @@ import { OtpSendLimitsService } from './otp-send-limits.service';
 
 // Un registro pendiente caduca a las 24 horas: después hay que registrarse otra
 // vez (con un correo nuevo, el registro empieza de cero)
-export const PENDING_REGISTRATION_TTL_HOURS = 24;
+const PENDING_REGISTRATION_TTL_HOURS = 24;
 
 const CODE_DIGITS = 6;
 const CODE_RANGE = 10 ** CODE_DIGITS;

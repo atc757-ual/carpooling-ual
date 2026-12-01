@@ -85,9 +85,15 @@ export class EmailCodesService {
   // ninguna. Si onValid lanza un error, el código no se gasta
   consume(
     userId: string,
-    purpose: EmailCodePurpose,
-    code: string,
-    onValid: (manager: EntityManager) => Promise<void>,
+    {
+      purpose,
+      code,
+      onValid,
+    }: {
+      purpose: EmailCodePurpose;
+      code: string;
+      onValid: (manager: EntityManager) => Promise<void>;
+    },
   ): Promise<void> {
     return this.verify({ userId, purpose, code }, async (manager, stored) => {
       await manager.delete(EmailCode, { id: stored.id });

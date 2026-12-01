@@ -19,7 +19,7 @@ import type { AppLanguage } from '../../../shared/i18n/app-language';
 // ellas, un espacio, un guion o un apóstrofo (Ana-María, O'Connor). Sin
 // números ni otros símbolos. Las tildes escritas aparte se unen a su letra
 // antes (normalize('NFC') en el @Transform del nombre)
-export const PERSON_NAME_PATTERN = /^\p{L}+(?:[ '’-]\p{L}+)*$/u;
+const PERSON_NAME_PATTERN = /^\p{L}+(?:[ '’-]\p{L}+)*$/u;
 
 // Sin espacios en los extremos y uno solo entre palabras
 // (PERSON_NAME_PATTERN), con las tildes unidas a su letra

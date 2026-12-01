@@ -70,12 +70,11 @@ export class DigitalTwinSyncService {
     for (;;) {
       const events = await this.events.readAfter(this.twin.lastSequence);
       const isLive = this.isLive;
-      const { ready, gap } = selectReady(
-        events,
-        this.twin.lastSequence,
-        this.gap,
-        now(),
-      );
+      const { ready, gap } = selectReady(events, {
+        lastSequence: this.twin.lastSequence,
+        previousGap: this.gap,
+        now: now(),
+      });
       this.gap = gap;
       for (const event of ready) {
         if (this.twin.apply(event) !== 'duplicate' && isLive) {

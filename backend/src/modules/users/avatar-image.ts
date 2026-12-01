@@ -3,8 +3,8 @@ import { InvalidAvatarImageError } from './errors/invalid-avatar-image.error';
 
 // Límites de los avatares subidos: ligeros y cuadrados
 export const AVATAR_MAX_BYTES = 100 * 1024;
-export const AVATAR_MIN_SIZE = 128;
-export const AVATAR_MAX_SIZE = 512;
+const AVATAR_MIN_SIZE = 128;
+const AVATAR_MAX_SIZE = 512;
 
 interface ImageInfo {
   contentType: AvatarImageType;

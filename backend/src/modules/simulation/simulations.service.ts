@@ -52,7 +52,7 @@ export interface StartSimulationInput {
 
 // Quien quiere saber cuándo termina una ejecución, bien o mal (p. ej. el
 // barrido, para lanzar la siguiente variante): patrón observador
-export type RunEndedListener = (run: SimulationRun) => Promise<void>;
+type RunEndedListener = (run: SimulationRun) => Promise<void>;
 
 const ENDED_STATUSES: ReadonlySet<SimulationRunStatus> = new Set([
   'finished',
@@ -141,12 +141,11 @@ export class SimulationsService implements SimulationRunListener {
             twinSummary: twinCopy.summary,
           }),
         );
-        await this.recordEvent(
-          manager,
-          'simulation.requested',
-          created,
+        await this.recordEvent(manager, {
+          type: 'simulation.requested',
+          run: created,
           adminId,
-        );
+        });
         return created;
       })
       .catch((error: unknown) => {
@@ -214,12 +213,11 @@ export class SimulationsService implements SimulationRunListener {
       current.finishedAt = new Date();
       current.twinSnapshot = null;
       const cancelled = await manager.save(current);
-      await this.recordEvent(
-        manager,
-        'simulation.cancelled',
-        cancelled,
+      await this.recordEvent(manager, {
+        type: 'simulation.cancelled',
+        run: cancelled,
         adminId,
-      );
+      });
       return cancelled;
     });
     this.runner.cancel(runId);
@@ -287,7 +285,11 @@ export class SimulationsService implements SimulationRunListener {
       const changed = await manager.save(run);
       const eventType = ENGINE_EVENTS[to];
       if (eventType !== undefined) {
-        await this.recordEvent(manager, eventType, changed, null);
+        await this.recordEvent(manager, {
+          type: eventType,
+          run: changed,
+          adminId: null,
+        });
       }
       return changed;
     });
@@ -338,9 +340,11 @@ export class SimulationsService implements SimulationRunListener {
   // acciones de un administrador, su id (auditoría: quién, qué y cuándo)
   private async recordEvent(
     manager: EntityManager,
-    type: DomainEventType,
-    run: SimulationRun,
-    adminId: string | null,
+    {
+      type,
+      run,
+      adminId,
+    }: { type: DomainEventType; run: SimulationRun; adminId: string | null },
   ): Promise<void> {
     await this.eventsService.record(manager, {
       type,

@@ -14,7 +14,7 @@ import type {
   UserConsentsView,
 } from '../user-consent';
 
-export class ConsentRecordResource {
+class ConsentRecordResource {
   @ApiProperty({
     format: 'uuid',
     example: '91e78052-415d-4a8e-9b7a-7d98b0cf4902',
@@ -52,7 +52,7 @@ export class ConsentRecordResource {
   vehicleId!: string | null;
 }
 
-export class CurrentConsentsResource {
+class CurrentConsentsResource {
   @ApiProperty({ type: ConsentRecordResource, nullable: true })
   terms!: ConsentRecordResource | null;
 

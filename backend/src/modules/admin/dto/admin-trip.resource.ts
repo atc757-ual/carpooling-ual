@@ -165,7 +165,7 @@ export class AdminTripDetailResource extends AdminTripRowResource {
   timeline: EventSummaryResource[];
 }
 
-export function adminTripHref(id: string): string {
+function adminTripHref(id: string): string {
   return `/${API_PREFIX}/admin/trips/${id}`;
 }
 

@@ -7,7 +7,7 @@ import {
 } from './model/twin-snapshot-privacy';
 import { DigitalTwinSyncService } from './sync/digital-twin-sync.service';
 
-export interface TwinCopy {
+interface TwinCopy {
   snapshot: SystemTwinSnapshot;
   summary: TwinSnapshotSummary;
 }

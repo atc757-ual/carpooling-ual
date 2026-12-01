@@ -10,7 +10,7 @@ import {
 import { UserSummary } from '../user-summary';
 import { TravelPreferencesResource } from './travel-preferences.resource';
 
-export class RoleRatingResource {
+class RoleRatingResource {
   @ApiProperty({
     type: Number,
     nullable: true,

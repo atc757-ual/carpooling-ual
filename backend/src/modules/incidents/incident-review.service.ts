@@ -98,7 +98,13 @@ export class IncidentReviewService {
       const trip = (await this.tripsService.getByIds([current.tripId])).get(
         current.tripId,
       );
-      if (await this.isInvolved(current, adminId, trip?.driverId, manager)) {
+      if (
+        await this.isInvolved(current, {
+          adminId,
+          driverId: trip?.driverId,
+          manager,
+        })
+      ) {
         throw new IncidentInvolvedAdminError(current.id);
       }
       assertCanChange(current, adminId, change.to);
@@ -120,9 +126,15 @@ export class IncidentReviewService {
   // (en cualquier estado): conflicto de intereses (CU-12)
   private async isInvolved(
     incident: Incident,
-    adminId: string,
-    driverId: string | undefined,
-    manager: EntityManager,
+    {
+      adminId,
+      driverId,
+      manager,
+    }: {
+      adminId: string;
+      driverId: string | undefined;
+      manager: EntityManager;
+    },
   ): Promise<boolean> {
     if (incident.reporterId === adminId || driverId === adminId) {
       return true;

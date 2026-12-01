@@ -5,7 +5,7 @@ import { GeoLineStringResource } from '../../trips/dto/trip-route.resource';
 import { TRIP_TWIN_STATUSES, type TripTwin } from '../model/trip-twin';
 import type { TwinPoint } from '../model/twin-event';
 
-export class RouteStopTwinResource {
+class RouteStopTwinResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -26,7 +26,7 @@ export class RouteStopTwinResource {
   etaOffsetMin: number | null;
 }
 
-export class RoutePickupTwinResource {
+class RoutePickupTwinResource {
   @ApiProperty({ format: 'uuid' })
   requestId: string;
 
@@ -47,7 +47,7 @@ export class RoutePickupTwinResource {
   isBoarded: boolean;
 }
 
-export class TripRouteTwinResource {
+class TripRouteTwinResource {
   @ApiProperty({
     type: GeoPointDto,
     nullable: true,
@@ -125,7 +125,7 @@ export class TripTwinResource {
   updatedAt: string | null;
 }
 
-export function tripTwinHref(id: string): string {
+function tripTwinHref(id: string): string {
   return `/${API_PREFIX}/admin/digital-twin/trips/${id}`;
 }
 

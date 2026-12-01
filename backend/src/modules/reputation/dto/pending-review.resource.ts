@@ -6,7 +6,7 @@ import {
 } from '../entities/review.entity';
 import type { PendingReviewTripView } from '../reputation.service';
 
-export class PendingReviewTripSummaryResource {
+class PendingReviewTripSummaryResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -30,7 +30,7 @@ export class PendingReviewTripSummaryResource {
   finishedAt: string;
 }
 
-export class PendingReviewTargetResource {
+class PendingReviewTargetResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 

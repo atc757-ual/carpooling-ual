@@ -45,7 +45,7 @@ export class AdminAvatarResource extends AvatarResource {
   sortOrder: number;
 }
 
-export function avatarHref(key: string): string {
+function avatarHref(key: string): string {
   return `/${API_PREFIX}/avatars/${key}`;
 }
 

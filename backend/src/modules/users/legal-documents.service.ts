@@ -39,7 +39,7 @@ export function compareLegalVersions(a: string, b: string): number {
   return aMajor - bMajor || aMinor - bMinor;
 }
 
-export interface LegalDraftChanges {
+interface LegalDraftChanges {
   content: string;
   changeType: LegalChangeType;
   summary: string | null;

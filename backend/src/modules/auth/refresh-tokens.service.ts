@@ -15,7 +15,7 @@ export interface IssuedRefreshToken {
   expiresAt: Date;
 }
 
-export interface RotatedRefreshToken {
+interface RotatedRefreshToken {
   userId: string;
   refreshToken: IssuedRefreshToken;
 }

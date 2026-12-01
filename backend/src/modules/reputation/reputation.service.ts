@@ -29,18 +29,18 @@ import { ReviewWindowClosedError } from './errors/review-window-closed.error';
 
 const REVIEW_UNIQUE_CONSTRAINT = 'reviews_trip_author_target_key';
 
-export interface CreateReviewInput {
+interface CreateReviewInput {
   targetId: string;
   rating: number;
   comment?: string | null;
 }
 
-export interface ListReviewsFilter {
+interface ListReviewsFilter {
   direction?: ReviewDirection;
   role?: ReviewTargetRole;
 }
 
-export interface ReviewParticipantSummary {
+interface ReviewParticipantSummary {
   id: string;
   name: string;
   avatarKey: string | null;
@@ -53,7 +53,7 @@ export interface ReviewView {
   target: ReviewParticipantSummary;
 }
 
-export interface PendingReviewTargetView extends ReviewParticipantSummary {
+interface PendingReviewTargetView extends ReviewParticipantSummary {
   role: ReviewTargetRole;
 }
 
@@ -98,12 +98,11 @@ export class ReputationService implements OnModuleInit {
         const lockedTrip = await this.tripStatus.lockTrip(manager, tripId);
         await this.publishExpiredInTransaction(manager, { tripId });
 
-        const targetRole = await this.resolveTargetRole(
-          manager,
-          lockedTrip,
+        const targetRole = await this.resolveTargetRole(manager, {
+          trip: lockedTrip,
           authorId,
-          input.targetId,
-        );
+          targetId: input.targetId,
+        });
         // Con el viaje terminado o, para el pasajero, en cuanto se baja
         // (cierre por pasajero): su reseña espera sin publicar al resto
         const canReviewEarly =
@@ -365,17 +364,23 @@ export class ReputationService implements OnModuleInit {
       ratingCount > 0 && row?.average !== null
         ? Number.parseFloat(row.average)
         : null;
-    await this.usersService.setRoleRating(manager, targetId, targetRole, {
-      averageRating,
-      ratingCount,
+    await this.usersService.setRoleRating(manager, {
+      userId: targetId,
+      role: targetRole,
+      rating: {
+        averageRating,
+        ratingCount,
+      },
     });
   }
 
   private async resolveTargetRole(
     manager: EntityManager,
-    trip: Trip,
-    authorId: string,
-    targetId: string,
+    {
+      trip,
+      authorId,
+      targetId,
+    }: { trip: Trip; authorId: string; targetId: string },
   ): Promise<ReviewTargetRole> {
     if (authorId === targetId) {
       throw new ReviewNotAllowedError(trip.id);

@@ -67,7 +67,11 @@ export class DriverDelayService {
       locked.cancelledAt = new Date();
       const cancelled = await manager.save(locked);
       await this.tripStatus.releaseSeat(manager, trip, cancelled.seats);
-      await this.changes.record(manager, 'request.cancelled', cancelled, trip);
+      await this.changes.record(manager, {
+        type: 'request.cancelled',
+        request: cancelled,
+        trip,
+      });
       const remaining = await manager.count(SeatRequest, {
         where: { tripId, status: 'accepted' },
       });

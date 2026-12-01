@@ -3,11 +3,11 @@ import { tabOrder } from '../../shared/pagination/trips-tab-query.dto';
 import type { TripsTab } from '../../shared/pagination/trips-tab-query.dto';
 import type { TripEntryKey } from '../trips/trip-lookup.service';
 
-export type TripEntryRole = 'driver' | 'passenger';
+type TripEntryRole = 'driver' | 'passenger';
 
 // Una fila de «Tus viajes» sin cargar: un viaje que conduce o una solicitud
 // suya de pasajero
-export interface TripEntryRef extends TripEntryKey {
+interface TripEntryRef extends TripEntryKey {
   role: TripEntryRole;
 }
 

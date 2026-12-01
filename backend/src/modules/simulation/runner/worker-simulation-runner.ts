@@ -25,7 +25,7 @@ export interface SimulationThread {
   terminate(): Promise<number>;
 }
 
-export type ThreadFactory = () => SimulationThread;
+type ThreadFactory = () => SimulationThread;
 
 interface RunningJob {
   thread: SimulationThread;

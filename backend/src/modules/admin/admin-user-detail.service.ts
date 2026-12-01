@@ -15,9 +15,9 @@ import { VehiclesService } from '../users/vehicles.service';
 import { AdminUserRow, AdminUsersService } from './admin-users.service';
 
 // Cuántos elementos recientes de cada historial muestra el detalle
-export const RECENT_ITEMS = 10;
+const RECENT_ITEMS = 10;
 
-export type IncidentRole = 'reporter' | 'driver';
+type IncidentRole = 'reporter' | 'driver';
 
 // Todo lo que ve el administrador de un usuario (RF-25, CU-13). Sin la
 // contraseña ni datos que no necesite para gestionarlo

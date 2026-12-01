@@ -7,7 +7,7 @@ const RECORDS = {
   items: { type: 'object', additionalProperties: true },
 } as const;
 
-export class DataExportReviewsResource {
+class DataExportReviewsResource {
   @ApiProperty({ ...RECORDS, description: 'Reviews written by the user' })
   given: Record<string, unknown>[];
 

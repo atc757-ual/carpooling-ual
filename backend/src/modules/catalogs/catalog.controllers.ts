@@ -50,7 +50,7 @@ const NOT_FOUND_ERRORS = {
   [HttpStatus.NOT_FOUND]: ['CATALOG_ITEM_NOT_FOUND'],
 };
 
-export interface CatalogControllersOptions<T extends CatalogItem> {
+interface CatalogControllersOptions<T extends CatalogItem> {
   // Ruta del catálogo (/api/catalogs/{path}, /api/admin/catalogs/{path})
   path: string;
   // Nombre en los textos de OpenAPI («vehicle brand»)

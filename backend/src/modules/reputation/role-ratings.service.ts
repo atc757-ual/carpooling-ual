@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { Review, type ReviewTargetRole } from './entities/review.entity';
 import { ReputationService } from './reputation.service';
 
-export interface RatingCount {
+interface RatingCount {
   rating: number;
   count: number;
 }

@@ -7,7 +7,7 @@ import { IncidentNoticesService } from './incident-notices.service';
 
 // Cuánto puede estar registrada una incidencia sin que nadie la coja antes de
 // recordarlo a los administradores
-export const UNTAKEN_INCIDENT_REMINDER_HOURS = 24;
+const UNTAKEN_INCIDENT_REMINDER_HOURS = 24;
 const HOUR_MS = 60 * 60 * 1000;
 
 // Recordatorio de las incidencias sin atender (RF-19, CU-12): cada 15 min,

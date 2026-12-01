@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 
 // De qué trata el mensaje (se ve en el asunto del correo a soporte)
-export const SUPPORT_TOPICS = [
+const SUPPORT_TOPICS = [
   'trip',
   'account',
   'bug',
@@ -11,8 +11,8 @@ export const SUPPORT_TOPICS = [
 ] as const;
 export type SupportTopic = (typeof SUPPORT_TOPICS)[number];
 
-export const SUPPORT_MESSAGE_MIN_LENGTH = 20;
-export const SUPPORT_MESSAGE_MAX_LENGTH = 1000;
+const SUPPORT_MESSAGE_MIN_LENGTH = 20;
+const SUPPORT_MESSAGE_MAX_LENGTH = 1000;
 
 // Cuerpo de POST /api/support/messages
 export class SendSupportMessageDto {

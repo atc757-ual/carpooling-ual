@@ -5,11 +5,11 @@ import { RepeatDateRejectedError } from './errors/repeat-date-rejected.error';
 // Publicar el mismo viaje varios días a la vez (viajes recurrentes, opción A):
 // cada día es un viaje independiente, a la misma hora de reloj en España
 // (también si en medio cambia la hora)
-export const SERIES_TIME_ZONE = 'Europe/Madrid';
+const SERIES_TIME_ZONE = 'Europe/Madrid';
 // Hasta un mes: los días que se pueden repetir y lo lejos que puede quedar el
 // último (contando desde hoy)
 export const MAX_REPEAT_DATES = 30;
-export const MAX_DAYS_AHEAD = 31;
+const MAX_DAYS_AHEAD = 31;
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;

@@ -4,9 +4,9 @@ import { createHmac } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { OtpSendRateLimitedError } from './errors/otp-send-rate-limited.error';
 
-export const OTP_SEND_LIMIT = 5;
-export const OTP_SEND_WINDOW_MINUTES = 15;
-export const OTP_SEND_LOCK_MINUTES = 5;
+const OTP_SEND_LIMIT = 5;
+const OTP_SEND_WINDOW_MINUTES = 15;
+const OTP_SEND_LOCK_MINUTES = 5;
 
 export function hashOtpRecipient(secret: string, recipient: string): string {
   return createHmac('sha256', secret)

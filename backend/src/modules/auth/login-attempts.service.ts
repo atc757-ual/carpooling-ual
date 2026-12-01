@@ -6,11 +6,11 @@ import { DataSource } from 'typeorm';
 // Reglas del límite de intentos en el login (cifras provisionales): tras MAX_FAILED_LOGINS fallos
 // seguidos, el correo queda bloqueado LOCK_MINUTES. Los fallos son «seguidos»
 // si entre uno y el siguiente pasan menos de FAILURE_WINDOW_MINUTES
-export const MAX_FAILED_LOGINS = 5;
-export const LOCK_MINUTES = 5;
-export const FAILURE_WINDOW_MINUTES = 15;
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MINUTES = 5;
+const FAILURE_WINDOW_MINUTES = 15;
 // Las filas sin fallos en un día se borran (plazo de conservación)
-export const RETENTION_HOURS = 24;
+const RETENTION_HOURS = 24;
 
 // HMAC del correo normalizado: el mismo correo con otras mayúsculas o espacios
 // cuenta en la misma fila. Exportada para los tests e2e

@@ -34,12 +34,11 @@ export class RequestAcceptanceListener implements OnModuleInit {
     acceptedTrip: Trip,
   ): Promise<void> {
     const schedule = await this.overlaps.scheduleForTrip(manager, acceptedTrip);
-    const candidates = await this.overlaps.overlappingPendingRequests(
-      manager,
-      accepted.passengerId,
+    const candidates = await this.overlaps.overlappingPendingRequests(manager, {
+      passengerId: accepted.passengerId,
       schedule,
-      accepted.id,
-    );
+      excludedRequestId: accepted.id,
+    });
     const pending = await this.overlaps.lockPendingRequests(
       manager,
       candidates,
@@ -103,12 +102,11 @@ export class RequestAcceptanceListener implements OnModuleInit {
     }
     const saved = await manager.save(pending);
     for (const request of saved) {
-      const recordPromise = this.changes.record(
-        manager,
-        'request.rejected',
+      const recordPromise = this.changes.record(manager, {
+        type: 'request.rejected',
         request,
-        acceptedTrip,
-      );
+        trip: acceptedTrip,
+      });
       await recordPromise; // NOSONAR: la conexión transaccional requiere escrituras secuenciales
     }
   }

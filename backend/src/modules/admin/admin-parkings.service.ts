@@ -10,7 +10,7 @@ import { TripStatsService } from '../trips/trip-stats.service';
 
 // Distancia a la que un viaje cuenta como «del parking»: los viajes guardan
 // el punto del parking que eligieron, así que basta con un margen pequeño
-export const PARKING_IN_USE_RADIUS_METERS = 75;
+const PARKING_IN_USE_RADIUS_METERS = 75;
 
 // Parkings en el panel: compone el catálogo (places) con los viajes (trips),
 // que no se conocen entre sí. Un parking con viajes en marcha no se cierra ni

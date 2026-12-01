@@ -45,9 +45,7 @@ describe('PhoneVerificationService', () => {
         .mockImplementation(
           async (
             _userId: string,
-            _purpose: string,
-            _code: string,
-            onValid: (m: EntityManager) => Promise<void>,
+            { onValid }: { onValid: (m: EntityManager) => Promise<void> },
           ) => {
             await onValid({} as EntityManager);
           },
@@ -126,12 +124,11 @@ describe('PhoneVerificationService', () => {
     it('consumes code, marks phone verified, and returns user summary', async () => {
       const summary = await service.verifyCode('u1', '123456');
 
-      expect(emailCodes.consume).toHaveBeenCalledWith(
-        'u1',
-        'phone_verification',
-        '123456',
-        expect.any(Function),
-      );
+      expect(emailCodes.consume).toHaveBeenCalledWith('u1', {
+        purpose: 'phone_verification',
+        code: '123456',
+        onValid: expect.any(Function) as unknown,
+      });
       expect(usersService.markPhoneVerified).toHaveBeenCalledWith(
         expect.anything(),
         'u1',

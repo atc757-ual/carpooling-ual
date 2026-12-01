@@ -3,7 +3,7 @@ import type { PickupOutcome } from '../../requests/request-stats.service';
 const MINUTE_MS = 60_000;
 
 // Cómo acertaron los avisos de retraso del gemelo (trip_delayed) ese día
-export interface DelayNoticeAccuracy {
+interface DelayNoticeAccuracy {
   // Avisó y el conductor llegó tarde de verdad (o el pasajero dejó el viaje)
   hits: number;
   // Avisó, pero el pasajero subió a su hora
@@ -32,9 +32,15 @@ export interface DayCalibration {
 // que pasó. Pura
 export function buildDayCalibration(
   day: string,
-  outcomes: readonly PickupOutcome[],
-  notified: ReadonlySet<string>,
-  thresholdMin: number,
+  {
+    outcomes,
+    notified,
+    thresholdMin,
+  }: {
+    outcomes: readonly PickupOutcome[];
+    notified: ReadonlySet<string>;
+    thresholdMin: number;
+  },
 ): DayCalibration {
   const notices: DelayNoticeAccuracy = { hits: 0, falseAlarms: 0, missed: 0 };
   const delays: number[] = [];
@@ -97,7 +103,7 @@ export function syntheticDayCalibration(
     }
   }
   return {
-    ...buildDayCalibration(day, outcomes, notified, thresholdMin),
+    ...buildDayCalibration(day, { outcomes, notified, thresholdMin }),
     isSynthetic: true,
   };
 }

@@ -7,7 +7,7 @@ import { copyPoint, TripRouteState } from './twin-snapshot';
 export const MAX_TRACK_POINTS = 720;
 
 // Una parada fija del viaje (modo «paradas»), en su orden
-export interface RouteStopTwin {
+interface RouteStopTwin {
   id: string;
   order: number;
   name: string | null;

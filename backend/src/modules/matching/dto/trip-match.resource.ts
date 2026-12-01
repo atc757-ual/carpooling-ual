@@ -9,7 +9,7 @@ import {
 import type { TripMatch } from '../matching.service';
 
 // La parada en la que le recogería (viajes con recogida en puntos)
-export class TripMatchStopResource {
+class TripMatchStopResource {
   @ApiProperty({
     format: 'uuid',
     description: 'Send it as stopId to request a seat',

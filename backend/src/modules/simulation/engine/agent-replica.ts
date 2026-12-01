@@ -44,7 +44,7 @@ interface LegResult extends LegTally {
   trips: TripStates;
 }
 
-export interface DayResult {
+interface DayResult {
   // Quienes iban en coche (los de otros modos van aparte)
   people: number;
   // Vehículos de los dos tramos (ida y vuelta)
@@ -103,9 +103,7 @@ function maxDetourMOf(config: ScenarioConfig): number {
 
 function publish(
   feed: TwinFeed,
-  driver: Driver,
-  leg: Leg,
-  config: ScenarioConfig,
+  { driver, leg, config }: { driver: Driver; leg: Leg; config: ScenarioConfig },
 ): RideOffer {
   feed.trip('trip.published', driver.id, {
     vehicleId: `v-${driver.id}`,
@@ -152,9 +150,15 @@ function board(feed: TwinFeed, passenger: Commuter, match: RideMatch): void {
 // la vuelta); mide cada búsqueda (S2)
 function matchAll(
   feed: TwinFeed,
-  passengers: readonly Commuter[],
-  offers: readonly RideOffer[],
-  { searchMs, detourWeight }: ReplicaContext,
+  {
+    passengers,
+    offers,
+    context: { searchMs, detourWeight },
+  }: {
+    passengers: readonly Commuter[];
+    offers: readonly RideOffer[];
+    context: ReplicaContext;
+  },
 ): Commuter[] {
   const unmatched: Commuter[] = [];
   const hourOf = (commuter: Commuter): number =>
@@ -179,9 +183,11 @@ function matchAll(
 // pasajeros pierden la plaza y vuelven a buscar. Devuelve los afectados
 function cancelSomeTrips(
   feed: TwinFeed,
-  offers: readonly RideOffer[],
-  rate: number,
-  random: Random,
+  {
+    offers,
+    rate,
+    random,
+  }: { offers: readonly RideOffer[]; rate: number; random: Random },
 ): string[] {
   const affected: string[] = [];
   for (const offer of offers) {
@@ -267,20 +273,34 @@ function readTrips(feed: TwinFeed): {
 // quienes van sin compartir (a 1,2 personas por coche)
 function simulateLeg(
   leg: Leg,
-  population: Population,
-  config: ScenarioConfig,
-  context: ReplicaContext,
+  {
+    population,
+    config,
+    context,
+  }: {
+    population: Population;
+    config: ScenarioConfig;
+    context: ReplicaContext;
+  },
 ): LegResult {
   const feed = new TwinFeed(context.twinSnapshot);
   const offers = population.drivers.map((driver) =>
-    publish(feed, driver, leg, config),
+    publish(feed, { driver, leg, config }),
   );
   const { random } = context;
-  const firstUnmatched = matchAll(feed, population.passengers, offers, context);
+  const firstUnmatched = matchAll(feed, {
+    passengers: population.passengers,
+    offers,
+    context,
+  });
   const rate = Number(config.parameters.cancellationRate ?? 0);
-  const affectedIds = new Set(cancelSomeTrips(feed, offers, rate, random));
+  const affectedIds = new Set(cancelSomeTrips(feed, { offers, rate, random }));
   const affected = population.passengers.filter((p) => affectedIds.has(p.id));
-  const stillUnmatched = matchAll(feed, affected, offers, context);
+  const stillUnmatched = matchAll(feed, {
+    passengers: affected,
+    offers,
+    context,
+  });
   closeTrips(feed, offers);
 
   const unmatched = [...firstUnmatched, ...stillUnmatched];
@@ -310,8 +330,12 @@ export function simulateDay(
     twinSnapshot,
     detourWeight: detourWeightOf(config),
   };
-  const toCampus = simulateLeg('to-campus', population, config, context);
-  const fromCampus = simulateLeg('from-campus', population, config, context);
+  const toCampus = simulateLeg('to-campus', { population, config, context });
+  const fromCampus = simulateLeg('from-campus', {
+    population,
+    config,
+    context,
+  });
   const legs = [toCampus, fromCampus];
   const sum = (pick: (leg: LegResult) => number): number =>
     legs.reduce((total, leg) => total + pick(leg), 0);

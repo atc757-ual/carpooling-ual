@@ -103,7 +103,11 @@ describe('RequestPickupsService', () => {
       ]),
     );
 
-    await service.applyAcceptance(manager, trip, accepted, {} as PickupPlan);
+    await service.applyAcceptance(manager, {
+      trip,
+      request: accepted,
+      plan: {} as PickupPlan,
+    });
 
     expect(accepted.pickupAt).toEqual(time);
     expect(query).toHaveBeenCalledTimes(1);
@@ -117,7 +121,11 @@ describe('RequestPickupsService', () => {
     const accepted = seatRequest();
     apply.mockResolvedValue(new Map([['r1', new Date()]]));
 
-    await service.applyAcceptance(manager, trip, accepted, {} as PickupPlan);
+    await service.applyAcceptance(manager, {
+      trip,
+      request: accepted,
+      plan: {} as PickupPlan,
+    });
 
     expect(query).not.toHaveBeenCalled();
   });

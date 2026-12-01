@@ -41,7 +41,7 @@ export interface RequestTwinState {
 }
 
 // Una recogida de la ruta prevista: la de cada pasajero con la plaza aceptada
-export interface RoutePickupTwin {
+interface RoutePickupTwin {
   requestId: string;
   point: TwinPoint | null;
   stopId: string | null;

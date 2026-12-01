@@ -8,7 +8,7 @@ import { Vehicle } from './entities/vehicle.entity';
 // Lo del módulo users en «Descargar mis datos» (RGPD, arts. 15 y 20): la
 // cuenta, sus perfiles, sus vehículos y el historial de consentimientos y
 // aceptaciones. Nunca la contraseña (ni su huella) ni datos de otra persona
-export interface UserDataExport {
+interface UserDataExport {
   account: Record<string, unknown>;
   profiles: Record<string, unknown>;
   vehicles: Record<string, unknown>[];

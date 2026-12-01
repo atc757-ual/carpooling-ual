@@ -10,7 +10,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export const MAX_SUGGESTIONS = 10;
+const MAX_SUGGESTIONS = 10;
 
 // Parámetros de GET /api/places: el texto escrito y cuántas sugerencias
 export class SearchPlacesQueryDto {

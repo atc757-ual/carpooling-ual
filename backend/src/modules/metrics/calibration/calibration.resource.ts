@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import type { CalibrationReport } from './calibration.service';
 import type { DayCalibration } from './calibration-report';
 
-export class DelayNoticeAccuracyResource {
+class DelayNoticeAccuracyResource {
   @ApiProperty({
     example: 9,
     description:
@@ -23,7 +23,7 @@ export class DelayNoticeAccuracyResource {
   missed: number;
 }
 
-export class DayCalibrationResource {
+class DayCalibrationResource {
   @ApiProperty({ example: '2026-11-28', description: 'Day in Madrid' })
   day: string;
 

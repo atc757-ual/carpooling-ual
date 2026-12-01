@@ -84,7 +84,7 @@ export interface TripInput {
 
 // Al publicar, la hora puede ser la de salida o la de llegada (una de las
 // dos): con la llegada, la salida se calcula con la ruta (departureForArrival)
-export type PublishTripInput = Omit<TripInput, 'departureAt'> & {
+type PublishTripInput = Omit<TripInput, 'departureAt'> & {
   departureAt?: Date;
   arrivalAt?: Date;
   // Ida y vuelta en un solo flujo: la vuelta, con su hora y sus plazas
@@ -94,14 +94,14 @@ export type PublishTripInput = Omit<TripInput, 'departureAt'> & {
 };
 
 // Un día más de una serie: su viaje y, si la hay, su vuelta
-export interface RepeatedTrip {
+interface RepeatedTrip {
   date: string;
   tripId: string;
   returnTripId: string | null;
 }
 
 // Modificación parcial: solo los campos que cambian
-export type TripChanges = Partial<TripInput>;
+type TripChanges = Partial<TripInput>;
 
 // Un viaje con el perfil público de su conductor (lo que ve un pasajero)
 export interface TripView {
@@ -203,10 +203,18 @@ export class TripsService {
     // se publican todos o ninguno
     const [trip, returned, repeatedTrips] = await this.dataSource.transaction(
       async (manager) => {
-        const saved = await this.saveNew(manager, driverId, input, published);
+        const saved = await this.saveNew(manager, {
+          driverId,
+          input,
+          published,
+        });
         const savedReturn = returnLeg
           ? await asReturnLeg(() =>
-              this.saveNew(manager, driverId, returnLeg.input, returnLeg.route),
+              this.saveNew(manager, {
+                driverId,
+                input: returnLeg.input,
+                published: returnLeg.route,
+              }),
             )
           : null;
         const repeated = await repeatDates.reduce<Promise<RepeatedTrip[]>>(
@@ -261,21 +269,19 @@ export class TripsService {
   ): Promise<RepeatedTrip> {
     const { date, first, returnLeg } = repeat;
     const firstDeparture = first.input.departureAt;
-    const trip = await this.saveNew(
-      manager,
+    const trip = await this.saveNew(manager, {
       driverId,
-      {
+      input: {
         ...first.input,
         departureAt: moveToSeriesDate(firstDeparture, firstDeparture, date),
       },
-      first.route,
-    );
+      published: first.route,
+    });
     const returned = returnLeg
       ? await asReturnLeg(() =>
-          this.saveNew(
-            manager,
+          this.saveNew(manager, {
             driverId,
-            {
+            input: {
               ...returnLeg.input,
               departureAt: moveToSeriesDate(
                 returnLeg.input.departureAt,
@@ -283,8 +289,8 @@ export class TripsService {
                 date,
               ),
             },
-            returnLeg.route,
-          ),
+            published: returnLeg.route,
+          }),
         )
       : null;
     return { date, tripId: trip.id, returnTripId: returned?.id ?? null };
@@ -306,9 +312,11 @@ export class TripsService {
   // que se acaba de guardar en la misma transacción)
   private async saveNew(
     manager: EntityManager,
-    driverId: string,
-    input: TripInput,
-    published: PublishedRoute,
+    {
+      driverId,
+      input,
+      published,
+    }: { driverId: string; input: TripInput; published: PublishedRoute },
   ): Promise<Trip> {
     const maxDetourMin = input.maxDetourMin ?? budgetOf(input, published);
     await this.publishingLimits.assertCanSchedule(manager, {
@@ -330,12 +338,11 @@ export class TripsService {
         availableSeats: input.offeredSeats,
       }),
     );
-    await this.tripRoutes.save(
-      manager,
-      saved.id,
-      published.route,
-      published.direct,
-    );
+    await this.tripRoutes.save(manager, {
+      tripId: saved.id,
+      plan: published.route,
+      direct: published.direct,
+    });
     await this.tripStops.save(manager, saved.id, published.stops);
     await this.tripStatus.recordEvent(manager, 'trip.published', saved);
     return saved;
@@ -494,7 +501,10 @@ export class TripsService {
       Object.assign(current, changes);
       current.availableSeats = current.offeredSeats;
       if (route !== null) {
-        await this.tripRoutes.save(manager, current.id, route);
+        await this.tripRoutes.save(manager, {
+          tripId: current.id,
+          plan: route,
+        });
       }
       return this.tripStatus.saveWithEvent(manager, current);
     });

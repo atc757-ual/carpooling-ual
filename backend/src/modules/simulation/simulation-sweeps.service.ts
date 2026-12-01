@@ -16,7 +16,7 @@ import type { StartSimulationInput } from './simulations.service';
 
 export type SweepStatus = 'running' | 'finished' | 'stopped';
 
-export interface StartSweepInput extends Omit<StartSimulationInput, 'sweep'> {
+interface StartSweepInput extends Omit<StartSimulationInput, 'sweep'> {
   parameter: SweepParameter;
   values: number[];
 }

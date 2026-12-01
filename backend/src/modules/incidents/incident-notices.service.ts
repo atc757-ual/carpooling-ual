@@ -31,16 +31,19 @@ export class IncidentNoticesService {
     driverId: string,
   ): Promise<void> {
     const adminIds = await this.handlingAdminIds(manager, incident, driverId);
-    await this.notify(manager, adminIds, 'incident_reported', incident);
+    await this.notify(manager, {
+      recipientIds: adminIds,
+      type: 'incident_reported',
+      incident,
+    });
     if (incident.source === 'trip') {
       this.emails.queueUrgent(manager, incident, adminIds);
     }
-    await this.notify(
-      manager,
-      [incident.reporterId],
-      'incident_received',
+    await this.notify(manager, {
+      recipientIds: [incident.reporterId],
+      type: 'incident_received',
       incident,
-    );
+    });
   }
 
   async reviewStarted(
@@ -48,12 +51,11 @@ export class IncidentNoticesService {
     incident: Incident,
     adminId: string,
   ): Promise<void> {
-    await this.notify(
-      manager,
-      [incident.reporterId],
-      'incident_in_review',
+    await this.notify(manager, {
+      recipientIds: [incident.reporterId],
+      type: 'incident_in_review',
       incident,
-    );
+    });
     const names = await this.usersService.getNames([adminId]);
     await this.notificationsService.setIncidentReviewer(manager, incident.id, {
       reviewerId: adminId,
@@ -73,12 +75,11 @@ export class IncidentNoticesService {
   }
 
   async reviewed(manager: EntityManager, incident: Incident): Promise<void> {
-    await this.notify(
-      manager,
-      [incident.reporterId],
-      'incident_reviewed',
+    await this.notify(manager, {
+      recipientIds: [incident.reporterId],
+      type: 'incident_reviewed',
       incident,
-    );
+    });
     this.emails.queueReviewed(manager, incident);
   }
 
@@ -100,7 +101,11 @@ export class IncidentNoticesService {
       return false;
     }
     const adminIds = await this.handlingAdminIds(manager, incident, driverId);
-    await this.notify(manager, adminIds, 'incident_reminder', incident);
+    await this.notify(manager, {
+      recipientIds: adminIds,
+      type: 'incident_reminder',
+      incident,
+    });
     return adminIds.length > 0;
   }
 
@@ -132,14 +137,20 @@ export class IncidentNoticesService {
 
   private notify(
     manager: EntityManager,
-    recipientIds: readonly string[],
-    type:
-      | 'incident_reported'
-      | 'incident_received'
-      | 'incident_in_review'
-      | 'incident_reviewed'
-      | 'incident_reminder',
-    incident: Incident,
+    {
+      recipientIds,
+      type,
+      incident,
+    }: {
+      recipientIds: readonly string[];
+      type:
+        | 'incident_reported'
+        | 'incident_received'
+        | 'incident_in_review'
+        | 'incident_reviewed'
+        | 'incident_reminder';
+      incident: Incident;
+    },
   ): Promise<void> {
     return this.notificationsService.notify(manager, recipientIds, {
       type,

@@ -18,9 +18,8 @@ function boarded(requestId: string, delayMin: number): PickupOutcome {
 
 describe('buildDayCalibration', () => {
   it('compares the planned pick-up with boarding and checks the delay notices', () => {
-    const report = buildDayCalibration(
-      '2026-11-28',
-      [
+    const report = buildDayCalibration('2026-11-28', {
+      outcomes: [
         boarded('on-time', 1),
         boarded('early', -2),
         boarded('late-warned', 9),
@@ -33,9 +32,9 @@ describe('buildDayCalibration', () => {
           hasLeftForDelay: true,
         },
       ],
-      new Set(['late-warned', 'false-alarm', 'left']),
-      5,
-    );
+      notified: new Set(['late-warned', 'false-alarm', 'left']),
+      thresholdMin: 5,
+    });
 
     expect(report).toEqual({
       day: '2026-11-28',
@@ -49,7 +48,13 @@ describe('buildDayCalibration', () => {
   });
 
   it('gives no figures for a day without pick-ups', () => {
-    expect(buildDayCalibration('2026-11-28', [], new Set(), 5)).toMatchObject({
+    expect(
+      buildDayCalibration('2026-11-28', {
+        outcomes: [],
+        notified: new Set(),
+        thresholdMin: 5,
+      }),
+    ).toMatchObject({
       pickups: 0,
       avgDelayMin: null,
       p50DelayMin: null,

@@ -9,7 +9,7 @@ import { SeatRequest } from './entities/seat-request.entity';
 
 export type RequestEventType = Extract<DomainEventType, `request.${string}`>;
 
-export interface RequestNotice {
+interface RequestNotice {
   recipientId: string;
   type: TripNotificationType;
 }
@@ -110,11 +110,13 @@ export class RequestChangesRecorder {
 
   async record(
     manager: EntityManager,
-    type: RequestEventType,
-    request: SeatRequest,
-    trip: Trip,
+    {
+      type,
+      request,
+      trip,
+    }: { type: RequestEventType; request: SeatRequest; trip: Trip },
   ): Promise<void> {
-    await this.recordWithoutNotice(manager, type, request, trip);
+    await this.recordWithoutNotice(manager, { type, request, trip });
     await this.notify(manager, {
       ...noticeFor(type, request, trip),
       tripId: trip.id,
@@ -138,9 +140,11 @@ export class RequestChangesRecorder {
   // El evento y los observadores, sin el aviso
   async recordWithoutNotice(
     manager: EntityManager,
-    type: RequestEventType,
-    request: SeatRequest,
-    trip: Trip,
+    {
+      type,
+      request,
+      trip,
+    }: { type: RequestEventType; request: SeatRequest; trip: Trip },
   ): Promise<void> {
     await this.eventsService.record(manager, {
       type,

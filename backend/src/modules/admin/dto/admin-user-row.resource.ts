@@ -7,7 +7,7 @@ import type { AdminUserStatus } from '../admin-user-status';
 import type { AdminUserRow } from '../admin-users.service';
 
 // Hasta cuándo dura la suspensión de cada papel (null si no la tiene)
-export class SuspensionsResource {
+class SuspensionsResource {
   @ApiProperty({ format: 'date-time', type: String, nullable: true })
   driver: string | null;
 

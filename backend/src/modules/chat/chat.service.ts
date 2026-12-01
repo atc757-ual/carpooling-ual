@@ -54,7 +54,7 @@ export interface ConversationRef {
 }
 
 // Una conversación a la que el usuario tiene acceso
-export interface ChatConversation {
+interface ChatConversation {
   trip: Trip;
   role: ChatRole;
   // El pasajero de la conversación

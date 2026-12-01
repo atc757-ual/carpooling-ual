@@ -21,7 +21,7 @@ import {
 } from './vehicle-plate';
 import { canChangeVehicleStatus } from './vehicle-status';
 
-export interface RegisterVehicleInput {
+interface RegisterVehicleInput {
   plate: string;
   // España si no se indica
   plateCountry?: PlateCountry;
@@ -35,7 +35,7 @@ export interface RegisterVehicleInput {
   declarationVersion?: string;
 }
 
-export type UpdateVehicleInput = Partial<
+type UpdateVehicleInput = Partial<
   Pick<RegisterVehicleInput, 'capacity' | 'color' | 'engine'>
 >;
 
@@ -49,11 +49,11 @@ export interface VehicleRecognitionDetails {
 const PLATE_UNIQUE_CONSTRAINT = 'vehicles_plate_country_plate_key';
 
 // Vehículos activos que puede tener a la vez un conductor
-export const MAX_VEHICLES_PER_DRIVER = 3;
+const MAX_VEHICLES_PER_DRIVER = 3;
 
 // Una comprobación antes de dar de baja un vehículo, dentro de su transacción
 // y con la fila ya bloqueada: lanza un error de negocio si no se puede
-export type VehicleDeactivationCheck = (
+type VehicleDeactivationCheck = (
   manager: EntityManager,
   vehicleId: string,
 ) => Promise<void>;

@@ -98,9 +98,11 @@ export class TripRoutesService {
   // recogidas, la ruta directa es la misma
   async save(
     manager: EntityManager,
-    tripId: string,
-    plan: RoutePlan,
-    direct: DirectRoute = plan,
+    {
+      tripId,
+      plan,
+      direct = plan,
+    }: { tripId: string; plan: RoutePlan; direct?: DirectRoute },
   ): Promise<void> {
     await manager.save(
       manager.create(TripRoute, { tripId, ...plan, ...directColumns(direct) }),

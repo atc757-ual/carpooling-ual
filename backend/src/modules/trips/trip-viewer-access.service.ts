@@ -13,7 +13,7 @@ export interface TripViewer {
 }
 
 // Si un usuario participa en el viaje (p. ej. es un pasajero aceptado)
-export type TripParticipantCheck = (
+type TripParticipantCheck = (
   tripId: string,
   userId: string,
 ) => Promise<boolean>;

@@ -25,7 +25,7 @@ import {
   RefreshTokensService,
 } from './refresh-tokens.service';
 
-export interface RegisterInput {
+interface RegisterInput {
   firstName: string;
   lastName: string;
   email: string;
@@ -34,7 +34,7 @@ export interface RegisterInput {
   language?: AppLanguage;
 }
 
-export interface CreateAdminInput {
+interface CreateAdminInput {
   firstName: string;
   lastName: string;
   email: string;
@@ -42,14 +42,14 @@ export interface CreateAdminInput {
 
 // Resultado de create-admin: la contraseña generada solo se conoce aquí (en la
 // base de datos queda su hash), así que el comando la muestra una única vez
-export interface CreatedAdmin {
+interface CreatedAdmin {
   user: AuthenticatedUser;
   password: string;
 }
 
 // Datos públicos del usuario autenticado (nunca incluye el hash): los mismos
 // que los de cualquier usuario
-export type AuthenticatedUser = UserSummary;
+type AuthenticatedUser = UserSummary;
 
 // Resultado del login y de cada renovación: un token de acceso nuevo (15 min)
 // y un token de renovación nuevo (7 días, sin pasar del tope de la sesión)

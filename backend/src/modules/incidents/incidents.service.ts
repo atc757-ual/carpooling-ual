@@ -23,7 +23,7 @@ import {
   type ReporterRole,
 } from './incident-events';
 
-export interface ReportIncidentInput {
+interface ReportIncidentInput {
   category: IncidentCategory;
   description: string;
 }
@@ -34,7 +34,7 @@ export type { ReporterRole } from './incident-events';
 
 // El viaje de la incidencia como lo ve quien la gestiona: el trayecto, la
 // hora y el conductor
-export interface IncidentTripView {
+interface IncidentTripView {
   number: number;
   originName: string | null;
   destinationName: string | null;
@@ -58,7 +58,7 @@ export interface IncidentView {
   trip: IncidentTripView | null;
 }
 
-export interface IncidentFilter {
+interface IncidentFilter {
   status?: IncidentStatus;
   category?: IncidentCategory;
 }
