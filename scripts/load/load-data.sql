@@ -64,11 +64,16 @@ SELECT gen_random_uuid(), v.driver_id, v.id,
   FROM vehicles v
   JOIN load_users l ON l.id = v.driver_id;
 
-INSERT INTO routes (trip_id, distance_km, duration_min, geometry, source)
-SELECT t.id,
-       round((ST_Distance(t.origin, t.destination) / 1000 * 1.3)::numeric, 2),
-       greatest(1, round(ST_Distance(t.origin, t.destination) / 1000 * 1.3 / 50 * 60)),
+-- Sin pasajeros, la ruta directa (sin recogidas) es la misma ruta (#432)
+INSERT INTO routes (trip_id, distance_km, duration_min, geometry, source,
+                    direct_distance_km, direct_duration_min)
+SELECT t.id, r.distance_km, r.duration_min,
        ST_MakeLine(t.origin::geometry, t.destination::geometry)::geography,
-       'estimated'
+       'estimated', r.distance_km, r.duration_min
   FROM trips t
-  JOIN load_users l ON l.id = t.driver_id;
+  JOIN load_users l ON l.id = t.driver_id
+  CROSS JOIN LATERAL (
+    SELECT round((ST_Distance(t.origin, t.destination) / 1000 * 1.3)::numeric, 2) AS distance_km,
+           greatest(1, round(ST_Distance(t.origin, t.destination) / 1000 * 1.3 / 50 * 60))::int
+             AS duration_min
+  ) r;
