@@ -15,6 +15,7 @@ describe('ResetCodePage', () => {
   let checkCode: ReturnType<typeof vi.fn>;
   let resendCode: ReturnType<typeof vi.fn>;
   let showError: ReturnType<typeof vi.fn>;
+  let showSuccess: ReturnType<typeof vi.fn>;
   let navigateByUrl: ReturnType<typeof vi.spyOn>;
   const email = signal('');
 
@@ -23,13 +24,14 @@ describe('ResetCodePage', () => {
     checkCode = vi.fn().mockResolvedValue(undefined);
     resendCode = vi.fn().mockResolvedValue(undefined);
     showError = vi.fn().mockResolvedValue(undefined);
+    showSuccess = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       imports: [ResetCodePage],
       providers: [
         provideIonicAngular(),
         provideRouter([]),
         provideTranslocoTestingSupport(),
-        { provide: ToastService, useValue: { showError } },
+        { provide: ToastService, useValue: { showError, showSuccess } },
         { provide: PasswordResetService, useValue: { checkCode, resendCode, email } },
       ],
     });
@@ -85,6 +87,8 @@ describe('ResetCodePage', () => {
     expect(page.isLocked()).toBe(true);
     expect(page.form.controls.code.disabled).toBe(true);
 
+    // Pasa la espera de un minuto: antes, «Reenviar código» no hace nada
+    vi.advanceTimersByTime(60_000);
     await page.handleResend();
 
     expect(resendCode).toHaveBeenCalled();
@@ -116,6 +120,8 @@ describe('ResetCodePage', () => {
     );
     open('mario.perez@ual.es');
 
+    // Pasa la espera de un minuto: antes, «Reenviar código» no hace nada
+    vi.advanceTimersByTime(60_000);
     await page.handleResend();
 
     expect(page.isRateLimited()).toBe(true);
@@ -123,12 +129,19 @@ describe('ResetCodePage', () => {
     expect(page.secondsToResend()).toBe(45);
   });
 
-  it('lets ask for a new code after a minute', () => {
+  it('lets ask for a new code after a minute and confirms it', async () => {
     open('mario.perez@ual.es');
     expect(page.resendTime()).toBe('01:00');
 
-    vi.advanceTimersByTime(60_000);
+    // Durante la espera, «Reenviar código» no hace nada (pero no se desactiva)
+    await page.handleResend();
+    expect(resendCode).not.toHaveBeenCalled();
 
+    vi.advanceTimersByTime(60_000);
     expect(page.resendTime()).toBe('00:00');
+
+    await page.handleResend();
+    expect(resendCode).toHaveBeenCalled();
+    expect(showSuccess).toHaveBeenCalledWith('Te hemos enviado un código nuevo.');
   });
 });

@@ -128,25 +128,32 @@ for (const viewport of VIEWPORTS) {
       cy.contains('ana@ual.es').should('be.visible');
     });
 
-    it('enables the button only with a UAL email and a password of 8 or more', () => {
+    // El botón nunca se desactiva (con Tab no se encontraría): al pulsarlo con
+    // algo mal, marca los errores y lleva el foco al primero
+    it('keeps the button enabled and, when pressed, goes to what is missing', () => {
+      cy.intercept('POST', LOGIN_URL, ACCESS_TOKEN).as('login');
       const submit = 'ion-button[type="submit"]';
-      cy.get(submit).should('have.attr', 'disabled');
+      cy.get(submit).should('not.have.attr', 'disabled');
+
+      cy.get(submit).click();
+      cy.contains('Introduce tu correo electrónico.').should('be.visible');
+      cy.focused().closest('ion-input').should('have.attr', 'formControlName', 'email');
 
       fillForm('ana@ual.es', 'corta');
-      cy.get('ion-input[formControlName="password"] input').blur();
+      cy.get(submit).click();
       cy.contains('Usa entre 8 y 72 caracteres.').should('be.visible');
-      cy.get(submit).should('have.attr', 'disabled');
-
-      cy.get('ion-input[formControlName="password"] input').clear().type('secreta123');
-      cy.get(submit).should('not.have.attr', 'disabled');
+      cy.focused().closest('ion-input').should('have.attr', 'formControlName', 'password');
+      cy.get('@login.all').should('have.length', 0);
     });
 
-    it('explains an email from outside the UAL and keeps the button disabled', () => {
+    it('explains an email from outside the UAL and does not send it', () => {
+      cy.intercept('POST', LOGIN_URL, ACCESS_TOKEN).as('login');
       fillForm('ana@gmail.com', 'secreta123');
-      cy.get('ion-input[formControlName="email"] input').focus().blur();
+      cy.contains('ion-button', 'Entrar').click();
 
       cy.contains('Usa tu correo de la Universidad de Almería.').should('be.visible');
-      cy.contains('ion-button', 'Entrar').should('have.attr', 'disabled');
+      cy.location('pathname').should('eq', '/auth/login');
+      cy.get('@login.all').should('have.length', 0);
     });
 
     it('shows the password on demand', () => {

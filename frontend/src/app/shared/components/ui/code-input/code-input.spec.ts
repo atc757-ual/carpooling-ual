@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideIonicAngular } from '@ionic/angular';
-import { vi } from 'vitest';
+import { MockInstance, vi } from 'vitest';
 import { CodeInput } from './code-input';
 
 // Un formulario cualquiera que usa el campo, como las pantallas
@@ -107,5 +107,82 @@ describe('CodeInput', () => {
       .dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     expect(input.isWrong()).toBe(false);
     vi.useRealTimers();
+  });
+
+  // Las casillas de Ionic: en jsdom puede que no las pinte, así que se crean
+  // si faltan (con la etiqueta fija en inglés que les pone Ionic)
+  function digits(otp: HTMLElement): HTMLInputElement[] {
+    if (otp.querySelectorAll('input').length === 0) {
+      for (let position = 1; position <= 6; position++) {
+        const digit = document.createElement('input');
+        digit.setAttribute('aria-label', `Input ${position} of 6`);
+        otp.appendChild(digit);
+      }
+    }
+    return Array.from(otp.querySelectorAll('input'));
+  }
+
+  it('labels each box «Dígito n de 6» instead of the English label of Ionic', async () => {
+    const otp = fixture.nativeElement.querySelector('ion-input-otp') as HTMLIonInputOtpElement;
+    const boxes = digits(otp);
+
+    await (input as unknown as { labelDigits(e: HTMLElement): Promise<void> }).labelDigits(otp);
+
+    expect(boxes.map((box) => box.getAttribute('aria-label'))).toEqual([
+      'Dígito 1 de 6',
+      'Dígito 2 de 6',
+      'Dígito 3 de 6',
+      'Dígito 4 de 6',
+      'Dígito 5 de 6',
+      'Dígito 6 de 6',
+    ]);
+  });
+
+  it('moves the focus to the first box on request', () => {
+    const otp = fixture.nativeElement.querySelector('ion-input-otp') as HTMLIonInputOtpElement;
+    const setFocus = vi.fn().mockResolvedValue(undefined);
+    otp.setFocus = setFocus;
+
+    input.focusFirst();
+
+    expect(setFocus).toHaveBeenCalledWith(0);
+  });
+});
+
+// En una ventana, el foco va a la primera casilla al aparecer; en una
+// pantalla, no: va a su título (ScreenFocusService)
+@Component({
+  imports: [ReactiveFormsModule, CodeInput],
+  template: `<app-code-input [formControl]="code" labelledBy="x" [focusOnStart]="focusOnStart" />`,
+})
+class HostFocus {
+  readonly code = new FormControl('', { nonNullable: true });
+  focusOnStart = true;
+}
+
+describe('CodeInput focus when it appears', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function render(focusOnStart: boolean): Promise<MockInstance> {
+    TestBed.configureTestingModule({ imports: [HostFocus], providers: [provideIonicAngular()] });
+    const fixture = TestBed.createComponent(HostFocus);
+    fixture.componentInstance.focusOnStart = focusOnStart;
+    // En la clase del elemento de Ionic: así vale ya en el primer pintado,
+    // que es cuando CodeInput decide si enfoca
+    const otpClass = customElements.get('ion-input-otp') as { prototype: HTMLIonInputOtpElement };
+    const otpFocus = vi.spyOn(otpClass.prototype, 'setFocus').mockResolvedValue(undefined);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return otpFocus;
+  }
+
+  it('takes the focus by default (in a window)', async () => {
+    expect(await render(true)).toHaveBeenCalledWith(0);
+  });
+
+  it('leaves it to the screen title with focusOnStart false', async () => {
+    expect(await render(false)).not.toHaveBeenCalled();
   });
 });

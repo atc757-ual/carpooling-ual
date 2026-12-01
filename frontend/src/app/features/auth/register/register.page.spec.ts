@@ -90,6 +90,21 @@ describe('RegisterPage', () => {
     });
     expect(navigateByUrl).toHaveBeenCalledWith('/auth/verify');
     expect(page.isSubmitting()).toBe(false);
+    expect(showSuccess).toHaveBeenCalledWith('Te hemos enviado un código a tu correo.');
+  });
+
+  it('keeps «Crear cuenta» enabled and ignores a second submit while sending', async () => {
+    fixture.detectChanges();
+    const submitButton = fixture.nativeElement.querySelector(
+      'ion-button[type="submit"]',
+    ) as HTMLIonButtonElement;
+    expect(submitButton.disabled).toBe(false);
+
+    page.form.setValue(FORM);
+    page.isSubmitting.set(true);
+    await page.handleSubmit();
+
+    expect(register).not.toHaveBeenCalled();
   });
 
   it('creates the account without a phone: it is optional and is not sent', async () => {

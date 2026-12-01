@@ -105,6 +105,24 @@ describe('LoginPage', () => {
     expect(page.isSubmitting()).toBe(false);
   });
 
+  it('keeps «Entrar» enabled, also with the form empty', () => {
+    fixture.detectChanges();
+    const submitButton = fixture.nativeElement.querySelector(
+      'ion-button[type="submit"]',
+    ) as HTMLIonButtonElement;
+
+    expect(submitButton.disabled).toBe(false);
+  });
+
+  it('ignores a second submit while the first one is being sent', async () => {
+    page.form.setValue(CREDENTIALS);
+    page.isSubmitting.set(true);
+
+    await page.handleSubmit();
+
+    expect(login).not.toHaveBeenCalled();
+  });
+
   // El administrador que solo es administrador entra en el panel
   it('goes to the entry of the account without a return address', async () => {
     entryPath.mockResolvedValue('/admin');

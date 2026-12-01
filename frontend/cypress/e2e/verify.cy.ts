@@ -42,7 +42,13 @@ for (const viewport of VIEWPORTS) {
     it('shows where the code was sent, without the email in the URL', () => {
       cy.contains(EMAIL).should('be.visible');
       cy.location('search').should('eq', '');
-      cy.contains('ion-button', 'Reenviar código en 00:').should('have.attr', 'disabled');
+      // Durante la espera no se desactiva (sigue en el orden del teclado): se
+      // ve apagado y no hace nada
+      cy.contains('ion-button', 'Reenviar código en 00:').should('not.have.attr', 'disabled');
+      cy.contains('ion-button', 'Reenviar código en 00:').should(
+        'have.class',
+        'auth-resend--blocked',
+      );
     });
 
     it('verifies the code, opens the session and ends in the account screen', () => {
@@ -87,11 +93,14 @@ for (const viewport of VIEWPORTS) {
       });
 
       const resend = 'ion-button[form="verify-resend"]';
-      cy.get(resend).should('not.have.attr', 'disabled');
+      cy.get(resend).should('not.have.class', 'auth-resend--blocked');
       cy.get(resend).click();
 
       cy.wait('@resend').its('request.body').should('deep.equal', { email: EMAIL });
-      cy.contains('te hemos enviado un código nuevo').should('be.visible');
+      cy.get('ion-toast')
+        .shadow()
+        .find('.toast-message')
+        .should('contain', 'Te hemos enviado un código nuevo.');
     });
 
     it('goes back to the register to change the email', () => {

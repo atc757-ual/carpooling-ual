@@ -15,6 +15,7 @@ describe('NewPasswordPage', () => {
   let page: NewPasswordPage;
   let resetPassword: ReturnType<typeof vi.fn>;
   let showError: ReturnType<typeof vi.fn>;
+  let showSuccess: ReturnType<typeof vi.fn>;
   let navigateByUrl: ReturnType<typeof vi.spyOn>;
   let hasVerifiedCode: boolean;
 
@@ -22,13 +23,14 @@ describe('NewPasswordPage', () => {
     hasVerifiedCode = true;
     resetPassword = vi.fn().mockResolvedValue(undefined);
     showError = vi.fn().mockResolvedValue(undefined);
+    showSuccess = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       imports: [NewPasswordPage],
       providers: [
         provideIonicAngular(),
         provideRouter([]),
         provideTranslocoTestingSupport(),
-        { provide: ToastService, useValue: { showError } },
+        { provide: ToastService, useValue: { showError, showSuccess } },
         {
           provide: PasswordResetService,
           useValue: { resetPassword, hasVerifiedCode: () => hasVerifiedCode },
@@ -60,6 +62,12 @@ describe('NewPasswordPage', () => {
 
     expect(resetPassword).toHaveBeenCalledWith(NEW_PASSWORD);
     expect(page.isDone()).toBe(true);
+    expect(showSuccess).toHaveBeenCalledWith('Contraseña actualizada.');
+    // La pantalla no cambia: el foco va a «Contraseña actualizada» para que
+    // el lector lo anuncie
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement?.textContent?.trim()).toBe('Contraseña actualizada');
   });
 
   it('asks for the same password twice', async () => {
