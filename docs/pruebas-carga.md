@@ -37,6 +37,22 @@ Y en otra consola, desde la raíz del repositorio (en Windows con Git Bash, ante
 
 `DURATION` (por defecto `5m`) y `VUS` (por defecto `50`) se cambian con `-e`. k6 termina con error si no se cumple algún umbral. Con el perfil `observabilidad` de `docker compose` (`docs/despliegue.md`, sección 8) y `LOG_FORMAT=json`, el panel «API del backend» de Grafana muestra la prueba en directo.
 
+## Resultados con la versión final (01/12/2026)
+
+Repetida con `dev` del 01/12 (tras el #489), que ya incluye que Buscar consulte el gemelo vivo para el retraso previsto de cada conductor (#473). Mismo entorno, mismo script y mismos datos que la del 10/11, en una base de datos propia (`carpooling_load`) y con el backend compilado en otro puerto.
+
+| Medida                                           | Resultado                                    | Criterio  | ¿Cumple? |
+| ------------------------------------------------ | -------------------------------------------- | --------- | -------- |
+| Búsquedas                                        | 14 702 en 5 min (unas 49/s)                  | —         | —        |
+| p95 de la búsqueda                               | **46,7 ms** (mediana 15,4 ms, máximo 721 ms) | < 2000 ms | **Sí**   |
+| Errores en la búsqueda                           | **0 %**                                      | < 1 %     | **Sí**   |
+| Retraso del gemelo, p95 (máximo de las lecturas) | **298 ms** (lecturas entre 268 y 298 ms)     | ≤ 1000 ms | **Sí**   |
+| Comprobaciones de k6                             | 16 157 de 16 157 correctas                   | —         | —        |
+
+Se generaron unos 1 020 eventos durante la prueba. Consultar el gemelo en cada búsqueda no la ha hecho más lenta: el p95 baja de 118,7 ms a 46,7 ms (la diferencia entre dos pasadas en un portátil está dentro de lo esperable; lo relevante es que sigue muy por debajo de los 2 s).
+
+`load-data.sql` se ha puesto al día para esta pasada: la tabla `routes` tiene desde el #432 la ruta directa (`direct_distance_km`, `direct_duration_min`), obligatoria; para un viaje sin pasajeros es la misma ruta.
+
 ## Resultados (10/11/2026)
 
 **Entorno:** un portátil con Windows 11, Intel Core Ultra 7 155H y 32 GB de RAM; backend compilado (`npm run start:prod`, Node.js 26) y PostgreSQL 18 + PostGIS 3.6 en Docker Desktop, en la misma máquina que k6. Es un entorno de desarrollo, no el servidor final.
