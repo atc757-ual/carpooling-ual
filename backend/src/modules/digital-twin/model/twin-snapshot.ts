@@ -7,7 +7,7 @@ import { TwinPoint } from './twin-event';
 // por su cuenta y se descarta. Las fechas van como texto ISO 8601
 export const TWIN_SNAPSHOT_VERSION = 1;
 
-export interface RouteStopState {
+interface RouteStopState {
   id: string;
   order: number;
   name: string | null;

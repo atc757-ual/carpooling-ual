@@ -18,7 +18,7 @@ import {
 import { isAccountStatus, statusesOf } from './admin-user-status';
 import type { AdminUserStatus } from './admin-user-status';
 
-export interface AdminUserQuery {
+interface AdminUserQuery {
   search?: string;
   profile?: ProfileType;
   status?: AdminUserStatus;

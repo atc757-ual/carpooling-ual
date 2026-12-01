@@ -15,7 +15,7 @@ import type { TwinSnapshotSummary } from '../../digital-twin/model/twin-snapshot
 
 // Configuración con la que se lanzó la ejecución (RF-16, RNF-06). En un
 // análisis de sensibilidad, también la variante y el plan del barrido
-export interface RunScenarioConfig {
+interface RunScenarioConfig {
   scenario: ScenarioConfig;
   baseline: ScenarioConfig;
   variant?: SweepVariant;

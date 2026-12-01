@@ -55,7 +55,7 @@ export class TripVehicleResource {
 }
 
 // Una parada del viaje (recogida en puntos)
-export class TripStopResource {
+class TripStopResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -205,7 +205,7 @@ export class TripResource {
 }
 
 // El enlace a la vuelta publicada con la ida
-export class TripLinkResource {
+class TripLinkResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -214,7 +214,7 @@ export class TripLinkResource {
 }
 
 // Otro día de la serie publicada a la vez: su viaje y, si la hay, su vuelta
-export class RepeatedTripResource {
+class RepeatedTripResource {
   @ApiProperty({ format: 'date', example: '2026-12-02' })
   date: string;
 

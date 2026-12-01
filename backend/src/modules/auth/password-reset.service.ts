@@ -11,7 +11,7 @@ import { buildCodeMail } from './mail/code-mail';
 import { RefreshTokensService } from './refresh-tokens.service';
 import { OtpSendLimitsService } from './otp-send-limits.service';
 
-export interface PasswordReset {
+interface PasswordReset {
   email: string;
   code: string;
   password: string;

@@ -3,8 +3,8 @@ import { ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Page } from './page';
 
-export const TOTAL_COUNT_HEADER = 'X-Total-Count';
-export const RESULT_COUNT_HEADER = 'X-Result-Count';
+const TOTAL_COUNT_HEADER = 'X-Total-Count';
+const RESULT_COUNT_HEADER = 'X-Result-Count';
 
 // Cabeceras de las listas (TMF630): cuántos elementos hay en total y cuántos
 // van en esta respuesta. El cuerpo es solo el array de recursos

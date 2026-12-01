@@ -32,7 +32,7 @@ import {
 import { MAX_REPEAT_DATES } from '../trip-series';
 
 // Una parada (recogida en puntos): un lugar público que elige el conductor
-export class TripStopInputDto {
+class TripStopInputDto {
   @ApiProperty({ maxLength: 160, example: 'Av. del Mediterráneo, 2' })
   @IsString()
   @Length(1, 160)
@@ -50,7 +50,7 @@ export class TripStopInputDto {
 
 // La vuelta que se publica con la ida: otro viaje con el origen y el destino
 // al revés, el mismo vehículo y el mismo desvío
-export class ReturnTripDto {
+class ReturnTripDto {
   @ApiProperty({
     format: 'date-time',
     example: '2026-11-03T14:30:00Z',

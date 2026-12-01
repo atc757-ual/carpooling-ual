@@ -8,7 +8,7 @@ import { DomainEvent } from './entities/domain-event.entity';
 import { EventNotFoundError } from './errors/event-not-found.error';
 import { EVENT_VERSIONS } from './event-versions';
 
-export interface RecordEventInput {
+interface RecordEventInput {
   type: DomainEventType;
   sourceEntityId: string;
   payload: Record<string, unknown>;

@@ -14,7 +14,7 @@ import type { SharedPassengerState } from '../trip-share-rules';
 
 const SHARE_PAGE_PATH = '/seguir';
 
-export function tripShareHref(token: string): string {
+function tripShareHref(token: string): string {
   return `/api/shares/${token}`;
 }
 
@@ -63,12 +63,12 @@ export function toTripShareLinkResource({
   };
 }
 
-export class SharedDriverResource {
+class SharedDriverResource {
   @ApiProperty({ example: 'Lucía' })
   firstName: string;
 }
 
-export class SharedVehicleResource {
+class SharedVehicleResource {
   @ApiProperty({ type: String, nullable: true, example: 'Seat' })
   brand: string | null;
 
@@ -104,7 +104,7 @@ export class SharedVehicleResource {
   plate: string | null;
 }
 
-export class SharedPositionResource {
+class SharedPositionResource {
   @ApiProperty({ type: GeoPointDto })
   location: Point;
 

@@ -7,7 +7,7 @@ import { Faq } from './entities/faq.entity';
 import { FaqNotFoundError } from './errors/faq-not-found.error';
 import type { FaqAudience, FaqContext, FaqLang } from './faq-values';
 
-export interface FaqFilters {
+interface FaqFilters {
   lang: FaqLang;
   context?: FaqContext;
   audience?: FaqAudience;

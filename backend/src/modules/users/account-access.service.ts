@@ -12,7 +12,7 @@ import { UserNotFoundError } from './errors/user-not-found.error';
 import { UsersService } from './users.service';
 
 // Cambio de acceso pedido por un administrador, con su motivo (auditoría)
-export interface AccountAccessChange {
+interface AccountAccessChange {
   userId: string;
   isDisabled: boolean;
   reason: string;

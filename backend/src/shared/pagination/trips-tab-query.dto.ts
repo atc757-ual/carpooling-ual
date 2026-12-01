@@ -5,7 +5,7 @@ import { PaginationQueryDto } from './pagination-query.dto';
 // Las pestañas de «Tus viajes»: por venir, hechos y no realizados (cancelados,
 // caducados o no aceptados). Cada lista (los viajes del conductor y las
 // solicitudes del pasajero) decide qué estados caen en cada una
-export const TRIPS_TABS = ['upcoming', 'past', 'cancelled'] as const;
+const TRIPS_TABS = ['upcoming', 'past', 'cancelled'] as const;
 export type TripsTab = (typeof TRIPS_TABS)[number];
 
 // ?tab= además de ?offset=&limit=

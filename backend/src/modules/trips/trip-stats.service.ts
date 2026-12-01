@@ -11,14 +11,14 @@ import { DAY_MS, LATE_CANCELLATION_WINDOW_DAYS } from './trip-timing';
 import type { TripStatus } from './trip-status';
 
 // Hora del campus: «hoy» empieza a medianoche en Almería
-export const CAMPUS_TIME_ZONE = 'Europe/Madrid';
+const CAMPUS_TIME_ZONE = 'Europe/Madrid';
 
 // Viajes que aún cuentan sus plazas (no han terminado ni se han cancelado)
 const ACTIVE_TRIP_STATUSES = ['published', 'confirmed', 'in_progress'] as const;
 
 // Filtros de la lista del panel. Las fechas, YYYY-MM-DD en la hora del
 // campus (los dos días incluidos); driverIds, los conductores posibles
-export interface AdminTripFilter {
+interface AdminTripFilter {
   status?: TripStatus;
   from?: string;
   to?: string;
@@ -30,14 +30,14 @@ export interface AdminTripFilter {
 // Un trayecto compartido: de dónde a dónde, los km de la ruta directa (sin
 // recogidas; null si el viaje no tiene ruta guardada) y cuántos coches
 // dejaron de salir
-export interface SharedLeg {
+interface SharedLeg {
   origin: Point;
   destination: Point;
   directKm: number | null;
   carsAvoided: number;
 }
 
-export interface TripOverview {
+interface TripOverview {
   publishedToday: number;
   inProgress: number;
   seatsOffered: number;

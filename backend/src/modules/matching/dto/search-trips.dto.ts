@@ -15,10 +15,7 @@ import {
 import { GeoPointDto } from '../../../shared/geo/geo-point.dto';
 import type { TripDirection } from '../candidate-source';
 
-export const TRIP_DIRECTIONS: readonly TripDirection[] = [
-  'to-campus',
-  'from-campus',
-];
+const TRIP_DIRECTIONS: readonly TripDirection[] = ['to-campus', 'from-campus'];
 export const DEFAULT_MARGIN_MIN = 20;
 
 // Búsqueda de viajes del pasajero (RF-06, RF-07)

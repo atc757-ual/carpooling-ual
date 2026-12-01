@@ -49,7 +49,7 @@ export class TripPositionResource {
   estimatedArrivalAt: string;
 }
 
-export function tripPositionHref(tripId: string): string {
+function tripPositionHref(tripId: string): string {
   return `${tripHref(tripId)}/position`;
 }
 

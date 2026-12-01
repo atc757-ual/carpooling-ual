@@ -29,18 +29,18 @@ import { ReviewWindowClosedError } from './errors/review-window-closed.error';
 
 const REVIEW_UNIQUE_CONSTRAINT = 'reviews_trip_author_target_key';
 
-export interface CreateReviewInput {
+interface CreateReviewInput {
   targetId: string;
   rating: number;
   comment?: string | null;
 }
 
-export interface ListReviewsFilter {
+interface ListReviewsFilter {
   direction?: ReviewDirection;
   role?: ReviewTargetRole;
 }
 
-export interface ReviewParticipantSummary {
+interface ReviewParticipantSummary {
   id: string;
   name: string;
   avatarKey: string | null;
@@ -53,7 +53,7 @@ export interface ReviewView {
   target: ReviewParticipantSummary;
 }
 
-export interface PendingReviewTargetView extends ReviewParticipantSummary {
+interface PendingReviewTargetView extends ReviewParticipantSummary {
   role: ReviewTargetRole;
 }
 

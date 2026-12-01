@@ -61,7 +61,7 @@ interface InsertConsentInput extends Partial<DocumentReference> {
 
 // Conceder o retirar el consentimiento de ubicación; al concederlo, la
 // versión de su documento que vio (si no, la vigente)
-export interface LocationConsentChange {
+interface LocationConsentChange {
   action: ConsentAction;
   source?: LocationConsentSource;
   version?: string;
@@ -69,7 +69,7 @@ export interface LocationConsentChange {
 
 // Qué se acepta: el documento, la versión que vio (si no, la vigente) y desde
 // dónde
-export interface DocumentAcceptance {
+interface DocumentAcceptance {
   type: LegalDocumentType;
   version?: string;
   source?: Extract<

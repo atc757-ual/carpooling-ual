@@ -4,7 +4,7 @@
 // memory: se guardan en memoria y no salen de la aplicación (tests).
 // disabled: sin cuenta de servicio no se envía nada (y nada falla): los
 //   avisos siguen llegando dentro de la app
-export type PushTransport = 'fcm' | 'memory' | 'disabled';
+type PushTransport = 'fcm' | 'memory' | 'disabled';
 
 export interface PushConfig {
   transport: PushTransport;
@@ -12,7 +12,7 @@ export interface PushConfig {
   serviceAccountPath: string | null;
 }
 
-export interface PushEnvironment {
+interface PushEnvironment {
   NODE_ENV?: string;
   PUSH_TRANSPORT?: string;
   FIREBASE_SERVICE_ACCOUNT_PATH?: string;

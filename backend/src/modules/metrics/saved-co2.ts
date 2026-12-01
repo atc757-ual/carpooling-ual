@@ -20,7 +20,7 @@ const CO2_KG_PER_KM = 0.159;
 const MIN_KM = 0.5;
 const EARTH_RADIUS_KM = 6371;
 
-export interface ImpactLeg {
+interface ImpactLeg {
   origin: Point;
   destination: Point;
   // Los km de la ruta directa; sin ella, se aproximan con la línea recta

@@ -32,7 +32,7 @@ const ADMIN_ERRORS = {
 };
 
 // Resumen en vivo de la plataforma para la pantalla del Gemelo Digital
-export class OverviewResource {
+class OverviewResource {
   @ApiProperty({ enum: ['PlatformOverview'] })
   '@type': 'PlatformOverview';
 

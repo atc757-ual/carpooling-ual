@@ -17,13 +17,13 @@ import { canChangeFaqStatus, isFaqTranslated } from './faq-status';
 import type { FaqAudience, FaqContext, FaqStatus } from './faq-values';
 import { escapeLike } from './faqs.service';
 
-export interface AdminFaqFilters {
+interface AdminFaqFilters {
   topic?: string;
   status?: FaqStatus;
   q?: string;
 }
 
-export interface FaqFields {
+interface FaqFields {
   topic: string;
   audience: FaqAudience;
   quickContexts?: FaqContext[];

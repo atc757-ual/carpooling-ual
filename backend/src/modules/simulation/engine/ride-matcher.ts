@@ -14,8 +14,8 @@ import { atMinute } from './twin-feed';
 // (STOP_TIME_MIN cada una) de todos sus pasajeros caben en 10 min, como en la
 // plataforma (trips/pickup-plan.ts)
 export const DETOUR_FACTOR = 1.3;
-export const SPEED_KMH = 40;
-export const MAX_DETOUR_MIN = 10;
+const SPEED_KMH = 40;
+const MAX_DETOUR_MIN = 10;
 const CAMPUS: PlanePoint = { x: 0, y: 0 };
 // Un pasajero a menos de esto de la salida del conductor no es una parada
 const SAME_PLACE_KM = 0.05;
@@ -139,7 +139,7 @@ export function detourWith(offer: RideOffer, point: PlanePoint): number {
 // con paradas, una a menos de WALK_RADIUS_M a pie; por el camino, a menos de
 // lo que se aparta el conductor (max_detour_m); a la vuelta, siempre por el
 // camino, a menos de PICKUP_RADIUS_M de la ruta
-export function meetingPointOf(
+function meetingPointOf(
   offer: RideOffer,
   passenger: Commuter,
 ): PlanePoint | null {

@@ -40,7 +40,7 @@ export interface UserSuspensions {
 }
 
 // Un administrador levanta la suspensión de un papel con su motivo
-export interface WaiveInput {
+interface WaiveInput {
   adminId: string;
   userId: string;
   role: LateCancellationRole;

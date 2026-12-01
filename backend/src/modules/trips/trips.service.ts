@@ -84,7 +84,7 @@ export interface TripInput {
 
 // Al publicar, la hora puede ser la de salida o la de llegada (una de las
 // dos): con la llegada, la salida se calcula con la ruta (departureForArrival)
-export type PublishTripInput = Omit<TripInput, 'departureAt'> & {
+type PublishTripInput = Omit<TripInput, 'departureAt'> & {
   departureAt?: Date;
   arrivalAt?: Date;
   // Ida y vuelta en un solo flujo: la vuelta, con su hora y sus plazas
@@ -94,14 +94,14 @@ export type PublishTripInput = Omit<TripInput, 'departureAt'> & {
 };
 
 // Un día más de una serie: su viaje y, si la hay, su vuelta
-export interface RepeatedTrip {
+interface RepeatedTrip {
   date: string;
   tripId: string;
   returnTripId: string | null;
 }
 
 // Modificación parcial: solo los campos que cambian
-export type TripChanges = Partial<TripInput>;
+type TripChanges = Partial<TripInput>;
 
 // Un viaje con el perfil público de su conductor (lo que ve un pasajero)
 export interface TripView {

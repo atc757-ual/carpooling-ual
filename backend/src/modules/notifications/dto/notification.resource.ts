@@ -10,7 +10,7 @@ import type {
 } from '../entities/notification.entity';
 
 // Enlace a lo que se refiere el aviso, para abrirlo desde el frontend
-export class NotificationLinkResource {
+class NotificationLinkResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 

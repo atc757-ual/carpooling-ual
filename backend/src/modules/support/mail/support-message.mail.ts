@@ -21,7 +21,7 @@ export interface SupportTripSummary {
   departureAt: Date;
 }
 
-export interface SupportMessageMail {
+interface SupportMessageMail {
   // El buzón de soporte (SUPPORT_EMAIL)
   to: string;
   user: { id: string; name: string; email: string };

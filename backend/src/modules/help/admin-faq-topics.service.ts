@@ -5,7 +5,7 @@ import type { MoveDirection } from './dto/admin-faq.dto';
 import { FaqTopic } from './entities/faq-topic.entity';
 import { FaqTopicNotFoundError } from './errors/faq-admin.errors';
 
-export interface FaqTopicChanges {
+interface FaqTopicChanges {
   nameEs?: string;
   nameEn?: string;
   icon?: string;

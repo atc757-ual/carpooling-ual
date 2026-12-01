@@ -6,7 +6,7 @@ import { describeOtherMode, OTHER_MODE_COLUMNS } from './other-mode-metrics';
 import type { OtherModeMetrics, OtherModeStats } from './other-mode-metrics';
 
 // Criterio de éxito experimental (sección 11 de la memoria)
-export const MIN_VEHICLES_AVOIDED_PCT = 15;
+const MIN_VEHICLES_AVOIDED_PCT = 15;
 export const MIN_REQUESTS_COVERED_PCT = 70;
 
 // Métricas de una réplica: el escenario y la base con la misma semilla
@@ -58,7 +58,7 @@ export interface MetricStat {
   ciHigh: number;
 }
 
-export interface ComparedStat {
+interface ComparedStat {
   scenario: MetricStat;
   baseline: MetricStat;
 }
@@ -81,12 +81,12 @@ export interface SimulationSummary {
   vehiclesReduction: PairedTest;
 }
 
-export interface LegStats {
+interface LegStats {
   toCampusAvoidedPct: MetricStat;
   fromCampusAvoidedPct: MetricStat;
 }
 
-export interface TripStateStats {
+interface TripStateStats {
   finished: MetricStat;
   expired: MetricStat;
   cancelled: MetricStat;
@@ -98,7 +98,7 @@ export interface SlotSeries {
   baselineVehicles: number;
 }
 
-export interface AggregatedResults {
+interface AggregatedResults {
   summary: SimulationSummary;
   series: SlotSeries[];
   criterionMet: boolean;

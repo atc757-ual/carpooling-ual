@@ -10,7 +10,7 @@ export interface PendingGap {
   seenAt: number;
 }
 
-export interface ReadySelection {
+interface ReadySelection {
   ready: TwinEvent[];
   gap: PendingGap | null;
 }

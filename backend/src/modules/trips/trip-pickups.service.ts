@@ -23,7 +23,7 @@ import { directRouteOf, TripRoutesService } from './trip-routes.service';
 import type { DirectRoute } from './trip-routes.service';
 import { MINUTE_MS, STOP_TIME_MIN } from './trip-timing';
 
-export type PickupTrip = Pick<
+type PickupTrip = Pick<
   Trip,
   | 'id'
   | 'origin'
@@ -33,7 +33,7 @@ export type PickupTrip = Pick<
   | 'pickupMode'
 >;
 
-export interface PlannedPickup {
+interface PlannedPickup {
   requestId: string;
   location: Point;
   // La parada en la que sube (recogida en puntos); null en ruta
@@ -43,7 +43,7 @@ export interface PlannedPickup {
 }
 
 // La recogida que se añade: en puntos, con su parada
-export type NewPickup = PickupPoint & { stopId?: string | null };
+type NewPickup = PickupPoint & { stopId?: string | null };
 
 // La ruta de un viaje con sus recogidas, calculada fuera de la transacción.
 // previousRequestIds son las recogidas de las que partió: al aplicarla se

@@ -47,7 +47,7 @@ export const LOCATION_CONSENT_SOURCES = [
 ] as const satisfies readonly ConsentSource[];
 export type LocationConsentSource = (typeof LOCATION_CONSENT_SOURCES)[number];
 
-export interface ConsentFingerprintInput {
+interface ConsentFingerprintInput {
   userId: string;
   type: ConsentType;
   documentVersion: string;

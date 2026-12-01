@@ -44,7 +44,7 @@ interface LegResult extends LegTally {
   trips: TripStates;
 }
 
-export interface DayResult {
+interface DayResult {
   // Quienes iban en coche (los de otros modos van aparte)
   people: number;
   // Vehículos de los dos tramos (ida y vuelta)

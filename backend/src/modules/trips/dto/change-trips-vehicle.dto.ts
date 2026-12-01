@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsUUID } from 'class-validator';
 
 // Hasta los viajes que caben en un mes con el máximo diario (4 × 31)
-export const MAX_TRIPS_PER_VEHICLE_CHANGE = 124;
+const MAX_TRIPS_PER_VEHICLE_CHANGE = 124;
 
 export class ChangeTripsVehicleDto {
   @ApiProperty({

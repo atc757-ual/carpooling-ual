@@ -52,7 +52,7 @@ export interface StartSimulationInput {
 
 // Quien quiere saber cuándo termina una ejecución, bien o mal (p. ej. el
 // barrido, para lanzar la siguiente variante): patrón observador
-export type RunEndedListener = (run: SimulationRun) => Promise<void>;
+type RunEndedListener = (run: SimulationRun) => Promise<void>;
 
 const ENDED_STATUSES: ReadonlySet<SimulationRunStatus> = new Set([
   'finished',

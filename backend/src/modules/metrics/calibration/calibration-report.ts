@@ -3,7 +3,7 @@ import type { PickupOutcome } from '../../requests/request-stats.service';
 const MINUTE_MS = 60_000;
 
 // Cómo acertaron los avisos de retraso del gemelo (trip_delayed) ese día
-export interface DelayNoticeAccuracy {
+interface DelayNoticeAccuracy {
   // Avisó y el conductor llegó tarde de verdad (o el pasajero dejó el viaje)
   hits: number;
   // Avisó, pero el pasajero subió a su hora

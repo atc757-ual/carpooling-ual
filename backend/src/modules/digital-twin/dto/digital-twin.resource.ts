@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import type { SystemTwinSummary } from '../model/system-twin';
 import type { SyncStatus } from '../sync/digital-twin-sync.service';
 
-export class TripTwinCountsResource {
+class TripTwinCountsResource {
   @ApiProperty({ example: 12 })
   published: number;
 
@@ -19,7 +19,7 @@ export class TripTwinCountsResource {
   cancelled: number;
 }
 
-export class VehicleTwinCountsResource {
+class VehicleTwinCountsResource {
   @ApiProperty({ example: 30 })
   idle: number;
 
@@ -30,7 +30,7 @@ export class VehicleTwinCountsResource {
   on_trip: number;
 }
 
-export class UserTwinCountsResource {
+class UserTwinCountsResource {
   @ApiProperty({ example: 240 })
   active: number;
 
@@ -56,7 +56,7 @@ export class UserTwinCountsResource {
   inDriverMode: number;
 }
 
-export class SyncLagResource {
+class SyncLagResource {
   @ApiProperty({ example: 480, description: 'Live samples measured' })
   samples: number;
 

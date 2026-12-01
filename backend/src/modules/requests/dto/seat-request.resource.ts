@@ -8,7 +8,7 @@ import type { RequestView } from '../request-views.service';
 import { DROP_OFF_ACTORS, REQUEST_STATUSES } from '../request-status';
 import type { DropOffActor, RequestStatus } from '../request-status';
 
-export class SeatRequestTripResource {
+class SeatRequestTripResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -16,7 +16,7 @@ export class SeatRequestTripResource {
   href: string;
 }
 
-export class SeatRequestPassengerResource {
+class SeatRequestPassengerResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 

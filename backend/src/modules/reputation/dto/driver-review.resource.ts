@@ -3,7 +3,7 @@ import { MAX_REVIEW_COMMENT_LENGTH } from '../entities/review.entity';
 import type { DriverReviewView } from '../driver-reviews.service';
 import type { RoleRatingView } from '../role-ratings.service';
 
-export class DriverReviewAuthorResource {
+class DriverReviewAuthorResource {
   @ApiProperty({
     description: 'Given name only',
     example: 'Carlos',
@@ -41,7 +41,7 @@ export class DriverReviewResource {
   publishedAt: string;
 }
 
-export class RatingCountResource {
+class RatingCountResource {
   @ApiProperty({ minimum: 1, maximum: 5, example: 5 })
   rating: number;
 

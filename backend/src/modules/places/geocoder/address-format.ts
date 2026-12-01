@@ -42,7 +42,7 @@ function moveParticle(name: string): string {
   return isParticle ? `${particle} ${base}` : name;
 }
 
-export interface AddressParts {
+interface AddressParts {
   // Tipo de vía («CALLE», «AVENIDA»); null en los lugares sin vía
   streetType: string | null;
   // Nombre de la vía, sin el tipo ni el número

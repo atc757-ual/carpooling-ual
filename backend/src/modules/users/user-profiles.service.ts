@@ -14,7 +14,7 @@ import { UserNotFoundError } from './errors/user-not-found.error';
 import { PROFILE_ENTITIES } from './profile-entities';
 import type { ProfileType, RegistrableProfile } from './profile-type';
 
-export interface ProfileChange {
+interface ProfileChange {
   userId: string;
   profile: ProfileType;
   isActive: boolean;
@@ -22,7 +22,7 @@ export interface ProfileChange {
 
 // Un perfil del usuario y si está activo (el administrador ve también los
 // inactivos)
-export interface ProfileStatus {
+interface ProfileStatus {
   profile: ProfileType;
   isActive: boolean;
 }
@@ -34,7 +34,7 @@ export interface UserAdminView {
 }
 
 // Cambio de perfil pedido por un administrador, con su motivo (auditoría)
-export interface AdminProfileChange extends ProfileChange {
+interface AdminProfileChange extends ProfileChange {
   reason: string;
 }
 
@@ -47,7 +47,7 @@ const PROFILE_RELATIONS = {
 
 // Suscriptor de los cambios de perfil (patrón observador). Se ejecuta DENTRO
 // de la transacción del cambio: si falla, se deshace todo
-export type ProfileChangeListener = (
+type ProfileChangeListener = (
   manager: EntityManager,
   change: ProfileChange,
 ) => Promise<void>;

@@ -41,7 +41,7 @@ import { VehiclesService } from './vehicles.service';
 
 // Lo que el usuario puede cambiar de su cuenta y su perfil público
 // (PATCH /api/users/me)
-export interface AccountChanges {
+interface AccountChanges {
   firstName?: string;
   lastName?: string;
   // null: lo quita (el teléfono es opcional)
@@ -73,7 +73,7 @@ const PREFERENCE_COLUMN_MAP = [
   ['pets', 'petsPreference'],
 ] as const;
 
-export interface CreateUserInput {
+interface CreateUserInput {
   firstName: string;
   lastName: string;
   email: string;
@@ -86,12 +86,12 @@ export interface CreateUserInput {
   isEmailVerified?: boolean;
 }
 
-export type UserDeactivatingListener = (
+type UserDeactivatingListener = (
   manager: EntityManager,
   userId: string,
 ) => Promise<void>;
 
-export type BeforeUserSummaryListener = (userId: string) => Promise<void>;
+type BeforeUserSummaryListener = (userId: string) => Promise<void>;
 
 const PROFILE_RELATIONS = {
   driverProfile: true,

@@ -20,7 +20,7 @@ import {
 
 // Usuarios con la cuenta activa o eliminada; de los activos, cuántos tienen
 // cada perfil y cuántos viajan ahora en modo conductor
-export interface UserTwinCounts {
+interface UserTwinCounts {
   active: number;
   deactivated: number;
   drivers: number;
@@ -79,7 +79,7 @@ export const SUPPORTED_EVENT_VERSIONS: Readonly<
 // que lleguen con otra secuencia (RNF-11)
 const RECENT_IDS_LIMIT = 1000;
 
-export type ApplyOutcome = 'applied' | 'ignored' | 'duplicate' | 'unsupported';
+type ApplyOutcome = 'applied' | 'ignored' | 'duplicate' | 'unsupported';
 
 export interface SystemTwinSummary {
   trips: Record<TripTwinStatus, number>;

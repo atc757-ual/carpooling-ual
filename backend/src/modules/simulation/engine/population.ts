@@ -2,17 +2,17 @@ import type { ScenarioConfig } from '../scenario-config';
 
 // Supuestos por defecto de la demanda sintética (DP-06, propuesta provisional
 // por calibrar con datos de la UAL; ver pendientes de la memoria)
-export const DRIVER_SHARE = 0.35;
+const DRIVER_SHARE = 0.35;
 export const BASELINE_OCCUPANCY = 1.2;
-export const DEFAULT_CAPACITY = 4;
-export const ARRIVAL_MEAN_MIN = 8 * 60 + 15;
-export const ARRIVAL_SD_MIN = 35;
+const DEFAULT_CAPACITY = 4;
+const ARRIVAL_MEAN_MIN = 8 * 60 + 15;
+const ARRIVAL_SD_MIN = 35;
 export const ARRIVAL_FROM_MIN = 7 * 60;
 export const ARRIVAL_TO_MIN = 10 * 60;
 // La vuelta: salida del campus normal 14:30 ± 90 min, de 12:00 a 21:00,
 // independiente de la llegada (supuesto provisional, como las llegadas)
-export const DEPARTURE_MEAN_MIN = 14 * 60 + 30;
-export const DEPARTURE_SD_MIN = 90;
+const DEPARTURE_MEAN_MIN = 14 * 60 + 30;
+const DEPARTURE_SD_MIN = 90;
 export const DEPARTURE_FROM_MIN = 12 * 60;
 export const DEPARTURE_TO_MIN = 21 * 60;
 // 60 % en la capital (2-8 km del campus) y el resto en municipios cercanos
@@ -131,7 +131,7 @@ function shareOf(config: ScenarioConfig, name: string): number {
 // carpooling (supuestos de DP-06, 0 por defecto): nonCarAdoptionRate, la parte
 // que se apunta, y nonCarDriverShare, la de esos que tiene coche y lo sacaría
 // si lo comparte
-export function otherModeSharesOf(config: ScenarioConfig): {
+function otherModeSharesOf(config: ScenarioConfig): {
   adoptionRate: number;
   driverShare: number;
 } {

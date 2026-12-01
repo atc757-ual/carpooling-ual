@@ -3,7 +3,7 @@ import { Logger, OnModuleDestroy } from '@nestjs/common';
 import type { ReplicaMetrics } from '../simulation-metrics';
 
 // Calcula una réplica (el motor falso o el de agentes, engine/)
-export type ReplicaFn = (job: SimulationJob, index: number) => ReplicaMetrics;
+type ReplicaFn = (job: SimulationJob, index: number) => ReplicaMetrics;
 import { FAKE_SLOTS, fakeReplica } from './fake-replica';
 import type {
   SimulationJob,

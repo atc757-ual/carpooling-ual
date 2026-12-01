@@ -73,7 +73,7 @@ export class VehicleResource {
   isDeclared: boolean;
 }
 
-export function vehicleHref(id: string): string {
+function vehicleHref(id: string): string {
   return `/${API_PREFIX}/vehicles/${id}`;
 }
 

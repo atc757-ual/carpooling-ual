@@ -53,7 +53,7 @@ export class EventResource extends EventSummaryResource {
   payload: Record<string, unknown>;
 }
 
-export function eventHref(id: string): string {
+function eventHref(id: string): string {
   return `/${API_PREFIX}/admin/events/${id}`;
 }
 

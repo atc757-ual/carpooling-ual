@@ -24,7 +24,7 @@ export class CampusParkingResource {
   location: GeoPointDto;
 }
 
-export function campusParkingHref(id: string): string {
+function campusParkingHref(id: string): string {
   return `/${API_PREFIX}/campus-parkings/${id}`;
 }
 

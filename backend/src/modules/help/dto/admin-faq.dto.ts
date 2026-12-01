@@ -26,7 +26,7 @@ const trimEach = ({ value }: { value: unknown }): unknown =>
       )
     : value;
 
-export const TOPIC_KEY = /^[a-z0-9-]{1,40}$/;
+const TOPIC_KEY = /^[a-z0-9-]{1,40}$/;
 const MAX_QUESTION = 160;
 const MAX_ANSWER = 2000;
 const MAX_POINTS = 8;

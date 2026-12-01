@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
 
-export const MAX_REPLICAS = 100;
+const MAX_REPLICAS = 100;
 const MAX_SEED = 2_147_483_647;
 const SCENARIO_CODE = /^S\d{1,2}$/;
 

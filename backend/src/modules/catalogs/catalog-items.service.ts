@@ -23,7 +23,7 @@ export type CatalogItemChanges<T extends CatalogItem> = Partial<
   Omit<T, 'id' | 'key' | 'sortOrder' | 'createdAt' | 'updatedAt'>
 >;
 
-export interface CatalogDefinition<T extends CatalogItem> {
+interface CatalogDefinition<T extends CatalogItem> {
   // Nombre del catálogo en los eventos y los errores (el de su tabla)
   name: string;
   entity: EntityTarget<T>;

@@ -10,7 +10,7 @@ import { PushToken, type PushPlatform } from './entities/push-token.entity';
 
 // Un dispositivo que se registra: su token (o FID), dónde está y el idioma
 // de la app en él
-export interface PushDevice {
+interface PushDevice {
   token: string;
   platform: PushPlatform;
   language: AppLanguage;

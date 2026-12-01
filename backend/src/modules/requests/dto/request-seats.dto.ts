@@ -15,7 +15,7 @@ import {
 } from 'class-validator';
 import { GeoPointDto } from '../../../shared/geo/geo-point.dto';
 
-export const MAX_REQUESTED_SEATS = 4;
+const MAX_REQUESTED_SEATS = 4;
 const REQUEST_DIRECTIONS = ['to-campus', 'from-campus'] as const;
 
 // Cuerpo (opcional) de POST /api/trips/{tripId}/requests: cuántas plazas

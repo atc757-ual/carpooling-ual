@@ -2,9 +2,9 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, Max, Min } from 'class-validator';
 
-export const DEFAULT_LIMIT = 20;
+const DEFAULT_LIMIT = 20;
 // Máximo por página: nadie puede pedir todas las filas de golpe
-export const MAX_LIMIT = 100;
+const MAX_LIMIT = 100;
 
 // Parámetros ?offset=&limit= de las listas (TMF630). Llegan como texto en la
 // URL: @Type los convierte en número antes de validarlos

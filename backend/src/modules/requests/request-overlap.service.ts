@@ -6,7 +6,7 @@ import { TripStatusService } from '../trips/trip-status.service';
 import { SeatRequest } from './entities/seat-request.entity';
 import { RequestSchedule, schedulesOverlap } from './request-schedule';
 
-export interface OverlappingRequest {
+interface OverlappingRequest {
   requestId: string;
   tripId: string;
 }

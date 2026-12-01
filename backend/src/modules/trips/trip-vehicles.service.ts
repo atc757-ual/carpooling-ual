@@ -19,12 +19,12 @@ const UPCOMING_STATUSES: ReadonlySet<TripStatus> = new Set([
 ]);
 
 // Un viaje que ha cambiado de coche: el de antes y el de ahora
-export interface TripVehicleChange {
+interface TripVehicleChange {
   trip: Trip;
   previousVehicleId: string;
 }
 
-export type TripVehicleChangedListener = (
+type TripVehicleChangedListener = (
   manager: EntityManager,
   change: TripVehicleChange,
 ) => Promise<void>;

@@ -9,7 +9,7 @@ import { SeatRequest } from './entities/seat-request.entity';
 
 export type RequestEventType = Extract<DomainEventType, `request.${string}`>;
 
-export interface RequestNotice {
+interface RequestNotice {
   recipientId: string;
   type: TripNotificationType;
 }

@@ -3,7 +3,7 @@
 
 // smtp: envío real (en desarrollo, a Mailpit: http://localhost:8025).
 // memory: se guardan en memoria y no salen de la aplicación (tests)
-export type MailTransport = 'smtp' | 'memory';
+type MailTransport = 'smtp' | 'memory';
 
 export interface SmtpSettings {
   host: string;
@@ -30,7 +30,7 @@ export interface MailConfig {
 
 // Variables de entorno que se leen (para poder probar la función sin tocar
 // process.env)
-export interface MailEnvironment {
+interface MailEnvironment {
   NODE_ENV?: string;
   MAIL_TRANSPORT?: string;
   MAIL_FROM?: string;

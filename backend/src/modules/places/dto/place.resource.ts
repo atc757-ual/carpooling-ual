@@ -58,7 +58,7 @@ export class PlaceResource {
   isCovered: boolean;
 }
 
-export function placeHref(id: string): string {
+function placeHref(id: string): string {
   return `/${API_PREFIX}/places/${id}`;
 }
 

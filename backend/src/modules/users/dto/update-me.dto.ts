@@ -25,9 +25,9 @@ import {
 
 // Tolerancias horarias que se pueden elegir, en minutos: las mismas que el
 // margen de la búsqueda (± 5, 10, 15 o 20 min)
-export const TIME_TOLERANCES_MIN = [5, 10, 15, 20] as const;
+const TIME_TOLERANCES_MIN = [5, 10, 15, 20] as const;
 
-export class UpdateTravelPreferencesDto {
+class UpdateTravelPreferencesDto {
   @ApiProperty({
     required: false,
     enum: CONVERSATION_PREFERENCES,

@@ -7,7 +7,7 @@ import { MAX_TRIPS_PER_DAY } from './trip-timing';
 
 // El viaje que se quiere publicar o mover. excludeTripId: el propio viaje al
 // editarlo, que no cuenta contra sí mismo
-export interface TripSlot extends ScheduledTrip {
+interface TripSlot extends ScheduledTrip {
   driverId: string;
   excludeTripId?: string;
 }

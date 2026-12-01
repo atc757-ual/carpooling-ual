@@ -26,7 +26,7 @@ import { DEFAULT_MARGIN_MIN, SearchTripsDto } from './dto/search-trips.dto';
 
 // Al ir al campus se compara la llegada: la salida puede ser hasta 2 h antes
 // (la zona de servicio mide 30 km; sobra para la ruta y el desvío)
-export const MAX_TRAVEL_MIN = 120;
+const MAX_TRAVEL_MIN = 120;
 const MS_PER_MINUTE = 60_000;
 
 // Qué se busca: dónde, en qué sentido, a qué hora (de llegada o de salida) y

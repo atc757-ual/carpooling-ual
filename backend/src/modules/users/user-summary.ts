@@ -4,14 +4,14 @@ import { TravelPreferences } from './travel-preferences';
 
 // La media por rol solo se muestra a partir de 3 reseñas publicadas; con menos
 // se indica «Nuevo conductor» o «Nuevo pasajero» (RF-22)
-export const MIN_RATINGS_FOR_AVERAGE = 3;
+const MIN_RATINGS_FOR_AVERAGE = 3;
 
 export interface RoleRatingSummary {
   averageRating: number | null;
   ratingCount: number;
 }
 
-export interface UserRatingsSummary {
+interface UserRatingsSummary {
   driver: RoleRatingSummary;
   passenger: RoleRatingSummary;
 }

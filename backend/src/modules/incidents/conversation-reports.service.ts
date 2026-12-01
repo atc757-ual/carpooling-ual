@@ -5,7 +5,7 @@ import { IncidentsService, IncidentView } from './incidents.service';
 
 // Un mensaje de la conversación denunciada, tal como lo da el chat (este
 // módulo no lee sus tablas)
-export interface ReportedMessage {
+interface ReportedMessage {
   authorName: string;
   authorRole: 'driver' | 'passenger';
   text: string;
@@ -14,7 +14,7 @@ export interface ReportedMessage {
 
 // La conversación denunciada: sus mensajes (los últimos, del más antiguo al
 // más nuevo) y cuántos más antiguos no se copian
-export interface ReportedConversation {
+interface ReportedConversation {
   tripId: string;
   driverId: string;
   messages: ReportedMessage[];

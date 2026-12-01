@@ -13,7 +13,7 @@ import type {
 } from '../entities/incident.entity';
 import type { IncidentView, ReporterRole } from '../incidents.service';
 
-export class IncidentDriverResource {
+class IncidentDriverResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -23,7 +23,7 @@ export class IncidentDriverResource {
 
 // El viaje con lo que necesita quien gestiona la incidencia: el trayecto, la
 // hora y el conductor (null si el viaje ya no existe)
-export class IncidentTripResource {
+class IncidentTripResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -51,7 +51,7 @@ export class IncidentTripResource {
   driver: IncidentDriverResource | null;
 }
 
-export class IncidentReporterResource {
+class IncidentReporterResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
@@ -63,7 +63,7 @@ export class IncidentReporterResource {
 }
 
 // Quién la está revisando y desde cuándo (solo en revisión)
-export class IncidentReviewInProgressResource {
+class IncidentReviewInProgressResource {
   @ApiProperty({
     type: IncidentDriverResource,
     nullable: true,
@@ -75,7 +75,7 @@ export class IncidentReviewInProgressResource {
   since: string;
 }
 
-export class IncidentReviewResource {
+class IncidentReviewResource {
   @ApiProperty({
     type: IncidentDriverResource,
     nullable: true,

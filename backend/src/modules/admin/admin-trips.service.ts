@@ -13,7 +13,7 @@ import { parseTripCode } from '../trips/dto/trip.resource';
 import type { TripStatus } from '../trips/trip-status';
 import { UsersService } from '../users/users.service';
 
-export interface AdminTripQuery {
+interface AdminTripQuery {
   status?: TripStatus;
   from?: string;
   to?: string;

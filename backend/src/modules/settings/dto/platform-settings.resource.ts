@@ -16,7 +16,7 @@ export class PlatformSettingsResource {
   multiDayPublishing: boolean;
 }
 
-export class SettingsEditorResource {
+class SettingsEditorResource {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
