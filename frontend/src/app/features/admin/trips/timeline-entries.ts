@@ -27,7 +27,8 @@ const CLOCK = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-dig
 // «Posiciones del conductor · 186 (19:34–20:43)»
 export function positionsSummary(events: readonly TimelineEvent[]): string {
   const from = CLOCK.format(new Date(events[0].occurredAt));
-  const to = CLOCK.format(new Date(events[events.length - 1].occurredAt));
+  const [last] = events.slice(-1);
+  const to = CLOCK.format(new Date(last.occurredAt));
   const range = from === to ? from : `${from}–${to}`;
   return `Posiciones del conductor · ${events.length} (${range})`;
 }
