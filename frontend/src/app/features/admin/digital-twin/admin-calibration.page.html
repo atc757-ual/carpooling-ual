@@ -59,13 +59,9 @@
       </div>
     </div>
     <p class="text-body">{{ summary.suggestion }}</p>
-    <!-- En el móvil, la tabla se desplaza de lado dentro de su caja (con Tab
-       también, para quien no usa el ratón) -->
-    <section
-      class="calibration__table-scroll"
-      tabindex="0"
-      aria-label="Puntualidad y avisos por día"
-    >
+    <!-- En el móvil, la tabla se desplaza de lado dentro de su caja, como la del
+       análisis de sensibilidad (los navegadores ya dejan llegar a ella con Tab) -->
+    <section class="calibration__table-scroll" aria-label="Puntualidad y avisos por día">
       <table class="admin-table twin__table">
         <caption class="visually-hidden">
           Puntualidad de las recogidas y acierto de los avisos, por día
