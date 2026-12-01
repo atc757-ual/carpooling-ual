@@ -245,7 +245,11 @@ export class TripPickupsService {
         ),
       );
     }
-    await this.tripRoutes.save(manager, trip.id, plan.route, plan.direct);
+    await this.tripRoutes.save(manager, {
+      tripId: trip.id,
+      plan: plan.route,
+      direct: plan.direct,
+    });
     return new Map(
       plan.pickups.map(({ requestId, etaOffsetMin }) => [
         requestId,

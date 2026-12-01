@@ -99,11 +99,9 @@ export class RequestsController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<SeatRequestResource> {
     const request = toSeatRequestResource(
-      await this.requestsService.request(
-        passenger.sub,
-        tripId,
-        body.seats,
-        body.direction
+      await this.requestsService.request(passenger.sub, tripId, {
+        seats: body.seats,
+        pickupContext: body.direction
           ? {
               direction: body.direction,
               pickupLocation: body.pickupLocation,
@@ -111,7 +109,7 @@ export class RequestsController {
               stopId: body.stopId,
             }
           : undefined,
-      ),
+      }),
       passenger.sub,
     );
     response.setHeader('Location', request.href);

@@ -235,11 +235,12 @@ describe('RequestsService boarding and no-show', () => {
       trip,
       'p-1',
     );
-    expect(changesRecordSpy).toHaveBeenCalledWith(
-      manager,
-      'request.cancelled',
-      expect.objectContaining({ rejectionReason: 'no_show' }),
+    expect(changesRecordSpy).toHaveBeenCalledWith(manager, {
+      type: 'request.cancelled',
+      request: expect.objectContaining({
+        rejectionReason: 'no_show',
+      }) as unknown,
       trip,
-    );
+    });
   });
 });

@@ -106,12 +106,11 @@ export class CampusParkingsService {
         sortOrder: order,
       });
       const parking = await manager.findOneByOrFail(CampusParking, { id });
-      await this.recordChange(
-        manager,
+      await this.recordChange(manager, {
         adminId,
         parking,
-        'catalog.item_created',
-      );
+        type: 'catalog.item_created',
+      });
       return parking;
     });
   }
@@ -139,7 +138,7 @@ export class CampusParkingsService {
         wasActive && !saved.isActive
           ? 'catalog.item_deactivated'
           : 'catalog.item_updated';
-      await this.recordChange(manager, adminId, saved, type);
+      await this.recordChange(manager, { adminId, parking: saved, type });
       return saved;
     });
   }
@@ -170,13 +169,16 @@ export class CampusParkingsService {
       ];
       const [moved, swapped] = await manager.save([parking, neighbor]);
       // Uno detrás de otro: comparten la conexión de la transacción
-      await this.recordChange(manager, adminId, moved, 'catalog.item_updated');
-      await this.recordChange(
-        manager,
+      await this.recordChange(manager, {
         adminId,
-        swapped,
-        'catalog.item_updated',
-      );
+        parking: moved,
+        type: 'catalog.item_updated',
+      });
+      await this.recordChange(manager, {
+        adminId,
+        parking: swapped,
+        type: 'catalog.item_updated',
+      });
       return moved;
     });
   }
@@ -216,9 +218,11 @@ export class CampusParkingsService {
 
   private recordChange(
     manager: EntityManager,
-    adminId: string,
-    parking: CampusParking,
-    type: DomainEventType,
+    {
+      adminId,
+      parking,
+      type,
+    }: { adminId: string; parking: CampusParking; type: DomainEventType },
   ): Promise<string> {
     return this.events.record(manager, {
       type,

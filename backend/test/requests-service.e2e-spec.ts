@@ -478,7 +478,9 @@ describe('RequestsService (e2e)', () => {
     async function tripInProgress({ piaSeats = 1, withLeo = false } = {}) {
       const { driverId, tripId } = await publishedTrip(2, 'dan', 20);
       const pia = await createUser('pia', ['passenger']);
-      const { request } = await requestsService.request(pia, tripId, piaSeats);
+      const { request } = await requestsService.request(pia, tripId, {
+        seats: piaSeats,
+      });
       await requestsService.accept(driverId, request.id);
       if (withLeo) {
         const leo = await createUser('leo', ['passenger']);

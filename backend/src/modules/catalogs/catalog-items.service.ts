@@ -81,7 +81,11 @@ export abstract class CatalogItemsService<T extends CatalogItem> {
             sortOrder: (last ?? -1) + 1,
           } as DeepPartial<T>),
         );
-        await this.recordChange(manager, adminId, item, 'catalog.item_created');
+        await this.recordChange(manager, {
+          adminId,
+          item,
+          type: 'catalog.item_created',
+        });
         return item;
       });
     } catch (error) {
@@ -114,7 +118,7 @@ export abstract class CatalogItemsService<T extends CatalogItem> {
         wasActive && !saved.isActive
           ? 'catalog.item_deactivated'
           : 'catalog.item_updated';
-      await this.recordChange(manager, adminId, saved, type);
+      await this.recordChange(manager, { adminId, item: saved, type });
       return saved;
     });
   }
@@ -156,13 +160,16 @@ export abstract class CatalogItemsService<T extends CatalogItem> {
         item,
         neighbor,
       ] as DeepPartial<T>[]);
-      await this.recordChange(manager, adminId, moved, 'catalog.item_updated');
-      await this.recordChange(
-        manager,
+      await this.recordChange(manager, {
         adminId,
-        swapped,
-        'catalog.item_updated',
-      );
+        item: moved,
+        type: 'catalog.item_updated',
+      });
+      await this.recordChange(manager, {
+        adminId,
+        item: swapped,
+        type: 'catalog.item_updated',
+      });
       return moved;
     });
   }
@@ -206,9 +213,11 @@ export abstract class CatalogItemsService<T extends CatalogItem> {
 
   private recordChange(
     manager: EntityManager,
-    adminId: string,
-    item: T,
-    type: DomainEventType,
+    {
+      adminId,
+      item,
+      type,
+    }: { adminId: string; item: T; type: DomainEventType },
   ): Promise<string> {
     return this.events.record(manager, {
       type,

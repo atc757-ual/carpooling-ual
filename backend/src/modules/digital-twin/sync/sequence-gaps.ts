@@ -23,9 +23,11 @@ interface ReadySelection {
 // (p. ej. al reproducir desde el principio)
 export function selectReady(
   events: readonly TwinEvent[],
-  lastSequence: number,
-  previousGap: PendingGap | null,
-  now: number,
+  {
+    lastSequence,
+    previousGap,
+    now,
+  }: { lastSequence: number; previousGap: PendingGap | null; now: number },
 ): ReadySelection {
   const ready: TwinEvent[] = [];
   let previous = lastSequence;

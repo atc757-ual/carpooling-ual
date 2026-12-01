@@ -84,8 +84,10 @@ export class RequestsService {
   async request(
     passengerId: string,
     tripId: string,
-    seats = 1,
-    pickupContext?: RequestPickupContext,
+    {
+      seats = 1,
+      pickupContext,
+    }: { seats?: number; pickupContext?: RequestPickupContext } = {},
   ): Promise<RequestView> {
     const { requestingSuspendedUntil } =
       await this.lateCancellations.getRequestingStatus(passengerId);
@@ -115,14 +117,17 @@ export class RequestsService {
         });
         // Con la aceptación automática, al conductor se le avisa después
         if (trip.autoAccept) {
-          await this.changes.recordWithoutNotice(
-            manager,
-            'request.created',
-            created,
+          await this.changes.recordWithoutNotice(manager, {
+            type: 'request.created',
+            request: created,
             trip,
-          );
+          });
         } else {
-          await this.changes.record(manager, 'request.created', created, trip);
+          await this.changes.record(manager, {
+            type: 'request.created',
+            request: created,
+            trip,
+          });
         }
         return { request: created, trip };
       },
@@ -187,8 +192,7 @@ export class RequestsService {
     const schedule = await this.overlaps.scheduleForTrip(manager, trip);
     const overlapping = await this.overlaps.overlappingPendingRequests(
       manager,
-      passengerId,
-      schedule,
+      { passengerId, schedule },
     );
     if (overlapping.length >= MAX_OVERLAPPING_PENDING_REQUESTS) {
       throw new TooManyPendingRequestsError();
@@ -237,7 +241,11 @@ export class RequestsService {
       if (wasAccepted) {
         await this.tripStatus.releaseSeat(manager, trip, request.seats);
       }
-      await this.changes.record(manager, 'request.cancelled', cancelled, trip);
+      await this.changes.record(manager, {
+        type: 'request.cancelled',
+        request: cancelled,
+        trip,
+      });
       if (isLatePassengerCancellation(trip, wasAccepted, new Date())) {
         await this.lateCancellations.recordPassengerCancellation(
           manager,
@@ -338,7 +346,11 @@ export class RequestsService {
     request.cancelledAt = new Date();
     const cancelled = await manager.save(request);
     await this.tripStatus.releaseSeat(manager, trip, request.seats);
-    await this.changes.record(manager, 'request.cancelled', cancelled, trip);
+    await this.changes.record(manager, {
+      type: 'request.cancelled',
+      request: cancelled,
+      trip,
+    });
     const remaining = await manager.count(SeatRequest, {
       where: { tripId, status: 'accepted' },
     });
@@ -374,9 +386,11 @@ export class RequestsService {
       );
       const candidates = await this.overlaps.overlappingPendingRequests(
         manager,
-        found.passengerId,
-        schedule,
-        requestId,
+        {
+          passengerId: found.passengerId,
+          schedule,
+          excludedRequestId: requestId,
+        },
       );
       const trips = await this.overlaps.lockTripsInOrder(manager, [
         candidateTrip.id,
@@ -388,9 +402,11 @@ export class RequestsService {
       }
       const currentOverlaps = await this.overlaps.overlappingPendingRequests(
         manager,
-        found.passengerId,
-        await this.overlaps.scheduleForTrip(manager, trip),
-        requestId,
+        {
+          passengerId: found.passengerId,
+          schedule: await this.overlaps.scheduleForTrip(manager, trip),
+          excludedRequestId: requestId,
+        },
       );
       const requests = await this.overlaps.lockRequestsById(manager, [
         requestId,
@@ -412,12 +428,11 @@ export class RequestsService {
 
       await this.tripStatus.reserveSeat(manager, trip, request.seats);
       if (pickupPlan !== null) {
-        await this.requestPickups.applyAcceptance(
-          manager,
+        await this.requestPickups.applyAcceptance(manager, {
           trip,
           request,
-          pickupPlan,
-        );
+          plan: pickupPlan,
+        });
       }
       request.status = 'accepted';
       request.answeredAt = new Date();
@@ -430,7 +445,11 @@ export class RequestsService {
           accepted.passengerId,
         );
       }
-      await this.changes.record(manager, 'request.accepted', accepted, trip);
+      await this.changes.record(manager, {
+        type: 'request.accepted',
+        request: accepted,
+        trip,
+      });
       return accepted;
     });
     return this.views.toView(request);
@@ -463,7 +482,11 @@ export class RequestsService {
       request.status = 'rejected';
       request.answeredAt = new Date();
       const rejected = await manager.save(request);
-      await this.changes.record(manager, 'request.rejected', rejected, trip);
+      await this.changes.record(manager, {
+        type: 'request.rejected',
+        request: rejected,
+        trip,
+      });
       return rejected;
     });
     return this.views.toView(request);
@@ -537,7 +560,11 @@ export class RequestsService {
       request.cancelledAt = now;
       const cancelled = await manager.save(request);
       await this.tripStatus.releaseSeat(manager, trip, request.seats);
-      await this.changes.record(manager, 'request.cancelled', cancelled, trip);
+      await this.changes.record(manager, {
+        type: 'request.cancelled',
+        request: cancelled,
+        trip,
+      });
       await this.lateCancellations.recordPassengerCancellation(
         manager,
         trip,

@@ -154,9 +154,13 @@ describe('TripPickupsService', () => {
     expect(managerSave).toHaveBeenCalledWith([
       expect.objectContaining({ tripId: 't1', requestId: 'r1', position: 0 }),
     ]);
-    expect(saveRoute).toHaveBeenCalledWith(manager, 't1', routePlan(15), {
-      durationMin: 11,
-      distanceKm: 7.5,
+    expect(saveRoute).toHaveBeenCalledWith(manager, {
+      tripId: 't1',
+      plan: routePlan(15),
+      direct: {
+        durationMin: 11,
+        distanceKm: 7.5,
+      },
     });
     expect(times.get('r1')).toEqual(new Date('2026-11-20T07:33:00Z'));
   });
@@ -213,12 +217,11 @@ describe('TripPickupsService', () => {
     expect(managerSave).toHaveBeenCalledWith([
       expect.objectContaining({ requestId: 'r2', position: 0 }),
     ]);
-    expect(saveRoute).toHaveBeenCalledWith(
-      inTransaction,
-      't1',
-      expect.objectContaining({ source: 'estimated' }),
-      { durationMin: 11, distanceKm: 7.5 },
-    );
+    expect(saveRoute).toHaveBeenCalledWith(inTransaction, {
+      tripId: 't1',
+      plan: expect.objectContaining({ source: 'estimated' }) as unknown,
+      direct: { durationMin: 11, distanceKm: 7.5 },
+    });
     expect([...(times?.keys() ?? [])]).toEqual(['r2']);
   });
 
@@ -313,12 +316,11 @@ describe('TripPickupsService', () => {
       expect(times).toEqual(
         new Map([['r0', new Date(DEPARTURE.getTime() + 9 * 60_000)]]),
       );
-      expect(saveRoute).toHaveBeenCalledWith(
-        stopsManager,
-        't1',
-        expect.objectContaining({ durationMin: 15 }),
-        { durationMin: 11, distanceKm: 7.5 },
-      );
+      expect(saveRoute).toHaveBeenCalledWith(stopsManager, {
+        tripId: 't1',
+        plan: expect.objectContaining({ durationMin: 15 }) as unknown,
+        direct: { durationMin: 11, distanceKm: 7.5 },
+      });
     });
   });
 });

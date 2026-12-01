@@ -188,15 +188,19 @@ describe('ReputationService', () => {
       expect(counterpart.publishedAt).toBeInstanceOf(Date);
       expect(usersService.setRoleRating).toHaveBeenCalledWith(
         expect.anything(),
-        'passenger-1',
-        'passenger',
-        { averageRating: 4.33, ratingCount: 3 },
+        {
+          userId: 'passenger-1',
+          role: 'passenger',
+          rating: { averageRating: 4.33, ratingCount: 3 },
+        },
       );
       expect(usersService.setRoleRating).toHaveBeenCalledWith(
         expect.anything(),
-        'driver-1',
-        'driver',
-        { averageRating: 5, ratingCount: 1 },
+        {
+          userId: 'driver-1',
+          role: 'driver',
+          rating: { averageRating: 5, ratingCount: 1 },
+        },
       );
       expect(eventsService.record).toHaveBeenCalledWith(
         expect.anything(),
@@ -367,9 +371,11 @@ describe('ReputationService', () => {
       await hook!('driver-1');
       expect(usersService.setRoleRating).toHaveBeenCalledWith(
         expect.anything(),
-        'driver-1',
-        'driver',
-        { averageRating: null, ratingCount: 0 },
+        {
+          userId: 'driver-1',
+          role: 'driver',
+          rating: { averageRating: null, ratingCount: 0 },
+        },
       );
     });
 

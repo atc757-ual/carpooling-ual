@@ -92,7 +92,7 @@ export class AdminFaqsService {
         pointsEn: fields.pointsEn ?? [],
         status: 'draft',
       });
-      return this.saveAndRecord(manager, adminId, faq, 'faq.created');
+      return this.saveAndRecord(manager, { adminId, faq, type: 'faq.created' });
     });
   }
 
@@ -121,7 +121,7 @@ export class AdminFaqsService {
       if (faq.status === 'published' && !isFaqTranslated(faq)) {
         throw new FaqTranslationMissingError(id);
       }
-      return this.saveAndRecord(manager, adminId, faq, 'faq.updated');
+      return this.saveAndRecord(manager, { adminId, faq, type: 'faq.updated' });
     });
   }
 
@@ -138,7 +138,7 @@ export class AdminFaqsService {
       }
       faq.status = to;
       const type = to === 'published' ? 'faq.published' : 'faq.unpublished';
-      return this.saveAndRecord(manager, adminId, faq, type);
+      return this.saveAndRecord(manager, { adminId, faq, type });
     });
   }
 
@@ -162,8 +162,12 @@ export class AdminFaqsService {
       }
       [faq.sortOrder, neighbor.sortOrder] = [neighbor.sortOrder, faq.sortOrder];
       neighbor.topic = faq.topic;
-      await this.saveAndRecord(manager, adminId, neighbor, 'faq.updated');
-      return this.saveAndRecord(manager, adminId, faq, 'faq.updated');
+      await this.saveAndRecord(manager, {
+        adminId,
+        faq: neighbor,
+        type: 'faq.updated',
+      });
+      return this.saveAndRecord(manager, { adminId, faq, type: 'faq.updated' });
     });
   }
 
@@ -174,7 +178,7 @@ export class AdminFaqsService {
       if (faq.status === 'published') {
         throw new FaqPublishedNotDeletableError(id);
       }
-      await this.record(manager, adminId, faq, 'faq.deleted');
+      await this.record(manager, { adminId, faq, type: 'faq.deleted' });
       await manager.delete(Faq, { id });
     });
   }
@@ -217,20 +221,24 @@ export class AdminFaqsService {
 
   private async saveAndRecord(
     manager: EntityManager,
-    adminId: string,
-    faq: Faq,
-    type: DomainEventType,
+    {
+      adminId,
+      faq,
+      type,
+    }: { adminId: string; faq: Faq; type: DomainEventType },
   ): Promise<Faq> {
     const saved = await manager.save(Faq, faq);
-    await this.record(manager, adminId, saved, type);
+    await this.record(manager, { adminId, faq: saved, type });
     return saved;
   }
 
   private record(
     manager: EntityManager,
-    adminId: string,
-    faq: Faq,
-    type: DomainEventType,
+    {
+      adminId,
+      faq,
+      type,
+    }: { adminId: string; faq: Faq; type: DomainEventType },
   ): Promise<string> {
     return this.events.record(manager, {
       type,

@@ -35,9 +35,11 @@ export class DataExportCodesService {
   async consumeCode(userId: string, code: string): Promise<void> {
     const user = await this.activeUser(userId);
     await this.otpSendLimits.assertNotLocked(user.email);
-    await this.emailCodes.consume(user.id, 'data_export', code, () =>
-      Promise.resolve(),
-    );
+    await this.emailCodes.consume(user.id, {
+      purpose: 'data_export',
+      code,
+      onValid: () => Promise.resolve(),
+    });
   }
 
   private async activeUser(userId: string): Promise<User> {

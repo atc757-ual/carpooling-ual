@@ -52,7 +52,11 @@ export class FakeSimulationRunner implements SimulationRunner, OnModuleDestroy {
   ): Promise<void> {
     try {
       await listener.onStarted(job.runId);
-      const replicas = await this.runReplicas(job, listener, signal, []);
+      const replicas = await this.runReplicas(job, {
+        listener,
+        signal,
+        done: [],
+      });
       await listener.onFinished(job.runId, { slots: FAKE_SLOTS, replicas });
     } catch (error: unknown) {
       if (!signal.aborted) {
@@ -68,9 +72,15 @@ export class FakeSimulationRunner implements SimulationRunner, OnModuleDestroy {
   // se encadenan en vez de lanzarse a la vez
   private async runReplicas(
     job: SimulationJob,
-    listener: SimulationRunListener,
-    signal: AbortSignal,
-    done: ReplicaMetrics[],
+    {
+      listener,
+      signal,
+      done,
+    }: {
+      listener: SimulationRunListener;
+      signal: AbortSignal;
+      done: ReplicaMetrics[];
+    },
   ): Promise<ReplicaMetrics[]> {
     if (done.length === job.replicas) {
       return done;
@@ -78,7 +88,7 @@ export class FakeSimulationRunner implements SimulationRunner, OnModuleDestroy {
     await delay(this.tickMs, undefined, { signal });
     const replicas = [...done, this.replica(job, done.length)];
     await listener.onProgress(job.runId, replicas.length);
-    return this.runReplicas(job, listener, signal, replicas);
+    return this.runReplicas(job, { listener, signal, done: replicas });
   }
 
   private async notifyFailure(

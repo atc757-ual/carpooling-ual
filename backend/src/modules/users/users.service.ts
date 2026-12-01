@@ -418,9 +418,15 @@ export class UsersService {
   // conductor o de pasajero en la misma transacción en que se publica una reseña
   async setRoleRating(
     manager: EntityManager,
-    userId: string,
-    role: 'driver' | 'passenger',
-    rating: RoleRatingSummary,
+    {
+      userId,
+      role,
+      rating,
+    }: {
+      userId: string;
+      role: 'driver' | 'passenger';
+      rating: RoleRatingSummary;
+    },
   ): Promise<void> {
     const entity = role === 'driver' ? DriverProfile : PassengerProfile;
     await manager.update(

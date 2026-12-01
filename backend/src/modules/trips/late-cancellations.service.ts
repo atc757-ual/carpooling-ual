@@ -86,9 +86,11 @@ function suspensionLookback(now: Date): Date {
 // a la más antigua
 async function loadDates(
   manager: EntityManager,
-  userId: string,
-  role: LateCancellationRole,
-  now: Date,
+  {
+    userId,
+    role,
+    now,
+  }: { userId: string; role: LateCancellationRole; now: Date },
 ): Promise<Date[]> {
   const rows = await manager.find(LateCancellation, {
     where: {
@@ -170,7 +172,11 @@ export class LateCancellationsService {
   ) {}
 
   recordDriverCancellation(manager: EntityManager, trip: Trip): Promise<void> {
-    return this.record(manager, trip, trip.driverId, 'driver');
+    return this.record(manager, {
+      trip,
+      userId: trip.driverId,
+      role: 'driver',
+    });
   }
 
   recordPassengerCancellation(
@@ -178,7 +184,11 @@ export class LateCancellationsService {
     trip: Trip,
     passengerId: string,
   ): Promise<void> {
-    return this.record(manager, trip, passengerId, 'passenger');
+    return this.record(manager, {
+      trip,
+      userId: passengerId,
+      role: 'passenger',
+    });
   }
 
   async getPublishingStatus(
@@ -241,7 +251,7 @@ export class LateCancellationsService {
     const { adminId, userId, role, reason } = input;
     return this.lateCancellationsRepository.manager.transaction(
       async (manager) => {
-        const dates = await loadDates(manager, userId, role, now);
+        const dates = await loadDates(manager, { userId, role, now });
         if (findSuspensionEnd(dates, now) === null) {
           throw new UserNotSuspendedError(userId, role);
         }
@@ -271,9 +281,11 @@ export class LateCancellationsService {
   // El mismo evento para los dos papeles: el payload dice quién canceló
   private async record(
     manager: EntityManager,
-    trip: Trip,
-    userId: string,
-    role: LateCancellationRole,
+    {
+      trip,
+      userId,
+      role,
+    }: { trip: Trip; userId: string; role: LateCancellationRole },
   ): Promise<void> {
     const saved = await manager.save(
       manager.create(LateCancellation, { userId, tripId: trip.id, role }),
@@ -295,12 +307,11 @@ export class LateCancellationsService {
     role: LateCancellationRole,
     now: Date,
   ): Promise<Suspension> {
-    const dates = await loadDates(
-      this.lateCancellationsRepository.manager,
+    const dates = await loadDates(this.lateCancellationsRepository.manager, {
       userId,
       role,
       now,
-    );
+    });
     const windowStart = now.getTime() - LATE_CANCELLATION_WINDOW_DAYS * DAY_MS;
     return {
       lateCancellations: dates.filter((date) => date.getTime() > windowStart)

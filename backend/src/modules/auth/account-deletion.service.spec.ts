@@ -149,9 +149,7 @@ describe('AccountDeletionService', () => {
       emailCodes.consume.mockImplementation(
         async (
           _userId: string,
-          _purpose: string,
-          _code: string,
-          onValid: (manager: EntityManager) => Promise<void>,
+          { onValid }: { onValid: (manager: EntityManager) => Promise<void> },
         ) => {
           await onValid(fakeManager);
         },
@@ -159,12 +157,11 @@ describe('AccountDeletionService', () => {
 
       await service.confirmDeletion('user-1', '654321');
 
-      expect(emailCodes.consume).toHaveBeenCalledWith(
-        'user-1',
-        'account_deletion',
-        '654321',
-        expect.any(Function),
-      );
+      expect(emailCodes.consume).toHaveBeenCalledWith('user-1', {
+        purpose: 'account_deletion',
+        code: '654321',
+        onValid: expect.any(Function) as unknown,
+      });
       expect(usersService.deactivateAccount).toHaveBeenCalledWith(
         fakeManager,
         'user-1',

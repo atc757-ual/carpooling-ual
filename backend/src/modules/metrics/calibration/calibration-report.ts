@@ -32,9 +32,15 @@ export interface DayCalibration {
 // que pasó. Pura
 export function buildDayCalibration(
   day: string,
-  outcomes: readonly PickupOutcome[],
-  notified: ReadonlySet<string>,
-  thresholdMin: number,
+  {
+    outcomes,
+    notified,
+    thresholdMin,
+  }: {
+    outcomes: readonly PickupOutcome[];
+    notified: ReadonlySet<string>;
+    thresholdMin: number;
+  },
 ): DayCalibration {
   const notices: DelayNoticeAccuracy = { hits: 0, falseAlarms: 0, missed: 0 };
   const delays: number[] = [];
@@ -97,7 +103,7 @@ export function syntheticDayCalibration(
     }
   }
   return {
-    ...buildDayCalibration(day, outcomes, notified, thresholdMin),
+    ...buildDayCalibration(day, { outcomes, notified, thresholdMin }),
     isSynthetic: true,
   };
 }

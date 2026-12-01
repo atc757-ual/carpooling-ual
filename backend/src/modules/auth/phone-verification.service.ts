@@ -54,14 +54,13 @@ export class PhoneVerificationService {
       throw new PhoneRequiredError();
     }
     await this.otpSendLimits.assertNotLocked(user.phone);
-    await this.emailCodes.consume(
-      user.id,
-      'phone_verification',
+    await this.emailCodes.consume(user.id, {
+      purpose: 'phone_verification',
       code,
-      async (manager) => {
+      onValid: async (manager) => {
         await this.usersService.markPhoneVerified(manager, user.id);
       },
-    );
+    });
     return this.usersService.getSummary(user.id);
   }
 

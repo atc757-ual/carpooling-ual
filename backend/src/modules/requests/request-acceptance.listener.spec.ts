@@ -98,18 +98,16 @@ describe('RequestAcceptanceListener', () => {
     expect(pendingRequest2.status).toBe('rejected');
     expect(pendingRequest2.rejectionReason).toBe('trip_full');
 
-    expect(recordSpy).toHaveBeenCalledWith(
-      manager,
-      'request.rejected',
-      pendingRequest1,
-      fullTrip,
-    );
-    expect(recordSpy).toHaveBeenCalledWith(
-      manager,
-      'request.rejected',
-      pendingRequest2,
-      fullTrip,
-    );
+    expect(recordSpy).toHaveBeenCalledWith(manager, {
+      type: 'request.rejected',
+      request: pendingRequest1,
+      trip: fullTrip,
+    });
+    expect(recordSpy).toHaveBeenCalledWith(manager, {
+      type: 'request.rejected',
+      request: pendingRequest2,
+      trip: fullTrip,
+    });
   });
 
   it('does not reject pending requests if availableSeats > 0', async () => {

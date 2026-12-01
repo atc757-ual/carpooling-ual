@@ -97,12 +97,11 @@ describe('RequestLifecycleScheduler', () => {
       SeatRequest,
       expect.objectContaining({ lock: { mode: 'pessimistic_write' } }),
     );
-    expect(recordSpy).toHaveBeenCalledWith(
-      manager,
-      'request.expired',
-      due,
-      soon,
-    );
+    expect(recordSpy).toHaveBeenCalledWith(manager, {
+      type: 'request.expired',
+      request: due,
+      trip: soon,
+    });
   });
 
   it('expires nothing when no pending request is due', async () => {

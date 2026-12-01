@@ -56,9 +56,15 @@ export class RequestOverlapService {
   // no consulta sus tablas
   async overlappingPendingRequests(
     manager: EntityManager,
-    passengerId: string,
-    schedule: RequestSchedule,
-    excludedRequestId?: string,
+    {
+      passengerId,
+      schedule,
+      excludedRequestId,
+    }: {
+      passengerId: string;
+      schedule: RequestSchedule;
+      excludedRequestId?: string;
+    },
   ): Promise<OverlappingRequest[]> {
     const pending = await manager.find(SeatRequest, {
       where: {
