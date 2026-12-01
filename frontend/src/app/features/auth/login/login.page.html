@@ -96,7 +96,7 @@
       </div>
 
       <!-- Activo solo con un correo de la UAL y una contraseña de 8 o más -->
-      <ion-button type="submit" expand="block" [disabled]="form.invalid || isSubmitting()">
+      <ion-button type="submit" expand="block">
         @if (isSubmitting()) {
           <ion-spinner name="crescent" aria-hidden="true" />
           <span class="visually-hidden">{{ 'auth.login.submitting' | transloco }}</span>

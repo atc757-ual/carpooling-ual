@@ -19,6 +19,8 @@ describe('VerifyPage', () => {
   let pendingEmail: string | null;
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     vi.useFakeTimers();
     showError = vi.fn().mockResolvedValue(undefined);
     showSuccess = vi.fn().mockResolvedValue(undefined);
@@ -92,6 +94,8 @@ describe('VerifyPage', () => {
     expect(page.isLocked()).toBe(true);
     expect(page.form.controls.code.disabled).toBe(true);
 
+    // Pasa la espera de un minuto: antes, «Reenviar código» no hace nada
+    vi.advanceTimersByTime(60_000);
     await page.handleResend();
 
     expect(page.isLocked()).toBe(false);
@@ -122,6 +126,8 @@ describe('VerifyPage', () => {
     );
     open('mario.perez@ual.es');
 
+    // Pasa la espera de un minuto: antes, «Reenviar código» no hace nada
+    vi.advanceTimersByTime(60_000);
     await page.handleResend();
 
     expect(page.isRateLimited()).toBe(true);
@@ -142,7 +148,20 @@ describe('VerifyPage', () => {
     await page.handleResend();
 
     expect(resendVerificationCode).toHaveBeenCalledWith('mario.perez@ual.es');
-    expect(page.hasResent()).toBe(true);
+    // Confirmación en cada reenvío, con un aviso (lo anuncia el lector)
+    expect(showSuccess).toHaveBeenCalledWith('Te hemos enviado un código nuevo.');
     expect(page.secondsToResend()).toBe(60);
+  });
+
+  it('ignores «Reenviar código» while the wait is running, without disabling it', async () => {
+    open('mario.perez@ual.es');
+
+    expect(page.isResendBlocked()).toBe(true);
+    await page.handleResend();
+
+    expect(resendVerificationCode).not.toHaveBeenCalled();
+    const resend = fixture.nativeElement.querySelector('ion-button.auth-resend') as HTMLElement;
+    expect(resend.hasAttribute('disabled')).toBe(false);
+    expect(resend.classList).toContain('auth-resend--blocked');
   });
 });

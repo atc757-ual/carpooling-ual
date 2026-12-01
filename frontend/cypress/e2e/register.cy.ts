@@ -114,15 +114,21 @@ for (const viewport of VIEWPORTS) {
         .should('contain', 'Ya hay una cuenta con este correo.');
     });
 
-    it('enables the button only when every field is right and the terms are accepted', () => {
+    // El botón nunca se desactiva (con Tab no se encontraría): al pulsarlo con
+    // algo mal, marca los errores y lleva el foco al primero
+    it('keeps the button enabled and, when pressed, goes to the first field missing', () => {
+      cy.intercept('POST', REGISTER_URL, { statusCode: 202 }).as('register');
       const submit = 'ion-button[type="submit"]';
-      cy.get(submit).should('have.attr', 'disabled');
-
-      fillForm('mario.perez@ual.es');
       cy.get(submit).should('not.have.attr', 'disabled');
 
+      cy.get(submit).click();
+      cy.focused().closest('ion-input').should('have.attr', 'formControlName', 'firstName');
+
+      fillForm('mario.perez@ual.es');
       cy.get('ion-checkbox[formControlName="acceptedTerms"]').click();
-      cy.get(submit).should('have.attr', 'disabled');
+      cy.get(submit).click();
+      cy.focused().closest('ion-checkbox').should('have.attr', 'formControlName', 'acceptedTerms');
+      cy.get('@register.all').should('have.length', 0);
     });
 
     it('opens the privacy policy without checking the box', () => {

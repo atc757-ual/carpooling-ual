@@ -1,6 +1,7 @@
 {
   "common": {
     "quoted": "“{{ text }}”",
+    "codeDigit": "Digit {{ position }} of {{ total }}",
     "co2Source": {
       "label": "Source:",
       "title": "Spanish Ministry for the Ecological Transition"
@@ -1079,6 +1080,7 @@
     },
     "register": {
       "title": "Create an account",
+      "codeSent": "We've sent a code to your email.",
       "subtitle": "Join the University of Almería carpooling community.",
       "firstNameLabel": "First name",
       "firstNamePlaceholder": "Ana María",
@@ -1110,7 +1112,7 @@
       "subtitle": "We sent a 6-digit code to {{ email }}.",
       "codeLabel": "Verification code",
       "locked": "Too many incorrect attempts. Request a new code to continue.",
-      "resent": "If the email is registered, we sent you a new code.",
+      "resent": "We've sent you a new code.",
       "checking": "Checking the code…",
       "resendWait": "Resend code in {{ time }}",
       "resendNow": "Resend code",
@@ -1144,11 +1146,13 @@
       "checking": "Checking the code…",
       "resendWait": "Resend code in {{ time }}",
       "resendNow": "Resend code",
+      "resent": "We've sent you a new code.",
       "noticeTitle": "We sent you a code",
       "noticeDescription": "If an account exists for this email, we’ll send a reset code. Check your spam folder. For privacy, we can’t confirm whether it’s registered."
     },
     "newPassword": {
       "title": "New password",
+      "updated": "Password updated.",
       "subtitle": "Choose a new password for your Carpooling UAL account.",
       "passwordLabel": "New password",
       "passwordPlaceholder": "••••••••",
@@ -1689,6 +1693,14 @@
       "help": "Help and support"
     },
     "pageTitles": {
+      "welcome": "Welcome",
+      "login": "Sign in",
+      "register": "Create an account",
+      "verify": "Verify your email",
+      "forgotPassword": "Reset password",
+      "resetCode": "Enter the code",
+      "newPassword": "New password",
+      "accountCreated": "Account verified",
       "accountDisabled": "Account without active profiles",
       "legalUpdate": "Updated documents"
     }

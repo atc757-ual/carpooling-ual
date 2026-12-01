@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -23,6 +23,7 @@ import { Combobox } from '../../../shared/components/ui/combobox/combobox';
 import { EmailSuggestions } from '../../../shared/components/ui/email-suggestions/email-suggestions';
 import { IonicFormStatus } from '../../../shared/directives/ionic-form-status.directive';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
+import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import { getUalEmailErrorKey, ualEmailValidator } from '../../../shared/utils/ual-email.util';
 
 // Recuperar la contraseña, paso 1 (diseño 06): el correo al que enviar el
@@ -54,6 +55,7 @@ import { getUalEmailErrorKey, ualEmailValidator } from '../../../shared/utils/ua
 export class ForgotPasswordPage {
   private readonly passwordReset = inject(PasswordResetService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
 
@@ -74,8 +76,12 @@ export class ForgotPasswordPage {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    const guard = {
+      form: this.form,
+      isSubmitting: this.isSubmitting,
+      root: this.host.nativeElement,
+    };
+    if (shouldSkipSubmit(guard)) {
       return;
     }
     this.isSubmitting.set(true);

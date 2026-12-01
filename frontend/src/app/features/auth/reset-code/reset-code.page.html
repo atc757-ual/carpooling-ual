@@ -50,6 +50,7 @@
         <app-code-input
           formControlName="code"
           labelledBy="reset-code-label"
+          [focusOnStart]="false"
           (completed)="handleSubmit()"
         />
       </div>
@@ -76,7 +77,8 @@
           form="reset-code-resend"
           expand="block"
           fill="outline"
-          [disabled]="secondsToResend() > 0 || isSubmitting()"
+          class="auth-resend"
+          [class.auth-resend--blocked]="isResendBlocked()"
         >
           @if (secondsToResend() > 0) {
             {{ 'auth.resetCode.resendWait' | transloco: { time: resendTime() } }}

@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -39,6 +39,7 @@ import {
 } from '../../../shared/components/modals/legal-modal/legal-modal';
 import { IonicFormStatus } from '../../../shared/directives/ionic-form-status.directive';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
+import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import {
   FIRST_NAME_MAX_LENGTH,
   LAST_NAME_MAX_LENGTH,
@@ -93,6 +94,7 @@ const VERIFY_PATH = '/auth/verify';
 export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly modalController = inject(ModalController);
@@ -201,8 +203,12 @@ export class RegisterPage {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    const guard = {
+      form: this.form,
+      isSubmitting: this.isSubmitting,
+      root: this.host.nativeElement,
+    };
+    if (shouldSkipSubmit(guard)) {
       return;
     }
     this.isSubmitting.set(true);
@@ -219,6 +225,7 @@ export class RegisterPage {
       });
       // El correo no va en la URL: lo guarda AuthService al registrar
       await this.router.navigateByUrl(VERIFY_PATH);
+      void this.toast.showSuccess(this.transloco.translate('auth.register.codeSent'));
     } catch (error) {
       void this.toast.showError(getAuthErrorMessage(ApiError.fromHttpError(error), this.transloco));
     } finally {

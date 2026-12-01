@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -33,6 +33,7 @@ import { Combobox } from '../../../shared/components/ui/combobox/combobox';
 import { EmailSuggestions } from '../../../shared/components/ui/email-suggestions/email-suggestions';
 import { IonicFormStatus } from '../../../shared/directives/ionic-form-status.directive';
 import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.util';
+import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import { getUalEmailErrorKey, ualEmailValidator } from '../../../shared/utils/ual-email.util';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../../shared/utils/password.util';
 
@@ -68,6 +69,7 @@ const INVALID_CREDENTIALS = 'INVALID_CREDENTIALS';
 export class LoginPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly appContext = inject(AppContextService);
@@ -116,8 +118,12 @@ export class LoginPage implements OnInit {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    const guard = {
+      form: this.form,
+      isSubmitting: this.isSubmitting,
+      root: this.host.nativeElement,
+    };
+    if (shouldSkipSubmit(guard)) {
       return;
     }
     this.isSubmitting.set(true);
@@ -187,6 +193,9 @@ export class LoginPage implements OnInit {
     }
   }
 
+  // Sin aviso de «sesión iniciada»: taparía la cabecera (Mi perfil, la
+  // campana) nada más entrar, y la pantalla de inicio ya lo confirma (el
+  // lector anuncia su título: ScreenFocusService)
   private async goToEntry(): Promise<void> {
     await this.router.navigateByUrl(this.getSafeReturnUrl() ?? (await this.appContext.entryPath()));
   }

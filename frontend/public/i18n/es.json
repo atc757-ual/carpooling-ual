@@ -1,6 +1,7 @@
 {
   "common": {
     "quoted": "«{{ text }}»",
+    "codeDigit": "Dígito {{ position }} de {{ total }}",
     "co2Source": {
       "label": "Fuente:",
       "title": "Ministerio para la Transición Ecológica"
@@ -1079,6 +1080,7 @@
     },
     "register": {
       "title": "Crear cuenta",
+      "codeSent": "Te hemos enviado un código a tu correo.",
       "subtitle": "Únete a la red de coche compartido de la Universidad de Almería.",
       "firstNameLabel": "Nombre",
       "firstNamePlaceholder": "Ana María",
@@ -1110,7 +1112,7 @@
       "subtitle": "Hemos enviado un código de 6 dígitos a {{ email }}.",
       "codeLabel": "Código de verificación",
       "locked": "Has fallado 3 veces y el código ya no vale: pide uno nuevo para seguir.",
-      "resent": "Si el correo está registrado, te hemos enviado un código nuevo.",
+      "resent": "Te hemos enviado un código nuevo.",
       "checking": "Comprobando el código…",
       "resendWait": "Reenviar código en {{ time }}",
       "resendNow": "Reenviar código",
@@ -1144,11 +1146,13 @@
       "checking": "Comprobando el código…",
       "resendWait": "Reenviar código en {{ time }}",
       "resendNow": "Reenviar código",
+      "resent": "Te hemos enviado un código nuevo.",
       "noticeTitle": "Te hemos enviado un código",
       "noticeDescription": "Si hay una cuenta asociada a ese correo, recibirás un código para cambiar la contraseña. Revisa también la carpeta de spam. Por privacidad, no confirmamos si el correo está registrado."
     },
     "newPassword": {
       "title": "Nueva contraseña",
+      "updated": "Contraseña actualizada.",
       "subtitle": "Introduce tu nueva contraseña para acceder a Carpooling UAL.",
       "passwordLabel": "Nueva contraseña",
       "passwordPlaceholder": "••••••••",
@@ -1689,6 +1693,14 @@
       "help": "Ayuda y soporte"
     },
     "pageTitles": {
+      "welcome": "Bienvenida",
+      "login": "Iniciar sesión",
+      "register": "Crear cuenta",
+      "verify": "Verifica tu correo",
+      "forgotPassword": "Recuperar contraseña",
+      "resetCode": "Introduce el código",
+      "newPassword": "Nueva contraseña",
+      "accountCreated": "Cuenta verificada",
       "accountDisabled": "Cuenta sin perfiles activos",
       "legalUpdate": "Documentos actualizados"
     }

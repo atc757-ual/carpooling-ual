@@ -50,6 +50,7 @@
         <app-code-input
           formControlName="code"
           labelledBy="verify-code-label"
+          [focusOnStart]="false"
           (completed)="handleSubmit()"
         />
       </div>
@@ -57,11 +58,6 @@
       @if (isLocked()) {
         <ion-text color="danger" class="text-body-s" role="alert">
           {{ 'auth.verify.locked' | transloco }}
-        </ion-text>
-      }
-      @if (hasResent()) {
-        <ion-text class="text-body-s text-color-muted" role="status">
-          {{ 'auth.verify.resent' | transloco }}
         </ion-text>
       }
 
@@ -81,7 +77,8 @@
           form="verify-resend"
           expand="block"
           fill="outline"
-          [disabled]="secondsToResend() > 0 || isSubmitting()"
+          class="auth-resend"
+          [class.auth-resend--blocked]="isResendBlocked()"
         >
           @if (secondsToResend() > 0) {
             {{ 'auth.verify.resendWait' | transloco: { time: resendTime() } }}
