@@ -31,6 +31,8 @@ const REQUEST_STATUSES: Record<string, string> = {
   rejected: 'Rechazada',
   cancelled: 'Cancelada',
   expired: 'Caducada',
+  // El pasajero se ha bajado (request.completed)
+  completed: 'Completada',
 };
 
 const INCIDENT_CATEGORIES: Record<string, string> = {
