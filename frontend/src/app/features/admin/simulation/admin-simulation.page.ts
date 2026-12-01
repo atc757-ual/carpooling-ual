@@ -24,6 +24,7 @@ import { ApiError, rethrowUnlessApiError } from '../../../core/models/api-error.
 import { AdminSimulationsService } from '../../../core/services/admin/admin-simulations.service';
 import { ConfirmService } from '../../../core/services/ui/confirm.service';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
+import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { SensitivitySweep } from './sensitivity/sensitivity-sweep';
 import { SimulationResultsView } from './simulation-results/simulation-results';
@@ -35,6 +36,7 @@ import {
   isActive,
   runStatusLabel,
 } from './simulation-labels';
+import { DIGITAL_TWIN_TABS } from '../admin-sections';
 
 const BASELINE = 'S0';
 const DEFAULT_SCENARIO = 'S1';
@@ -54,6 +56,7 @@ function isWholeNumber(value: number, max: number, min = 0): boolean {
 @Component({
   selector: 'app-admin-simulation-page',
   imports: [
+    AdminSectionTabs,
     HeadingContent,
     IonButton,
     IonCard,
@@ -69,6 +72,7 @@ function isWholeNumber(value: number, max: number, min = 0): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminSimulationPage {
+  protected readonly sectionTabs = DIGITAL_TWIN_TABS;
   private readonly simulations = inject(AdminSimulationsService);
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);

@@ -13,8 +13,8 @@
             <a
               class="admin-nav__link"
               [routerLink]="section.path"
-              routerLinkActive="admin-nav__link--active"
-              ariaCurrentWhenActive="page"
+              [class.admin-nav__link--active]="section === activeSection()"
+              [attr.aria-current]="section === activeSection() ? 'page' : null"
               (click)="closeMobileMenu()"
             >
               <ion-icon class="admin-nav__icon" [icon]="section.icon" aria-hidden="true" />
@@ -112,8 +112,8 @@
             <a
               class="admin-nav__link"
               [routerLink]="section.path"
-              routerLinkActive="admin-nav__link--active"
-              ariaCurrentWhenActive="page"
+              [class.admin-nav__link--active]="section === activeSection()"
+              [attr.aria-current]="section === activeSection() ? 'page' : null"
             >
               <ion-icon class="admin-nav__icon" [icon]="section.icon" aria-hidden="true" />
               {{ section.label }}

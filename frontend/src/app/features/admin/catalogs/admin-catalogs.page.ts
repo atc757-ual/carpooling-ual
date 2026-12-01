@@ -28,11 +28,13 @@ import {
 } from '../../../shared/components/ui/filter-chips/filter-chips';
 import { Pagination } from '../../../shared/components/ui/pagination/pagination';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
+import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { CATALOG_CONFIGS, catalogConfig, itemImage } from './catalog-config';
 import { openCatalogItemModal } from './catalog-item-modal/catalog-item-modal';
 import { FaqsEditor } from './faqs-editor/faqs-editor';
 import { LegalDocumentsEditor } from './legal-documents-editor/legal-documents-editor';
+import { CONFIGURATION_TABS } from '../admin-sections';
 
 const SKELETON_ROWS = [1, 2, 3, 4];
 export const CATALOG_PAGE_SIZE = 10;
@@ -48,6 +50,7 @@ export const FAQS_TAB = 'faqs';
 @Component({
   selector: 'app-admin-catalogs-page',
   imports: [
+    AdminSectionTabs,
     FaqsEditor,
     FilterChips,
     HeadingContent,
@@ -62,6 +65,7 @@ export const FAQS_TAB = 'faqs';
   styleUrl: './admin-catalogs.page.scss',
 })
 export class AdminCatalogsPage {
+  protected readonly sectionTabs = CONFIGURATION_TABS;
   private readonly catalogs = inject(AdminCatalogsService);
   private readonly modalController = inject(ModalController);
   private readonly toast = inject(ToastService);

@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { ADMIN_SECTIONS } from './admin-sections';
 
 const USERS_PATH = 'users';
 const INCIDENTS_PATH = 'incidents';
@@ -9,10 +8,10 @@ const TRIPS_PATH = 'trips';
 const CATALOGS_PATH = 'catalogs';
 const SETTINGS_PATH = 'settings';
 
-// Rutas del panel (hijas de /admin), una pantalla por sección (con su detalle
-// en Usuarios, Incidencias y Viajes). La primera sección es la de entrada
+// Rutas del panel (hijas de /admin), una pantalla por pestaña (con su detalle
+// en Usuarios, Incidencias y Viajes). Se entra por la Simulación
 export const ADMIN_ROUTES: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: ADMIN_SECTIONS[0].path },
+  { path: '', pathMatch: 'full', redirectTo: SIMULATION_PATH },
   {
     path: SIMULATION_PATH,
     title: 'Simulación · Admin',
@@ -24,6 +23,12 @@ export const ADMIN_ROUTES: Routes = [
     title: 'Gemelo digital · Admin',
     loadComponent: () =>
       import('./digital-twin/admin-digital-twin.page').then((m) => m.AdminDigitalTwinPage),
+  },
+  {
+    path: `${DIGITAL_TWIN_PATH}/calibration`,
+    title: 'Calibración · Admin',
+    loadComponent: () =>
+      import('./digital-twin/admin-calibration.page').then((m) => m.AdminCalibrationPage),
   },
   {
     path: USERS_PATH,

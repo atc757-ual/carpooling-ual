@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { ApiError } from '../../../core/models/api-error.model';
 import { AdminOverviewService } from '../../../core/services/admin/admin-overview.service';
+import { HeadingContentService } from '../../../core/services/ui/heading-content.service';
 import { AdminDigitalTwinPage, OVERVIEW_REFRESH_MS } from './admin-digital-twin.page';
 
 const OVERVIEW = {
@@ -37,29 +38,16 @@ const EVENT = {
   occurredAt: '2026-11-02T08:15:00.000Z',
 };
 
-const CALIBRATION = {
-  thresholdMin: 5,
-  days: [
-    {
-      day: '2026-11-28',
-      isSynthetic: false,
-      pickups: 12,
-      avgDelayMin: 2.5,
-      p50DelayMin: 1,
-      p90DelayMin: 8,
-      notices: { hits: 3, falseAlarms: 1, missed: 1 },
-    },
-    {
-      day: '2026-11-27',
-      isSynthetic: true,
-      pickups: 8,
-      avgDelayMin: 2.5,
-      p50DelayMin: 2,
-      p90DelayMin: 9,
-      notices: { hits: 0, falseAlarms: 0, missed: 0 },
-    },
-  ],
-};
+// La franja del título la pinta el marco del panel: aquí se pinta aparte
+function headingTabs(): string[] {
+  const view = TestBed.inject(HeadingContentService).content()?.createEmbeddedView(null);
+  view?.detectChanges();
+  const host = document.createElement('div');
+  host.append(...(view?.rootNodes ?? []));
+  return [...host.querySelectorAll('.section-tabs__link')].map(
+    (tab) => tab.textContent?.trim() ?? '',
+  );
+}
 
 describe('AdminDigitalTwinPage', () => {
   let fixture: ComponentFixture<AdminDigitalTwinPage>;
@@ -67,7 +55,6 @@ describe('AdminDigitalTwinPage', () => {
   const digitalTwin = vi.fn();
   const listEvents = vi.fn();
   const getEvent = vi.fn();
-  const calibration = vi.fn();
 
   async function render(params: Record<string, string> = {}): Promise<HTMLElement> {
     TestBed.configureTestingModule({
@@ -78,7 +65,7 @@ describe('AdminDigitalTwinPage', () => {
         provideRouter([]),
         {
           provide: AdminOverviewService,
-          useValue: { digitalTwin, overview, listEvents, getEvent, calibration },
+          useValue: { digitalTwin, overview, listEvents, getEvent },
         },
       ],
     });
@@ -102,7 +89,6 @@ describe('AdminDigitalTwinPage', () => {
     digitalTwin.mockResolvedValue(TWIN);
     listEvents.mockResolvedValue({ items: [EVENT], total: 41 });
     getEvent.mockResolvedValue({ ...EVENT, payload: { status: 'published' } });
-    calibration.mockResolvedValue(CALIBRATION);
   });
 
   it('shows the twin, the live overview and the latest events', async () => {
@@ -119,26 +105,10 @@ describe('AdminDigitalTwinPage', () => {
     expect(row?.textContent).toContain('Viaje · 3f2a9c1e');
   });
 
-  it('shows whether the twin is right, marking the synthetic days', async () => {
-    const root = await render();
+  it('shows the tabs of Gemelo digital in the title strip', async () => {
+    await render();
 
-    const card = root.querySelector('[aria-labelledby="twin-calibration-title"]');
-    const values = [...(card?.querySelectorAll('.twin__value') ?? [])].map((value) =>
-      value.textContent?.trim(),
-    );
-    expect(values).toEqual(['20', '2.5 min', '75 %', '1']);
-    expect(card?.textContent).toContain('Datos sintéticos.');
-    expect(card?.textContent).toContain('parece razonable');
-    const rows = card?.querySelectorAll('tbody tr') ?? [];
-    expect(rows).toHaveLength(2);
-    expect(rows[1].textContent).toContain('Sintético');
-  });
-
-  it('shows the error of the calibration report with a retry', async () => {
-    calibration.mockRejectedValue(new ApiError('INTERNAL_ERROR', 500));
-    const root = await render();
-
-    expect(root.textContent).toContain('No hemos podido cargar el informe.');
+    expect(headingTabs()).toEqual(['En vivo', 'Simulación', 'Calibración']);
   });
 
   it('reads a known type and the page from the URL', async () => {

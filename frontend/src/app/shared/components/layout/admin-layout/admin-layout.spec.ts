@@ -50,10 +50,12 @@ describe('AdminLayout', () => {
           {
             path: 'admin',
             component: AdminLayout,
-            children: ADMIN_SECTIONS.map((section) => ({
-              path: section.path,
-              component: SectionStub,
-            })),
+            children: ADMIN_SECTIONS.flatMap((section) =>
+              (section.tabs?.map((tab) => tab.path) ?? [section.path]).map((path) => ({
+                path,
+                component: SectionStub,
+              })),
+            ),
           },
         ]),
         {
@@ -133,7 +135,7 @@ describe('AdminLayout', () => {
     expect(goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the brand, the admin account and the seven sections in order', () => {
+  it('shows the brand, the admin account and the five sections in order', () => {
     expect(
       element().querySelector('.admin-desktop-header .admin-header__brand')?.textContent,
     ).toContain('Carpooling UAL · Admin');
@@ -142,17 +144,41 @@ describe('AdminLayout', () => {
       'Cerrar sesión',
     );
     expect(links().map((link) => link.textContent?.trim())).toEqual([
-      'Simulación',
       'Gemelo digital',
       'Usuarios',
-      'Incidencias',
       'Viajes',
-      'Catálogos',
-      'Ajustes',
+      'Incidencias',
+      'Configuración',
     ]);
   });
 
-  it('shows the mobile drawer with seven links and account actions, without repeating the brand', () => {
+  it('marks the section of the open screen, also from one of its tabs', async () => {
+    const router = TestBed.inject(Router);
+    // Solo la cabecera de este marco: la ruta de prueba pinta otro dentro
+    const current = (): string[] =>
+      Array.from(
+        element().querySelector('.admin-desktop-header')?.querySelectorAll('.admin-nav__link') ??
+          [],
+      )
+        .filter((link) => link.getAttribute('aria-current') === 'page')
+        .map((link) => link.textContent?.trim() ?? '');
+
+    await router.navigateByUrl('/admin/simulation');
+    fixture.detectChanges();
+    expect(current()).toEqual(['Gemelo digital']);
+
+    await router.navigateByUrl('/admin/digital-twin/calibration');
+    fixture.detectChanges();
+    expect(current()).toEqual(['Gemelo digital']);
+
+    await router.navigateByUrl('/admin/catalogs?catalog=faqs');
+    fixture.detectChanges();
+    expect(current()).toEqual(['Configuración']);
+    expect(links()[4].classList).toContain('admin-nav__link--active');
+    expect(links()[0].classList).not.toContain('admin-nav__link--active');
+  });
+
+  it('shows the mobile drawer with five links and account actions, without repeating the brand', () => {
     element().querySelector<HTMLButtonElement>('.admin-mobile-header__menu-button')?.click();
     fixture.detectChanges();
     expect(
@@ -165,7 +191,7 @@ describe('AdminLayout', () => {
     expect(element().querySelector('.admin-mobile-menu__email')?.textContent).toContain(
       'admin@ual.es',
     );
-    expect(mobileLinks()).toHaveLength(7);
+    expect(mobileLinks()).toHaveLength(5);
     expect(element().querySelector('.admin-mobile-header__logout')).toBeNull();
     expect(element().querySelector('.admin-mobile-menu__footer')?.textContent).toContain(
       'Cerrar sesión',
