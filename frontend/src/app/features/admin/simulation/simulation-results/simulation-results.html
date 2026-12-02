@@ -15,9 +15,25 @@
     }
   </div>
 
-  <app-slot-chart
-    [series]="results().series"
-    [baselineLabel]="run().baselineScenario"
-    [scenarioLabel]="run().scenario"
-  />
+  <!-- Llegadas y salidas en dos gráficas: cubren casi las mismas horas -->
+  @if (legs().departures.length > 0) {
+    <app-slot-chart
+      title="Vehículos por franja horaria: llegadas al campus"
+      [series]="legs().arrivals"
+      [baselineLabel]="run().baselineScenario"
+      [scenarioLabel]="run().scenario"
+    />
+    <app-slot-chart
+      title="Vehículos por franja horaria: salidas para volver"
+      [series]="legs().departures"
+      [baselineLabel]="run().baselineScenario"
+      [scenarioLabel]="run().scenario"
+    />
+  } @else {
+    <app-slot-chart
+      [series]="results().series"
+      [baselineLabel]="run().baselineScenario"
+      [scenarioLabel]="run().scenario"
+    />
+  }
 </section>

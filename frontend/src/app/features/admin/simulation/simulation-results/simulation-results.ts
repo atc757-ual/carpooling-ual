@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { SimulationResults, SimulationRun } from '../../../../core/models/admin-simulation.model';
 import { comparisonLabel, resultKpis } from '../simulation-labels';
-import { SlotChart } from '../slot-chart/slot-chart';
+import { SlotChart, splitByLeg } from '../slot-chart/slot-chart';
 
 // Resultados de una ejecución terminada: si cumple el criterio, las tarjetas
 // de KPI y la gráfica por franja (RF-18, RF-20)
@@ -17,6 +17,7 @@ export class SimulationResultsView {
   readonly results = input.required<SimulationResults>();
 
   readonly title = computed(() => `Resultados · ${comparisonLabel(this.run())}`);
+  readonly legs = computed(() => splitByLeg(this.results().series));
   readonly kpis = computed(() => resultKpis(this.results(), this.run().baselineScenario));
   readonly criterion = computed(() => {
     const results = this.results();

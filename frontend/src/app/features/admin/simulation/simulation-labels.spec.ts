@@ -1,4 +1,4 @@
-import { chartDescription, chartLayout, niceMax } from './slot-chart/slot-chart';
+import { chartDescription, chartLayout, niceMax, splitByLeg } from './slot-chart/slot-chart';
 import { comparisonLabel, isActive, resultKpis, runStatusLabel } from './simulation-labels';
 import { RESULTS, RUN } from './simulation.testing';
 
@@ -114,7 +114,20 @@ describe('slot chart', () => {
 
   it('describes all the data for screen readers', () => {
     expect(chartDescription(RESULTS.series, { baseline: 'S0', scenario: 'S1' })).toBe(
-      'Vehículos por franja horaria (llegadas al campus y salidas para volver). 07:00: S0 10, S1 8; 07:30: S0 20, S1 17.',
+      'Vehículos por franja horaria: llegadas al campus y salidas para volver. 07:00: S0 10, S1 8; 07:30: S0 20, S1 17.',
     );
+    expect(
+      chartDescription(RESULTS.series, { baseline: 'S0', scenario: 'S1', title: 'Llegadas' }),
+    ).toMatch(/^Llegadas. 07:00/);
+  });
+
+  it('splits the arrivals and the departures where the time starts again', () => {
+    const point = (slot: string) => ({ slot, vehicles: 1, baselineVehicles: 2 });
+    const { arrivals, departures } = splitByLeg(['07:00', '20:30', '08:00', '21:30'].map(point));
+
+    expect(arrivals.map(({ slot }) => slot)).toEqual(['07:00', '20:30']);
+    expect(departures.map(({ slot }) => slot)).toEqual(['08:00', '21:30']);
+    // Las ejecuciones antiguas (salidas desde mediodía) van en una gráfica
+    expect(splitByLeg(['09:30', '12:00'].map(point)).departures).toEqual([]);
   });
 });

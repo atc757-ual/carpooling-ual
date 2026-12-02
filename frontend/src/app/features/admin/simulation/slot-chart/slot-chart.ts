@@ -68,10 +68,29 @@ export function chartLayout(series: readonly SlotSeries[]): ChartLayout {
   return { groups, ticks };
 }
 
+// Las franjas vienen en un orden: primero las llegadas al campus y después las
+// salidas para volver. Como las dos curvas cubren casi todo el día (los datos
+// del wifi de la UAL), la vuelta empieza donde la hora deja de crecer. Las
+// ejecuciones antiguas (llegadas por la mañana y salidas desde mediodía) no se
+// parten: todo va en una gráfica
+export function splitByLeg(series: readonly SlotSeries[]): {
+  arrivals: SlotSeries[];
+  departures: SlotSeries[];
+} {
+  const restart = series.findIndex(
+    (point, index) => index > 0 && point.slot <= series[index - 1].slot,
+  );
+  return restart === -1
+    ? { arrivals: [...series], departures: [] }
+    : { arrivals: series.slice(0, restart), departures: series.slice(restart) };
+}
+
+export const DAY_TITLE = 'Vehículos por franja horaria: llegadas al campus y salidas para volver';
+
 // Texto para el lector de pantalla: todos los datos de la gráfica
 export function chartDescription(
   series: readonly SlotSeries[],
-  labels: { baseline: string; scenario: string },
+  labels: { baseline: string; scenario: string; title?: string },
 ): string {
   const points = series
     .map(
@@ -79,7 +98,7 @@ export function chartDescription(
         `${s.slot}: ${labels.baseline} ${s.baselineVehicles}, ${labels.scenario} ${s.vehicles}`,
     )
     .join('; ');
-  return `Vehículos por franja horaria (llegadas al campus y salidas para volver). ${points}.`;
+  return `${labels.title ?? DAY_TITLE}. ${points}.`;
 }
 
 // «Vehículos por franja horaria» (llegadas y salidas): barras agrupadas de la
@@ -96,12 +115,14 @@ export class SlotChart {
   readonly series = input.required<SlotSeries[]>();
   readonly baselineLabel = input.required<string>();
   readonly scenarioLabel = input.required<string>();
+  readonly title = input(DAY_TITLE);
 
   readonly layout = computed(() => chartLayout(this.series()));
   readonly description = computed(() =>
     chartDescription(this.series(), {
       baseline: this.baselineLabel(),
       scenario: this.scenarioLabel(),
+      title: this.title(),
     }),
   );
 
