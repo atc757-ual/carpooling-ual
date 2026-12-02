@@ -34,6 +34,7 @@
     [keepContentsMounted]="true"
     [isOpen]="isOpen()"
     [event]="anchor()"
+    (didPresent)="handlePresented($event)"
     (didDismiss)="isOpen.set(false)"
   >
     <ng-template>
@@ -46,6 +47,7 @@
     class="datetime-modal"
     [keepContentsMounted]="true"
     [isOpen]="isOpen()"
+    (didPresent)="handlePresented($event)"
     (didDismiss)="isOpen.set(false)"
   >
     <ng-template>

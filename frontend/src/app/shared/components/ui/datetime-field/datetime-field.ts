@@ -25,6 +25,7 @@ import { IonDatetime, IonIcon, IonModal, IonPopover } from '@ionic/angular';
 import { TRANSLOCO_TRANSPILER, TranslocoService } from '@jsverse/transloco';
 import { calendarOutline, timeOutline } from 'ionicons/icons';
 import { toIsoDate } from '../../../utils/date.util';
+import { focusPickerInterior } from './datetime-focus';
 import { appLanguage } from '../../../../core/i18n/app-locale';
 import { localizedComputed } from '../../../../core/i18n/localized-computed';
 
@@ -212,6 +213,13 @@ export class DatetimeField implements ControlValueAccessor {
     if (this.isInline()) {
       expandedField.set(this);
     }
+  }
+
+  // Al abrirse el desplegable o la hoja, el foco entra en el calendario o en
+  // las ruedas: si no, con el teclado no se llega (ver focusPickerInterior)
+  protected handlePresented(event: Event): Promise<void> {
+    const overlay = event.target as HTMLElement | null;
+    return focusPickerInterior(overlay?.querySelector('ion-datetime') ?? null);
   }
 
   // La hora elegida, siempre como «HH:mm» (la rueda la da con fecha si la

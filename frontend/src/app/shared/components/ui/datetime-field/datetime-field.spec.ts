@@ -235,6 +235,22 @@ describe('DatetimeField on a desktop browser', () => {
     expect((root.querySelector('ion-popover') as HTMLIonPopoverElement).isOpen).toBe(false);
   });
 
+  // Con el teclado: al abrirse, el foco entra en el calendario (WCAG 2.1.1)
+  it('moves the focus into the calendar when the dropdown opens', async () => {
+    const root = render(false);
+    root.querySelector<HTMLButtonElement>('button.datetime-field__box')!.click();
+    TestBed.tick();
+    const datetime = root.querySelector('ion-datetime') as HTMLElement;
+    // El cuerpo del calendario que dibuja Ionic (en jsdom lo dibuja también)
+    const body = datetime.shadowRoot!.querySelector<HTMLElement>('.calendar-body')!;
+    document.body.append(root);
+
+    root.querySelector('ion-popover')!.dispatchEvent(new CustomEvent('didPresent'));
+
+    await vi.waitFor(() => expect(datetime.shadowRoot!.activeElement).toBe(body));
+    root.remove();
+  });
+
   it('keeps the sheet in the installed app, whatever the width', () => {
     const root = render(true);
 
