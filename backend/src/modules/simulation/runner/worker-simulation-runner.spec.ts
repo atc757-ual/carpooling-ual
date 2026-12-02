@@ -104,7 +104,7 @@ describe('WorkerSimulationRunner', () => {
     const [, output] = events.onFinished.mock.calls[0];
     expect(output.replicas).toHaveLength(2);
     // Las franjas del día: 6 de ida y 18 de vuelta
-    expect(output.slots).toHaveLength(24);
+    expect(output.slots).toHaveLength(56);
     expect(events.onFailed).not.toHaveBeenCalled();
   });
 

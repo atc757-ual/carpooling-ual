@@ -1,20 +1,18 @@
 import type { ScenarioConfig } from '../scenario-config';
+import { sampleArrival, sampleDeparture } from './campus-schedule';
 
-// Supuestos por defecto de la demanda sintética (DP-06, propuesta provisional
-// por calibrar con datos de la UAL; ver pendientes de la memoria)
+export {
+  ARRIVAL_FROM_MIN,
+  ARRIVAL_TO_MIN,
+  DEPARTURE_FROM_MIN,
+  DEPARTURE_TO_MIN,
+} from './campus-schedule';
+
+// Supuestos por defecto de la demanda sintética (DP-06; las horas de llegada
+// y de vuelta ya salen de los datos de la UAL: campus-schedule.ts)
 const DRIVER_SHARE = 0.35;
 export const BASELINE_OCCUPANCY = 1.2;
 const DEFAULT_CAPACITY = 4;
-const ARRIVAL_MEAN_MIN = 8 * 60 + 15;
-const ARRIVAL_SD_MIN = 35;
-export const ARRIVAL_FROM_MIN = 7 * 60;
-export const ARRIVAL_TO_MIN = 10 * 60;
-// La vuelta: salida del campus normal 14:30 ± 90 min, de 12:00 a 21:00,
-// independiente de la llegada (supuesto provisional, como las llegadas)
-const DEPARTURE_MEAN_MIN = 14 * 60 + 30;
-const DEPARTURE_SD_MIN = 90;
-export const DEPARTURE_FROM_MIN = 12 * 60;
-export const DEPARTURE_TO_MIN = 21 * 60;
 // 60 % en la capital (2-8 km del campus) y el resto en municipios cercanos
 const CITY_SHARE = 0.6;
 const CITY_KM: [number, number] = [2, 8];
@@ -63,34 +61,6 @@ export function createRandom(seed: number): Random {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-interface Band {
-  meanMin: number;
-  sdMin: number;
-  range: [number, number];
-}
-
-const ARRIVALS: Band = {
-  meanMin: ARRIVAL_MEAN_MIN,
-  sdMin: ARRIVAL_SD_MIN,
-  range: [ARRIVAL_FROM_MIN, ARRIVAL_TO_MIN],
-};
-const DEPARTURES: Band = {
-  meanMin: DEPARTURE_MEAN_MIN,
-  sdMin: DEPARTURE_SD_MIN,
-  range: [DEPARTURE_FROM_MIN, DEPARTURE_TO_MIN],
-};
-
-// Normal por Box-Muller, recortada a la franja
-function normalBetween(
-  random: Random,
-  { meanMin, sdMin, range }: Band,
-): number {
-  const u = Math.max(random(), Number.EPSILON);
-  const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * random());
-  const value = meanMin + z * sdMin;
-  return Math.round(Math.min(range[1] - 1, Math.max(range[0], value)));
 }
 
 function between(random: Random, [min, max]: [number, number]): number {
@@ -159,7 +129,7 @@ function addCommuter(
   const commuter: Commuter = {
     id,
     origin: randomOrigin(random),
-    desiredArrivalMin: normalBetween(random, ARRIVALS),
+    desiredArrivalMin: sampleArrival(random),
     windowMin: windowOf(config, random),
     desiredDepartureMin: 0,
   };
@@ -168,7 +138,10 @@ function addCommuter(
   const isDriver = random() < role.driverShare;
   // La hora de vuelta también se sortea siempre, adopte o no: el escenario
   // y S0 siguen consumiendo los mismos números (semillas emparejadas)
-  commuter.desiredDepartureMin = normalBetween(random, DEPARTURES);
+  commuter.desiredDepartureMin = sampleDeparture(
+    random,
+    commuter.desiredArrivalMin,
+  );
   if (role.isOtherMode) {
     commuter.isOtherMode = true;
   }

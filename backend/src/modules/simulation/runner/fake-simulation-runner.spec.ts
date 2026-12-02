@@ -86,10 +86,11 @@ describe('fake simulation runner', () => {
 
   it('splits the day (there and back) into 30-minute slots', () => {
     expect(slotsBetween(420, 510)).toEqual(['07:00', '07:30', '08:00']);
-    // 6 de llegadas (07:00-10:00) y 18 de salidas (12:00-21:00)
-    expect(FAKE_SLOTS).toHaveLength(24);
-    expect(FAKE_SLOTS.slice(5, 7)).toEqual(['09:30', '12:00']);
-    expect(fakeReplica(job('s1'), 0).vehiclesBySlot).toHaveLength(24);
+    // 28 de llegadas (07:00-21:00) y 28 de salidas (08:00-22:00), como el
+    // wifi de la UAL
+    expect(FAKE_SLOTS).toHaveLength(56);
+    expect(FAKE_SLOTS.slice(27, 29)).toEqual(['20:30', '08:00']);
+    expect(fakeReplica(job('s1'), 0).vehiclesBySlot).toHaveLength(56);
   });
 
   it('gives the return vehicles and how the trips end', () => {
