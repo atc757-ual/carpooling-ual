@@ -112,7 +112,7 @@
             type="button"
             expand="block"
             fill="outline"
-            [disabled]="isSubmitting()"
+            [attr.aria-busy]="isSubmitting()"
             (click)="handleBiometricLogin()"
           >
             <ion-icon slot="start" [icon]="fingerPrintIcon" aria-hidden="true" />

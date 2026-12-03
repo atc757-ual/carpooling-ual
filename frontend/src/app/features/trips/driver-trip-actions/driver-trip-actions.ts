@@ -202,7 +202,7 @@ export class DriverTripActions {
 
   async handleStart(): Promise<void> {
     const trip = this.trip();
-    if (!this.canStart() || !(await this.ensureLocationShared())) {
+    if (this.isChangingStatus() || !this.canStart() || !(await this.ensureLocationShared())) {
       return;
     }
     this.isChangingStatus.set(true);
@@ -226,6 +226,9 @@ export class DriverTripActions {
   }
 
   async handleFinish(): Promise<void> {
+    if (this.isChangingStatus()) {
+      return;
+    }
     this.isChangingStatus.set(true);
     const deps = {
       confirm: this.confirm,
@@ -290,7 +293,7 @@ export class DriverTripActions {
 
   async handleCancel(): Promise<void> {
     const trip = this.trip();
-    if (!this.isOpen()) {
+    if (!this.isOpen() || this.isCancelling() || this.isChangingStatus()) {
       return;
     }
     const isLate = this.cancellationIsLate();

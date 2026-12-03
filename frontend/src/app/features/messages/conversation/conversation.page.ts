@@ -459,6 +459,9 @@ export class ConversationPage {
   }
 
   private async sendMessage(input: ChatMessageInput): Promise<boolean> {
+    if (this.isSending()) {
+      return false;
+    }
     this.isSending.set(true);
     try {
       const sent = await this.chat.send(this.ref(), input);

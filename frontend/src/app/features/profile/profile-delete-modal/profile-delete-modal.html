@@ -46,7 +46,7 @@
           class="profile-delete-modal__delete"
           fill="outline"
           expand="block"
-          [disabled]="isDeleting()"
+          [attr.aria-busy]="isDeleting()"
         >
           @if (isDeleting()) {
             <ion-spinner name="crescent" slot="start" aria-hidden="true" />
@@ -56,7 +56,7 @@
       </form>
       <!-- Azul: quedarse -->
       <form (submit)="$event.preventDefault(); handleKeep()">
-        <ion-button type="submit" expand="block" [disabled]="isDeleting()">
+        <ion-button type="submit" expand="block" [attr.aria-busy]="isDeleting()">
           {{ 'profile.deleteModal.keepAccount' | transloco }}
         </ion-button>
       </form>

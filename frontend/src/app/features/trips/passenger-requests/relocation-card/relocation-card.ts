@@ -126,6 +126,9 @@ export class RelocationCard {
   readonly isOpening = signal(false);
 
   async handleSearch(): Promise<void> {
+    if (this.isOpening()) {
+      return;
+    }
     this.isOpening.set(true);
     try {
       await this.places.loadParkings();

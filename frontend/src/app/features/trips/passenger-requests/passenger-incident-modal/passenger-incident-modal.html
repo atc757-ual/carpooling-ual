@@ -87,7 +87,7 @@
       type="button"
       fill="outline"
       expand="block"
-      [disabled]="isSubmitting()"
+      [attr.aria-busy]="isSubmitting()"
       (click)="handleCancel()"
     >
       @if (isAfterTrip) {

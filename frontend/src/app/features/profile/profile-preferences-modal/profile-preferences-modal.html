@@ -55,7 +55,7 @@
     }
 
     <div class="profile-preferences-modal__actions">
-      <ion-button type="submit" expand="block" [disabled]="isSaving()">
+      <ion-button type="submit" expand="block" [attr.aria-busy]="isSaving()">
         @if (isSaving()) {
           <ion-spinner name="crescent" slot="start" aria-hidden="true" />
         }

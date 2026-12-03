@@ -94,6 +94,9 @@ export class ProfilePreferencesModal implements OnInit {
   }
 
   async handleSubmit(): Promise<void> {
+    if (this.isSaving()) {
+      return;
+    }
     this.isSaving.set(true);
     try {
       const preferences: TravelPreferences = {

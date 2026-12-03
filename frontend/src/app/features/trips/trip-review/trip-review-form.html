@@ -92,7 +92,7 @@
         type="button"
         expand="block"
         fill="outline"
-        [disabled]="isSending()"
+        [attr.aria-busy]="isSending()"
         (click)="skipped.emit()"
       >
         {{ 'tripReview.ahora' | transloco }}
