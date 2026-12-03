@@ -201,6 +201,25 @@ describe('DriverTripDetailPage', () => {
     );
   });
 
+  // WCAG 2.4.3: el botón pulsado («Cancelar viaje») desaparece al recargar
+  it('moves the lost focus to the title of the trip after reloading it', async () => {
+    await render(() => Promise.resolve([trip('t1')]));
+    // El título se pinta en la franja de arriba, fuera de la pantalla
+    const title = document.createElement('h1');
+    title.className = 'driver-detail__title';
+    document.body.append(title);
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    myTrips.mockResolvedValue([trip('t1', { status: 'cancelled' })]);
+    fixture.componentInstance.handleReload();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(title);
+    title.remove();
+  });
+
   it('explains why there are no figures without passengers', async () => {
     const empty = { availableSeats: 3 };
     const root = await render(() => Promise.resolve([trip('t1', empty)]));

@@ -206,6 +206,7 @@ export class PublishTripPage implements OnInit {
   private readonly celebration = inject(CelebrationService);
   private readonly publishDraft = inject(PublishDraftService);
   private readonly nextTrip = viewChild(NextTripCard);
+  private readonly stepIndicator = viewChild(StepIndicator);
   private readonly initialDeparture = getDefaultArrival();
 
   readonly loadState = signal<LoadState>('loading');
@@ -708,6 +709,7 @@ export class PublishTripPage implements OnInit {
     this.tripForm.reset(JSON.parse(this.startingValue()) as typeof this.tripForm.value);
     this.isDraftRestored.set(false);
     await this.goToStep(1, { replaceUrl: true });
+    this.stepIndicator()?.focusCurrentIfLost();
   }
 
   private async storeDraft(hasDraft: boolean, step: number): Promise<void> {

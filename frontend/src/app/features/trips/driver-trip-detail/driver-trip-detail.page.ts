@@ -1,15 +1,18 @@
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { Co2Source } from '../../../shared/components/ui/co2-source/co2-source';
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
   effect,
   inject,
+  Injector,
   input,
   resource,
   signal,
   TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -48,6 +51,7 @@ import { occupiedSeats } from '../my-trips/my-trips-summary';
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
 import { QuickFaqs } from '../../../shared/components/ui/quick-faqs/quick-faqs';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
+import { focusStatic, isFocusLost } from '../../../shared/utils/lost-focus.util';
 
 const FINISHED_KEY = 'screens.driverTripActions.esteViajeYaTermino';
 
@@ -99,6 +103,8 @@ export class DriverTripDetailPage {
   private readonly tripHeading = viewChild.required<TemplateRef<unknown>>('tripHeading');
   // A la vista: al volver a la pantalla, las pestañas ya han limpiado la franja
   private readonly isVisible = signal(true);
+  private readonly isFocusPending = signal(false);
+  private readonly injector = inject(Injector);
 
   constructor() {
     effect(() => {
@@ -110,6 +116,14 @@ export class DriverTripDetailPage {
       }
     });
     inject(DestroyRef).onDestroy(() => this.headingContent.clear(this.tripHeading()));
+    // Tras recargar, si el botón pulsado ha desaparecido («Cancelar viaje»,
+    // «Aceptar»…), el foco se ha perdido: al título de la pantalla (WCAG 2.4.3)
+    effect(() => {
+      if (this.isFocusPending() && !this.tripResource.isLoading()) {
+        untracked(() => this.isFocusPending.set(false));
+        afterNextRender(() => focusTitleIfLost(), { injector: this.injector });
+      }
+    });
   }
 
   // Tras la navegación (que limpia la franja), la vuelve a poner
@@ -267,5 +281,15 @@ export class DriverTripDetailPage {
 
   handleReload(): void {
     this.tripResource.reload();
+    this.isFocusPending.set(true);
+  }
+}
+
+// El título de la pantalla del viaje (en la franja de arriba), si el foco se ha
+// perdido
+function focusTitleIfLost(): void {
+  const title = document.querySelector<HTMLElement>('h1.driver-detail__title');
+  if (title && isFocusLost(document)) {
+    focusStatic(title);
   }
 }

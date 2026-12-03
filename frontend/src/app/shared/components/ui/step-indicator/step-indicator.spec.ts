@@ -64,6 +64,19 @@ describe('StepIndicator', () => {
     root.remove();
   });
 
+  // «Empezar de nuevo» desde el primer paso: el paso no cambia
+  it('moves the lost focus to the current step when asked', async () => {
+    const root = render(1);
+    document.body.append(root);
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    fixture.componentInstance.focusCurrentIfLost();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(root.querySelector('[aria-current="step"]'));
+    root.remove();
+  });
+
   it('leaves the focus where it is if a control still has it', async () => {
     const root = render(1);
     document.body.append(root);
