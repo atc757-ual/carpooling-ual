@@ -6,6 +6,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { IonApp } from '@ionic/angular/ion-app';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { filter } from 'rxjs';
+import { DialogNameService } from './core/services/ui/dialog-name.service';
 import { ScreenFocusService } from './core/services/ui/screen-focus.service';
 import { SelectFocusService } from './core/services/ui/select-focus.service';
 import { ThemeService } from './core/services/ui/theme.service';
@@ -34,6 +35,8 @@ export class App implements OnInit {
     inject(ScreenFocusService).start();
     // Y al abrir un desplegable de opciones, a la opción elegida
     inject(SelectFocusService).start();
+    // Y toda ventana que se abre, con su nombre para el lector de pantalla
+    inject(DialogNameService).start();
   }
 
   // El modo claro u oscuro que eligió el usuario en Perfil, si eligió alguno

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { StepIndicator } from './step-indicator';
+import { loseFocus } from '../../../utils/lost-focus.testing';
 
 const STEPS = ['Trayecto', 'Vehículo', 'Revisión', 'Publicado'];
 
@@ -61,6 +62,19 @@ describe('StepIndicator', () => {
     const current = root.querySelector<HTMLElement>('[aria-current="step"]');
     expect(document.activeElement).toBe(current);
     expect(current?.textContent).toContain('Vehículo');
+    root.remove();
+  });
+
+  // «Empezar de nuevo» desde el primer paso: el paso no cambia
+  it('moves the lost focus to the current step when asked', async () => {
+    const root = render(1);
+    document.body.append(root);
+    loseFocus();
+
+    fixture.componentInstance.focusCurrentIfLost();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(root.querySelector('[aria-current="step"]'));
     root.remove();
   });
 

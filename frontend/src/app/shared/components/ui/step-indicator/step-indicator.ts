@@ -82,7 +82,10 @@ export class StepIndicator {
     });
   }
 
-  private focusCurrentIfLost(): void {
+  // También para quien deja el formulario en el paso en que estaba (p. ej.
+  // «Empezar de nuevo» desde el primero): el paso no cambia, pero el botón
+  // pulsado desaparece igual
+  focusCurrentIfLost(): void {
     afterNextRender(
       () => {
         const element = this.host.nativeElement;

@@ -22,6 +22,7 @@ import { TripRoute } from '../../../core/models/trip-route.model';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { HeadingContentService } from '../../../core/services/ui/heading-content.service';
 import { DriverTripDetailPage } from './driver-trip-detail.page';
+import { loseFocus } from '../../../shared/utils/lost-focus.testing';
 
 function trip(id: string, extra: Partial<DriverTrip> = {}): DriverTrip {
   return {
@@ -199,6 +200,25 @@ describe('DriverTripDetailPage', () => {
     expect(root.querySelector('.driver-detail__aside > .notice--danger')?.textContent).toContain(
       'Este viaje se canceló.',
     );
+  });
+
+  // WCAG 2.4.3: el botón pulsado («Cancelar viaje») desaparece al recargar
+  it('moves the lost focus to the title of the trip after reloading it', async () => {
+    await render(() => Promise.resolve([trip('t1')]));
+    // El título se pinta en la franja de arriba, fuera de la pantalla
+    const title = document.createElement('h1');
+    title.className = 'driver-detail__title';
+    document.body.append(title);
+    loseFocus();
+
+    myTrips.mockResolvedValue([trip('t1', { status: 'cancelled' })]);
+    fixture.componentInstance.handleReload();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(title);
+    title.remove();
   });
 
   it('explains why there are no figures without passengers', async () => {
