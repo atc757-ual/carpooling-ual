@@ -29,6 +29,7 @@ describe('LiveTripSheet', () => {
       close: vi.fn(),
       expand: vi.fn(),
       fitToContent: vi.fn(),
+      setTyping: vi.fn(),
     } satisfies LiveSheetController;
   }
 
@@ -57,6 +58,22 @@ describe('LiveTripSheet', () => {
     fit(body, { offsetHeight: 800 } as HTMLElement);
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     expect(sheet.fitToContent).toHaveBeenCalledWith((500 + 1.5 * rem) / 800);
+  });
+
+  // El comentario de la valoración: la hoja sube mientras se escribe
+  it('tells the sheet when a text field gets or loses the focus, and nothing else', () => {
+    const sheet = fakeSheet(true);
+    const component = render(sheet);
+    const focus = (target: Element, isFocused: boolean): void =>
+      component.handleFocus({ target } as unknown as FocusEvent, isFocused);
+
+    focus(document.createElement('textarea'), true);
+    expect(sheet.setTyping).toHaveBeenLastCalledWith(true);
+    focus(document.createElement('textarea'), false);
+    expect(sheet.setTyping).toHaveBeenLastCalledWith(false);
+
+    focus(document.createElement('button'), true);
+    expect(sheet.setTyping).toHaveBeenCalledTimes(2);
   });
 
   it('shows the ETA badge and stale-position warning in the hero card when provided', () => {

@@ -114,6 +114,7 @@ export interface LiveSheetController {
   close(): Promise<void>;
   expand(): void;
   fitToContent(contentFraction: number): void;
+  setTyping(isTyping: boolean): void;
 }
 
 // La hoja inferior móvil de las pantallas «En curso»: no se cierra al
@@ -128,6 +129,8 @@ export function injectLiveSheet(pattern: RegExp): LiveSheetController {
   let modal: IonModal | undefined;
   let isLeaving = false;
   let isExpanded = false;
+  // Escribiendo en un campo de la hoja (p. ej. el comentario de la valoración)
+  let isTyping = false;
   // Una copia por hoja: Ionic se queda con este mismo array al abrirla y no
   // relee las paradas, así que al ajustarlas se cambia en su sitio
   const breakpoints = [...LIVE_SHEET_BREAKPOINTS];
@@ -162,6 +165,10 @@ export function injectLiveSheet(pattern: RegExp): LiveSheetController {
   // estaba en ella (o más arriba de lo que ahora ocupa), baja o sube con él
   const fitToContent = (contentFraction: number): void => {
     const next = fitLiveSheetBreakpoints(contentFraction);
+    // Mientras se escribe, la hoja no baja aunque el contenido quepa en menos
+    if (isTyping && (next.at(-1) ?? 0) < LIVE_SHEET_FULL_BREAKPOINT) {
+      next.push(LIVE_SHEET_FULL_BREAKPOINT);
+    }
     const previousTop = topBreakpoint();
     if (Math.abs((next.at(-1) ?? 0) - previousTop) < 0.01 && next.length === breakpoints.length) {
       return;
@@ -171,6 +178,22 @@ export function injectLiveSheet(pattern: RegExp): LiveSheetController {
     if (modal && wasAtTop) {
       void modal.setCurrentBreakpoint(topBreakpoint());
     }
+  };
+
+  // Al escribir en un campo de la hoja, sube a casi toda la pantalla: si no,
+  // el teclado del móvil la tapa (la hoja llega solo a la altura de su
+  // contenido y, al terminar el viaje, no se mueve; lo vio el autor en la PWA
+  // del iPhone al comentar la valoración). Al dejar de escribir, se queda
+  const setTyping = (typing: boolean): void => {
+    isTyping = typing;
+    if (!typing) {
+      return;
+    }
+    if (topBreakpoint() < LIVE_SHEET_FULL_BREAKPOINT) {
+      breakpoints.push(LIVE_SHEET_FULL_BREAKPOINT);
+    }
+    isExpanded = true;
+    void modal?.setCurrentBreakpoint(LIVE_SHEET_FULL_BREAKPOINT);
   };
 
   effect(() => {
@@ -194,5 +217,6 @@ export function injectLiveSheet(pattern: RegExp): LiveSheetController {
     close,
     expand,
     fitToContent,
+    setTyping,
   };
 }
