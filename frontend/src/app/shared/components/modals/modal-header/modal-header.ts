@@ -1,7 +1,12 @@
 import { translate } from '@jsverse/transloco';
-import { Component, input, output } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, inject, input, output } from '@angular/core';
 import { IonButton, IonButtons, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 import { arrowBack, close } from 'ionicons/icons';
+import { whenIonicReady } from '../../../utils/ionic-ready.util';
+
+// Cuántas veces y cada cuánto se busca la ventana para ponerle el nombre
+const NAME_TRIES = 10;
+const NAME_RETRY_MS = 50;
 
 // Cabecera común de las ventanas: el título a la izquierda y la ✕ de cerrar
 // (clases .modal-header y .modal-close-button de theme/_components.scss). El
@@ -29,4 +34,30 @@ export class ModalHeader {
 
   protected readonly closeIcon = close;
   protected readonly backIcon = arrowBack;
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // El título es el nombre de la ventana (WCAG 4.1.2): sin él, el lector solo
+    // decía «diálogo». El role="dialog" está en el shadow DOM de ion-modal
+    // (aria-labelledby no cruza esa frontera), así que se le pone el título en
+    // aria-label; Ionic no lo pasa desde fuera una vez creada la ventana
+    afterRenderEffect(() => this.nameWindow(this.title(), 0));
+  }
+
+  // Con ModalController, la cabecera se dibuja antes de entrar en la ventana:
+  // se reintenta unas pocas veces hasta encontrarla
+  private nameWindow(title: string, tries: number): void {
+    const modal = this.host.nativeElement.closest('ion-modal');
+    if (modal) {
+      void whenIonicReady(modal).then(() => nameDialog(modal, title));
+    } else if (tries < NAME_TRIES) {
+      setTimeout(() => this.nameWindow(title, tries + 1), NAME_RETRY_MS);
+    }
+  }
+}
+
+// Pone el nombre al diálogo de una ventana de Ionic, si lo encuentra
+export function nameDialog(modal: HTMLElement, title: string): void {
+  modal.shadowRoot?.querySelector('[role="dialog"]')?.setAttribute('aria-label', title);
 }

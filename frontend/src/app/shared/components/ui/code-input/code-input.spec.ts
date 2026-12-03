@@ -138,14 +138,16 @@ describe('CodeInput', () => {
     ]);
   });
 
-  it('moves the focus to the first box on request', () => {
+  // Cuando Ionic ya ha dibujado las casillas (recién aparecidas, espera)
+  it('moves the focus to the first box on request', async () => {
     const otp = fixture.nativeElement.querySelector('ion-input-otp') as HTMLIonInputOtpElement;
     const setFocus = vi.fn().mockResolvedValue(undefined);
     otp.setFocus = setFocus;
+    otp.classList.add('hydrated');
 
     input.focusFirst();
 
-    expect(setFocus).toHaveBeenCalledWith(0);
+    await vi.waitFor(() => expect(setFocus).toHaveBeenCalledWith(0));
   });
 });
 

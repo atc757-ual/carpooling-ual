@@ -163,4 +163,51 @@ describe('ScreenFocusService', () => {
     expect(document.activeElement).not.toBe(heading);
     modal.remove();
   });
+
+  // «Tu solicitud» mientras carga y, al llegar los datos, «Viajas · Hoy · 23:40»
+  it('follows the heading when the loading one is replaced by the final one', () => {
+    showScreen('Inicio');
+    navigate('/tabs/search');
+    const loading = showScreen('Tu solicitud');
+    navigate('/tabs/trips/requests/1');
+    vi.advanceTimersByTime(100);
+    expect(document.activeElement).toBe(loading);
+
+    const final = showScreen('Viajas · Hoy · 23:40');
+    vi.advanceTimersByTime(200);
+
+    expect(document.activeElement).toBe(final);
+  });
+
+  it('stops following the heading once the user moves on', () => {
+    showScreen('Inicio');
+    navigate('/tabs/search');
+    showScreen('Tu solicitud');
+    navigate('/tabs/trips/requests/1');
+    vi.advanceTimersByTime(100);
+    const field = document.createElement('input');
+    document.body.append(field);
+    field.focus();
+
+    showScreen('Viajas · Hoy · 23:40');
+    vi.advanceTimersByTime(3000);
+
+    expect(document.activeElement).toBe(field);
+    field.remove();
+  });
+
+  it('keeps the heading that stays, and a new screen cuts the watch short', () => {
+    showScreen('Inicio');
+    navigate('/tabs/search');
+    const trips = showScreen('Tus viajes');
+    navigate('/tabs/trips');
+    vi.advanceTimersByTime(600);
+    expect(document.activeElement).toBe(trips);
+
+    const profile = showScreen('Mi perfil');
+    navigate('/tabs/profile');
+    vi.advanceTimersByTime(3000);
+
+    expect(document.activeElement).toBe(profile);
+  });
 });

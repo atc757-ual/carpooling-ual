@@ -26,7 +26,8 @@
     }
   </div>
 
-  <div class="trip-live-map__status" aria-live="polite">
+  <!-- Sin región viva: lo anuncia el rumbo de la tarjeta de arriba (app-live-trip-hero) -->
+  <div class="trip-live-map__status">
     @if (isDriver()) {
       @if (estimatedPickupMinutes(); as minutes) {
         <p class="text-body-s text-body--strong">

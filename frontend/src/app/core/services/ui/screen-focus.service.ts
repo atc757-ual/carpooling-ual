@@ -2,11 +2,14 @@ import { DOCUMENT, DestroyRef, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { focusStatic, isFocusLost } from '../../../shared/utils/lost-focus.util';
 
 // Cada cuánto y cuántas veces se busca el título: Ionic muestra la pantalla
 // nueva al terminar su transición, no al terminar la navegación
 const RETRY_MS = 100;
 const MAX_TRIES = 15;
+// Cuánto se vigila el título con el foco por si lo sustituye el definitivo (3 s)
+const WATCH_CHECKS = 30;
 
 // Lo que hace de título de la pantalla: un h1 o su equivalente ARIA
 const HEADING_SELECTOR = 'h1, [role="heading"][aria-level="1"]';
@@ -96,7 +99,10 @@ export class ScreenFocusService {
       // Con una ventana abierta, o si ya se ha puesto el foco en algo (se
       // empezó a escribir, o la pantalla lo lleva a un campo): no se mueve.
       // App lo quita al empezar cada navegación, así que lo que haya es nuevo
-      if (this.document.querySelector('ion-modal.show-modal') !== null || this.hasNewFocus()) {
+      if (
+        this.document.querySelector('ion-modal.show-modal') !== null ||
+        !isFocusLost(this.document)
+      ) {
         return;
       }
       const heading = findScreenHeading(this.document);
@@ -106,15 +112,29 @@ export class ScreenFocusService {
         }
         return;
       }
-      if (!heading.hasAttribute('tabindex')) {
-        heading.setAttribute('tabindex', '-1');
-      }
-      heading.focus({ preventScroll: true });
+      focusStatic(heading);
+      this.followReplacement(heading, 0);
     }, RETRY_MS);
   }
 
-  private hasNewFocus(): boolean {
-    const active = this.document.activeElement;
-    return active !== null && active !== this.document.body;
+  // Mientras carga, la pantalla tiene un título provisional que se cambia por
+  // el definitivo al llegar los datos (p. ej. «Tu solicitud» → «Viajas · Hoy
+  // · 23:40»): si el foco estaba en él, se pierde y el lector se calla. Se
+  // vigila un rato (quitar el elemento con el foco no avisa con focusout en
+  // Chrome) y, si desaparece con el foco, se busca el título nuevo. Una
+  // navegación nueva lo corta (comparten el temporizador)
+  private followReplacement(heading: HTMLElement, checks: number): void {
+    this.pendingTimer = setTimeout(() => {
+      this.pendingTimer = null;
+      if (heading.isConnected) {
+        if (heading === this.document.activeElement && checks + 1 < WATCH_CHECKS) {
+          this.followReplacement(heading, checks + 1);
+        }
+        return;
+      }
+      if (isFocusLost(this.document)) {
+        this.focusHeading(0);
+      }
+    }, RETRY_MS);
   }
 }

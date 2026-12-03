@@ -43,4 +43,34 @@ describe('StepIndicator', () => {
     expect(root.querySelectorAll('.steps__item--done')).toHaveLength(4);
     expect(root.querySelector('button')).toBeNull();
   });
+
+  // WCAG 2.4.3: el botón que cambió de paso desaparece y el foco se pierde
+  it('moves the lost focus to the new current step', async () => {
+    const root = render(1);
+    document.body.append(root);
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    fixture.componentRef.setInput('current', 2);
+    await fixture.whenStable();
+
+    const current = root.querySelector<HTMLElement>('[aria-current="step"]');
+    expect(document.activeElement).toBe(current);
+    expect(current?.textContent).toContain('Vehículo');
+    root.remove();
+  });
+
+  it('leaves the focus where it is if a control still has it', async () => {
+    const root = render(1);
+    document.body.append(root);
+    const field = document.createElement('input');
+    document.body.append(field);
+    field.focus();
+
+    fixture.componentRef.setInput('current', 2);
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(field);
+    root.remove();
+    field.remove();
+  });
 });

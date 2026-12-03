@@ -29,7 +29,9 @@
       </section>
     }
     <form (submit)="$event.preventDefault(); handleSendCode()">
-      <ion-button type="submit" expand="block" [disabled]="isSending()">
+      <!-- Sin desactivar mientras envía (se perdería el foco y el lector diría
+         «no disponible»): handleSendCode ignora el segundo clic -->
+      <ion-button type="submit" expand="block" [attr.aria-busy]="isSending()">
         @if (isSending()) {
           <ion-spinner name="crescent" slot="start" aria-hidden="true" />
         }

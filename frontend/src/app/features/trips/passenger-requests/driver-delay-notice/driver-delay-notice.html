@@ -1,23 +1,29 @@
-<!-- El aviso de retraso con su salida: dejar el viaje y buscar otro -->
-@if (canLeave()) {
-  <output class="notice notice--warning">
-    <span>
-      <b>{{ 'request.driverDelay.title' | transloco: { driver: driverName() } }}</b>
-      {{ 'request.driverDelay.text' | transloco }}
-    </span>
-    <ion-button fill="clear" size="small" [disabled]="isLeaving()" (click)="handleLeave()">
-      @if (isLeaving()) {
-        <ion-spinner name="crescent" aria-hidden="true" />
-      }
-      {{ 'request.driverDelay.leave' | transloco }}
-    </ion-button>
-  </output>
-}
-@if (hasCheckFailed()) {
-  <output class="notice notice--danger">
-    <span>{{ 'request.driverDelay.checkFailed' | transloco }}</span>
-    <ion-button fill="clear" size="small" (click)="handleRetry()">
-      {{ 'common.retry' | transloco }}
-    </ion-button>
-  </output>
-}
+<!-- El aviso de retraso con su salida: dejar el viaje y buscar otro. Cada
+     output está siempre en la página y lo que cambia es su contenido: una
+     región viva que aparece ya con su texto no siempre se anuncia (WCAG 4.1.3) -->
+<output class="driver-delay-notice">
+  @if (canLeave()) {
+    <div class="notice notice--warning">
+      <span>
+        <b>{{ 'request.driverDelay.title' | transloco: { driver: driverName() } }}</b>
+        {{ 'request.driverDelay.text' | transloco }}
+      </span>
+      <ion-button fill="clear" size="small" [disabled]="isLeaving()" (click)="handleLeave()">
+        @if (isLeaving()) {
+          <ion-spinner name="crescent" aria-hidden="true" />
+        }
+        {{ 'request.driverDelay.leave' | transloco }}
+      </ion-button>
+    </div>
+  }
+</output>
+<output class="driver-delay-notice">
+  @if (hasCheckFailed()) {
+    <div class="notice notice--danger">
+      <span>{{ 'request.driverDelay.checkFailed' | transloco }}</span>
+      <ion-button fill="clear" size="small" (click)="handleRetry()">
+        {{ 'common.retry' | transloco }}
+      </ion-button>
+    </div>
+  }
+</output>

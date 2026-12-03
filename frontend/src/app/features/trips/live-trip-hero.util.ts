@@ -89,8 +89,12 @@ export function liveEtaText(
   styleUrl: './live-trip.scss',
   template: `
     <ion-card class="live-hero">
-      <ion-card-content aria-live="polite">
-        <div class="live-hero__head">
+      <ion-card-content>
+        <!-- La única región viva de «En curso»: el rumbo y el tiempo («Esperando a
+             Lucía · 11 min»), una vez por cambio. El sitio, el aviso y las etapas
+             se leen al recorrer la tarjeta (antes, toda la tarjeta y el estado del
+             mapa a la vez: cada cambio se oía dos veces) -->
+        <div class="live-hero__head" aria-live="polite">
           <h2 class="live-hero__title">{{ title() }}</h2>
           @if (eta(); as tag) {
             <span class="live-hero__tag" [class.live-hero__tag--warning]="warning()">{{

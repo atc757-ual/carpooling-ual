@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { provideTestingTransloco } from '../../../core/i18n/testing-transloco';
 import { ApiError } from '../../../core/models/api-error.model';
 import { ToastService } from '../../../core/services/ui/toast.service';
+import { CodeInput } from '../../../shared/components/ui/code-input/code-input';
 import { IdentityCheck } from './identity-check';
 
 describe('IdentityCheck', () => {
@@ -12,18 +13,20 @@ describe('IdentityCheck', () => {
   let requestCode: ReturnType<typeof vi.fn>;
   let verifyCode: ReturnType<typeof vi.fn>;
   let showError: ReturnType<typeof vi.fn>;
+  let showSuccess: ReturnType<typeof vi.fn>;
   let verified: string[];
 
   function render(requirementKeys: string[] = []): HTMLElement {
     requestCode = vi.fn().mockResolvedValue(undefined);
     verifyCode = vi.fn().mockResolvedValue(undefined);
     showError = vi.fn().mockResolvedValue(undefined);
+    showSuccess = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       imports: [IdentityCheck],
       providers: [
         provideIonicAngular(),
         provideTestingTransloco(),
-        { provide: ToastService, useValue: { showError } },
+        { provide: ToastService, useValue: { showError, showSuccess } },
       ],
     });
     fixture = TestBed.createComponent(IdentityCheck);
@@ -68,6 +71,20 @@ describe('IdentityCheck', () => {
     vi.advanceTimersByTime(60_000);
     expect(component.secondsToResend()).toBe(0);
     expect(component.resendTime()).toBe('00:00');
+  });
+
+  // El botón desaparece al enviar: el aviso lo anuncia y el foco va a la
+  // primera casilla (WCAG 2.4.3 y 4.1.3)
+  it('confirms the code was sent and moves the focus to the first box', async () => {
+    const focusFirst = vi.spyOn(CodeInput.prototype, 'focusFirst');
+    render();
+
+    await component.handleSendCode();
+    await fixture.whenStable();
+
+    expect(showSuccess).toHaveBeenCalledOnce();
+    expect(focusFirst).toHaveBeenCalledOnce();
+    focusFirst.mockRestore();
   });
 
   it('stays on the first step and says why when the code cannot be sent', async () => {

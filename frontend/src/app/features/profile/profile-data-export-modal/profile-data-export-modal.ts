@@ -1,4 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { IonButton, IonIcon, IonSpinner, ModalController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -7,6 +15,7 @@ import { DataExport } from '../../../core/models/data-export.model';
 import { FileSavePlugin } from '../../../core/plugins/file-save-plugin';
 import { UsersService } from '../../../core/services/users/users.service';
 import { ModalHeader } from '../../../shared/components/modals/modal-header/modal-header';
+import { focusStatic } from '../../../shared/utils/lost-focus.util';
 import { IdentityCheck } from '../identity-check/identity-check';
 
 // Nombre del fichero, como el que propone la API: carpooling-ual-mis-datos-AAAA-MM-DD.json
@@ -31,6 +40,8 @@ export class ProfileDataExportModal {
   private readonly modalController = inject(ModalController);
   private readonly fileSave = inject(FileSavePlugin);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
+  private readonly readyNotice = viewChild<ElementRef<HTMLElement>>('readyNotice');
 
   readonly dataExport = signal<DataExport | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -42,6 +53,7 @@ export class ProfileDataExportModal {
   // Comprobar el código ya trae los datos: el código es de un solo uso
   readonly verifyCode = async (code: string): Promise<void> => {
     this.dataExport.set(await this.usersService.confirmDataExport(code));
+    this.focusReadyNotice();
   };
   // Lo que lleva el fichero (y lo que no), antes de pedir el código
   protected readonly contentKeys = [
@@ -55,6 +67,20 @@ export class ProfileDataExportModal {
   protected readonly readyIcon = checkmarkCircleOutline;
   protected readonly downloadIcon = downloadOutline;
   protected readonly alertIcon = alertCircleOutline;
+
+  // Las casillas del código desaparecen y el foco se perdería (WCAG 2.4.3): va
+  // al aviso «Tus datos están listos», y el lector lo lee entero
+  private focusReadyNotice(): void {
+    afterNextRender(
+      () => {
+        const notice = this.readyNotice()?.nativeElement;
+        if (notice) {
+          focusStatic(notice);
+        }
+      },
+      { injector: this.injector },
+    );
+  }
 
   fileName(): string {
     const data = this.dataExport();

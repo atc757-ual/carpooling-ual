@@ -132,7 +132,7 @@
                   }
                 }
                 <form (submit)="$event.preventDefault(); handleRequest()">
-                  <ion-button type="submit" expand="block" [disabled]="isSending()">
+                  <ion-button type="submit" expand="block" [attr.aria-busy]="isSending()">
                     @if (isSending()) {
                       <ion-spinner slot="start" name="crescent" aria-hidden="true" />
                     }
@@ -169,7 +169,7 @@
                     expand="block"
                     fill="clear"
                     color="danger"
-                    [disabled]="isSending()"
+                    [attr.aria-busy]="isSending()"
                   >
                     {{ 'tripDetail.cancel' | transloco }}
                   </ion-button>

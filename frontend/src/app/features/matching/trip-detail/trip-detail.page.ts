@@ -382,7 +382,12 @@ export class TripDetailPage {
     });
   }
 
+  // Los botones no se desactivan mientras envía (se perdería el foco y el
+  // lector diría «no disponible»; WCAG 4.1.2): se ignora el segundo clic
   private async send(action: () => Promise<void>): Promise<void> {
+    if (this.isSending()) {
+      return;
+    }
     this.isSending.set(true);
     try {
       await action();

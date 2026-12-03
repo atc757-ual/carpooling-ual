@@ -94,6 +94,20 @@ describe('DriverDelayNotice', () => {
       expect(root.textContent).toContain('Dani llegará tarde a tu recogida.');
     });
 
+    // Una región viva tiene que estar antes de que cambie su contenido para
+    // que el lector la anuncie (WCAG 4.1.3)
+    it('keeps the live regions in the page before the delay arrives', async () => {
+      const root = await render({ canLeave: false });
+      const regions = root.querySelectorAll('output');
+      expect(regions).toHaveLength(2);
+      driverDelay.mockResolvedValue({ canLeave: true });
+
+      await refresh();
+
+      expect(regions[0].isConnected).toBe(true);
+      expect(regions[0].textContent).toContain('Dani llegará tarde a tu recogida.');
+    });
+
     it('says so when it cannot check, and checks again on retry', async () => {
       await render({ canLeave: false });
       driverDelay.mockRejectedValue(new Error('offline'));
