@@ -396,7 +396,7 @@ describe('ReputationService', () => {
       const received = await service.listForUser(
         'driver-1',
         { role: 'driver' },
-        { page: 1, limit: 10, offset: 0 },
+        { limit: 10, offset: 0 },
       );
       expect(received.items).toHaveLength(1);
       expect(received.items[0].trip.originName).toBeNull();
@@ -407,7 +407,7 @@ describe('ReputationService', () => {
       const given = await service.listForUser(
         'driver-1',
         { direction: 'given' },
-        { page: 1, limit: 10, offset: 0 },
+        { limit: 10, offset: 0 },
       );
       expect(given.items).toEqual([]);
     });
@@ -453,10 +453,14 @@ describe('ReputationService', () => {
 
       // Unique violation on saveNewReview vs unexpected DB error
       manager.save.mockRejectedValueOnce(
-        new QueryFailedError('INSERT', [], {
-          code: '23505',
-          constraint: 'reviews_trip_author_target_key',
-        }),
+        new QueryFailedError(
+          'INSERT',
+          [],
+          Object.assign(new Error('duplicate'), {
+            code: '23505',
+            constraint: 'reviews_trip_author_target_key',
+          }),
+        ),
       );
       await expect(
         service.createReview('driver-1', 'trip-1', {

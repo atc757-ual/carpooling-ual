@@ -140,16 +140,28 @@ export class NotificationsService {
       reviewerName,
     }: { reviewerId: string; reviewerName: string | null },
   ): Promise<void> {
-    const others = {
-      type: 'incident_reported' as const,
-      incidentId,
-      userId: Not(reviewerId),
-    };
-    await manager.update(Notification, others, { reviewerName });
+    // Son los avisos de todos los administradores: se bloquean primero en el
+    // orden de su id, como cualquier otra operación sobre varios a la vez, para
+    // no cruzarse con ella (deadlock)
+    const others = await manager.find(Notification, {
+      select: { id: true },
+      where: {
+        type: 'incident_reported',
+        incidentId,
+        userId: Not(reviewerId),
+      },
+      order: { id: 'ASC' },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (others.length === 0) {
+      return;
+    }
+    const ids = In(others.map(({ id }) => id));
+    await manager.update(Notification, { id: ids }, { reviewerName });
     if (reviewerName !== null) {
       await manager.update(
         Notification,
-        { ...others, readAt: IsNull() },
+        { id: ids, readAt: IsNull() },
         { readAt: new Date() },
       );
     }
