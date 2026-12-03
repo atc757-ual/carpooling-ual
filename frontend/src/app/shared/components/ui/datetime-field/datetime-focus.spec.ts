@@ -19,6 +19,11 @@ function addWheel(datetime: HTMLElement): HTMLElement {
 }
 
 describe('focusPickerInterior', () => {
+  beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
+  });
+
   afterEach(() => {
     document.body.replaceChildren();
   });

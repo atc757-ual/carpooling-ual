@@ -9,6 +9,13 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Nombres y textos para el lector de pantalla (prueba con NVDA, RNF-20):**
+  - La tarjeta de un resultado de búsqueda dice todo lo que se ve, en frases y sin «→» (se leía «flecha derecha»): «Ver viaje de Lucía: de 23:40 a 23:50, de… a…», cómo encaja, «Mejor coincidencia», las plazas o «Ya solicitado», la recogida y el retraso previsto (antes, solo el conductor, las horas y el trayecto; WCAG 1.3.1).
+  - Los buscadores (ayuda y direcciones en el móvil) se llaman como su campo («Busca tu duda») y su botón de borrar, «Borrar la búsqueda» (Ionic los llamaba «search text» y «reset»), y el de la ayuda anuncia lo que encuentra («3 preguntas encontradas»; WCAG 4.1.2 y 4.1.3).
+  - En Notificaciones (escritorio), el filtro elegido lo dice («Sin leer, elegido»): antes solo se veía resaltado (WCAG 4.1.2).
+  - Todas las pantallas tienen título en la pestaña: las de las pestañas, el de su cabecera («¿A dónde vamos hoy? · Carpooling UAL»; WCAG 2.4.2).
+  - Los botones de zoom de los mapas, «Acercar» y «Alejar» (eran «Zoom in» y «Zoom out»).
+  - «Filtros, 1 elegido» (antes, «1 elegidos») y «Ábrelo para ver qué ha cambiado» en el aviso de un documento legal (decía «Toca»).
 - **Foco y anuncios para el lector de pantalla (prueba con NVDA, RNF-20):**
   - El foco ya no se pierde cuando desaparece el control que lo tenía (WCAG 2.4.3): en Publicar, al cambiar de paso o con «Empezar de nuevo», va al paso actual («2 Vehículo, paso actual»); en «Descargar mis datos», al enviar el código va a la primera casilla (con el aviso «Te hemos enviado un código…») y, al acertarlo, al aviso «Tus datos están listos»; y en las pantallas que cargan datos (p. ej. «Tu solicitud»), si el título provisional se cambia por el definitivo, el foco pasa al nuevo y se anuncia.
   - El aviso de que el conductor llega tarde (y el de que no se ha podido comprobar) se anuncia al aparecer: su región viva está siempre en la página (WCAG 4.1.3).

@@ -34,6 +34,7 @@ import {
   injectHelpIncidentsPriority,
 } from './help-incidents/help-incidents-priority';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
+import { SearchbarLabels } from '../../../shared/directives/searchbar-labels.directive';
 
 const SKELETON_ROWS = [1, 2, 3, 4];
 // Las que caben en el desplegable del buscador
@@ -47,6 +48,7 @@ const MAX_SEARCH_ITEMS = 8;
 @Component({
   selector: 'app-help-center-page',
   imports: [
+    SearchbarLabels,
     HelpAudiencePicker,
     HelpSupportCard,
     HelpIncidentsCard,

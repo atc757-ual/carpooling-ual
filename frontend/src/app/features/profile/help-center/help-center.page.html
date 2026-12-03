@@ -86,13 +86,28 @@
       <ion-searchbar
         class="help-heading__search"
         [placeholder]="'help.searchPlaceholder' | transloco"
-        [attr.aria-label]="'help.searchPlaceholder' | transloco"
+        [appSearchbarLabels]="'help.searchPlaceholder' | transloco"
+        [clearLabel]="'common.clearSearch' | transloco"
         [debounce]="300"
         [value]="search()"
         (ionInput)="handleSearch($event.detail.value)"
         (ionFocus)="handleOpenSearch()"
         (keydown.escape)="handleCloseSearch()"
       />
+      <!-- Lo que se ha encontrado, para el lector de pantalla (WCAG 4.1.3): la
+           región está siempre en la página y cambia su texto al buscar -->
+      <output class="visually-hidden">
+        @if (isSearchOpen() && !isSearchLoading() && search()) {
+          @if (searchItems().length > 0) {
+            {{
+              (searchItems().length === 1 ? 'help.resultsFound.one' : 'help.resultsFound.other')
+                | transloco: { count: searchItems().length }
+            }}
+          } @else {
+            {{ 'help.emptyTitle' | transloco }}
+          }
+        }
+      </output>
       @if (isSearchOpen()) {
         <div class="help-search__panel">
           @if (isSearchLoading()) {
@@ -121,10 +136,11 @@
                 }
               </ion-list>
             } @else {
-              <output class="help-search__status">
+              <!-- Lo anuncia la región de arriba -->
+              <div class="help-search__status">
                 <span class="text-body text-body--strong">{{ 'help.emptyTitle' | transloco }}</span>
                 <span class="text-body-s text-color-muted">{{ 'help.emptyText' | transloco }}</span>
-              </output>
+              </div>
             }
           }
         </div>

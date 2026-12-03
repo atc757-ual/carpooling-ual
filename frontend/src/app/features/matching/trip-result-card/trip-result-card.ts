@@ -68,20 +68,30 @@ export class TripResultCard {
       : translate('screens.tripResultCard.departsAt', { detour, time: departureTime });
   });
 
-  // Lo que lee el lector de pantalla del enlace (cubre toda la tarjeta)
+  // Lo que lee el lector de pantalla del enlace (cubre toda la tarjeta y su
+  // nombre sustituye a lo que lleva dentro): todo lo que se ve, en frases y
+  // sin «→» (se leía «flecha derecha»; WCAG 1.3.1). Las preferencias, en el detalle
   readonly linkLabel = localizedComputed(() => {
-    const { driver, departureTime, arrivalTime, origin, destination } = this.trip();
-    const requested = this.isRequested()
-      ? translate('screens.tripResultCard.alreadyRequested')
-      : '';
-    return translate('screens.tripResultCard.verViaje', {
+    const { driver, departureTime, arrivalTime, origin, destination, expectedDelayMin } =
+      this.trip();
+    const route = translate('screens.tripResultCard.verViaje', {
       name: getFirstName(driver.name),
       departureTime,
       arrivalTime,
       origin,
       destination,
-      requested,
     });
+    const parts = [
+      route,
+      this.fitLabel(),
+      this.isBestMatch() ? translate('searchResults.bestMatch') : null,
+      this.isRequested() ? translate('searchResults.requested') : this.seatsLabel(),
+      this.pickupMetaLabel(),
+      expectedDelayMin
+        ? translate('searchResults.expectedDelay', { minutes: expectedDelayMin })
+        : null,
+    ];
+    return `${parts.filter((part) => part !== null).join('. ')}.`;
   });
 
   protected readonly timeIcon = timeOutline;

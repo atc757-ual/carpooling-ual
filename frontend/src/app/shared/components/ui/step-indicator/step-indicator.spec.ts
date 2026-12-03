@@ -7,6 +7,11 @@ const STEPS = ['Trayecto', 'Vehículo', 'Revisión', 'Publicado'];
 describe('StepIndicator', () => {
   let fixture: ComponentFixture<StepIndicator>;
 
+  beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
+  });
+
   function render(current: number, isComplete = false): HTMLElement {
     TestBed.configureTestingModule({
       imports: [StepIndicator],

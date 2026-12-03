@@ -1,6 +1,11 @@
 import { focusStatic, isFocusLost } from './lost-focus.util';
 
 describe('lost focus', () => {
+  beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
+  });
+
   afterEach(() => {
     document.body.replaceChildren();
   });

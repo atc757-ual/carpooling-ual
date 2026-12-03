@@ -172,7 +172,7 @@ describe('NotificationsPage', () => {
     expect(getTrip).toHaveBeenCalledTimes(1);
     const [first] = root.querySelectorAll('.notification');
     expect(first.textContent).toContain('Hemos actualizado la Política de privacidad');
-    expect(first.textContent).toContain('Toca para ver qué ha cambiado');
+    expect(first.textContent).toContain('Ábrelo para ver qué ha cambiado');
 
     await fixture.componentInstance.handleOpen(fixture.componentInstance.all()[0]);
 
@@ -305,6 +305,22 @@ describe('NotificationsPage', () => {
     await fixture.componentInstance.handleFilter('travel');
     fixture.detectChanges();
     expect(root.textContent).toContain('No tienes notificaciones en esta categoría');
+  });
+
+  // En la lista lateral del escritorio, el elegido solo se veía resaltado
+  it('tells screen readers which side filter is chosen', async () => {
+    const root = await render(() => Promise.resolve([]));
+    const chosen = (): string[] =>
+      [...root.querySelectorAll('.notifications__sidebar-item')]
+        .filter((item) => item.textContent?.includes('elegido'))
+        .map((item) => item.textContent?.replace(', elegido', '').trim() ?? '');
+
+    expect(chosen()).toEqual(['Todas']);
+
+    await fixture.componentInstance.handleFilter('unread');
+    fixture.detectChanges();
+    expect(chosen()).toHaveLength(1);
+    expect(chosen()[0]).toContain('Sin leer');
   });
 
   it('loads category filters and paginates the matching results', async () => {

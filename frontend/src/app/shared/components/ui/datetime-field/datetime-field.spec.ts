@@ -237,6 +237,8 @@ describe('DatetimeField on a desktop browser', () => {
 
   // Con el teclado: al abrirse, el foco entra en el calendario (WCAG 2.1.1)
   it('moves the focus into the calendar when the dropdown opens', async () => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     const root = render(false);
     root.querySelector<HTMLButtonElement>('button.datetime-field__box')!.click();
     TestBed.tick();

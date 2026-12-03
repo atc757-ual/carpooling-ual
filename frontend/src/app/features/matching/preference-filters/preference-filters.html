@@ -3,7 +3,10 @@
   fill="outline"
   [attr.aria-label]="
     selected().size > 0
-      ? ('searchFilters.buttonLabel' | transloco: { count: selected().size })
+      ? ((selected().size === 1
+          ? 'searchFilters.buttonLabel.one'
+          : 'searchFilters.buttonLabel.other'
+        ) | transloco: { count: selected().size })
       : ('searchFilters.title' | transloco)
   "
   (click)="isOpen.set(true)"

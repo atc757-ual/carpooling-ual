@@ -2,6 +2,10 @@
   "common": {
     "quoted": "“{{ text }}”",
     "codeDigit": "Digit {{ position }} of {{ total }}",
+    "clearSearch": "Clear the search",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "selected": "selected",
     "co2Source": {
       "label": "Source:",
       "title": "Spanish Ministry for the Ecological Transition"
@@ -164,7 +168,10 @@
   },
   "searchFilters": {
     "title": "Filters",
-    "buttonLabel": "Filters, {{ count }} selected",
+    "buttonLabel": {
+      "one": "Filters, {{ count }} selected",
+      "other": "Filters, {{ count }} selected"
+    },
     "legend": "Driver preferences",
     "no_smoking": "No smoking",
     "pets": "Pets allowed",
@@ -344,7 +351,7 @@
     "incidentDetail": "Needs review by the admin team",
     "reviewing": "{{ name }} is reviewing it",
     "documentLabel": "Document updated",
-    "documentDetail": "Tap to see what changed",
+    "documentDetail": "Open it to see what changed",
     "loadMore": "Show more",
     "paginationAria": "Notification pages",
     "range": "{{ from }}–{{ to }} of {{ total }}",
@@ -987,6 +994,10 @@
     "faqSubtitle": "Everything you need to know, explained.",
     "faqLoadError": "We couldn't load the question.",
     "resultsTitle": "Search results",
+    "resultsFound": {
+      "one": "{{ count }} question found",
+      "other": "{{ count }} questions found"
+    },
     "searching": "Searching…",
     "audience": {
       "legend": "Which questions do you want to see?",
@@ -1801,10 +1812,9 @@
     "tripResultCard": {
       "desvioMin": "{{ pickupDetourMinutes }} min detour",
       "ruta": "On their route",
-      "verViaje": "See {{ name }}'s trip: {{ departureTime }} → {{ arrivalTime }}, {{ origin }} → {{ destination }}{{ requested }}",
+      "verViaje": "See {{ name }}'s trip: from {{ departureTime }} to {{ arrivalTime }}, from {{ origin }} to {{ destination }}",
       "pickupAt": "{{ detour }} · picks you up at {{ time }}",
       "departsAt": "{{ detour }} · leaves at {{ time }}",
-      "alreadyRequested": ", already requested",
       "stopAt": "At the {{ stop }} stop ({{ walk }} away) · at {{ time }}",
       "stop": "At the {{ stop }} stop ({{ walk }} away)",
       "drives": "Driver: {{ name }}"
