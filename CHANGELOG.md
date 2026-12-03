@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Deadlock al coger o soltar una incidencia:** el aviso «Incidencia reportada» de los demás administradores se actualizaba sin un orden fijo y podía cruzarse con otra operación sobre varios avisos a la vez (en el CI, la limpieza de otro test en paralelo: fallaba `incident-review.e2e-spec.ts` de vez en cuando). Ahora se bloquean primero en el orden de su id, y la limpieza de los e2e borra los avisos en ese mismo orden. Además, `reputation.service.spec.ts` vuelve a compilar con los tipos (`page` y `code` sobraban) (#517).
 - **Repetición con el teclado de los flujos 3, 6, 7 y 9 (RNF-20):**
   - Todas las ventanas tienen nombre: las que no usan la cabecera común (permisos del dispositivo, «¿Te avisamos de las solicitudes?», las confirmaciones como «¿Cancelar este viaje?») toman el de su primer título; el lector solo decía «diálogo» (WCAG 4.1.2).
   - En «Tus viajes», el enlace de cada viaje vuelve a leer el trayecto («…, Calle Profesor Mulian a Campus UAL · Parking P2 (Sur)»); decía «[object Object]» desde el #514 (WCAG 1.3.1).
