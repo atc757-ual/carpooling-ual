@@ -1558,6 +1558,7 @@
       "tripCancelled": "Trip cancelled",
       "pending": "Pending",
       "confirmed": "Confirmed",
+      "inProgress": "In progress",
       "tripFull": "Trip full",
       "rejected": "Not accepted",
       "expired": "Expired",
@@ -1945,7 +1946,6 @@
     },
     "driverTripSummary": {
       "solicitudesResponder": "{{ count }} requests to answer",
-      "abrirViaje": "Open trip",
       "iniciarViaje": "Start trip",
       "verSolicitudes": "See requests",
       "verViaje": "See trip",

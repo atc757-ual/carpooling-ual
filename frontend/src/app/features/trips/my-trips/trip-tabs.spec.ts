@@ -50,6 +50,7 @@ describe('trip tabs', () => {
 
     expect(label('pending', 'published')).toBe('Pendiente');
     expect(label('accepted', 'confirmed')).toBe('Confirmada');
+    expect(label('accepted', 'in_progress')).toBe('En curso');
     expect(label('accepted', 'finished')).toBe('Realizado');
     expect(label('completed', 'in_progress')).toBe('Realizado');
     expect(label('accepted', 'cancelled')).toBe('Viaje cancelado');

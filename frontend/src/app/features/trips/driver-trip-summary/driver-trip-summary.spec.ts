@@ -98,11 +98,12 @@ describe('DriverTripSummary', () => {
     );
   });
 
-  it('opens the live screen of a trip in progress and keeps sharing the position', () => {
+  // En curso: al detalle (a «En curso» lleva el aviso de arriba de la lista)
+  it('opens the detail of a trip in progress and keeps sharing the position', () => {
     const root = render({ ...TRIP, status: 'in_progress' });
 
-    expect(link(root)?.getAttribute('href')).toBe('/tabs/trips/drive/t1');
-    expect(link(root)?.getAttribute('aria-label')).toContain('Abrir viaje');
+    expect(link(root)?.getAttribute('href')).toBe('/tabs/trips/published/t1');
+    expect(link(root)?.getAttribute('aria-label')).toContain('Ver viaje');
     expect(start).toHaveBeenCalledWith('t1');
   });
 
