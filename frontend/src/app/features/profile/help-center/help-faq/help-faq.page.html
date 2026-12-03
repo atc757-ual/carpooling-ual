@@ -53,7 +53,14 @@
      (en el móvil la cabecera lleva «Ayuda y soporte» y la flecha de volver) -->
 <ng-template #helpHeading>
   <div class="help-heading">
-    <h1 class="help-heading__title">{{ 'help.breadcrumbFaq' | transloco }}</h1>
+    <!-- El lector oye la propia pregunta al llegar («Pregunta: ¿Qué es…?»), no
+         solo «Pregunta» (WCAG 2.4.6) -->
+    <h1 class="help-heading__title">
+      {{ 'help.breadcrumbFaq' | transloco }}
+      @if (current(); as faq) {
+        <span class="visually-hidden">: {{ faq.question }}</span>
+      }
+    </h1>
     <p class="help-heading__subtitle text-body-s text-color-muted">
       {{ 'help.faqSubtitle' | transloco }}
     </p>
