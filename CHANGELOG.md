@@ -10,7 +10,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Fixed
 
 - **«En curso» sin conexión (prueba con NVDA, RNF-20, WCAG 3.3.1 y 4.1.3):** si falla un refresco, el viaje se queda en pantalla con el aviso «No hay conexión con el servidor. Lo seguimos intentando.» y «Reintentar», y se quita solo al volver la conexión; antes, la pantalla entera decía «No encontramos este viaje. Puede que ya no esté disponible», que era falso. «No encontramos este viaje» sale solo si ya no existe (404) o no es tuyo (403); sin conexión desde el principio, «No hemos podido cargar el viaje» con «Reintentar». En la vista del pasajero y en la del conductor (`LiveTripConnection`).
-- **Botones del aviso de retraso:** «Buscar otro viaje» y «Reintentar» llevan borde, como el resto de avisos con acción (parecían un enlace); contraste de 7:1 en claro y 11:1 en oscuro.
+- **Botones del aviso de retraso:** «Buscar otro viaje» y «Reintentar» llevan borde, como el resto de avisos con acción (parecían un enlace); contraste de 7:1 en claro y 11:1 en oscuro (#507).
 - **Nombres y textos para el lector de pantalla (prueba con NVDA, RNF-20):**
   - La tarjeta de un resultado de búsqueda dice todo lo que se ve, en frases y sin «→» (se leía «flecha derecha»): «Ver viaje de Lucía: de 23:40 a 23:50, de… a…», cómo encaja, «Mejor coincidencia», las plazas o «Ya solicitado», la recogida y el retraso previsto (antes, solo el conductor, las horas y el trayecto; WCAG 1.3.1).
   - Los buscadores (ayuda y direcciones en el móvil) se llaman como su campo («Busca tu duda») y su botón de borrar, «Borrar la búsqueda» (Ionic los llamaba «search text» y «reset»), y el de la ayuda anuncia lo que encuentra («3 preguntas encontradas»; WCAG 4.1.2 y 4.1.3).
