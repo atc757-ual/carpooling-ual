@@ -174,16 +174,15 @@ export class MyTripsPage {
     this.pendingRequests.hasValue() ? this.pendingRequests.value() : new Map<string, number>(),
   );
 
-  // La página, sin el viaje en curso (va arriba), con el recuento de cada viaje
+  // La página con el recuento de cada viaje. El viaje en curso va destacado
+  // arriba (lleva a «En curso») y también en la lista, con «En curso», para
+  // poder abrir su detalle (la solicitud o el viaje del conductor)
   readonly tabEntries = computed(() => {
-    const live = new Set([this.driverLive()?.id, this.passengerLive()?.id]);
-    const entries = this.pageEntries()
-      .filter(({ id }) => !live.has(id))
-      .map((entry) =>
-        entry.role === 'driver'
-          ? driverEntry(entry.trip, this.pendingCounts().get(entry.trip.id))
-          : entry,
-      );
+    const entries = this.pageEntries().map((entry) =>
+      entry.role === 'driver'
+        ? driverEntry(entry.trip, this.pendingCounts().get(entry.trip.id))
+        : entry,
+    );
     return tabEntries(entries, this.tab());
   });
   readonly dayGroups = localizedComputed(() => groupByDay(this.tabEntries()));

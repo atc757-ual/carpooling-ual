@@ -179,7 +179,8 @@ describe('MyTripsPage', () => {
     expect(page.offset()).toBe(10);
   });
 
-  it('highlights the trip the driver is on and keeps it out of the list', async () => {
+  // Arriba, para ir a «En curso»; y en la lista, para abrir su detalle
+  it('highlights the trip the driver is on and keeps it in the list', async () => {
     const root = await render(['driver'], {
       upcoming: [
         driving({ ...trip('t1', 'in_progress'), availableSeats: 1 }),
@@ -195,7 +196,7 @@ describe('MyTripsPage', () => {
       role: 'driver',
     });
     expect(root.querySelector('app-live-trip-banner')).not.toBeNull();
-    expect(ids()).toEqual(['driver-t2']);
+    expect(ids()).toEqual(['driver-t1', 'driver-t2']);
     expect(page.rating()).toEqual(RATINGS.driver);
   });
 
@@ -220,7 +221,7 @@ describe('MyTripsPage', () => {
     expect(fixture.componentInstance.liveBanner()).toEqual(
       expect.objectContaining({ detail: 'Conduce Lucía Cortés', link: '/tabs/trips/ride/r1' }),
     );
-    expect(ids()).toEqual([]);
+    expect(ids()).toEqual(['passenger-r1']);
   });
 
   it('shows the CO₂ saved and the km of each role from the API', async () => {

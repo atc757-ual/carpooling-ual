@@ -69,7 +69,7 @@ function passengerRequestState(request: SeatRequest, trip: Trip): string {
     case 'pending':
       return 'pending';
     case 'accepted':
-      return trip.status === 'finished' ? 'done' : 'confirmed';
+      return acceptedState(trip.status);
     case 'rejected':
       return request.rejectionReason === 'trip_full' ? 'tripFull' : 'rejected';
     case 'expired':
@@ -77,6 +77,14 @@ function passengerRequestState(request: SeatRequest, trip: Trip): string {
     case 'cancelled':
       return request.rejectionReason === 'no_show' ? 'noShow' : 'cancelled';
   }
+}
+
+// Una plaza aceptada: realizada al terminar, en curso mientras dura el viaje
+function acceptedState(tripStatus: Trip['status']): string {
+  if (tripStatus === 'finished') {
+    return 'done';
+  }
+  return tripStatus === 'in_progress' ? 'inProgress' : 'confirmed';
 }
 
 // La clave del vacío de cada pestaña

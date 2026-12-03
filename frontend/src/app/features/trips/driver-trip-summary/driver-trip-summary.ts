@@ -42,11 +42,9 @@ export class DriverTripSummary {
   });
 
   readonly isInProgress = computed(() => this.trip().status === 'in_progress');
-  readonly link = computed(() =>
-    this.isInProgress()
-      ? `/tabs/trips/drive/${this.trip().id}`
-      : `/tabs/trips/published/${this.trip().id}`,
-  );
+  // Al detalle del viaje, también en curso: a «En curso» lleva el aviso de
+  // arriba de «Tus viajes» (y el detalle tiene su botón)
+  readonly link = computed(() => `/tabs/trips/published/${this.trip().id}`);
   readonly when = localizedComputed(() => {
     const { departureAt } = this.trip();
     const day = new Date(departureAt).toLocaleDateString('sv-SE');
@@ -86,9 +84,6 @@ export class DriverTripSummary {
   );
   readonly action = localizedComputed(() => {
     const { status, departureAt } = this.trip();
-    if (status === 'in_progress') {
-      return translate('screens.driverTripSummary.abrirViaje');
-    }
     if (status === 'confirmed' && Date.now() >= Date.parse(departureAt) - START_WINDOW_MS) {
       return translate('screens.driverTripSummary.iniciarViaje');
     }

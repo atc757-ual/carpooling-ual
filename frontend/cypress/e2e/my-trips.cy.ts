@@ -169,8 +169,10 @@ for (const viewport of VIEWPORTS) {
         'href',
         '/tabs/trips/drive/t1',
       );
-      // No se repite en Próximos
-      cy.get('app-driver-trip-summary').should('not.exist');
+      // También en Próximos, con «En curso», para abrir su detalle
+      cy.contains('app-driver-trip-summary', 'En curso')
+        .find('ion-item.driver-summary')
+        .should('have.attr', 'href', '/tabs/trips/published/t1');
       // La columna de 4: a la derecha en escritorio y debajo en el móvil
       cy.get('app-my-trips-aside')
         .should('contain', 'Tu impacto')
