@@ -42,6 +42,7 @@ import {
   PASSENGER_LATE_CANCELLATION_LEAD_MIN,
 } from '../../late-cancellation';
 import { localizedComputed } from '../../../../core/i18n/localized-computed';
+import { closedRequestKey, hasRidden } from './closed-request';
 
 // Columna de 4 en el detalle de la solicitud del pasajero: «Acciones de tu
 // solicitud» (chat, cancelar con lo que cuesta cancelar, desactivadas con su
@@ -161,23 +162,19 @@ export class PassengerRequestActions {
     if (trip.status === 'cancelled') {
       return translate('screens.passengerRequestActions.conductorCanceloEsteViaje');
     }
-    if (trip.status === 'finished') {
-      return translate('screens.passengerRequestActions.esteViajeYaTermino');
+    // Con la tarjeta de reubicación a la vista, ella lo explica
+    if (isRelocatable(request, Date.now())) {
+      return null;
     }
-    switch (request.status) {
-      case 'rejected':
-        return request.rejectionReason === 'trip_full'
-          ? translate('screens.passengerRequestActions.viajeCompletoTodasSus')
-          : translate('screens.passengerRequestActions.conductorAceptoEstaSolicitud');
-      case 'expired':
-        return translate('screens.passengerRequestActions.estaSolicitudCaducoAntes');
-      case 'cancelled':
-        return request.rejectionReason === 'no_show'
-          ? translate('screens.passengerRequestActions.canceloPorqueTePresentaste')
-          : translate('screens.passengerRequestActions.yaCancelasteEstaSolicitud');
-      default:
-        return null;
+    // Primero lo que pasó con su plaza: un viaje que terminó sin él (p. ej.
+    // lo dejó porque el conductor llegaba tarde) no es «Este viaje ya terminó»
+    const key = closedRequestKey(request);
+    if (key) {
+      return translate(key);
     }
+    return trip.status === 'finished'
+      ? translate('screens.passengerRequestActions.esteViajeYaTermino')
+      : null;
   });
 
   // Viaje ya realizado con plaza: reportarlo bajo «Este viaje ya terminó»
@@ -186,9 +183,11 @@ export class PassengerRequestActions {
     const status = this.request().status;
     return isAfterTripReportOpen(this.trip()) && (status === 'accepted' || status === 'completed');
   });
-  // El icono del aviso: hecho, o cualquier otro motivo de cierre
+  // El icono del aviso: hecho (si viajó), o cualquier otro motivo de cierre
   readonly closedIcon = computed(() =>
-    this.trip().status === 'finished' ? checkmarkCircleOutline : informationCircleOutline,
+    hasRidden(this.request(), this.trip().status)
+      ? checkmarkCircleOutline
+      : informationCircleOutline,
   );
 
   // Si el conductor canceló, la tarjeta de arriba ya le busca otro viaje

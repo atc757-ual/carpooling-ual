@@ -984,6 +984,8 @@
     "continueTrip": "Continue the trip",
     "continueInTrip": "Stay on the trip",
     "travelled": "You rode",
+    "leftDelayedTitle": "You left the trip.",
+    "leftDelayedText": "Your driver was running late; it did not count as a late cancellation.",
     "ratingLabel": "Rated {{ rating }} out of 5. See ratings"
   },
   "help": {
@@ -1626,7 +1628,8 @@
       "drove": "You drove",
       "wasDriving": "You were going to drive",
       "riding": "You ride",
-      "rode": "You rode"
+      "rode": "You rode",
+      "wasRiding": "You were going to ride"
     }
   },
   "routes": {
@@ -1978,6 +1981,7 @@
       "estaSolicitudCaducoAntes": "This request expired before departure.",
       "canceloPorqueTePresentaste": "It was cancelled because you didn't show up in time.",
       "yaCancelasteEstaSolicitud": "You already cancelled this request.",
+      "dejasteConductorTarde": "You left this trip because your driver was running late.",
       "cancelarPlazaConfirmada": "Cancel your confirmed seat?",
       "cancelarSolicitud2": "Cancel the request?",
       "confirmarCancelacion": "Confirm cancellation",

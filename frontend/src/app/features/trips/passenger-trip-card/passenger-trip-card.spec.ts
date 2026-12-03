@@ -69,4 +69,18 @@ describe('PassengerTripCard', () => {
     expect(root.querySelector('.status--accepted')).toBeNull();
     expect(root.querySelector('.status--danger')?.textContent).toContain('No te presentaste');
   });
+
+  // «Viajaste» solo si llegó a viajar; si no, «Ibas a viajar»
+  it('says the passenger rode only when they did', () => {
+    const role = (root: HTMLElement): string =>
+      root.querySelector('.role-tag')?.textContent?.trim() ?? '';
+
+    expect(role(render(passengerTrip('accepted', 'finished'), 'past'))).toContain('Viajaste');
+    TestBed.resetTestingModule();
+    const left = render(
+      passengerTrip('cancelled', 'finished', { rejectionReason: 'driver_delayed' }),
+      'cancelled',
+    );
+    expect(role(left)).toContain('Ibas a viajar');
+  });
 });
