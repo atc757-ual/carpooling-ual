@@ -21,7 +21,7 @@
     />
   } @else {
     <!-- Último paso: los datos ya están en la app, falta guardarlos -->
-    <output class="notice notice--success profile-data-export-modal__notice">
+    <output #readyNotice class="notice notice--success profile-data-export-modal__notice">
       <ion-icon [icon]="readyIcon" aria-hidden="true" />
       <span>
         <b>{{ 'profile.dataExportModal.readyTitle' | transloco }}</b>
@@ -37,7 +37,7 @@
         type="submit"
         class="profile-data-export-modal__save"
         expand="block"
-        [disabled]="isSaving()"
+        [attr.aria-busy]="isSaving()"
       >
         @if (isSaving()) {
           <ion-spinner name="crescent" slot="start" aria-hidden="true" />

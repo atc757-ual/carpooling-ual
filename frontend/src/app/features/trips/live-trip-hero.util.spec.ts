@@ -1,4 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { provideTestingTransloco } from '../../core/i18n/testing-transloco';
 import {
+  LiveTripHero,
   etaTag,
   headingTo,
   isArriving,
@@ -80,5 +84,30 @@ describe('live trip hero', () => {
         PASSENGER_KEYS,
       ),
     ).toBe('En destino en 8 min');
+  });
+
+  // Una sola región viva: el rumbo y el tiempo, no la tarjeta entera (antes,
+  // cada cambio se oía dos veces y con todas las etapas; WCAG 4.1.3)
+  it('announces only the heading and the time of the card', () => {
+    TestBed.configureTestingModule({
+      imports: [LiveTripHero],
+      providers: [provideIonicAngular(), provideTestingTransloco()],
+    });
+    const fixture = TestBed.createComponent(LiveTripHero);
+    fixture.componentRef.setInput('title', 'Esperando a Lucía');
+    fixture.componentRef.setInput('eta', '11 min');
+    fixture.componentRef.setInput('icon', 'pin');
+    fixture.componentRef.setInput('place', 'Parking P2 (Sur)');
+    fixture.componentRef.setInput(
+      'stages',
+      journeyStages(['Recogida', 'En el coche', 'Llegada'], 0),
+    );
+    fixture.detectChanges();
+
+    const regions = (fixture.nativeElement as HTMLElement).querySelectorAll('[aria-live]');
+    expect(regions).toHaveLength(1);
+    expect(regions[0].textContent).toContain('Esperando a Lucía');
+    expect(regions[0].textContent).toContain('11 min');
+    expect(regions[0].textContent).not.toContain('En el coche');
   });
 });

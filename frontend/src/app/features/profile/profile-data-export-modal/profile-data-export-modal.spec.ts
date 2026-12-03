@@ -65,6 +65,18 @@ describe('ProfileDataExportModal', () => {
     expect(component.dataExport()).toEqual(DATA);
   });
 
+  // Las casillas desaparecen: el foco va al aviso y el lector lo lee (WCAG 2.4.3)
+  it('moves the focus to the notice that the data is ready', async () => {
+    const element = fixture.nativeElement as HTMLElement;
+    document.body.append(element);
+
+    await component.verifyCode('123456');
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(element.querySelector('.notice--success'));
+    element.remove();
+  });
+
   it('shows the data is ready, with the file name and the download button', async () => {
     await component.verifyCode('123456');
 

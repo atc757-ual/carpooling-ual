@@ -201,7 +201,9 @@ describe('TripDetailPage', () => {
     expect(root.textContent).toContain('Cancelar solicitud');
   });
 
-  it('shows a spinner and disables submission while requesting seats', async () => {
+  // Sin desactivar el botón (se perdía el foco y el lector decía «no
+  // disponible»): ocupado, con su spinner, y el segundo clic no hace nada
+  it('shows a spinner and ignores a second click while requesting seats', async () => {
     const root = await render('t1', SEARCH);
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     let resolveRequest: ((request: SeatRequest) => void) | undefined;
@@ -212,9 +214,11 @@ describe('TripDetailPage', () => {
     const submission = fixture.componentInstance.handleRequest();
     fixture.detectChanges();
     expect(root.querySelector('ion-spinner')).not.toBeNull();
-    expect(root.querySelector<HTMLIonButtonElement>('ion-button[type="submit"]')?.disabled).toBe(
-      true,
-    );
+    const button = root.querySelector<HTMLIonButtonElement>('ion-button[type="submit"]');
+    expect(button?.disabled).toBeFalsy();
+    expect(button?.getAttribute('aria-busy')).toBe('true');
+    await fixture.componentInstance.handleRequest();
+    expect(requests['request']).toHaveBeenCalledTimes(1);
 
     if (!resolveRequest) {
       throw new Error('The request promise did not expose its resolver');

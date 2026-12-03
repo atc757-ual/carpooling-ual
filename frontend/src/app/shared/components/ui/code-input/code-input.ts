@@ -19,6 +19,7 @@ import {
 } from '@angular/forms';
 import { IonInputOtp } from '@ionic/angular';
 import { TRANSLOCO_TRANSPILER, TranslocoService } from '@jsverse/transloco';
+import { whenIonicReady } from '../../../utils/ionic-ready.util';
 
 const CODE_LENGTH = 6;
 // Cuántos fotogramas se espera, como mucho, a que Ionic pinte las casillas
@@ -150,7 +151,11 @@ export class CodeInput implements ControlValueAccessor {
   // sigue la tarea, en vez de quedarse en el botón)
   focusFirst(): void {
     const element = this.otpElement()?.nativeElement as HTMLIonInputOtpElement | undefined;
-    void element?.setFocus(0);
+    // Recién aparecidas (p. ej. al enviar el primer código), Ionic aún no ha
+    // dibujado las casillas: se espera a que esté listo
+    if (element) {
+      void whenIonicReady(element).then(() => element.setFocus(0));
+    }
   }
 
   // Código incorrecto: las casillas tintinean (y el móvil vibra, si puede) y

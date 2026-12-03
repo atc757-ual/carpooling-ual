@@ -1,11 +1,24 @@
-import { Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonButton, IonIcon, IonSpinner } from '@ionic/angular';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { alertCircleOutline, mailOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 import { ApiError } from '../../../core/models/api-error.model';
 import { CodeInput } from '../../../shared/components/ui/code-input/code-input';
+import { confirmCodeResent } from '../../../shared/utils/code-resend.util';
 import { createCountdown, formatMinutesSeconds } from '../../../shared/utils/countdown.util';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { ToastService } from '../../../core/services/ui/toast.service';
@@ -50,6 +63,9 @@ export class IdentityCheck {
   ]);
 
   private readonly toast = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
+  private readonly codeInput = viewChild(CodeInput);
   private readonly countdown = createCountdown(RESEND_WAIT_SECONDS, inject(DestroyRef), 0);
   readonly secondsToResend = this.countdown.seconds;
   readonly resendTime = computed(() => formatMinutesSeconds(this.secondsToResend()));
@@ -86,6 +102,7 @@ export class IdentityCheck {
       this.needsNewCode.set(false);
       this.countdown.restart();
       this.step.set('code');
+      this.confirmSent();
     } catch (error) {
       const apiError = ApiError.fromHttpError(error);
       this.errorMessage.set(getErrorMessage(apiError));
@@ -96,6 +113,21 @@ export class IdentityCheck {
     } finally {
       this.isSending.set(false);
     }
+  }
+
+  // Enviado: el botón desaparece y el foco se perdería (WCAG 2.4.3). La
+  // confirmación en un aviso (lo anuncia el lector; WCAG 4.1.3) y el foco a la
+  // primera casilla, cuando ya están en la pantalla
+  private confirmSent(): void {
+    afterNextRender(
+      () =>
+        confirmCodeResent(
+          this.toast,
+          this.transloco.translate('profile.identity.codeSent'),
+          this.codeInput(),
+        ),
+      { injector: this.injector },
+    );
   }
 
   async handleVerify(): Promise<void> {

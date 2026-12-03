@@ -1,9 +1,21 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonIcon } from '@ionic/angular';
 import { TRANSLOCO_TRANSPILER, TranslocoService } from '@jsverse/transloco';
 import { checkmark } from 'ionicons/icons';
 import { EMPTY } from 'rxjs';
+import { focusStatic, isFocusLost } from '../../../utils/lost-focus.util';
 
 // Pasos de un formulario largo (Publicar: Trayecto · Vehículo · Revisión · Publicado): cada uno
 // con su número en un círculo y su nombre. Los hechos, en azul con ✓ y se
@@ -50,4 +62,36 @@ export class StepIndicator {
   });
 
   protected readonly doneIcon = checkmark;
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    // Al cambiar de paso, el botón que se pulsó («Siguiente», «Volver a…»,
+    // «Empezar de nuevo») desaparece y el foco se pierde: va al paso actual y
+    // el lector lo anuncia («2 Vehículo, paso actual»; WCAG 2.4.3). No en el
+    // primero ni si el foco ya está en otro sitio
+    let previous: number | null = null;
+    effect(() => {
+      const current = this.current();
+      const isChange = previous !== null && previous !== current;
+      previous = current;
+      if (isChange) {
+        untracked(() => this.focusCurrentIfLost());
+      }
+    });
+  }
+
+  private focusCurrentIfLost(): void {
+    afterNextRender(
+      () => {
+        const element = this.host.nativeElement;
+        const item = element.querySelector<HTMLElement>('[aria-current="step"]');
+        if (item && isFocusLost(element.ownerDocument)) {
+          focusStatic(item);
+        }
+      },
+      { injector: this.injector },
+    );
+  }
 }

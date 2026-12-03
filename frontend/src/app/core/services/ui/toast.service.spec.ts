@@ -105,7 +105,8 @@ describe('ToastService', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({
         cssClass: expect.arrayContaining(['toast--success']),
-        htmlAttributes: { role: 'status' },
+        // Lo anuncia Ionic: sin otro role encima (se oía dos veces)
+        htmlAttributes: undefined,
       }),
     );
     expect(toasts[0].dismiss).toHaveBeenCalled();
@@ -117,7 +118,8 @@ describe('ToastService', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({
         cssClass: expect.arrayContaining(['toast--info']),
-        htmlAttributes: { role: 'status' },
+        // Lo anuncia Ionic: sin otro role encima (se oía dos veces)
+        htmlAttributes: undefined,
       }),
     );
   });

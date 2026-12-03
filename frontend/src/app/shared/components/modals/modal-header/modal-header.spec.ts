@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideTranslocoTestingSupport } from '../../../../core/i18n/testing-transloco';
-import { ModalHeader } from './modal-header';
+import { ModalHeader, nameDialog } from './modal-header';
 
 describe('ModalHeader', () => {
   function render(closeLabel?: string) {
@@ -57,5 +57,23 @@ describe('ModalHeader', () => {
     expect(button.getAttribute('aria-label')).toBe('Volver');
     button.closest('form')?.dispatchEvent(new Event('submit'));
     expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  // El título como nombre del diálogo de Ionic, que está en su shadow DOM
+  it('names the dialog of the window with the title', () => {
+    const modal = document.createElement('div');
+    modal.attachShadow({ mode: 'open' }).innerHTML = '<div role="dialog"></div>';
+
+    nameDialog(modal, 'Editar mi información');
+
+    const dialog = modal.shadowRoot!.querySelector('[role="dialog"]');
+    expect(dialog?.getAttribute('aria-label')).toBe('Editar mi información');
+  });
+
+  it('does nothing outside a window or without its dialog', () => {
+    const modal = document.createElement('div');
+
+    expect(() => nameDialog(modal, 'Editar')).not.toThrow();
+    expect(() => render()).not.toThrow();
   });
 });

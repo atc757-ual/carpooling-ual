@@ -85,8 +85,10 @@ export class ToastService {
       icon: ICONS[kind],
       cssClass: [`toast--${kind}`, isBar ? 'toast--bar' : 'toast--floating'],
       enterAnimation: isBar ? enterAsBar : undefined,
-      // Un error se anuncia en cuanto aparece; lo demás, sin interrumpir
-      htmlAttributes: { role: kind === 'danger' ? 'alert' : 'status' },
+      // Ionic ya anuncia el mensaje sin interrumpir (aria-live="polite" en su
+      // interior): con otro role="status" encima, el lector lo decía dos veces.
+      // Un error, además, interrumpe (role="alert")
+      htmlAttributes: kind === 'danger' ? { role: 'alert' } : undefined,
     });
     if (column) {
       fitToColumn(this.current, column);
