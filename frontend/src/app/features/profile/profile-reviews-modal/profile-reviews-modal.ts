@@ -20,12 +20,11 @@ import { ScrollHint } from '../../../shared/directives/scroll-hint.directive';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { reviewRoleLabel } from '../profile-review-roles';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
+import { routeLine } from '../../../shared/components/ui/route-text/route-text';
 
-// El viaje de una reseña: «Roquetas de Mar → Campus UAL»
+// El viaje de una reseña: «Roquetas de Mar a Campus UAL»
 function routeOf(review: ReceivedReview): string {
-  return [review.trip.originName, review.trip.destinationName]
-    .filter((name) => name !== null)
-    .join(' → ');
+  return routeLine(review.trip.originName, review.trip.destinationName);
 }
 
 // Las reseñas que he recibido con un papel, desde su fila de «Reseñas» en Mi

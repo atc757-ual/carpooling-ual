@@ -112,7 +112,7 @@
         </p>
       </div>
       <form (submit)="$event.preventDefault(); handleRemovePhone()">
-        <ion-button type="submit" color="danger" expand="block" [disabled]="isSaving()">
+        <ion-button type="submit" color="danger" expand="block" [attr.aria-busy]="isSaving()">
           @if (isSaving()) {
             <ion-spinner name="crescent" slot="start" aria-hidden="true" />
           }

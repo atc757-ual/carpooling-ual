@@ -30,7 +30,9 @@
           </form>
         </div>
       </div>
-      <p class="text-body usual-trip__route">{{ trip.place.name }} → {{ trip.parking.name }}</p>
+      <p class="text-body usual-trip__route">
+        <app-route-text [from]="trip.place.name" [to]="trip.parking.name" />
+      </p>
       <p class="text-body-s text-color-muted">{{ days() }}</p>
       <ul class="usual-trip__legs">
         <li class="usual-trip__leg">

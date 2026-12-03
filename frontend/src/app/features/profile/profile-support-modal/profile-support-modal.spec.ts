@@ -130,7 +130,7 @@ describe('ProfileSupportModal', () => {
 
     const labels = (component.tripOptions.value() ?? []).map(({ label }) => label);
     expect(labels).toHaveLength(2);
-    expect(labels[0]).toMatch(/^VJ-0009 · Roquetas de Mar → Campus UAL · /);
+    expect(labels[0]).toMatch(/^VJ-0009 · Roquetas de Mar a Campus UAL · /);
     expect(root.querySelectorAll('ion-select-option')).toHaveLength(3);
 
     component.form.patchValue({ tripId: 't2' });

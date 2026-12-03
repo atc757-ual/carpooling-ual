@@ -2,6 +2,7 @@ import { dateTimeFormat } from '../../../core/i18n/app-locale';
 import type { DriverTrip } from '../../../core/models/driver.model';
 import type { TripEntryResponse } from '../../../core/models/my-trips.model';
 import { TripsService } from '../../../core/services/trips/trips.service';
+import { routeLine } from '../../../shared/components/ui/route-text/route-text';
 
 // Una opción de «¿Sobre qué viaje?»: el viaje y su texto
 export interface SupportTripOption {
@@ -14,9 +15,9 @@ type SupportTrip = Pick<
   'id' | 'code' | 'originName' | 'destinationName' | 'departureAt'
 >;
 
-// «VJ-0042 · Roquetas de Mar → Campus UAL · 20 nov» (sin nombres, sin ruta)
+// «VJ-0042 · Roquetas de Mar a Campus UAL · 20 nov» (sin nombres, sin ruta)
 export function supportTripLabel(trip: SupportTrip): string {
-  const route = [trip.originName, trip.destinationName].filter(Boolean).join(' → ');
+  const route = routeLine(trip.originName, trip.destinationName);
   const day = dateTimeFormat({ day: 'numeric', month: 'short' }).format(new Date(trip.departureAt));
   return [trip.code, route, day].filter(Boolean).join(' · ');
 }

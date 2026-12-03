@@ -21,7 +21,7 @@
       <ion-button expand="block" routerLink="/tabs">
         {{ 'auth.accountCreated.exploreButton' | transloco }}
       </ion-button>
-      <ion-button type="submit" expand="block" fill="outline" [disabled]="isLeaving()">
+      <ion-button type="submit" expand="block" fill="outline" [attr.aria-busy]="isLeaving()">
         {{ 'auth.accountCreated.laterButton' | transloco }}
       </ion-button>
     </form>

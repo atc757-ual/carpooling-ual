@@ -67,7 +67,7 @@
             type="button"
             expand="block"
             fill="outline"
-            [disabled]="isCancelling() || isChangingStatus()"
+            [attr.aria-busy]="isCancelling() || isChangingStatus()"
             (click)="handleCancel()"
           >
             {{ (isCancelling() ? 'myTrips.cancelling' : 'myTrips.cancelTrip') | transloco }}

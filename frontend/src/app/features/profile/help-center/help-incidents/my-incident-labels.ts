@@ -4,6 +4,7 @@ import type {
 } from '../../../../core/models/admin-incident.model';
 import type { MyIncident } from '../../../../core/models/my-incident.model';
 import { dateTimeFormat } from '../../../../core/i18n/app-locale';
+import { routeLine } from '../../../../shared/components/ui/route-text/route-text';
 
 // Registrada (ámbar) → en revisión (azul) → atendida (verde): el estado en
 // texto y en la píldora de su color (status de la guía)
@@ -27,11 +28,9 @@ export function incidentCategoryKey(category: IncidentCategory, isShort = false)
   return `screens.incidentCategories.${CATEGORY_KEYS[category]}${isShort ? 'Short' : ''}`;
 }
 
-// «Roquetas de Mar → Campus UAL», o nada si el viaje ya no existe
+// «Roquetas de Mar a Campus UAL», o nada si el viaje ya no existe
 export function incidentRoute(incident: MyIncident): string {
-  return [incident.trip.originName, incident.trip.destinationName]
-    .filter((name) => name !== null)
-    .join(' → ');
+  return routeLine(incident.trip.originName, incident.trip.destinationName);
 }
 
 // El viaje en una línea: el código, la ruta y el día (lo que haya)

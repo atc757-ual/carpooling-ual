@@ -32,7 +32,9 @@
         <ion-icon [icon]="tripWay.icon" aria-hidden="true" />{{ tripWay.label }}
       </div>
     }
-    <div class="driver-summary__route">{{ route() }}</div>
+    <div class="driver-summary__route">
+      <app-route-text [from]="route().origin" [to]="route().destination" />
+    </div>
     <div class="text-caption text-color-muted">{{ seatsLabel() }}</div>
     @if (pendingLabel(); as label) {
       <div class="driver-summary__pending">{{ label }}</div>

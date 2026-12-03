@@ -15,9 +15,11 @@ import { localizedComputed } from '../../../core/i18n/localized-computed';
 // llegada con las plazas libres («Última plaza» en píldora ámbar si solo queda
 // una), el trayecto, quien conduce y el desvío con la hora de salida. Toda la
 // tarjeta es un ion-item que lleva al detalle del viaje
+import { RouteText } from '../../../shared/components/ui/route-text/route-text';
+
 @Component({
   selector: 'app-trip-result-card',
-  imports: [RouterLink, IonRouterLink, IonItem, IonIcon, TranslocoPipe],
+  imports: [RouterLink, IonRouterLink, IonItem, IonIcon, TranslocoPipe, RouteText],
   templateUrl: './trip-result-card.html',
   styleUrl: './trip-result-card.scss',
 })

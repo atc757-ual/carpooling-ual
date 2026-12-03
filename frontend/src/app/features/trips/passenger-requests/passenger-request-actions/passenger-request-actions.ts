@@ -289,6 +289,9 @@ export class PassengerRequestActions {
   // real del viaje (el más cercano a su punto del campus), para cambiarla en
   // Buscar si hace falta. Sin prioridad: esa solo la da RF-24 y la aplica la API
   async handleSearchAnother(): Promise<void> {
+    if (this.isOpeningSearch()) {
+      return;
+    }
     this.isOpeningSearch.set(true);
     try {
       await this.places.loadParkings();

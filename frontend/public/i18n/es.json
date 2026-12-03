@@ -3,6 +3,8 @@
     "quoted": "«{{ text }}»",
     "codeDigit": "Dígito {{ position }} de {{ total }}",
     "clearSearch": "Borrar la búsqueda",
+    "routeTo": "a",
+    "routeFromTo": "{{ origin }} a {{ destination }}",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "selected": "elegido",

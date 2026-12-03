@@ -146,6 +146,9 @@ export class LoginPage implements OnInit {
 
   // Entrar con la huella (app Android, si se activó en este móvil)
   async handleBiometricLogin(): Promise<void> {
+    if (this.isSubmitting()) {
+      return;
+    }
     this.isSubmitting.set(true);
     try {
       if (await this.biometric.login()) {

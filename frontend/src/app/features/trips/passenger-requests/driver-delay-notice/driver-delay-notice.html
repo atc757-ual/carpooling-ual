@@ -8,7 +8,12 @@
         <b>{{ 'request.driverDelay.title' | transloco: { driver: driverName() } }}</b>
         {{ 'request.driverDelay.text' | transloco }}
       </span>
-      <ion-button fill="outline" size="small" [disabled]="isLeaving()" (click)="handleLeave()">
+      <ion-button
+        fill="outline"
+        size="small"
+        [attr.aria-busy]="isLeaving()"
+        (click)="handleLeave()"
+      >
         @if (isLeaving()) {
           <ion-spinner name="crescent" aria-hidden="true" />
         }

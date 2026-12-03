@@ -51,7 +51,12 @@
             </div>
           }
           <form (submit)="$event.preventDefault(); handleCancel()">
-            <ion-button type="submit" fill="outline" expand="block" [disabled]="isCancelling()">
+            <ion-button
+              type="submit"
+              fill="outline"
+              expand="block"
+              [attr.aria-busy]="isCancelling()"
+            >
               @if (isCancelling()) {
                 <ion-spinner slot="start" name="crescent" aria-hidden="true" />
               }
@@ -84,7 +89,7 @@
             type="button"
             expand="block"
             color="primary"
-            [disabled]="isOpeningSearch()"
+            [attr.aria-busy]="isOpeningSearch()"
             (click)="handleSearchAnother()"
           >
             @if (isOpeningSearch()) {

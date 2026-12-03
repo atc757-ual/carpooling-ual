@@ -126,7 +126,7 @@ describe('NotificationsPage', () => {
     expect(root.querySelectorAll('.notification')).toHaveLength(2);
     expect(root.querySelectorAll('.notification--unread')).toHaveLength(1);
     expect(root.textContent).toContain('Te han pedido plaza');
-    expect(root.textContent).toContain('Roquetas de Mar → Campus UAL · Parking P1 (Sur)');
+    expect(root.textContent).toContain('Roquetas de Mar →  a Campus UAL · Parking P1 (Sur)');
     expect(root.textContent).not.toContain('Tus notificaciones');
     expect(root.querySelector('.notification__tag')).toBeNull();
     expect(root.querySelector('.notification--unread.notification--travel')).not.toBeNull();

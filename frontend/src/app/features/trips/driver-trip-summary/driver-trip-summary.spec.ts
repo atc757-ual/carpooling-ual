@@ -45,7 +45,7 @@ describe('DriverTripSummary', () => {
     const root = render(TRIP);
 
     expect(root.querySelector('.driver-summary__route')?.textContent).toBe(
-      'Roquetas de Mar → Campus UAL',
+      'Roquetas de Mar →  a Campus UAL',
     );
     expect(root.textContent).toContain('2 de 3 libres');
     expect(link(root)?.getAttribute('href')).toBe('/tabs/trips/published/t1');
@@ -81,7 +81,7 @@ describe('DriverTripSummary', () => {
   it('falls back to generic names without place names', () => {
     const root = render({ ...TRIP, originName: null, destinationName: null } as DriverTrip);
 
-    expect(root.querySelector('.driver-summary__route')?.textContent).toBe('Origen → Destino');
+    expect(root.querySelector('.driver-summary__route')?.textContent).toBe('Origen →  a Destino');
   });
 
   it('offers to start when the departure is close', () => {

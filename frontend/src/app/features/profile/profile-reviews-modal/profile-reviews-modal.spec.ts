@@ -94,7 +94,7 @@ describe('ProfileReviewsModal', () => {
         publishedAt: '2026-11-16T10:00:00.000Z',
         rating: 5,
         comment: 'Muy puntual.',
-        route: 'Roquetas de Mar → Campus UAL',
+        route: 'Roquetas de Mar a Campus UAL',
       },
     ]);
     expect(root.querySelector('.review-list__item')?.textContent).toContain('Lucía Cortés');
