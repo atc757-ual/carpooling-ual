@@ -1932,6 +1932,7 @@
       "aunSubeNadieAqui": "Nobody gets on here yet",
       "puntoRecogida": "Pick-up point",
       "salesAqui": "You leave from here",
+      "salesRecoges": "You leave from here and pick up {{ names }}",
       "destino": "Destination",
       "llegadaAproximada": "Approximate arrival"
     },
@@ -1998,6 +1999,7 @@
       "salidaConductor": "Driver's starting point",
       "destinoViaje": "Trip destination",
       "puntoRecogida": "Your pick-up point",
+      "salidaYRecogida": "Driver's departure and your pickup point",
       "llegadaAproximada": "Approximate arrival",
       "plazasPides": "Seats requested",
       "plazasLibres": "Free seats"

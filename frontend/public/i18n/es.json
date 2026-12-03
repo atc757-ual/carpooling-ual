@@ -1932,6 +1932,7 @@
       "aunSubeNadieAqui": "Aún no sube nadie aquí",
       "puntoRecogida": "Punto de recogida",
       "salesAqui": "Sales de aquí",
+      "salesRecoges": "Sales de aquí y recoges a {{ names }}",
       "destino": "Destino",
       "llegadaAproximada": "Llegada aproximada"
     },
@@ -1998,6 +1999,7 @@
       "salidaConductor": "Salida del conductor",
       "destinoViaje": "Destino del viaje",
       "puntoRecogida": "Tu punto de recogida",
+      "salidaYRecogida": "Salida del conductor y tu punto de recogida",
       "llegadaAproximada": "Llegada aproximada",
       "plazasPides": "Plazas que pides",
       "plazasLibres": "Plazas libres"

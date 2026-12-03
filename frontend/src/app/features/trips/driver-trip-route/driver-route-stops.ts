@@ -21,6 +21,12 @@ export function buildDriverRouteStops(
   route: Pick<TripRoute, 'durationMin' | 'estimatedArrivalAt'> | null | undefined,
 ): RouteStop[] {
   const arrival = formatRouteArrival(trip.departureAt, route);
+  // En la vuelta del campus suben todos en su salida: van en esa fila, no en
+  // una aparte con el mismo parking
+  const atDeparture = accepted
+    .filter(({ direction }) => direction === 'from-campus')
+    .map(({ passenger }) => getFirstName(passenger.name));
+  const onTheWay = accepted.filter(({ direction }) => direction !== 'from-campus');
   const pickups =
     trip.stops.length > 0
       ? trip.stops.map<RouteStop>((stop) => {
@@ -36,7 +42,7 @@ export function buildDriverRouteStops(
             time: formatTime(stop.estimatedAt),
           };
         })
-      : accepted.map<RouteStop>((request) => ({
+      : onTheWay.map<RouteStop>((request) => ({
           name: request.pickupName ?? translate('screens.driverRouteStops.puntoRecogida'),
           detail: translate('screens.driverRouteStops.recoges', {
             value1: getFirstName(request.passenger.name),
@@ -46,7 +52,10 @@ export function buildDriverRouteStops(
   return [
     {
       name: trip.originName ?? 'Salida',
-      detail: translate('screens.driverRouteStops.salesAqui'),
+      detail:
+        atDeparture.length > 0
+          ? translate('screens.driverRouteStops.salesRecoges', { names: joinNames(atDeparture) })
+          : translate('screens.driverRouteStops.salesAqui'),
       time: formatTime(trip.departureAt),
     },
     ...pickups,
