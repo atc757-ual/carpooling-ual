@@ -23,6 +23,10 @@ import { VehiclesService } from '../src/modules/users/vehicles.service';
 import { ProfileRequiredError } from '../src/shared/auth/profile-required.error';
 import { deleteTestUsers } from './support/cleanup';
 import { publishableDeparture, setDepartureIn } from './support/trips';
+import {
+  lockPlatformSettings,
+  setMaxSeatsPerRequest,
+} from './support/platform-settings-lock';
 
 // RequestsService contra la base de datos real (requiere npm run migrate). Los
 // usuarios llevan el prefijo EMAIL_PREFIX; en afterEach se borran sus eventos,
@@ -558,13 +562,20 @@ describe('RequestsService (e2e)', () => {
     });
 
     it('also finishes it when one passenger had booked every seat', async () => {
-      const { tripId, pia } = await tripInProgress({ piaSeats: 2 });
+      // El panel permite pedir varias plazas (con acompañantes)
+      const release = await lockPlatformSettings(dataSource);
+      await setMaxSeatsPerRequest(dataSource, 2);
+      try {
+        const { tripId, pia } = await tripInProgress({ piaSeats: 2 });
 
-      await dataSource.transaction((manager) =>
-        requestsService.leaveInProgressTrip(manager, pia, tripId),
-      );
+        await dataSource.transaction((manager) =>
+          requestsService.leaveInProgressTrip(manager, pia, tripId),
+        );
 
-      expect((await seatsOf(tripId)).status).toBe('finished');
+        expect((await seatsOf(tripId)).status).toBe('finished');
+      } finally {
+        await release();
+      }
     });
 
     it('only lets accepted passengers leave a trip in progress', async () => {

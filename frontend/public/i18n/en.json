@@ -2282,6 +2282,7 @@
     "TRIP_NOT_EDITABLE": "This trip can no longer be edited. If you can't make it, cancel it.",
     "INVALID_TRIP_TRANSITION": "The trip has changed in the meantime. Refresh the screen.",
     "ROUTE_NOT_FOUND": "We couldn't work out the route for this trip. Please try again later.",
+    "SEATS_ABOVE_LIMIT": "You cannot ask for that many seats. If someone goes with you, they ask for theirs from their account.",
     "TOO_MANY_PENDING_REQUESTS": "You already have 3 pending requests at the same time. Wait for an answer or cancel one.",
     "REQUESTING_SUSPENDED": "After 3 late cancellations in 30 days, you can't request a seat for 7 days.",
     "INVALID_REQUEST_PICKUP": "Tell us where to pick you up before requesting a seat.",

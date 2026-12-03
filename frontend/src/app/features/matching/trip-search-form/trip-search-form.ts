@@ -1,6 +1,15 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Co2Source } from '../../../shared/components/ui/co2-source/co2-source';
-import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  resource,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
@@ -14,6 +23,7 @@ import { leafOutline, searchOutline } from 'ionicons/icons';
 import { SearchPlace, TripSearch } from '../../../core/models/trip-search.model';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { PlacesService } from '../../../core/services/places/places.service';
+import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
 import { DatetimeField } from '../../../shared/components/ui/datetime-field/datetime-field';
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { toIsoDate } from '../../../shared/utils/date.util';
@@ -174,7 +184,18 @@ export class TripSearchForm {
   });
   protected readonly margins = MARGINS;
   protected readonly minSeats = MIN_SEATS;
-  protected readonly maxSeats = MAX_SEATS;
+  // Las plazas que se pueden pedir: las que permite el panel (desde el
+  // 03/12/2026, 1: cada persona la suya). Mientras no llegan, o si no se
+  // pueden leer, 1, lo mismo que la API
+  private readonly platformSettings = inject(PlatformSettingsService);
+  private readonly settings = resource({ loader: () => this.platformSettings.get() });
+  protected readonly maxSeats = computed(() =>
+    this.settings.hasValue()
+      ? Math.min(this.settings.value().maxSeatsPerRequest ?? MIN_SEATS, MAX_SEATS)
+      : MIN_SEATS,
+  );
+  // Con 1, el selector de plazas no se enseña (no hay nada que elegir)
+  protected readonly canChooseSeats = computed(() => this.maxSeats() > MIN_SEATS);
   protected readonly impactIcon = leafOutline;
   protected readonly searchIcon = searchOutline;
 
@@ -183,6 +204,16 @@ export class TripSearchForm {
     effect(() => {
       const search = this.searchState.search();
       untracked(() => this.fill(search));
+    });
+
+    // Una búsqueda recordada con más plazas de las que ahora se pueden pedir
+    // baja al máximo (si no, la API la rechazaría al pedir plaza)
+    effect(() => {
+      const maxSeats = this.maxSeats();
+      const { seats } = this.value();
+      if (seats && Number(seats) > maxSeats) {
+        untracked(() => this.form.controls.seats.setValue(maxSeats));
+      }
     });
 
     // Hoy, una hora ya pasada (al cambiar la fecha a hoy o al recuperar una

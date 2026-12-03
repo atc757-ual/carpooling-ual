@@ -20,7 +20,11 @@ describe('SettingsService', () => {
   const audit = { record: jest.fn() };
   const service = new SettingsService(repository as never, audit);
 
-  const DEFAULTS = { multiDayPublishing: false, delayThresholdMin: 5 };
+  const DEFAULTS = {
+    multiDayPublishing: false,
+    delayThresholdMin: 5,
+    maxSeatsPerRequest: 1,
+  };
 
   function row(value: unknown, updatedAt: Date | null = null): PlatformSetting {
     return { key: 'multi_day_publishing', value, updatedAt, updatedBy: null };

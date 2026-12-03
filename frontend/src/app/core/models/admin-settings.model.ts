@@ -6,11 +6,13 @@ export interface AdminPlatformSettings {
   // Minutos de espera a partir de los que se avisa al pasajero de que su
   // conductor llega tarde (solo en el panel)
   delayThresholdMin: number;
+  // Plazas que puede pedir un pasajero en una solicitud (1: solo la suya)
+  maxSeatsPerRequest: number;
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
 
 // Los ajustes que cambian; los que no van siguen igual
 export type PlatformSettingsChange = Partial<
-  Pick<AdminPlatformSettings, 'multiDayPublishing' | 'delayThresholdMin'>
+  Pick<AdminPlatformSettings, 'multiDayPublishing' | 'delayThresholdMin' | 'maxSeatsPerRequest'>
 >;

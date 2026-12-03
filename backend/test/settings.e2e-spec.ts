@@ -100,6 +100,7 @@ describe('Platform settings (e2e)', () => {
       '@type': 'PlatformSettings',
       href: '/api/admin/settings',
       multiDayPublishing: false,
+      maxSeatsPerRequest: 1,
       delayThresholdMin: 5,
       updatedAt: null,
       updatedBy: null,
@@ -126,6 +127,29 @@ describe('Platform settings (e2e)', () => {
     expect(read.body).not.toHaveProperty('delayThresholdMin');
   });
 
+  // Una plaza por persona (03/12/2026); el panel puede subirlo hasta 4
+  it('lets the admin change the seats per request within their limits', async () => {
+    const admin = await login('ana', true);
+    const pia = await login('pia', false);
+
+    const changed = await api('patch', '/admin/settings', admin.token)
+      .send({ maxSeatsPerRequest: 2 })
+      .expect(200);
+    expect(
+      (changed.body as { maxSeatsPerRequest: number }).maxSeatsPerRequest,
+    ).toBe(2);
+    await Promise.all(
+      [0, 5, 1.5].map((maxSeatsPerRequest) =>
+        api('patch', '/admin/settings', admin.token)
+          .send({ maxSeatsPerRequest })
+          .expect(400),
+      ),
+    );
+    // La app lo necesita: sale en sus ajustes
+    const read = await api('get', '/settings', pia.token).expect(200);
+    expect(read.body).toMatchObject({ maxSeatsPerRequest: 2 });
+  });
+
   it('lets the admin turn it on, tells the app and records it once', async () => {
     const admin = await login('ana', true);
     const pia = await login('pia', false);
@@ -147,6 +171,7 @@ describe('Platform settings (e2e)', () => {
       '@type': 'PlatformSettings',
       href: '/api/settings',
       multiDayPublishing: true,
+      maxSeatsPerRequest: 1,
     });
     const audited = await dataSource.query<{ details: object }[]>(
       `SELECT details FROM admin_actions

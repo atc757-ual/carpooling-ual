@@ -27,6 +27,7 @@ import { TripEmailsListener } from './trip-emails.listener';
 import { TripParticipantsController } from './trip-participants.controller';
 import { TripParticipantsRegistration } from './trip-participants.registration';
 import { TripParticipantsService } from './trip-participants.service';
+import { SettingsModule } from '../settings/settings.module';
 
 // Solicitudes de plaza (RF-08 a RF-10). Depende de trips (plazas y estado del
 // viaje), de users (nombres, prioridad y matrícula) y de notifications (avisos
@@ -37,6 +38,7 @@ import { TripParticipantsService } from './trip-participants.service';
     TypeOrmModule.forFeature([SeatRequest]),
     TripsModule,
     UsersModule,
+    SettingsModule,
     EventsModule,
     NotificationsModule,
     MailModule,

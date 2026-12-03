@@ -21,10 +21,11 @@ export async function lockPlatformSettings(
         `UPDATE platform_settings
            SET value = CASE key
                  WHEN 'multi_day_publishing' THEN 'false'::jsonb
+                 WHEN 'max_seats_per_request' THEN '1'::jsonb
                  ELSE '5'::jsonb
                END,
                updated_at = NULL, updated_by = NULL
-         WHERE key IN ('multi_day_publishing', 'delay_threshold_min')`,
+         WHERE key IN ('multi_day_publishing', 'delay_threshold_min', 'max_seats_per_request')`,
       );
       await runner.query('SELECT pg_advisory_unlock($1)', [
         PLATFORM_SETTINGS_LOCK,
@@ -44,5 +45,17 @@ export async function setMultiDayPublishing(
     `UPDATE platform_settings SET value = $1::jsonb
      WHERE key = 'multi_day_publishing'`,
     [JSON.stringify(isOn)],
+  );
+}
+
+// Cambia las plazas máximas por solicitud (con el candado tomado)
+export async function setMaxSeatsPerRequest(
+  dataSource: DataSource,
+  maxSeats: number,
+): Promise<void> {
+  await dataSource.query(
+    `UPDATE platform_settings SET value = $1::jsonb
+     WHERE key = 'max_seats_per_request'`,
+    [JSON.stringify(maxSeats)],
   );
 }

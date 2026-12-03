@@ -10,6 +10,7 @@ import { AdminSettingsPage, delayThresholdOptions, lastChangeText } from './admi
 const NEVER_CHANGED: AdminPlatformSettings = {
   multiDayPublishing: false,
   delayThresholdMin: 5,
+  maxSeatsPerRequest: 1,
   updatedAt: null,
   updatedBy: null,
 };
@@ -137,5 +138,28 @@ describe('AdminSettingsPage', () => {
 
     expect(showError).toHaveBeenCalled();
     expect(fixture.componentInstance.delayThresholdMin()).toBe(5);
+  });
+
+  // Una plaza por persona desde el 03/12/2026; el panel puede subirlo
+  it('saves the seats per request at once, and puts them back when it fails', async () => {
+    await render();
+    update.mockResolvedValue({ ...NEVER_CHANGED, maxSeatsPerRequest: 2 });
+
+    await fixture.componentInstance.handleMaxSeats(2);
+    expect(update).toHaveBeenCalledWith({ maxSeatsPerRequest: 2 });
+    expect(showSuccess).toHaveBeenCalledWith('Se pueden pedir hasta 2 plazas por solicitud.');
+    expect(fixture.componentInstance.maxSeatsPerRequest()).toBe(2);
+
+    await fixture.componentInstance.handleMaxSeats(2);
+    expect(update).toHaveBeenCalledTimes(1);
+
+    update.mockResolvedValue(NEVER_CHANGED);
+    await fixture.componentInstance.handleMaxSeats(1);
+    expect(showSuccess).toHaveBeenLastCalledWith('Cada persona pide solo su plaza.');
+
+    update.mockRejectedValue(new Error('down'));
+    await fixture.componentInstance.handleMaxSeats(3);
+    expect(showError).toHaveBeenCalled();
+    expect(fixture.componentInstance.maxSeatsPerRequest()).toBe(1);
   });
 });

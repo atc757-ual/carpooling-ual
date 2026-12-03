@@ -51,6 +51,8 @@ import {
 import { TripChangedError } from './errors/trip-changed.error';
 import { EventsService } from '../../events/events.service';
 import { MINUTE_MS, PICKUP_NO_SHOW_WAIT_MIN } from '../trips/trip-timing';
+import { SettingsService } from '../settings/settings.service';
+import { SeatsAboveLimitError } from './errors/seats-above-limit.error';
 
 export type { RequestPickupContext } from './request-pickups.service';
 
@@ -76,6 +78,7 @@ export class RequestsService {
     private readonly eventsService: EventsService,
     private readonly tripLookup: TripLookupService,
     private readonly requestPickups: RequestPickupsService,
+    private readonly settings: SettingsService,
   ) {}
 
   // --- Pasajero
@@ -94,6 +97,11 @@ export class RequestsService {
       await this.lateCancellations.getRequestingStatus(passengerId);
     if (requestingSuspendedUntil !== null) {
       throw new RequestingSuspendedError(requestingSuspendedUntil);
+    }
+    // Las plazas que permite pedir el panel (1: solo la suya)
+    const { maxSeatsPerRequest } = await this.settings.get();
+    if (seats > maxSeatsPerRequest) {
+      throw new SeatsAboveLimitError(seats, maxSeatsPerRequest);
     }
     const isPriority =
       await this.usersService.getPassengerPriority(passengerId);

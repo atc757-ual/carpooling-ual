@@ -15,6 +15,7 @@ import { RequestOverlapService } from './request-overlap.service';
 import { RequestPickupsService } from './request-pickups.service';
 import { RequestViewsService } from './request-views.service';
 import { RequestsService } from './requests.service';
+import { SettingsService } from '../settings/settings.service';
 
 describe('RequestsService boarding and no-show', () => {
   let service: RequestsService;
@@ -73,6 +74,7 @@ describe('RequestsService boarding and no-show', () => {
       eventsService,
       {} as TripLookupService,
       {} as RequestPickupsService,
+      {} as SettingsService,
     );
   }
 

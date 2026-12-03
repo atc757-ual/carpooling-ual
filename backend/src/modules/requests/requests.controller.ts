@@ -65,7 +65,7 @@ export class RequestsController {
   @ApiOperation({
     summary: 'Request a seat in a trip',
     description:
-      'RF-08. For the passenger and their companions (1 seat by default, up to 4). A passenger may have at most three pending requests whose trip schedules overlap. The trip must be published or confirmed, not yet departed, with enough seats left and not your own.',
+      'RF-08. For the passenger and, if the platform allows it, their companions (1 seat by default; at most maxSeatsPerRequest of GET /api/settings, 1 since 03/12/2026, never more than 4). A passenger may have at most three pending requests whose trip schedules overlap. The trip must be published or confirmed, not yet departed, with enough seats left and not your own.',
   })
   @ApiParam({ name: 'tripId', format: 'uuid' })
   @ApiCreatedResponse({
@@ -79,6 +79,7 @@ export class RequestsController {
       'INVALID_REQUEST_PICKUP',
       'STOP_REQUIRED',
       'STOP_NOT_IN_TRIP',
+      'SEATS_ABOVE_LIMIT',
     ],
     [HttpStatus.FORBIDDEN]: ['PROFILE_REQUIRED'],
     [HttpStatus.NOT_FOUND]: ['TRIP_NOT_FOUND'],
