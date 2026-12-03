@@ -26,4 +26,17 @@ describe('authGuard', () => {
   it('sends a guest landing on Publicar to the welcome screen', () => {
     expect(guard.run(authGuard, '/tabs/publish')).toBe('/auth/welcome');
   });
+
+  // Sin servidor al abrir la app: la ventana «Sin conexión», no la bienvenida
+  it('waits for the saved session when the server does not answer', async () => {
+    guard.loseServer(true);
+
+    expect(await guard.runAsync(authGuard, '/tabs/search')).toBe(true);
+  });
+
+  it('sends to the welcome screen when the saved session is no longer valid', async () => {
+    guard.loseServer(false);
+
+    expect(await guard.runAsync(authGuard, '/tabs/search')).toBe('/auth/welcome');
+  });
 });

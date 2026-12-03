@@ -1,0 +1,9 @@
+// Todo el alto de la ventana, con el aviso en el centro
+.offline-session {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-base);
+  background: var(--color-surface);
+}

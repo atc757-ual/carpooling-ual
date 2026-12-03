@@ -1725,6 +1725,13 @@
       "legalUpdate": "Documentos actualizados"
     }
   },
+  "offlineSession": {
+    "title": "Sin conexión con el servidor",
+    "description": "Tu sesión sigue abierta. Comprueba tu conexión y vuelve a intentarlo.",
+    "retry": "Reintentar",
+    "retrying": "Reintentando…",
+    "stillOffline": "Sigue sin conexión. Vuelve a intentarlo en un momento."
+  },
   "screens": {
     "vehicleColors": {
       "colorSinIndicar": "Color sin indicar"

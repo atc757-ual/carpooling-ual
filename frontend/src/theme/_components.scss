@@ -438,6 +438,14 @@ ion-modal.legal-dialog {
   }
 }
 
+// «Sin conexión» al abrir la app con la sesión guardada: a pantalla completa
+// también en escritorio (tapa la app hasta recuperar la sesión)
+ion-modal.offline-dialog {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+}
+
 // Una ventana con otra abierta encima desde ella (presentOverParent, p. ej.
 // «Usar mi ubicación» en «Editar búsqueda»): oculta, para que se vea una sola
 ion-modal.modal-covered {

@@ -1725,6 +1725,13 @@
       "legalUpdate": "Updated documents"
     }
   },
+  "offlineSession": {
+    "title": "No connection to the server",
+    "description": "You're still signed in. Check your connection and try again.",
+    "retry": "Try again",
+    "retrying": "Trying again…",
+    "stillOffline": "Still no connection. Try again in a moment."
+  },
   "screens": {
     "vehicleColors": {
       "colorSinIndicar": "Colour not given"
