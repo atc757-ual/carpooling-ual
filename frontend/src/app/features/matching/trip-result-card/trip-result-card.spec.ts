@@ -9,7 +9,7 @@ import { AvatarsService } from '../../../core/services/users/avatars.service';
 import { TripResultCard } from './trip-result-card';
 
 // Las preferencias ya con su texto (el catálogo real lo prueba su store)
-const PREFERENCE_TEXTS = ['Charlar', 'Música suave', 'No se fuma', 'En transportín'];
+const PREFERENCE_TEXTS = ['Charlar', 'Música suave', 'No se fuma', 'Mascota en transportín'];
 const PREFERENCES = {} as TravelPreferences;
 
 const TRIP: TripResult = {
@@ -116,7 +116,13 @@ describe('TripResultCard', () => {
       chip.textContent?.trim(),
     );
 
-    expect(chips).toEqual(['Charlar', 'Música suave', 'No se fuma', 'En transportín', '+1']);
+    expect(chips).toEqual([
+      'Charlar',
+      'Música suave',
+      'No se fuma',
+      'Mascota en transportín',
+      '+1',
+    ]);
   });
 
   it('links the row to the trip detail with a label that describes the trip', () => {
