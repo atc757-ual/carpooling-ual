@@ -14,6 +14,15 @@ export class PlatformSettingsResource {
     example: false,
   })
   multiDayPublishing: boolean;
+
+  @ApiProperty({
+    description:
+      'Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)',
+    example: 1,
+    minimum: 1,
+    maximum: 4,
+  })
+  maxSeatsPerRequest: number;
 }
 
 class SettingsEditorResource {
@@ -59,6 +68,7 @@ export function toPlatformSettingsResource(
     '@type': 'PlatformSettings',
     href: '/api/settings',
     multiDayPublishing: settings.multiDayPublishing,
+    maxSeatsPerRequest: settings.maxSeatsPerRequest,
   };
 }
 

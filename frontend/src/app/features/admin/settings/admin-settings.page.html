@@ -75,6 +75,32 @@
         </ion-select>
       </div>
     </ion-card>
+    <ion-card class="settings__card">
+      <h2 class="settings__card-title">Solicitudes de plaza</h2>
+      <div class="settings__row">
+        <span class="settings__text">
+          <span id="max-seats-title" class="text-body">Plazas máximas por solicitud</span>
+          <span id="max-seats-hint" class="text-body-s text-color-muted">
+            Con 1, cada persona pide solo su plaza y la app no enseña el selector de plazas. Con
+            más, se puede pedir para acompañantes, que no tienen cuenta.
+          </span>
+        </span>
+        <ion-select
+          class="settings__select"
+          interface="popover"
+          fill="outline"
+          aria-labelledby="max-seats-title"
+          aria-describedby="max-seats-hint"
+          [value]="maxSeatsPerRequest()"
+          [disabled]="isSaving()"
+          (ionChange)="handleMaxSeats($event.detail.value)"
+        >
+          @for (seats of maxSeatsOptions; track seats) {
+            <ion-select-option [value]="seats">{{ seats }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+    </ion-card>
     <!-- El último cambio, de cualquiera de los ajustes -->
     <p class="text-body-s text-color-muted settings__change">{{ lastChange() }}</p>
   }

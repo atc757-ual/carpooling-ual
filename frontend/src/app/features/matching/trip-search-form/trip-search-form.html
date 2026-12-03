@@ -66,13 +66,16 @@
           </ion-select>
         </div>
 
-        <!-- Plazas que se necesitan (SeatStepper de la guía) -->
-        <app-seat-stepper
-          formControlName="seats"
-          [label]="'search.seats' | transloco"
-          [min]="minSeats"
-          [max]="maxSeats"
-        />
+        <!-- Plazas que se necesitan (SeatStepper de la guía). Solo si el panel
+             permite pedir más de una: con 1, cada persona pide la suya -->
+        @if (canChooseSeats()) {
+          <app-seat-stepper
+            formControlName="seats"
+            [label]="'search.seats' | transloco"
+            [min]="minSeats"
+            [max]="maxSeats()"
+          />
+        }
       </div>
 
       <!-- «Nueva búsqueda» (solo en Buscar y con algo que borrar) a la izquierda

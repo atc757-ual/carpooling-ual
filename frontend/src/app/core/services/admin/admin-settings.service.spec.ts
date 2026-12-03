@@ -7,6 +7,7 @@ import { AdminSettingsService } from './admin-settings.service';
 const SETTINGS = {
   multiDayPublishing: false,
   delayThresholdMin: 5,
+  maxSeatsPerRequest: 1,
   updatedAt: null,
   updatedBy: null,
 };

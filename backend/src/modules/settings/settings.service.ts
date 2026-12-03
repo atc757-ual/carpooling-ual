@@ -12,11 +12,18 @@ export interface PlatformSettings {
   // Minutos de espera a partir de los que el gemelo avisa al pasajero de que
   // su conductor llega tarde (PR B; el director fija la cifra)
   delayThresholdMin: number;
+  // Plazas que puede pedir un pasajero en una solicitud (1: solo la suya)
+  maxSeatsPerRequest: number;
 }
 
 // Los límites del umbral del retraso (los valida el DTO)
 export const MIN_DELAY_THRESHOLD_MIN = 1;
 export const MAX_DELAY_THRESHOLD_MIN = 30;
+
+// Los límites de las plazas por solicitud (los valida el DTO): como mucho,
+// las que admite pedir una solicitud (con acompañantes)
+export const MIN_SEATS_PER_REQUEST = 1;
+export const MAX_SEATS_PER_REQUEST = 4;
 
 // Los ajustes y su último cambio (el más reciente de cualquiera de ellos;
 // sin fecha si nadie los ha cambiado desde la migración, y sin quién si su
@@ -33,12 +40,14 @@ type SettingValue = PlatformSettings[SettingName];
 const SETTING_KEYS: Record<SettingName, string> = {
   multiDayPublishing: 'multi_day_publishing',
   delayThresholdMin: 'delay_threshold_min',
+  maxSeatsPerRequest: 'max_seats_per_request',
 };
 
 // El valor si la fila falta o no es del tipo esperado: el más prudente
 const DEFAULTS: PlatformSettings = {
   multiDayPublishing: false,
   delayThresholdMin: 5,
+  maxSeatsPerRequest: 1,
 };
 
 const SETTING_NAMES = Object.keys(SETTING_KEYS) as SettingName[];

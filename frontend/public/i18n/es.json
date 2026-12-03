@@ -2282,6 +2282,7 @@
     "TRIP_NOT_EDITABLE": "Este viaje ya no se puede modificar. Si no puedes hacerlo, cancélalo.",
     "INVALID_TRIP_TRANSITION": "El viaje ha cambiado mientras tanto. Actualiza la pantalla.",
     "ROUTE_NOT_FOUND": "No hemos podido calcular la ruta de este viaje. Inténtalo más tarde.",
+    "SEATS_ABOVE_LIMIT": "No puedes pedir tantas plazas. Si vas con alguien, que pida la suya desde su cuenta.",
     "TOO_MANY_PENDING_REQUESTS": "Ya tienes 3 solicitudes pendientes a la misma hora. Espera respuesta o cancela alguna.",
     "REQUESTING_SUSPENDED": "Tras 3 cancelaciones tardías en 30 días, no puedes pedir plaza durante 7 días.",
     "INVALID_REQUEST_PICKUP": "Indica dónde te recogen antes de pedir plaza.",

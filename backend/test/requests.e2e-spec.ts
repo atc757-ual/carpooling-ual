@@ -7,6 +7,10 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { deleteTestUsers } from './support/cleanup';
 import { registerUser } from './support/accounts';
+import {
+  lockPlatformSettings,
+  setMaxSeatsPerRequest,
+} from './support/platform-settings-lock';
 
 // Solicitudes de plaza (RF-08 a RF-10) de punta a punta por HTTP. Los usuarios
 // llevan el prefijo EMAIL_PREFIX; en afterEach se borran sus eventos, viajes
@@ -247,7 +251,35 @@ describe('Seat requests API (e2e)', () => {
     expect(response.body).toMatchObject({ code: 'TOO_MANY_PENDING_REQUESTS' });
   });
 
+  // Con 1 plaza por solicitud (el ajuste desde el 03/12/2026), solo la suya
+  it('answers 400 SEATS_ABOVE_LIMIT above the seats per request of the panel', async () => {
+    const release = await lockPlatformSettings(dataSource);
+    try {
+      const { tripId } = await driverWithTrip(3);
+      const pia = await tokenFor('pia', ['passenger']);
+
+      const response = await api('post', `/trips/${tripId}/requests`, pia)
+        .send({ seats: 2 })
+        .expect(400);
+
+      expect(response.body).toMatchObject({ code: 'SEATS_ABOVE_LIMIT' });
+    } finally {
+      await release();
+    }
+  });
+
   it('requests several seats: they are taken and given back together', async () => {
+    // El panel permite pedir varias (con acompañantes)
+    const release = await lockPlatformSettings(dataSource);
+    await setMaxSeatsPerRequest(dataSource, 2);
+    try {
+      await requestSeveralSeats();
+    } finally {
+      await release();
+    }
+  });
+
+  async function requestSeveralSeats(): Promise<void> {
     const { driver, tripId } = await driverWithTrip(3);
     const pia = await tokenFor('pia', ['passenger']);
     const leo = await tokenFor('leo', ['passenger']);
@@ -273,7 +305,7 @@ describe('Seat requests API (e2e)', () => {
       status: 'published',
       availableSeats: 3,
     });
-  });
+  }
 
   it('validates the seats of a request (1 to 4)', async () => {
     const { tripId } = await driverWithTrip(4);

@@ -8098,7 +8098,7 @@
     },
     "/api/trips/{tripId}/requests": {
       "post": {
-        "description": "RF-08. For the passenger and their companions (1 seat by default, up to 4). A passenger may have at most three pending requests whose trip schedules overlap. The trip must be published or confirmed, not yet departed, with enough seats left and not your own.",
+        "description": "RF-08. For the passenger and, if the platform allows it, their companions (1 seat by default; at most maxSeatsPerRequest of GET /api/settings, 1 since 03/12/2026, never more than 4). A passenger may have at most three pending requests whose trip schedules overlap. The trip must be published or confirmed, not yet departed, with enough seats left and not your own.",
         "operationId": "RequestsController_request",
         "parameters": [
           {
@@ -8138,7 +8138,7 @@
             }
           },
           "400": {
-            "description": "TMF630 error: VALIDATION_FAILED, INVALID_REQUEST_PICKUP, STOP_REQUIRED, STOP_NOT_IN_TRIP",
+            "description": "TMF630 error: VALIDATION_FAILED, INVALID_REQUEST_PICKUP, STOP_REQUIRED, STOP_NOT_IN_TRIP, SEATS_ABOVE_LIMIT",
             "content": {
               "application/json": {
                 "schema": {
@@ -19772,12 +19772,20 @@
             "type": "boolean",
             "description": "Drivers can publish the same trip on several days at once",
             "example": false
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
           }
         },
         "required": [
           "@type",
           "href",
-          "multiDayPublishing"
+          "multiDayPublishing",
+          "maxSeatsPerRequest"
         ]
       },
       "SettingsEditorResource": {
@@ -19813,6 +19821,13 @@
             "description": "Drivers can publish the same trip on several days at once",
             "example": false
           },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          },
           "delayThresholdMin": {
             "type": "number",
             "description": "Minutes of waiting from which the passenger is told the driver is late",
@@ -19841,6 +19856,7 @@
           "@type",
           "href",
           "multiDayPublishing",
+          "maxSeatsPerRequest",
           "delayThresholdMin",
           "updatedAt",
           "updatedBy"
@@ -19860,6 +19876,13 @@
             "example": 5,
             "minimum": 1,
             "maximum": 30
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
           }
         }
       },

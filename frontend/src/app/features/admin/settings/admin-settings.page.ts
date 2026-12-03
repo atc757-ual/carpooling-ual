@@ -97,6 +97,10 @@ export class AdminSettingsPage {
     delayThresholdOptions(this.settings.value()?.delayThresholdMin),
   );
 
+  // Las plazas por solicitud elegidas (de 1 a 4); si falla al guardar, las guardadas
+  readonly maxSeatsPerRequest = linkedSignal(() => this.settings.value()?.maxSeatsPerRequest ?? 1);
+  protected readonly maxSeatsOptions = [1, 2, 3, 4];
+
   async handleMultiDay(isChecked: boolean): Promise<void> {
     if (isChecked === this.settings.value()?.multiDayPublishing || this.isSaving()) {
       return;
@@ -125,6 +129,23 @@ export class AdminSettingsPage {
     );
     if (!isSaved && saved !== undefined) {
       this.delayThresholdMin.set(saved);
+    }
+  }
+
+  async handleMaxSeats(seats: number): Promise<void> {
+    const saved = this.settings.value()?.maxSeatsPerRequest;
+    if (seats === saved || this.isSaving()) {
+      return;
+    }
+    this.maxSeatsPerRequest.set(seats);
+    const isSaved = await this.save(
+      { maxSeatsPerRequest: seats },
+      seats === 1
+        ? 'Cada persona pide solo su plaza.'
+        : `Se pueden pedir hasta ${seats} plazas por solicitud.`,
+    );
+    if (!isSaved && saved !== undefined) {
+      this.maxSeatsPerRequest.set(saved);
     }
   }
 

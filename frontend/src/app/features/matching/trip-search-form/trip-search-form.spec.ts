@@ -16,6 +16,7 @@ import {
   stubIntersectionObserver,
 } from '../trip-search.testing';
 import { earliestTime, getDefaultTime, shiftTime, TripSearchForm } from './trip-search-form';
+import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
 
 const SEARCH: TripSearch = {
   place: ROQUETAS,
@@ -27,13 +28,22 @@ const SEARCH: TripSearch = {
   seats: 2,
 };
 
+// El panel permite pedir hasta `maxSeats` plazas (por defecto 4, para probar el selector)
+let maxSeats = 4;
+function settingsStub(): Pick<PlatformSettingsService, 'get'> {
+  return {
+    get: () => Promise.resolve({ multiDayPublishing: false, maxSeatsPerRequest: maxSeats }),
+  };
+}
+
 describe('TripSearchForm', () => {
   let fixture: ComponentFixture<TripSearchForm>;
   let form: TripSearchForm;
   let navigate: ReturnType<typeof vi.spyOn>;
   let searchState: TripSearchStateService;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    maxSeats = 4;
     sessionStorage.clear();
     stubIntersectionObserver();
     TestBed.configureTestingModule({
@@ -43,12 +53,15 @@ describe('TripSearchForm', () => {
         provideIonicAngular(),
         provideRouter([]),
         { provide: PlacesService, useValue: PLACES_SERVICE_STUB },
+        { provide: PlatformSettingsService, useValue: settingsStub() },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     searchState = TestBed.inject(TripSearchStateService);
     fixture = TestBed.createComponent(TripSearchForm);
     form = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   });
 
@@ -139,6 +152,7 @@ describe('TripSearchForm', () => {
         provideIonicAngular(),
         provideRouter([]),
         { provide: PlacesService, useValue: PLACES_SERVICE_STUB },
+        { provide: PlatformSettingsService, useValue: settingsStub() },
         { provide: AuthService, useValue: { currentUser: user.asReadonly() } },
       ],
     });
@@ -169,6 +183,7 @@ describe('TripSearchForm', () => {
         provideIonicAngular(),
         provideRouter([]),
         { provide: PlacesService, useValue: PLACES_SERVICE_STUB },
+        { provide: PlatformSettingsService, useValue: settingsStub() },
         { provide: AuthService, useValue: { currentUser: user.asReadonly() } },
       ],
     });
@@ -244,6 +259,32 @@ describe('TripSearchForm', () => {
 
     [1, 2, 3, 4].forEach(() => click('Una plaza más'));
     expect(form.form.controls.seats.value).toBe(4);
+  });
+
+  // Una plaza por persona (el ajuste desde el 03/12/2026): sin selector
+  describe('with one seat per request', () => {
+    beforeEach(async () => {
+      maxSeats = 1;
+      fixture = TestBed.createComponent(TripSearchForm);
+      form = fixture.componentInstance;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it('hides the seats picker and asks for one seat', () => {
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('app-seat-stepper')).toBeNull();
+      expect(form.form.controls.seats.value).toBe(1);
+    });
+
+    it('brings a remembered search with more seats down to one', () => {
+      form.form.controls.seats.setValue(3);
+      fixture.detectChanges();
+
+      expect(form.form.controls.seats.value).toBe(1);
+    });
   });
 
   it('keeps the trip to the campus as the search and goes to Tu búsqueda', async () => {
