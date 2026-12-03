@@ -158,16 +158,23 @@ export class PassengerRequestRoute {
     const request = this.request();
     const trip = this.trip();
     const arrival = formatRouteArrival(trip.departureAt, this.route());
+    // En la vuelta del campus todos salen del parking del conductor: la salida
+    // y su recogida, en una sola fila (antes, dos filas con el mismo parking)
+    const isFromCampus = request.direction === 'from-campus';
     const result: RouteStop[] = [
       {
         name: trip.originName ?? translate('screens.passengerRequestRoute.salidaConductor'),
-        detail: translate('screens.passengerRequestRoute.salidaConductor'),
+        detail: translate(
+          isFromCampus
+            ? 'screens.passengerRequestRoute.salidaYRecogida'
+            : 'screens.passengerRequestRoute.salidaConductor',
+        ),
         time: formatTime(trip.departureAt),
       },
     ];
     // Con la hora de su recogida, si ya está calculada: la API la recalcula
     // con todas las recogidas aceptadas y sus paradas
-    if (request.direction || request.pickupName || request.pickupLocation) {
+    if (!isFromCampus && (request.direction || request.pickupName || request.pickupLocation)) {
       result.push({
         name: this.pickupName(),
         detail: translate('screens.passengerRequestRoute.puntoRecogida'),

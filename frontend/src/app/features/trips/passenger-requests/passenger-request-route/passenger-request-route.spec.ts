@@ -107,6 +107,14 @@ describe('PassengerRequestRoute', () => {
     expect(route.pickupPoints()).toEqual([{ coordinates: ORIGIN, label: 'Calle Lachambre, 4' }]);
   });
 
+  // En la vuelta, la salida y su recogida son el mismo parking: una sola fila
+  it('joins the departure and the pickup in one row when going home', () => {
+    const stops = create(request({ direction: 'from-campus' })).stops();
+
+    expect(stops.map((stop) => stop.name)).toEqual(['Calle Lachambre, 4', 'Parking P1']);
+    expect(stops[0].detail).toBe('Salida del conductor y tu punto de recogida');
+  });
+
   it('lists the stops with the pickup time once it is known', () => {
     const route = create(
       request({ pickupName: 'Avenida del Mediterráneo, 120', pickupAt: '2026-11-20T07:42:00Z' }),

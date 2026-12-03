@@ -44,6 +44,24 @@ describe('buildDriverRouteStops', () => {
     ]);
   });
 
+  // En la vuelta del campus suben en su salida: en esa fila, sin repetirla
+  it('picks up at the start on the way back, in the same row', () => {
+    const stops = buildDriverRouteStops(
+      TRIP,
+      [
+        accepted('Ana', { direction: 'from-campus' }),
+        accepted('Leo', { direction: 'from-campus' }),
+      ],
+      null,
+    );
+
+    expect(stops.map((stop) => stop.name)).toEqual([
+      'Roquetas de Mar',
+      'Campus UAL · Parking P1 (Sur)',
+    ]);
+    expect(stops[0].detail).toBe('Sales de aquí y recoges a Ana y Leo');
+  });
+
   it('arrives when the API says: with the real start and the time stopped at each pickup', () => {
     const stops = buildDriverRouteStops(TRIP, [], {
       durationMin: 30,
