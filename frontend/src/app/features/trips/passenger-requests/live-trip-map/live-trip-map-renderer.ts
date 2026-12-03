@@ -1,5 +1,6 @@
 import type * as Leaflet from 'leaflet';
 import { CurrentLocation } from '../../../../core/services/location/location.service';
+import { translateMapAttribution } from '../../../../shared/utils/map-attribution.util';
 import { GeoPoint } from '../../../../core/models/place.model';
 import { TripPosition } from '../../../../core/models/trip-position.model';
 import { areTogether, interpolateLatLng, shouldRenderPassengerMarker } from './live-trip-map.utils';
@@ -31,6 +32,7 @@ export class LiveTripMapRenderer {
     this.map = this.leaflet
       .map(element, { scrollWheelZoom: false, zoomControl: false })
       .setView([latitude, longitude], 14);
+    translateMapAttribution(this.map);
     this.leaflet
       .tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION })
       .addTo(this.map);

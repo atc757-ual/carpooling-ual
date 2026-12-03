@@ -12,6 +12,7 @@ import type * as Leaflet from 'leaflet';
 import { TripRoute } from '../../../../core/models/trip-route.model';
 import { CAR_ICON_HTML, CAR_MARKER_SIZE } from './car-marker';
 import { localizedComputed } from '../../../../core/i18n/localized-computed';
+import { translateMapAttribution } from '../../../utils/map-attribution.util';
 import { zoomControlOptions } from '../../../utils/map-zoom.util';
 
 const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -217,6 +218,7 @@ export class TripRouteMap implements OnDestroy {
       zoomControl: false,
     });
     leaflet.control.zoom(zoomControlOptions()).addTo(map);
+    translateMapAttribution(map);
     this.map = map;
     leaflet.tileLayer(TILES_URL, { maxZoom: 19, attribution: TILES_ATTRIBUTION }).addTo(map);
     this.updateRoute(route);
