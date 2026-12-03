@@ -16,6 +16,17 @@ describe('IdentityCheck', () => {
   let showSuccess: ReturnType<typeof vi.fn>;
   let verified: string[];
 
+  beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic): con la
+    // primera casilla, se pasarían el foco sin fin
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
+    // Dar el foco a las casillas de Ionic no hace falta en estos tests (lo
+    // comprueba el suyo, con su propio espía)
+    vi.spyOn(CodeInput.prototype, 'focusFirst').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
   function render(requirementKeys: string[] = []): HTMLElement {
     requestCode = vi.fn().mockResolvedValue(undefined);
     verifyCode = vi.fn().mockResolvedValue(undefined);
@@ -76,7 +87,7 @@ describe('IdentityCheck', () => {
   // El botón desaparece al enviar: el aviso lo anuncia y el foco va a la
   // primera casilla (WCAG 2.4.3 y 4.1.3)
   it('confirms the code was sent and moves the focus to the first box', async () => {
-    const focusFirst = vi.spyOn(CodeInput.prototype, 'focusFirst');
+    const focusFirst = vi.mocked(CodeInput.prototype.focusFirst);
     render();
 
     await component.handleSendCode();
@@ -84,7 +95,6 @@ describe('IdentityCheck', () => {
 
     expect(showSuccess).toHaveBeenCalledOnce();
     expect(focusFirst).toHaveBeenCalledOnce();
-    focusFirst.mockRestore();
   });
 
   it('stays on the first step and says why when the code cannot be sent', async () => {
