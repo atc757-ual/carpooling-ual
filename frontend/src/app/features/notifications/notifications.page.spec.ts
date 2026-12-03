@@ -159,7 +159,7 @@ describe('NotificationsPage', () => {
     const legal: AppNotification = {
       ...notification('n1', 'privacy_updated'),
       trip: null,
-      legalDocument: { id: 'l1', href: '/api/legal-documents/privacy' },
+      legalDocument: { id: 'l1', href: '/api/legal-documents/privacy', version: '1.4' },
     };
     const root = await render(() =>
       Promise.resolve([legal, notification('n2', 'request_received', true)]),
@@ -172,6 +172,8 @@ describe('NotificationsPage', () => {
     expect(getTrip).toHaveBeenCalledTimes(1);
     const [first] = root.querySelectorAll('.notification');
     expect(first.textContent).toContain('Hemos actualizado la Política de privacidad');
+    // Con su número: dos avisos seguidos se distinguen
+    expect(first.textContent).toContain('Versión 1.4');
     expect(first.textContent).toContain('Ábrelo para ver qué ha cambiado');
 
     await fixture.componentInstance.handleOpen(fixture.componentInstance.all()[0]);

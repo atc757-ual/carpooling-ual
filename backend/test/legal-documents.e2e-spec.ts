@@ -369,9 +369,11 @@ describe('Legal documents (e2e)', () => {
             type: 'privacy_updated',
             trip: null,
             request: null,
+            // Con su número: dos avisos seguidos se distinguen
             legalDocument: {
               id: (published.body as { id: string }).id,
               href: '/api/legal-documents/privacy',
+              version: (published.body as Document).version,
             },
             isRead: false,
           }),

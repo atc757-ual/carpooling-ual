@@ -18414,6 +18414,28 @@
           "href"
         ]
       },
+      "NotificationLegalDocumentResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "href": {
+            "type": "string",
+            "example": "/api/trips/0b6f8a52-3c1e-4f7a-9d2b-5e8c1a4f7b90"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.4"
+          }
+        },
+        "required": [
+          "id",
+          "href",
+          "version"
+        ]
+      },
       "NotificationResource": {
         "type": "object",
         "properties": {
@@ -18471,11 +18493,11 @@
           },
           "legalDocument": {
             "nullable": true,
-            "description": "The published version (its href is the current document of that type); only in terms_updated and privacy_updated",
+            "description": "The published version and its number (its href is the current document of that type); only in terms_updated and privacy_updated",
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/NotificationLinkResource"
+                "$ref": "#/components/schemas/NotificationLegalDocumentResource"
               }
             ]
           },

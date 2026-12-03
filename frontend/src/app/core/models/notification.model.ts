@@ -52,8 +52,9 @@ export interface AppNotification {
   // En incident_reported: el nombre de pila del administrador que ya la está
   // revisando («Lo está revisando Ana»); null si nadie la ha cogido
   reviewerName: string | null;
-  // La versión publicada: solo en terms_updated y privacy_updated
-  legalDocument: NotificationLink | null;
+  // La versión publicada y su número («1.4»): solo en terms_updated y
+  // privacy_updated
+  legalDocument: (NotificationLink & { version: string }) | null;
   isRead: boolean;
   readAt: string | null;
   createdAt: string;

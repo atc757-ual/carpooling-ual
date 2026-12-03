@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **El aviso de un documento legal actualizado dice qué versión es** («Versión 1.4 · Ábrelo para ver qué ha cambiado»): la 1.3 y la 1.4 de la política se veían y se oían iguales (prueba con NVDA, RNF-20). El aviso guarda el número de la versión (migración `AddLegalDocumentVersionToNotifications`, que se lo pone también a los avisos que ya había) y la API lo devuelve en `legalDocument.version` (#518).
 - **Deadlock al coger o soltar una incidencia:** el aviso «Incidencia reportada» de los demás administradores se actualizaba sin un orden fijo y podía cruzarse con otra operación sobre varios avisos a la vez (en el CI, la limpieza de otro test en paralelo: fallaba `incident-review.e2e-spec.ts` de vez en cuando). Ahora se bloquean primero en el orden de su id, y la limpieza de los e2e borra los avisos en ese mismo orden. Además, `reputation.service.spec.ts` vuelve a compilar con los tipos (`page` y `code` sobraban) (#517).
 - **Repetición con el teclado de los flujos 3, 6, 7 y 9 (RNF-20):**
   - Todas las ventanas tienen nombre: las que no usan la cabecera común (permisos del dispositivo, «¿Te avisamos de las solicitudes?», las confirmaciones como «¿Cancelar este viaje?») toman el de su primer título; el lector solo decía «diálogo» (WCAG 4.1.2).

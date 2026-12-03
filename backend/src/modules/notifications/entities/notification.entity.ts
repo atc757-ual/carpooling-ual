@@ -103,6 +103,15 @@ export class Notification {
   @Column({ name: 'legal_document_id', type: 'uuid', nullable: true })
   legalDocumentId: string | null;
 
+  // Su número («1.4»), con el que se avisa (la versión publicada no cambia)
+  @Column({
+    name: 'legal_document_version',
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+  })
+  legalDocumentVersion: string | null;
+
   // La solicitud: en todos los avisos salvo el de una incidencia
   @Column({ name: 'request_id', type: 'uuid', nullable: true })
   requestId: string | null;

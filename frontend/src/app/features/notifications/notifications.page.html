@@ -131,8 +131,11 @@
                             }}</span>
                             <span>{{ 'notifications.incidentDetail' | transloco }}</span>
                           } @else {
+                            <!-- Con su número: dos avisos seguidos del mismo
+                                 documento se distinguen -->
                             <span class="notification__detail-label">{{
-                              'notifications.documentLabel' | transloco
+                              'notifications.documentLabel'
+                                | transloco: { version: item.notification.legalDocument?.version }
                             }}</span>
                             <span>{{ 'notifications.documentDetail' | transloco }}</span>
                           }
