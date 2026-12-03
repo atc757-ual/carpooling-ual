@@ -25,6 +25,7 @@ import { LEGAL_DOCUMENT_TITLES } from '../../../core/services/users/legal-docume
 import { LegalDocumentText } from '../../../shared/components/ui/legal-document/legal-document';
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
+import { zoomControlOptions } from '../../../shared/utils/map-zoom.util';
 
 // Acercamiento del mapa: el de una calle al ajustar un punto, y uno menos
 // al ver un lugar (para que se vea lo que tiene alrededor)
@@ -260,8 +261,9 @@ export class LocationModal implements OnInit, OnDestroy {
     };
     const leaflet = leafletModule.default ?? leafletModule;
     this.map = leaflet
-      .map(element, { zoomControl: true })
+      .map(element, { zoomControl: false })
       .setView([lat, lon], this.step() === 'view' ? CONTEXT_ZOOM : STREET_ZOOM);
+    leaflet.control.zoom(zoomControlOptions()).addTo(this.map);
     leaflet
       .tileLayer(TILES_URL, { maxZoom: MAX_ZOOM, attribution: TILES_ATTRIBUTION })
       .addTo(this.map);

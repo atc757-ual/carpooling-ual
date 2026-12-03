@@ -34,6 +34,13 @@ describe('PreferenceFilters', () => {
     expect(filters.isOpen()).toBe(true);
   });
 
+  it('says «elegido» in the singular with one filter', () => {
+    const { fixture } = render(['quiet']);
+    const button = (fixture.nativeElement as HTMLElement).querySelector('ion-button');
+
+    expect(button?.getAttribute('aria-label')).toBe('Filtros, 1 elegido');
+  });
+
   it('lists one checkbox per preference, marked when chosen, and passes on the changes', async () => {
     const { fixture, filters } = render(['pets'], 1);
     const toggled = vi.fn();

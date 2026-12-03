@@ -23,6 +23,7 @@ import { LocationError, LocationService } from '../../../core/services/location/
 import { PlacesService } from '../../../core/services/places/places.service';
 import { ModalHeader } from '../../../shared/components/modals/modal-header/modal-header';
 import { LOCATION_MESSAGES, streamSuggestions } from '../place-field/place-suggestions.util';
+import { SearchbarLabels } from '../../../shared/directives/searchbar-labels.directive';
 
 // Lo que se elige en la ventana: una sugerencia, la dirección de la ubicación
 // del momento (ya confirmada), pedir el permiso de ubicación (la primera vez,
@@ -37,6 +38,7 @@ export type PlaceSearchRole = 'suggestion' | 'place' | 'locate' | 'map' | 'clear
 @Component({
   selector: 'app-place-search-modal',
   imports: [
+    SearchbarLabels,
     IonContent,
     IonIcon,
     IonItem,

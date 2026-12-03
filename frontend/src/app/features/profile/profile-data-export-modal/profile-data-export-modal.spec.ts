@@ -67,6 +67,8 @@ describe('ProfileDataExportModal', () => {
 
   // Las casillas desaparecen: el foco va al aviso y el lector lo lee (WCAG 2.4.3)
   it('moves the focus to the notice that the data is ready', async () => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     const element = fixture.nativeElement as HTMLElement;
     document.body.append(element);
 

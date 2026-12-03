@@ -189,6 +189,10 @@ describe('HelpCenterPage', () => {
     expect(items[0].getAttribute('href')).toBe('/tabs/profile/help/margen');
     // Solo la pregunta, sin el nombre de su tema
     expect(items[0].textContent?.trim()).toBe('¿margen?');
+    // El lector oye cuántas hay (WCAG 4.1.3)
+    expect(heading.querySelector('output.visually-hidden')?.textContent?.trim()).toBe(
+      '2 preguntas encontradas',
+    );
 
     heading.querySelector<HTMLElement>('.help-search__backdrop')?.click();
     host.detectChanges();
@@ -204,9 +208,11 @@ describe('HelpCenterPage', () => {
     await settle(fixture);
     host.detectChanges();
 
-    expect(
-      (host.nativeElement as HTMLElement).querySelector('.help-search__status'),
-    ).not.toBeNull();
+    const heading = host.nativeElement as HTMLElement;
+    expect(heading.querySelector('.help-search__status')).not.toBeNull();
+    expect(heading.querySelector('output.visually-hidden')?.textContent?.trim()).toBe(
+      'No hemos encontrado nada',
+    );
   });
 
   it('keeps the search but closes its results when it leaves for a question', async () => {

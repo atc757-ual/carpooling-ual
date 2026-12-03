@@ -17,6 +17,16 @@ describe('TranslatedTitleStrategy', () => {
         provideRouter([
           { path: 'legal-update', title: 'routes.pageTitles.legalUpdate', component: EmptyPage },
           { path: 'tabs', component: EmptyPage },
+          {
+            path: 'with-heading',
+            children: [
+              {
+                path: 'search',
+                component: EmptyPage,
+                data: { heading: { title: 'routes.search.title' } },
+              },
+            ],
+          },
         ]),
         { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
       ],
@@ -48,5 +58,14 @@ describe('TranslatedTitleStrategy', () => {
     await router.navigateByUrl('/tabs');
 
     expect(title.getTitle()).toBe('Carpooling UAL');
+  });
+
+  // Las pantallas de las pestañas no tienen title: usan el de su cabecera
+  it('uses the heading of the screen when the route has no title', async () => {
+    const { router, title } = setUp();
+
+    await router.navigateByUrl('/with-heading/search');
+
+    expect(title.getTitle()).toBe('¿A dónde vamos hoy? · Carpooling UAL');
   });
 });

@@ -2,6 +2,10 @@
   "common": {
     "quoted": "«{{ text }}»",
     "codeDigit": "Dígito {{ position }} de {{ total }}",
+    "clearSearch": "Borrar la búsqueda",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "selected": "elegido",
     "co2Source": {
       "label": "Fuente:",
       "title": "Ministerio para la Transición Ecológica"
@@ -164,7 +168,10 @@
   },
   "searchFilters": {
     "title": "Filtros",
-    "buttonLabel": "Filtros, {{ count }} elegidos",
+    "buttonLabel": {
+      "one": "Filtros, {{ count }} elegido",
+      "other": "Filtros, {{ count }} elegidos"
+    },
     "legend": "Preferencias del conductor",
     "no_smoking": "Sin humo",
     "pets": "Admite mascotas",
@@ -344,7 +351,7 @@
     "incidentDetail": "Requiere revisión del equipo administrador",
     "reviewing": "Lo está revisando {{ name }}",
     "documentLabel": "Documento actualizado",
-    "documentDetail": "Toca para ver qué ha cambiado",
+    "documentDetail": "Ábrelo para ver qué ha cambiado",
     "loadMore": "Ver más",
     "paginationAria": "Paginación de notificaciones",
     "range": "{{ from }}–{{ to }} de {{ total }}",
@@ -987,6 +994,10 @@
     "faqSubtitle": "Te contamos todo lo que necesitas saber.",
     "faqLoadError": "No hemos podido cargar la pregunta.",
     "resultsTitle": "Resultados de la búsqueda",
+    "resultsFound": {
+      "one": "{{ count }} pregunta encontrada",
+      "other": "{{ count }} preguntas encontradas"
+    },
     "searching": "Buscando…",
     "audience": {
       "legend": "¿Qué preguntas quieres ver?",
@@ -1801,10 +1812,9 @@
     "tripResultCard": {
       "desvioMin": "Desvío de {{ pickupDetourMinutes }} min",
       "ruta": "En su ruta",
-      "verViaje": "Ver viaje de {{ name }}: {{ departureTime }} → {{ arrivalTime }}, {{ origin }} → {{ destination }}{{ requested }}",
+      "verViaje": "Ver viaje de {{ name }}: de {{ departureTime }} a {{ arrivalTime }}, de {{ origin }} a {{ destination }}",
       "pickupAt": "{{ detour }} · te recoge a las {{ time }}",
       "departsAt": "{{ detour }} · sale a las {{ time }}",
-      "alreadyRequested": ", ya solicitado",
       "stopAt": "En la parada {{ stop }} (a {{ walk }}) · a las {{ time }}",
       "stop": "En la parada {{ stop }} (a {{ walk }})",
       "drives": "Conduce: {{ name }}"
