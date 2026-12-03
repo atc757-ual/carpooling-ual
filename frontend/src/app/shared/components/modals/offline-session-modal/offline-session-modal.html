@@ -1,0 +1,18 @@
+<div class="offline-session">
+  <app-empty-state
+    [icon]="offlineIcon"
+    [heading]="'offlineSession.title' | transloco"
+    [hint]="'offlineSession.description' | transloco"
+    [headingLevel]="2"
+  >
+    <ion-button [attr.aria-busy]="isRetrying()" (click)="handleRetry()">
+      {{ (isRetrying() ? 'offlineSession.retrying' : 'offlineSession.retry') | transloco }}
+    </ion-button>
+  </app-empty-state>
+  <!-- Siempre presente: así se anuncia cuando cambia -->
+  <output class="visually-hidden">
+    @if (hasFailed()) {
+      {{ 'offlineSession.stillOffline' | transloco }}
+    }
+  </output>
+</div>

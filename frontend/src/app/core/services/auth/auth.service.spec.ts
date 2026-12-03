@@ -272,6 +272,7 @@ describe('AuthService', () => {
 
       await expect(restore).resolves.toBeUndefined();
       expect(auth.isLoggedIn()).toBe(false);
+      expect(auth.isSessionUnreachable()).toBe(false);
       expect(preferences.values.has(REFRESH_TOKEN_KEY)).toBe(false);
     });
 
@@ -282,7 +283,23 @@ describe('AuthService', () => {
 
       await expect(restore).resolves.toBeUndefined();
       expect(auth.isLoggedIn()).toBe(false);
+      // Marcada: los guards esperan con la ventana «Sin conexión»
+      expect(auth.isSessionUnreachable()).toBe(true);
       expect(preferences.values.get(REFRESH_TOKEN_KEY)).toBe('refresh-1');
+    });
+
+    it('clears the mark once the session is back', async () => {
+      preferences.values.set(REFRESH_TOKEN_KEY, 'refresh-1');
+      const offline = auth.restoreSession();
+      (await expectRequest('/api/auth/refresh')).error(new ProgressEvent('error'));
+      await offline;
+
+      const online = auth.restoreSession();
+      (await expectRequest('/api/auth/refresh')).flush(accessToken('2'));
+      await online;
+
+      expect(auth.isLoggedIn()).toBe(true);
+      expect(auth.isSessionUnreachable()).toBe(false);
     });
   });
 

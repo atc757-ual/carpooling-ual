@@ -39,12 +39,16 @@ export class AuthService {
   private readonly authUrl = `${environment.apiUrl}/auth`;
 
   private readonly user = signal<User | null>(null);
+  // Hay una sesión guardada que no se ha podido comprobar (el servidor no
+  // responde): no es lo mismo que no tener sesión
+  private readonly unreachable = signal(false);
   private readonly beforeLogoutTasks: (() => Promise<void>)[] = [];
   private accessToken: string | null = null;
   private pendingRefresh: Promise<string> | null = null;
 
   readonly currentUser = this.user.asReadonly();
   readonly isLoggedIn = computed(() => this.user() !== null);
+  readonly isSessionUnreachable = this.unreachable.asReadonly();
 
   hasProfile(profile: Profile): boolean {
     return this.user()?.profiles.includes(profile) ?? false;
@@ -154,10 +158,21 @@ export class AuthService {
   }
 
   // Al arrancar la app: si hay un token de renovación guardado, recupera la
-  // sesión (la respuesta trae el usuario). Si no se puede, se sigue sin sesión.
+  // sesión (la respuesta trae el usuario). Si ya no vale, se sigue sin sesión;
+  // si no se puede comprobar (sin conexión, el servidor caído), se conserva y
+  // queda marcada (isSessionUnreachable) para reintentarlo
   async restoreSession(): Promise<void> {
-    if (await this.preferences.get(REFRESH_TOKEN_KEY)) {
-      await this.refreshAccessToken().catch(() => undefined);
+    if (!(await this.preferences.get(REFRESH_TOKEN_KEY))) {
+      return;
+    }
+    try {
+      await this.refreshAccessToken();
+      this.unreachable.set(false);
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+      this.unreachable.set(error.code !== SESSION_ENDED_CODE);
     }
   }
 
@@ -207,6 +222,7 @@ export class AuthService {
   private async endSession(): Promise<void> {
     this.accessToken = null;
     this.user.set(null);
+    this.unreachable.set(false);
     await this.preferences.remove(REFRESH_TOKEN_KEY);
     // Sin sesión no queda registro a medias: al volver, la pantalla del final
     // del registro no se abre con un estado viejo
