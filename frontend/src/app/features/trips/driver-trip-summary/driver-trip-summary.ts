@@ -19,7 +19,7 @@ const START_WINDOW_MS = 10 * 60 * 1000;
 // chat y cancelar) o, si está en curso, a la pantalla del viaje; abajo, la
 // acción principal
 import { routeEnds } from '../my-trips/my-trips-summary';
-import { RouteText } from '../../../shared/components/ui/route-text/route-text';
+import { RouteText, routeLine } from '../../../shared/components/ui/route-text/route-text';
 
 @Component({
   selector: 'app-driver-trip-summary',
@@ -79,7 +79,7 @@ export class DriverTripSummary {
     translate('screens.driverTripSummary.linkLabel', {
       action: this.action(),
       when: this.when(),
-      route: this.route(),
+      route: routeLine(this.route().origin, this.route().destination),
     }),
   );
   readonly action = localizedComputed(() => {

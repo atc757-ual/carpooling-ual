@@ -41,6 +41,9 @@ describe('PassengerTripCard', () => {
 
     expect(link?.getAttribute('href')).toBe('/tabs/trips/requests/r1');
     expect(link?.getAttribute('aria-label')).toContain('Ver solicitud, viajas:');
+    expect(link?.getAttribute('aria-label')).toContain(
+      'Roquetas de Mar a Campus UAL · Parking P1 (Sur)',
+    );
     expect(link?.getAttribute('aria-label')).toContain('Pendiente');
     expect(root.querySelector('.status--pending')).not.toBeNull();
     expect(root.textContent).not.toContain('Cancelar solicitud');

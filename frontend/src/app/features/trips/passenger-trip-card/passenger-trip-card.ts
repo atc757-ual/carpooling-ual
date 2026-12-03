@@ -8,7 +8,7 @@ import { getFirstName } from '../../matching/trip-driver/trip-driver';
 import { formatTime } from '../../matching/trip-results';
 import { formatSeats } from '../../../shared/utils/seats.util';
 import { routeEnds } from '../my-trips/my-trips-summary';
-import { RouteText } from '../../../shared/components/ui/route-text/route-text';
+import { RouteText, routeLine } from '../../../shared/components/ui/route-text/route-text';
 import { PassengerTrip } from '../my-trips/trip-entries';
 import { passengerRequestLabel, TripsTab } from '../my-trips/trip-tabs';
 import { tripWayOf } from '../trip-way';
@@ -53,7 +53,7 @@ export class PassengerTripCard {
     return translate('screens.passengerTripCard.linkLabel', {
       day,
       time: this.time(),
-      route: this.route(),
+      route: routeLine(this.route().origin, this.route().destination),
       status: this.statusLabel(),
     });
   });
