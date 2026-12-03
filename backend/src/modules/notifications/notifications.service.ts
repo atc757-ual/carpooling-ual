@@ -25,7 +25,11 @@ export type NotificationContent =
       requestId?: string;
       incidentId?: string;
     }
-  | { type: LegalNotificationType; legalDocumentId: string };
+  | {
+      type: LegalNotificationType;
+      legalDocumentId: string;
+      legalDocumentVersion: string;
+    };
 
 // Avisos dentro de la aplicación (RF-19, CU-11). Los crean los módulos donde
 // ocurre cada cambio (solicitudes, viajes, incidencias), que son los que saben
@@ -243,7 +247,11 @@ function toReferences(
   content: NotificationContent,
 ): Pick<
   Notification,
-  'tripId' | 'requestId' | 'incidentId' | 'legalDocumentId'
+  | 'tripId'
+  | 'requestId'
+  | 'incidentId'
+  | 'legalDocumentId'
+  | 'legalDocumentVersion'
 > {
   if ('legalDocumentId' in content) {
     return {
@@ -251,6 +259,7 @@ function toReferences(
       requestId: null,
       incidentId: null,
       legalDocumentId: content.legalDocumentId,
+      legalDocumentVersion: content.legalDocumentVersion,
     };
   }
   return {
@@ -258,5 +267,6 @@ function toReferences(
     requestId: content.requestId ?? null,
     incidentId: content.incidentId ?? null,
     legalDocumentId: null,
+    legalDocumentVersion: null,
   };
 }

@@ -18,6 +18,13 @@ class NotificationLinkResource {
   href: string;
 }
 
+// La versión publicada de un documento legal: el enlace al documento vigente
+// de ese tipo y su número, con el que se avisa
+class NotificationLegalDocumentResource extends NotificationLinkResource {
+  @ApiProperty({ example: '1.4' })
+  version: string;
+}
+
 // Recurso TMF630 Notification: un aviso dentro de la aplicación (RF-19). Sin
 // texto: el frontend compone la frase a partir del tipo. Sin href propio: no
 // hay GET de un aviso suelto
@@ -43,12 +50,12 @@ export class NotificationResource {
   trip: NotificationLinkResource | null;
 
   @ApiProperty({
-    type: NotificationLinkResource,
+    type: NotificationLegalDocumentResource,
     nullable: true,
     description:
-      'The published version (its href is the current document of that type); only in terms_updated and privacy_updated',
+      'The published version and its number (its href is the current document of that type); only in terms_updated and privacy_updated',
   })
-  legalDocument: NotificationLinkResource | null;
+  legalDocument: NotificationLegalDocumentResource | null;
 
   @ApiProperty({
     type: NotificationLinkResource,
@@ -93,8 +100,14 @@ function updatedLegalDocument(type: NotificationType): 'terms' | 'privacy' {
 export function toNotificationResource(
   notification: Notification,
 ): NotificationResource {
-  const { tripId, requestId, incidentId, legalDocumentId, readAt } =
-    notification;
+  const {
+    tripId,
+    requestId,
+    incidentId,
+    legalDocumentId,
+    legalDocumentVersion,
+    readAt,
+  } = notification;
   return {
     '@type': 'Notification',
     id: notification.id,
@@ -106,6 +119,7 @@ export function toNotificationResource(
         : {
             id: legalDocumentId,
             href: legalDocumentHref(updatedLegalDocument(notification.type)),
+            version: legalDocumentVersion ?? '',
           },
     request:
       requestId === null

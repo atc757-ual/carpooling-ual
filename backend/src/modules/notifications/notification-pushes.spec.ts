@@ -58,7 +58,11 @@ describe('toPushMessage', () => {
       }),
     ).toBeNull();
     expect(
-      toPushMessage({ type: 'privacy_updated', legalDocumentId: 'd1' }),
+      toPushMessage({
+        type: 'privacy_updated',
+        legalDocumentId: 'd1',
+        legalDocumentVersion: '1.4',
+      }),
     ).toBeNull();
   });
 });

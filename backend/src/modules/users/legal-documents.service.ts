@@ -228,6 +228,7 @@ export class LegalDocumentsService {
       {
         type: published.type === 'terms' ? 'terms_updated' : 'privacy_updated',
         legalDocumentId: published.id,
+        legalDocumentVersion: published.version,
       },
     );
   }
