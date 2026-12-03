@@ -984,6 +984,8 @@
     "continueTrip": "Continuar el viaje",
     "continueInTrip": "Continuar en el viaje",
     "travelled": "Viajaste",
+    "leftDelayedTitle": "Dejaste el viaje.",
+    "leftDelayedText": "Tu conductor llegaba tarde; no contó como cancelación tardía.",
     "ratingLabel": "Valoración {{ rating }} de 5. Ver valoraciones"
   },
   "help": {
@@ -1626,7 +1628,8 @@
       "drove": "Condujiste",
       "wasDriving": "Ibas a conducir",
       "riding": "Viajas",
-      "rode": "Viajaste"
+      "rode": "Viajaste",
+      "wasRiding": "Ibas a viajar"
     }
   },
   "routes": {
@@ -1978,6 +1981,7 @@
       "estaSolicitudCaducoAntes": "Esta solicitud caducó antes de la salida.",
       "canceloPorqueTePresentaste": "Se canceló porque no te presentaste a tiempo.",
       "yaCancelasteEstaSolicitud": "Ya cancelaste esta solicitud.",
+      "dejasteConductorTarde": "Dejaste este viaje porque tu conductor llegaba tarde.",
       "cancelarPlazaConfirmada": "¿Cancelar tu plaza confirmada?",
       "cancelarSolicitud2": "¿Cancelar la solicitud?",
       "confirmarCancelacion": "Confirmar cancelación",

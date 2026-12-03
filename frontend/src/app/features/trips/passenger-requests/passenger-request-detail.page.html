@@ -42,7 +42,7 @@
             [trip]="trip"
             (left)="handleCancelled($event)"
           />
-          @if (isRelocatable(request, now())) {
+          @if (!isDesktop() && isRelocatable(request, now())) {
             <app-relocation-card [request]="request" [trip]="trip" [now]="now()" />
           }
           <!-- «Tu recorrido»: arriba el estado (aviso y progreso con la hora de
@@ -50,92 +50,97 @@
           <app-passenger-request-route [request]="request" [trip]="trip" part="route">
             <div class="passenger-detail__top">
               <div class="passenger-detail__status">
-                <output
-                  class="notice passenger-detail__notice"
-                  [class.notice--warning]="statusKind() === 'pending'"
-                  [class.notice--success]="statusKind() === 'accepted'"
-                  [class.notice--danger]="statusKind() === 'danger'"
-                  [class.notice--info]="statusKind() === 'neutral'"
-                >
-                  <ion-icon
-                    class="passenger-detail__notice-icon"
-                    [icon]="
-                      statusKind() === 'pending'
-                        ? pendingIcon
-                        : statusKind() === 'accepted'
-                          ? acceptedIcon
-                          : statusKind() === 'danger'
-                            ? dangerIcon
-                            : infoIcon
-                    "
-                    aria-hidden="true"
-                  />
-                  <span>
-                    @if (trip.status === 'cancelled' && request.status !== 'completed') {
-                      <b>{{
-                        'request.driverCancelled'
-                          | transloco: { driver: firstName(trip.driver.name) }
-                      }}</b>
-                      @if (!isRelocatable(request, now())) {
-                        {{ 'request.puedesBuscarOtroViaje' | transloco }}
-                      }
-                    } @else {
-                      @switch (request.status) {
-                        @case ('pending') {
-                          <b>{{
-                            'request.pendingTitle'
-                              | transloco: { driver: firstName(trip.driver.name) }
-                          }}</b>
-                          {{ 'request.aunTienesPlazaAvisaremos' | transloco }}
+                @if (isStatusNoticeShown()) {
+                  <output
+                    class="notice passenger-detail__notice"
+                    [class.notice--warning]="statusKind() === 'pending'"
+                    [class.notice--success]="statusKind() === 'accepted'"
+                    [class.notice--danger]="statusKind() === 'danger'"
+                    [class.notice--info]="statusKind() === 'neutral'"
+                  >
+                    <ion-icon
+                      class="passenger-detail__notice-icon"
+                      [icon]="
+                        statusKind() === 'pending'
+                          ? pendingIcon
+                          : statusKind() === 'accepted'
+                            ? acceptedIcon
+                            : statusKind() === 'danger'
+                              ? dangerIcon
+                              : infoIcon
+                      "
+                      aria-hidden="true"
+                    />
+                    <span>
+                      @if (trip.status === 'cancelled' && request.status !== 'completed') {
+                        <b>{{
+                          'request.driverCancelled'
+                            | transloco: { driver: firstName(trip.driver.name) }
+                        }}</b>
+                        @if (!isRelocatable(request, now())) {
+                          {{ 'request.puedesBuscarOtroViaje' | transloco }}
                         }
-                        @case ('accepted') {
-                          <b>{{
-                            'request.acceptedTitle'
-                              | transloco: { driver: firstName(trip.driver.name) }
-                          }}</b>
-                          {{ 'request.solicitudSidoAceptada' | transloco }}
-                        }
-                        @case ('completed') {
-                          <b>{{ 'request.viajeTerminado' | transloco }}</b>
-                          @if (request.droppedOffBy === 'system') {
-                            {{ 'request.cerramosAutomaticamenteUnaHora' | transloco }}
-                          } @else {
-                            {{ 'request.hasLlegadoDestino' | transloco }}
-                          }
-                          {{
-                            'request.rateDriver'
-                              | transloco: { driver: firstName(trip.driver.name) }
-                          }}
-                        }
-                        @case ('rejected') {
-                          @if (request.rejectionReason === 'trip_full') {
-                            <b>{{ 'request.estaVezPodidoSer' | transloco }}</b>
-                            {{ 'request.viajeCompletadoTodasSus' | transloco }}
-                          } @else {
+                      } @else {
+                        @switch (request.status) {
+                          @case ('pending') {
                             <b>{{
-                              'request.rejectedTitle'
+                              'request.pendingTitle'
                                 | transloco: { driver: firstName(trip.driver.name) }
                             }}</b>
-                            {{ 'request.tienesPlazaEsteViaje' | transloco }}
+                            {{ 'request.aunTienesPlazaAvisaremos' | transloco }}
                           }
-                        }
-                        @case ('expired') {
-                          <b>{{ 'request.estaVezPodidoSer2' | transloco }}</b>
-                          {{ 'request.conductorRespondioTiempoLas' | transloco }}
-                        }
-                        @case ('cancelled') {
-                          @if (request.rejectionReason === 'no_show') {
-                            <b>{{ 'request.canceladaPresentasteTiempo' | transloco }}</b>
-                            {{ 'request.conductorMarcoQuePresentaste' | transloco }}
-                          } @else {
-                            <b>{{ 'request.solicitudEstaCancelada' | transloco }}</b>
-                            {{ 'request.puedesBuscarOtroViaje2' | transloco }}
+                          @case ('accepted') {
+                            <b>{{
+                              'request.acceptedTitle'
+                                | transloco: { driver: firstName(trip.driver.name) }
+                            }}</b>
+                            {{ 'request.solicitudSidoAceptada' | transloco }}
+                          }
+                          @case ('completed') {
+                            <b>{{ 'request.viajeTerminado' | transloco }}</b>
+                            @if (request.droppedOffBy === 'system') {
+                              {{ 'request.cerramosAutomaticamenteUnaHora' | transloco }}
+                            } @else {
+                              {{ 'request.hasLlegadoDestino' | transloco }}
+                            }
+                            {{
+                              'request.rateDriver'
+                                | transloco: { driver: firstName(trip.driver.name) }
+                            }}
+                          }
+                          @case ('rejected') {
+                            @if (request.rejectionReason === 'trip_full') {
+                              <b>{{ 'request.estaVezPodidoSer' | transloco }}</b>
+                              {{ 'request.viajeCompletadoTodasSus' | transloco }}
+                            } @else {
+                              <b>{{
+                                'request.rejectedTitle'
+                                  | transloco: { driver: firstName(trip.driver.name) }
+                              }}</b>
+                              {{ 'request.tienesPlazaEsteViaje' | transloco }}
+                            }
+                          }
+                          @case ('expired') {
+                            <b>{{ 'request.estaVezPodidoSer2' | transloco }}</b>
+                            {{ 'request.conductorRespondioTiempoLas' | transloco }}
+                          }
+                          @case ('cancelled') {
+                            @if (request.rejectionReason === 'no_show') {
+                              <b>{{ 'request.canceladaPresentasteTiempo' | transloco }}</b>
+                              {{ 'request.conductorMarcoQuePresentaste' | transloco }}
+                            } @else if (hasLeftDelayed()) {
+                              <b>{{ 'request.leftDelayedTitle' | transloco }}</b>
+                              {{ 'request.leftDelayedText' | transloco }}
+                            } @else {
+                              <b>{{ 'request.solicitudEstaCancelada' | transloco }}</b>
+                              {{ 'request.puedesBuscarOtroViaje2' | transloco }}
+                            }
                           }
                         }
                       }
-                    }
-                  </span>
-                </output>
+                    </span>
+                  </output>
+                }
                 <app-passenger-progress [request]="request" [trip]="trip" />
               </div>
               <!-- Código de recogida de 4 cifras (solo con la plaza aceptada), bajo los
@@ -187,6 +192,9 @@
         >
           <!-- Una tarjeta por objetivo: el conductor y el coche, el viaje y la
                seguridad, las acciones y la valoración -->
+          @if (isDesktop() && isRelocatable(request, now())) {
+            <app-relocation-card [request]="request" [trip]="trip" [now]="now()" />
+          }
           <div class="passenger-detail__aside-card">
             <app-passenger-request-route [request]="request" [trip]="trip" part="driver" />
           </div>
@@ -325,7 +333,7 @@
       <div class="passenger-detail__title-row">
         <h1 class="passenger-detail__title">
           <ion-icon class="passenger-detail__role-icon" [icon]="personIcon" aria-hidden="true" />
-          {{ (hasTravelled() ? 'request.travelled' : 'nextTrip.riding') | transloco }} ·
+          {{ roleKey() | transloco }} ·
           {{ when() }}
         </h1>
         <span

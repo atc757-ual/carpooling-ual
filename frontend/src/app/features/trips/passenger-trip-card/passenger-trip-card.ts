@@ -12,6 +12,10 @@ import { PassengerTrip } from '../my-trips/trip-entries';
 import { passengerRequestLabel, TripsTab } from '../my-trips/trip-tabs';
 import { tripWayOf } from '../trip-way';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
+import {
+  closedRequestKey,
+  hasRidden,
+} from '../passenger-requests/passenger-request-actions/closed-request';
 
 // Un viaje del pasajero en Tus viajes: su solicitud con su viaje. Toda la
 // tarjeta lleva a su detalle (donde se cancela) y dice el siguiente paso; en
@@ -53,10 +57,15 @@ export class PassengerTripCard {
     });
   });
 
-  // Su papel arriba: «Viajas» o, si terminó, «Viajaste»
-  readonly roleLabel = localizedComputed(() =>
-    translate(this.item().trip.status === 'finished' ? 'labels.role.rode' : 'labels.role.riding'),
-  );
+  // Su papel arriba: «Viajas»; «Viajaste» solo si llegó a viajar; con la
+  // plaza cancelada, rechazada o caducada, «Ibas a viajar»
+  readonly roleLabel = localizedComputed(() => {
+    const { request, trip } = this.item();
+    if (hasRidden(request, trip.status)) {
+      return translate('labels.role.rode');
+    }
+    return translate(closedRequestKey(request) ? 'labels.role.wasRiding' : 'labels.role.riding');
+  });
 
   // Qué falta: «Esperando respuesta de Lucía», «Confirmada: te recoge a las
   // 08:10». Sin siguiente paso en las demás pestañas

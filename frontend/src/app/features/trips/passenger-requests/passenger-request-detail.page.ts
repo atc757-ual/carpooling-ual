@@ -56,6 +56,8 @@ import { Trip } from '../../../core/models/driver.model';
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
+import { closedRequestKey, hasRidden } from './passenger-request-actions/closed-request';
+import { DESKTOP_MEDIA_QUERY, injectMatchesMedia } from '../../../shared/utils/desktop-query.util';
 
 // Desde cuánto antes de la salida ve el pasajero su código de recogida
 const BOARD_CODE_LEAD_MS = 10 * 60_000;
@@ -154,10 +156,29 @@ export class PassengerRequestDetailPage {
     return request && trip ? passengerRequestLabel(request, trip) : '';
   });
 
-  // Ya viajó: el viaje terminó o él ya se bajó (cierre por pasajero)
-  readonly hasTravelled = computed(
-    () => this.trip()?.status === 'finished' || this.request()?.status === 'completed',
-  );
+  // Su papel en la cabecera: «Viajaste» solo si llegó a viajar; con la plaza
+  // cancelada, rechazada o caducada, «Ibas a viajar» (como «Ibas a conducir»)
+  readonly roleKey = computed(() => {
+    const request = this.request();
+    const trip = this.trip();
+    if (request && trip && hasRidden(request, trip.status)) {
+      return 'request.travelled';
+    }
+    return request && closedRequestKey(request) ? 'labels.role.wasRiding' : 'nextTrip.riding';
+  });
+
+  // Dejó el viaje porque el conductor llegaba tarde: no es una cancelación
+  // suya (aviso informativo, no rojo) y, mientras sale la tarjeta de
+  // reubicación, ella lo explica y el aviso sobra
+  readonly hasLeftDelayed = computed(() => this.request()?.rejectionReason === 'driver_delayed');
+  readonly isStatusNoticeShown = computed(() => {
+    const request = this.request();
+    return !(request && this.hasLeftDelayed() && isRelocatable(request, this.now()));
+  });
+
+  // La tarjeta de reubicación: en el móvil, la primera; en escritorio, en la
+  // columna de la derecha, encima de «Conductor y coche»
+  protected readonly isDesktop = injectMatchesMedia(DESKTOP_MEDIA_QUERY);
 
   readonly statusKind = computed<'pending' | 'accepted' | 'danger' | 'neutral'>(() => {
     const request = this.request();
@@ -167,7 +188,7 @@ export class PassengerRequestDetailPage {
     }
     const tab = passengerTripTab(request, trip);
     if (tab === 'cancelled') {
-      return 'danger';
+      return this.hasLeftDelayed() ? 'neutral' : 'danger';
     }
     if (tab === 'past') {
       return 'neutral';

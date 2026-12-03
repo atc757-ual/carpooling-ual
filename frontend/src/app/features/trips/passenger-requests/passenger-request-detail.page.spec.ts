@@ -275,11 +275,62 @@ describe('PassengerRequestDetailPage', () => {
 
     const card = root.querySelector('app-relocation-card');
     expect(card?.textContent).toContain('Buscar otro viaje ahora');
-    // Antes que «Tu recorrido», y sin el botón de abajo
-    expect(card?.nextElementSibling?.tagName.toLowerCase()).toBe('app-passenger-request-route');
+    // En escritorio, arriba de la columna de la derecha, antes de «Conductor y
+    // coche», y sin el botón de abajo
+    expect(card?.parentElement?.classList.contains('passenger-detail__aside')).toBe(true);
+    expect(card?.nextElementSibling?.querySelector('[part="driver"]')).not.toBeNull();
     expect(root.querySelector('app-passenger-request-actions')?.textContent ?? '').not.toContain(
       'Buscar otro viaje',
     );
+  });
+
+  it('puts the card first on a phone, before «Tu recorrido»', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const root = await render(
+      seatRequest('cancelled', {
+        rejectionReason: 'trip_cancelled',
+        cancelledAt: new Date().toISOString(),
+      }),
+      { ...TRIP, status: 'cancelled' },
+    );
+
+    const card = root.querySelector('app-relocation-card');
+    expect(card?.nextElementSibling?.tagName.toLowerCase()).toBe('app-passenger-request-route');
+    vi.unstubAllGlobals();
+  });
+
+  // Dejó el viaje porque el conductor llegaba tarde y el viaje terminó sin él
+  it('does not call leaving a late driver a cancellation nor a finished trip', async () => {
+    const root = await render(
+      seatRequest('cancelled', {
+        rejectionReason: 'driver_delayed',
+        cancelledAt: new Date().toISOString(),
+      }),
+      { ...TRIP, status: 'finished' },
+    );
+
+    expect(root.querySelector('app-relocation-card')).not.toBeNull();
+    expect(root.textContent).not.toContain('La solicitud está cancelada');
+    expect(root.textContent).not.toContain('Este viaje ya terminó');
+    expect(fixture.componentInstance.roleKey()).toBe('labels.role.wasRiding');
+  });
+
+  it('says the passenger left a late driver once the card is gone', async () => {
+    const root = await render(
+      seatRequest('cancelled', {
+        rejectionReason: 'driver_delayed',
+        cancelledAt: new Date(Date.now() - 31 * 60_000).toISOString(),
+      }),
+      { ...TRIP, status: 'finished' },
+    );
+
+    expect(root.querySelector('.notice--danger')).toBeNull();
+    expect(root.textContent).toContain('Dejaste el viaje.');
+    expect(root.textContent).toContain('Dejaste este viaje porque tu conductor llegaba tarde.');
   });
 
   it('no longer offers the card 30 min after the driver cancelled', async () => {
@@ -443,7 +494,7 @@ describe('PassengerRequestDetailPage', () => {
   it('lets the passenger review the driver once off the car, with the trip still going', async () => {
     const root = await render(seatRequest('completed'), { ...TRIP, status: 'in_progress' });
 
-    expect(fixture.componentInstance.hasTravelled()).toBe(true);
+    expect(fixture.componentInstance.roleKey()).toBe('request.travelled');
     expect(root.querySelector('app-trip-review-card')?.textContent).toContain(
       '¿Qué tal con Lucía?',
     );
