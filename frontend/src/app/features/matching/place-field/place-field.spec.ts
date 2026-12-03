@@ -209,6 +209,18 @@ describe('PlaceField', () => {
     expect(root().querySelector('ion-input')?.classList).toContain('ion-invalid');
   });
 
+  // Pasar con Tab por el campo vacío no enciende el error; escribir y salir, sí
+  it('counts as touched only when something was typed', () => {
+    const { place } = fixture.componentInstance;
+
+    field().handleBlur();
+    expect(place.touched).toBe(false);
+
+    type('Aven');
+    field().handleBlur();
+    expect(place.touched).toBe(true);
+  });
+
   it('fills in quietly with the current location and shows it on the button', async () => {
     const field = fixture.debugElement.query(By.directive(PlaceField))
       .componentInstance as PlaceField;

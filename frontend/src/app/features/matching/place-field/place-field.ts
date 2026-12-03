@@ -153,8 +153,13 @@ export class PlaceField implements ControlValueAccessor {
     this.queries.next(text);
   }
 
+  // Solo cuenta como tocado si se escribió algo: pasar con Tab por el campo
+  // vacío no enciende «Elige una dirección de la lista» (ni su alerta en el
+  // lector). Al enviar, el formulario marca todos y el error sale igual
   handleBlur(): void {
-    this.onTouched();
+    if (this.text() !== '') {
+      this.onTouched();
+    }
   }
 
   // La dirección con su punto: dentro de la zona, es el valor del campo; fuera,
