@@ -1,10 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { ModalController } from '@ionic/angular';
-import {
-  OfflineSessionModal,
-  SESSION_ENDED,
-  SESSION_RESTORED,
-} from '../../../shared/components/modals/offline-session-modal/offline-session-modal';
+// Entrada suelta de Ionic y la ventana bajo demanda: los guards van en el
+// paquete inicial, y el índice de '@ionic/angular' metería todos los
+// componentes (como en app.config.ts)
+import { ModalController } from '@ionic/angular/modal-controller';
 
 // La puerta de la sesión guardada que no se pudo comprobar al abrir la app
 // (AuthService.isSessionUnreachable): los guards esperan aquí en vez de
@@ -23,6 +21,8 @@ export class SessionGateService {
   }
 
   private async openOfflineModal(): Promise<boolean> {
+    const { OfflineSessionModal, SESSION_ENDED, SESSION_RESTORED } =
+      await import('../../../shared/components/modals/offline-session-modal/offline-session-modal');
     const modal = await this.modalController.create({
       component: OfflineSessionModal,
       cssClass: 'offline-dialog',
