@@ -22,6 +22,7 @@ import { TripRoute } from '../../../core/models/trip-route.model';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { HeadingContentService } from '../../../core/services/ui/heading-content.service';
 import { DriverTripDetailPage } from './driver-trip-detail.page';
+import { loseFocus } from '../../../shared/utils/lost-focus.testing';
 
 function trip(id: string, extra: Partial<DriverTrip> = {}): DriverTrip {
   return {
@@ -208,7 +209,7 @@ describe('DriverTripDetailPage', () => {
     const title = document.createElement('h1');
     title.className = 'driver-detail__title';
     document.body.append(title);
-    (document.activeElement as HTMLElement | null)?.blur();
+    loseFocus();
 
     myTrips.mockResolvedValue([trip('t1', { status: 'cancelled' })]);
     fixture.componentInstance.handleReload();

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { StepIndicator } from './step-indicator';
+import { loseFocus } from '../../../utils/lost-focus.testing';
 
 const STEPS = ['Trayecto', 'Vehículo', 'Revisión', 'Publicado'];
 
@@ -68,7 +69,7 @@ describe('StepIndicator', () => {
   it('moves the lost focus to the current step when asked', async () => {
     const root = render(1);
     document.body.append(root);
-    (document.activeElement as HTMLElement | null)?.blur();
+    loseFocus();
 
     fixture.componentInstance.focusCurrentIfLost();
     await fixture.whenStable();
