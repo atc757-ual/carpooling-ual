@@ -137,6 +137,10 @@ export class LiveTripHero {
   readonly warning = input<string | null>(null);
 }
 
+// Los campos en los que se escribe con el teclado del móvil
+const TEXT_FIELDS =
+  'textarea, input:not([type="checkbox"]):not([type="radio"]), ion-textarea, ion-input';
+
 @Component({
   selector: 'app-live-trip-sheet',
   imports: [NgTemplateOutlet, IonContent, IonModal, TranslocoPipe],
@@ -161,6 +165,8 @@ export class LiveTripHero {
               #body
               class="live-sheet__body"
               [attr.aria-label]="'live.viajeAhora' | transloco"
+              (focusin)="handleFocus($event, true)"
+              (focusout)="handleFocus($event, false)"
             >
               <ng-container [ngTemplateOutlet]="content()" />
             </section>
@@ -192,6 +198,14 @@ export class LiveTripSheet {
       observer.observe(content);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  // Un campo de texto (el comentario de la valoración, el motivo de una
+  // incidencia): la hoja sube mientras se escribe, para que no lo tape el teclado
+  handleFocus(event: FocusEvent, isFocused: boolean): void {
+    if (event.target instanceof Element && event.target.closest(TEXT_FIELDS)) {
+      this.sheet().setTyping(isFocused);
+    }
   }
 
   // Lo que ocupa el contenido con el relleno de la hoja (8px arriba, bajo el

@@ -171,4 +171,38 @@ describe('desktop query', () => {
     sheet.fitToContent(0.6);
     expect(setCurrentBreakpoint).toHaveBeenCalledTimes(1);
   });
+
+  // Al comentar la valoración en el móvil, el teclado tapaba la hoja
+  it('rises to almost the whole screen while typing, and stays there', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    );
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'tabs/trips/ride/:id', component: BlankPage }])],
+    });
+    await TestBed.inject(Router).navigateByUrl('/tabs/trips/ride/r1');
+    const sheet = TestBed.runInInjectionContext(() => injectLiveSheet(/^\/tabs\/trips\/ride\//));
+    const setCurrentBreakpoint = vi.fn().mockResolvedValue(undefined);
+    sheet.setModal({ dismiss: vi.fn(), setCurrentBreakpoint } as unknown as IonModal);
+    sheet.fitToContent(0.6);
+
+    sheet.setTyping(true);
+    expect(sheet.breakpoints.at(-1)).toBe(LIVE_SHEET_FULL_BREAKPOINT);
+    expect(setCurrentBreakpoint).toHaveBeenLastCalledWith(LIVE_SHEET_FULL_BREAKPOINT);
+
+    // Mientras se escribe, aunque el contenido quepa en menos, no baja
+    sheet.breakpoint.set(LIVE_SHEET_FULL_BREAKPOINT);
+    sheet.fitToContent(0.62);
+    expect(sheet.breakpoints.at(-1)).toBe(LIVE_SHEET_FULL_BREAKPOINT);
+
+    // Al dejar de escribir, se queda donde está
+    const calls = setCurrentBreakpoint.mock.calls.length;
+    sheet.setTyping(false);
+    expect(setCurrentBreakpoint).toHaveBeenCalledTimes(calls);
+  });
 });
