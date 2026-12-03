@@ -353,7 +353,7 @@
     "incidentLabel": "Incidencia registrada",
     "incidentDetail": "Requiere revisión del equipo administrador",
     "reviewing": "Lo está revisando {{ name }}",
-    "documentLabel": "Documento actualizado",
+    "documentLabel": "Versión {{ version }}",
     "documentDetail": "Ábrelo para ver qué ha cambiado",
     "loadMore": "Ver más",
     "paginationAria": "Paginación de notificaciones",

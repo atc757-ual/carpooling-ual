@@ -353,7 +353,7 @@
     "incidentLabel": "Incident reported",
     "incidentDetail": "Needs review by the admin team",
     "reviewing": "{{ name }} is reviewing it",
-    "documentLabel": "Document updated",
+    "documentLabel": "Version {{ version }}",
     "documentDetail": "Open it to see what changed",
     "loadMore": "Show more",
     "paginationAria": "Notification pages",
