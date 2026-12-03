@@ -85,7 +85,7 @@ describe('UsualTripCard', () => {
   it('searches there or back for the next day in one tap', async () => {
     const root = render(TRIP, null);
     expect(root.querySelector('h2')?.textContent).toBe('Mi trayecto habitual');
-    expect(root.textContent).toContain('Roquetas de Mar → Parking P1');
+    expect(root.textContent).toContain('Roquetas de Mar →  a Parking P1');
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     await fixture.componentInstance.handleSearch('from-campus');

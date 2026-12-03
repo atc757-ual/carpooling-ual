@@ -122,7 +122,8 @@
                               <span>· {{ tripDepartureInfo(trip) }}</span>
                             </span>
                             <span class="notification__route">
-                              {{ tripRoute(trip) }}
+                              @let ends = tripRoute(trip);
+                              <app-route-text [from]="ends.origin" [to]="ends.destination" />
                             </span>
                           } @else if (item.notification.type === 'incident_reported') {
                             <span class="notification__detail-label">{{

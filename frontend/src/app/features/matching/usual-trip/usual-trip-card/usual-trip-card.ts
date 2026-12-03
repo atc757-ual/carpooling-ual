@@ -24,9 +24,11 @@ export function usualTripDays(trip: UsualTrip): string {
 // «Mi trayecto habitual» en Buscar: con el trayecto guardado, buscar la ida o
 // la vuelta del próximo día que toca de un toque (y editarlo); sin él, tras
 // una búsqueda, guardarla como trayecto habitual. Solo en este dispositivo
+import { RouteText } from '../../../../shared/components/ui/route-text/route-text';
+
 @Component({
   selector: 'app-usual-trip-card',
-  imports: [IonButton, IonCard, IonCardContent, IonIcon, TranslocoPipe],
+  imports: [IonButton, IonCard, IonCardContent, IonIcon, TranslocoPipe, RouteText],
   templateUrl: './usual-trip-card.html',
   styleUrl: './usual-trip-card.scss',
 })

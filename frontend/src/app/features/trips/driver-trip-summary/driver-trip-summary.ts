@@ -18,9 +18,12 @@ const START_WINDOW_MS = 10 * 60 * 1000;
 // su estado y las plazas. Toda la tarjeta lleva a su detalle (solicitudes,
 // chat y cancelar) o, si está en curso, a la pantalla del viaje; abajo, la
 // acción principal
+import { routeEnds } from '../my-trips/my-trips-summary';
+import { RouteText } from '../../../shared/components/ui/route-text/route-text';
+
 @Component({
   selector: 'app-driver-trip-summary',
-  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, TranslocoPipe],
+  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, TranslocoPipe, RouteText],
   templateUrl: './driver-trip-summary.html',
   styleUrl: './driver-trip-summary.scss',
 })
@@ -55,10 +58,7 @@ export class DriverTripSummary {
   readonly isAutoFinished = computed(
     () => this.trip().status === 'finished' && this.trip().finishedBy === 'system',
   );
-  readonly route = computed(() => {
-    const { originName, destinationName } = this.trip();
-    return `${originName ?? 'Origen'} → ${destinationName ?? 'Destino'}`;
-  });
+  readonly route = computed(() => routeEnds(this.trip()));
   readonly statusLabel = localizedComputed(() => {
     if (this.isAutoFinished()) {
       return translate('myTrips.finalizadoAutomatico');

@@ -55,7 +55,7 @@ describe('my incident labels', () => {
   });
 
   it('joins the trip names and skips the missing ones', () => {
-    expect(incidentRoute(MY_INCIDENT)).toBe('Roquetas de Mar → Campus UAL');
+    expect(incidentRoute(MY_INCIDENT)).toBe('Roquetas de Mar a Campus UAL');
     expect(
       incidentRoute({
         ...MY_INCIDENT,
@@ -66,7 +66,7 @@ describe('my incident labels', () => {
 
   it('puts the trip in one line: code, route and day, with what there is', () => {
     expect(incidentTripLine(MY_INCIDENT)).toMatch(
-      /^VJ-0012 · Roquetas de Mar → Campus UAL · .+2026$/,
+      /^VJ-0012 · Roquetas de Mar a Campus UAL · .+2026$/,
     );
     expect(
       incidentTripLine({

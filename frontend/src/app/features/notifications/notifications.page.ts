@@ -81,9 +81,13 @@ export const NOTIFICATION_FILTERS: readonly FilterOption[] = [
 
 const CATEGORIES: NotificationCategory[] = ['travel', 'account', 'incident'];
 
+import { routeEnds } from '../trips/my-trips/my-trips-summary';
+import { RouteText } from '../../shared/components/ui/route-text/route-text';
+
 @Component({
   selector: 'app-notifications',
   imports: [
+    RouteText,
     SectionHeading,
     EmptyState,
     LoadingState,
@@ -251,8 +255,8 @@ export class NotificationsPage implements OnInit {
     return `${day} · ${formatTime(trip.departureAt)}`;
   }
 
-  protected tripRoute(trip: Trip): string {
-    return `${trip.originName ?? 'Origen'} → ${trip.destinationName ?? 'Destino'}`;
+  protected tripRoute(trip: Trip): { origin: string; destination: string } {
+    return routeEnds(trip);
   }
 
   protected elapsed(notification: AppNotification): string {

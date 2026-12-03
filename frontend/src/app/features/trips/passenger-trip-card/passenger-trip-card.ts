@@ -7,7 +7,8 @@ import { formatDateLabel } from '../../../shared/components/ui/datetime-field/da
 import { getFirstName } from '../../matching/trip-driver/trip-driver';
 import { formatTime } from '../../matching/trip-results';
 import { formatSeats } from '../../../shared/utils/seats.util';
-import { formatRoute } from '../my-trips/my-trips-summary';
+import { routeEnds } from '../my-trips/my-trips-summary';
+import { RouteText } from '../../../shared/components/ui/route-text/route-text';
 import { PassengerTrip } from '../my-trips/trip-entries';
 import { passengerRequestLabel, TripsTab } from '../my-trips/trip-tabs';
 import { tripWayOf } from '../trip-way';
@@ -22,7 +23,7 @@ import {
 // No realizados, el estado es el motivo. Arriba, «Viajas» (su papel)
 @Component({
   selector: 'app-passenger-trip-card',
-  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon],
+  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, RouteText],
   templateUrl: './passenger-trip-card.html',
   styleUrl: './passenger-trip-card.scss',
 })
@@ -31,7 +32,7 @@ export class PassengerTripCard {
   readonly tab = input<TripsTab>('upcoming');
 
   readonly time = computed(() => formatTime(this.item().trip.departureAt));
-  readonly route = computed(() => formatRoute(this.item().trip));
+  readonly route = computed(() => routeEnds(this.item().trip));
   // «Ida al campus» o «Vuelta a casa», encima del trayecto
   readonly way = computed(() => tripWayOf(this.item().trip));
   readonly statusLabel = localizedComputed(() =>

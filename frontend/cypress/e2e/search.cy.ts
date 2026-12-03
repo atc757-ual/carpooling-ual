@@ -147,7 +147,10 @@ for (const viewport of VIEWPORTS) {
       cy.contains('app-search-results', '1 viaje encontrado').should('be.visible');
       cy.contains('app-search-results', /llega a destino a las/i).should('be.visible');
       cy.contains('app-search-results app-trip-result-card', 'Lucía Cortés').should('be.visible');
-      cy.contains('app-search-results app-trip-result-card', '07:20 → 07:52').should('be.visible');
+      cy.contains('app-search-results app-trip-result-card app-route-text', '07:20').should(
+        'contain.text',
+        '07:52',
+      );
       cy.contains('app-search-results app-trip-result-card', 'Conduce: Lucía Cortés').should(
         'be.visible',
       );

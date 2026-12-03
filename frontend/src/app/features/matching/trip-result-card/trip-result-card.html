@@ -35,7 +35,9 @@
       </div>
     </div>
 
-    <span class="trip-card__times">{{ trip().departureTime }} → {{ trip().arrivalTime }}</span>
+    <span class="trip-card__times"
+      ><app-route-text [from]="trip().departureTime" [to]="trip().arrivalTime"
+    /></span>
 
     <!-- Del conductor, solo el nombre: el resto (valoración, viajes, coche), en
          el detalle -->

@@ -17,6 +17,8 @@ const DEFAULT_RETURN_TIME = '14:00';
 // Guardar o editar «Mi trayecto habitual»: el sitio y el parking vienen de la
 // búsqueda; aquí se eligen los días, la hora de llegada y, si se quiere, la
 // de la vuelta. Al editar, también se puede borrar
+import { RouteText } from '../../../../shared/components/ui/route-text/route-text';
+
 @Component({
   selector: 'app-usual-trip-modal',
   imports: [
@@ -27,6 +29,7 @@ const DEFAULT_RETURN_TIME = '14:00';
     DatetimeField,
     WeekdayPicker,
     TranslocoPipe,
+    RouteText,
   ],
   templateUrl: './usual-trip-modal.html',
   styleUrl: './usual-trip-modal.scss',

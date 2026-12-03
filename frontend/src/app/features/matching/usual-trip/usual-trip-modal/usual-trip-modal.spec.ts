@@ -45,7 +45,7 @@ describe('UsualTripModal', () => {
 
   it('saves a new route with its days, its arrival and its way back', async () => {
     const root = render(TRIP, true);
-    expect(root.textContent).toContain('Roquetas de Mar → Parking P1');
+    expect(root.textContent).toContain('Roquetas de Mar →  a Parking P1');
     expect(root.textContent).toContain('solo en este dispositivo');
     expect(root.textContent).not.toContain('Borrar mi trayecto');
     const modal = fixture.componentInstance;

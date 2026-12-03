@@ -29,7 +29,7 @@ describe('PassengerTripCard', () => {
     const root = render(passengerTrip('accepted', 'confirmed'));
 
     expect(root.querySelector('.role-tag')?.textContent).toContain('Viajas');
-    expect(root.textContent).toContain('Roquetas de Mar → Campus UAL · Parking P1 (Sur)');
+    expect(root.textContent).toContain('Roquetas de Mar →  a Campus UAL · Parking P1 (Sur)');
     expect(root.textContent).toContain('Conduce Lucía Cortés · 2 plazas · Matrícula 1234BCD');
     expect(root.querySelector('.status--accepted')?.textContent).toContain('Confirmada');
   });
