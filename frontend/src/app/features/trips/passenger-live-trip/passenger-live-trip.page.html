@@ -1,19 +1,21 @@
 <ion-content>
   <main class="tab-page ride">
-    @if (requestResource.isLoading() && !requestResource.hasValue()) {
+    @if (requestResource.isLoading() && !request()) {
       <app-loading-state [label]="'live.cargandoViaje' | transloco" />
-    } @else if (requestResource.error() || tripResource.error()) {
-      <app-empty-state
-        class="ride__state"
-        role="alert"
-        [isCard]="true"
-        [icon]="alertIcon"
-        [heading]="'live.encontramosEsteViaje' | transloco"
-        [hint]="'live.puedeQueEsteDisponible' | transloco"
-      >
-        <ion-button routerLink="/tabs/trips">{{ 'live.volverTusViajes' | transloco }}</ion-button>
-      </app-empty-state>
+    } @else if (loadError() && !(request() && trip())) {
+      <!-- Sin el viaje en pantalla: no existe, o no se ha podido cargar -->
+      <app-live-trip-connection
+        [hasTrip]="false"
+        [error]="loadError()"
+        (retry)="handleRetryLoad()"
+      />
     } @else if (request(); as request) {
+      <!-- Con el viaje en pantalla, si falla un refresco: el aviso encima -->
+      <app-live-trip-connection
+        [hasTrip]="true"
+        [error]="loadError()"
+        (retry)="handleRetryLoad()"
+      />
       @if (trip(); as trip) {
         @if (!isLive() && phase() !== 'finished') {
           <app-empty-state

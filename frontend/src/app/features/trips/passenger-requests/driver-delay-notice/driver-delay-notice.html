@@ -8,7 +8,7 @@
         <b>{{ 'request.driverDelay.title' | transloco: { driver: driverName() } }}</b>
         {{ 'request.driverDelay.text' | transloco }}
       </span>
-      <ion-button fill="clear" size="small" [disabled]="isLeaving()" (click)="handleLeave()">
+      <ion-button fill="outline" size="small" [disabled]="isLeaving()" (click)="handleLeave()">
         @if (isLeaving()) {
           <ion-spinner name="crescent" aria-hidden="true" />
         }
@@ -21,7 +21,7 @@
   @if (hasCheckFailed()) {
     <div class="notice notice--danger">
       <span>{{ 'request.driverDelay.checkFailed' | transloco }}</span>
-      <ion-button fill="clear" size="small" (click)="handleRetry()">
+      <ion-button fill="outline" size="small" (click)="handleRetry()">
         {{ 'common.retry' | transloco }}
       </ion-button>
     </div>

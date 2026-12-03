@@ -25,7 +25,6 @@ import {
   locationOutline,
   personRemoveOutline,
   walkOutline,
-  alertCircleOutline,
   timeOutline,
 } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -72,6 +71,8 @@ import { PassengerIncidentModal } from '../passenger-requests/passenger-incident
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
 import { ParticipantEmail } from '../../../shared/components/ui/participant-email/participant-email';
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
+import { lastGoodValue } from '../live-trip-connection.util';
+import { LiveTripConnection } from '../live-trip-connection/live-trip-connection';
 
 // Una recogida sigue siendo «la siguiente» hasta 5 min después de su hora
 // (lo que se espera al pasajero antes de poder marcar «No se presentó»)
@@ -93,6 +94,7 @@ const DRIVE_URL = /^\/tabs\/trips\/drive\//;
 @Component({
   selector: 'app-driver-live-trip',
   imports: [
+    LiveTripConnection,
     ParticipantEmail,
     EmptyState,
     LoadingState,
@@ -124,7 +126,6 @@ const DRIVE_URL = /^\/tabs\/trips\/drive\//;
 })
 export class DriverLiveTripPage {
   protected readonly waitingIcon = timeOutline;
-  protected readonly alertIcon = alertCircleOutline;
   private readonly driver = inject(DriverService);
   private readonly tracking = inject(DriverTrackingService);
   private readonly confirm = inject(ConfirmService);
@@ -148,7 +149,8 @@ export class DriverLiveTripPage {
     params: () => this.tripId() || undefined,
     loader: ({ params: id }) => this.driver.getMyTrip(id),
   });
-  readonly trip = computed(() => (this.tripResource.hasValue() ? this.tripResource.value() : null));
+  // El último dato bueno: un refresco que falla no borra la pantalla
+  readonly trip = lastGoodValue(this.tripResource);
   readonly isInProgress = computed(() => this.trip()?.status === 'in_progress');
   // Para alguien de confianza: solo el trayecto (sin datos de los pasajeros)
   readonly safetyShareText = computed(() => {

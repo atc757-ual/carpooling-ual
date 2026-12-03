@@ -1249,6 +1249,9 @@
   },
   "live": {
     "cargandoViaje": "Cargando tu viaje…",
+    "offline": "No hay conexión con el servidor. Lo seguimos intentando.",
+    "couldNotLoad": "No hemos podido cargar el viaje",
+    "checkConnection": "Comprueba tu conexión e inténtalo de nuevo.",
     "encontramosEsteViaje": "No encontramos este viaje",
     "puedeQueEsteDisponible": "Puede que ya no esté disponible.",
     "volverTusViajes": "Volver a Tus viajes",

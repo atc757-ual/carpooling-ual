@@ -18,7 +18,6 @@ import {
   locationOutline,
   personOutline,
   walkOutline,
-  alertCircleOutline,
   timeOutline,
 } from 'ionicons/icons';
 import { ChatContact } from '../../../core/models/chat.model';
@@ -65,6 +64,8 @@ import { LoadingState } from '../../../shared/components/ui/loading-state/loadin
 import { ParticipantEmail } from '../../../shared/components/ui/participant-email/participant-email';
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
 import { openIncidentDialog } from '../live-trip-dialogs';
+import { lastGoodValue } from '../live-trip-connection.util';
+import { LiveTripConnection } from '../live-trip-connection/live-trip-connection';
 
 // Cada cuánto se revisa si ya subió (código validado) o si el viaje terminó
 const REFRESH_MS = 15_000;
@@ -112,6 +113,7 @@ function arriveErrorKey(code: string): string {
 @Component({
   selector: 'app-passenger-live-trip',
   imports: [
+    LiveTripConnection,
     DriverDelayNotice,
     ParticipantEmail,
     EmptyState,
@@ -140,7 +142,6 @@ function arriveErrorKey(code: string): string {
 })
 export class PassengerLiveTripPage {
   protected readonly waitingIcon = timeOutline;
-  protected readonly alertIcon = alertCircleOutline;
   private readonly requests = inject(SeatRequestsService);
   private readonly trips = inject(TripsService);
   private readonly tripCall = inject(TripCallService);
@@ -159,14 +160,15 @@ export class PassengerLiveTripPage {
     params: () => this.id(),
     loader: ({ params }): Promise<SeatRequest> => this.requests.getMine(params),
   });
-  readonly request = computed(() =>
-    this.requestResource.hasValue() ? this.requestResource.value() : null,
-  );
+  // El último dato bueno: un refresco que falla no borra la pantalla
+  readonly request = lastGoodValue(this.requestResource);
   readonly tripResource = resource({
     params: () => this.request()?.trip.id,
     loader: ({ params }) => this.trips.getTrip(params),
   });
-  readonly trip = computed(() => (this.tripResource.hasValue() ? this.tripResource.value() : null));
+  readonly trip = lastGoodValue(this.tripResource);
+  // El error de la última carga, para LiveTripConnection
+  readonly loadError = computed(() => this.requestResource.error() ?? this.tripResource.error());
   // Para compartir el viaje con alguien de confianza: el trayecto, quién
   // conduce, el coche y la matrícula
   readonly safetyShareText = computed(() => {
@@ -332,6 +334,12 @@ export class PassengerLiveTripPage {
       }
     }, REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  // «Reintentar» tras un error de carga
+  handleRetryLoad(): void {
+    this.requestResource.reload();
+    this.tripResource.reload();
   }
 
   ionViewWillEnter(): void {
