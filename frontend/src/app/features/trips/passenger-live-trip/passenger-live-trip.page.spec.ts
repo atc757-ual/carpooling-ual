@@ -297,6 +297,16 @@ describe('PassengerLiveTripPage', () => {
     expect(page.isConfirming()).toBe(false);
   });
 
+  // «Reintentar» del aviso de «sin conexión»: vuelve a pedir la plaza y el viaje
+  it('loads the request and the trip again on retry', async () => {
+    await render();
+    expect(getTrip).toHaveBeenCalledTimes(1);
+
+    page.handleRetryLoad();
+
+    await vi.waitFor(() => expect(getTrip).toHaveBeenCalledTimes(2));
+  });
+
   it('does nothing on «He llegado» while it is already saving', async () => {
     await render();
 

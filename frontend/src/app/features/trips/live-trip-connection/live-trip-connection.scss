@@ -1,0 +1,23 @@
+// Un bloque por sí mismo: encima del viaje (el aviso) o en su lugar (el estado)
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Sin aviso, fuera del flujo (sin hueco en la columna), pero en la página: la
+// región viva tiene que estar antes de que llegue el aviso para que se anuncie
+:host:has(.live-connection:empty) {
+  position: absolute;
+}
+
+.live-connection {
+  display: block;
+}
+
+.live-connection__notice {
+  margin-bottom: var(--space-m); // 16px
+}
+
+.live-connection__state {
+  --empty-state-min-height: var(--state-min-height-l);
+}

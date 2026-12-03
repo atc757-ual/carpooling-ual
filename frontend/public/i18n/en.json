@@ -1249,6 +1249,9 @@
   },
   "live": {
     "cargandoViaje": "Loading your trip…",
+    "offline": "No connection to the server. We keep trying.",
+    "couldNotLoad": "We could not load the trip",
+    "checkConnection": "Check your connection and try again.",
     "encontramosEsteViaje": "We couldn't find this trip",
     "puedeQueEsteDisponible": "It may no longer be available.",
     "volverTusViajes": "Back to Your trips",
