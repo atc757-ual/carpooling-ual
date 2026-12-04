@@ -9,6 +9,9 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Dependencias sin vulnerabilidades (las 22 alertas de Dependabot):** todas venían de dependencias de otras dependencias, y solo una llegaba al backend en ejecución. `npm audit` queda a 0 en el frontend y en el backend:
+  - Frontend: `tar` forzado a la 8.1.2 (lo trae `@capacitor/cli`, que pide la 7, y sus arreglos solo están en la 8; Capacitor descomprime igual sus plantillas y `cap sync android` funciona), `minimatch` de la 11.0.1 a la 11.0.10 (el `overrides` del #151 se había quedado vulnerable) y, dentro de su rango, `glob` 14.0.7, `rimraf` 6.1.4 y `ws` 7.5.14.
+  - Backend: `glob` forzado a la 14.0.7 (lo traen Jest y, en ejecución, `firebase-admin` por `rimraf` 5) (#527).
 - **«En curso» del conductor en el navegador del móvil:** con el permiso de ubicación de «solo esta vez», la app lo volvía a pedir cada 15 s y cada vez que la página volvía a verse, y no dejaba usar la pantalla. Ahora los envíos automáticos solo leen la ubicación con el permiso concedido; si no lo está, sale el aviso «No estamos compartiendo tu ubicación» con «Compartir ubicación», que pregunta una sola vez (evaluación de Nielsen, E1) (#526).
 - **Publicar, al volver a la pestaña:** el coche registrado desde Mi perfil no salía en el paso 2 hasta recargar, porque Ionic guarda la pantalla y la lista no se volvía a pedir. Ahora, al volver, se piden de nuevo el estado del conductor y sus vehículos, sin pasar por «Cargando»; si falla, se queda la lista que había (evaluación de Nielsen, E1) (#525).
 - **iPhone con el texto grande:** la barra de pestañas y la cabecera móvil se salían por los lados («uscar», «Mensaj») porque crecían con el tamaño de letra del sistema (Ionic hace que 1rem lo siga). Ahora se quedan en su tamaño normal (los iconos de la barra crecen hasta 30px), como en las apps de Apple; el resto de la app sigue creciendo (prueba 8.8, RNF-20) (#523).
