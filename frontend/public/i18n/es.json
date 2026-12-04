@@ -1304,6 +1304,12 @@
     "gapTitle": "Estuviste {{ minutes }} min sin compartir tu ubicación",
     "conPantallaBloqueadaOtra": "Con la pantalla bloqueada o en otra app, tus pasajeros no ven dónde estás. Mantén esta pantalla abierta durante el viaje.",
     "entendido": "Entendido",
+    "locationOff": {
+      "title": "No estamos compartiendo tu ubicación",
+      "hint": "Tus pasajeros no ven dónde estás. Al compartirla, elige «Permitir mientras visitas el sitio» para que no te la pidamos más.",
+      "share": "Compartir ubicación",
+      "denied": "No podemos ver tu ubicación. Permítela para este sitio en el navegador y activa la ubicación del móvil."
+    },
     "recogidas": "Recogidas",
     "onBoard": "{{ count }} de {{ total }} en el coche",
     "droppedOff": {

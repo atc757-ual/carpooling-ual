@@ -87,8 +87,10 @@ describe('DriverLiveTripPage', () => {
     tripId: ReturnType<typeof signal<string | null>>;
     isScreenKeptOn: ReturnType<typeof signal<boolean>>;
     gapMinutes: ReturnType<typeof signal<number | null>>;
+    isLocationBlocked: ReturnType<typeof signal<boolean>>;
     start: ReturnType<typeof vi.fn>;
     dismissGap: ReturnType<typeof vi.fn>;
+    shareLocation: ReturnType<typeof vi.fn>;
   };
   let ask: ReturnType<typeof vi.fn>;
   // La ventana del formulario de la incidencia (escritorio): se envía
@@ -125,8 +127,10 @@ describe('DriverLiveTripPage', () => {
       tripId: signal<string | null>('t1'),
       isScreenKeptOn: signal(false),
       gapMinutes: signal<number | null>(null),
+      isLocationBlocked: signal(false),
       start: vi.fn(),
       dismissGap: vi.fn(),
+      shareLocation: vi.fn().mockResolvedValue(true),
     };
     ask = vi.fn().mockResolvedValue(true);
     showInfoMock = vi.fn().mockResolvedValue(undefined);
@@ -193,6 +197,30 @@ describe('DriverLiveTripPage', () => {
     );
     page.dismissGap();
     expect(tracking.dismissGap).toHaveBeenCalled();
+  });
+
+  it('offers to share the location when the browser has no permission', async () => {
+    const root = await render([TRIP]);
+    expect(root.textContent).not.toContain('No estamos compartiendo tu ubicación');
+
+    tracking.isLocationBlocked.set(true);
+    TestBed.tick();
+
+    expect(root.textContent).toContain('No estamos compartiendo tu ubicación');
+    await page.handleShareLocation();
+    expect(tracking.shareLocation).toHaveBeenCalled();
+    expect(showErrorMock).not.toHaveBeenCalled();
+  });
+
+  it('says how to turn the location on when it is not given', async () => {
+    await render([TRIP]);
+    tracking.shareLocation.mockResolvedValueOnce(false);
+
+    await page.handleShareLocation();
+
+    expect(showErrorMock).toHaveBeenCalledWith(
+      'No podemos ver tu ubicación. Permítela para este sitio en el navegador y activa la ubicación del móvil.',
+    );
   });
 
   it('shows the trip in progress with its passengers in order', async () => {

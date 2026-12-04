@@ -233,6 +233,7 @@ export class DriverLiveTripPage {
 
   readonly isSharing = computed(() => this.tracking.tripId() === this.trip()?.id);
   readonly gapMinutes = this.tracking.gapMinutes;
+  readonly isLocationBlocked = this.tracking.isLocationBlocked;
   readonly isFinishing = signal(false);
   // La respuesta a «Terminar viaje» (distancia al destino), mientras se confirma
   readonly finishCheck = signal<FinishCheck | null>(null);
@@ -532,6 +533,14 @@ export class DriverLiveTripPage {
 
   dismissGap(): void {
     this.tracking.dismissGap();
+  }
+
+  // «Compartir ubicación»: el navegador pregunta una vez; si no la da, se dice
+  // cómo activarla
+  async handleShareLocation(): Promise<void> {
+    if (!(await this.tracking.shareLocation())) {
+      void this.toast.showError(this.translate('live.locationOff.denied'));
+    }
   }
 
   // «Terminar viaje»: mira a qué distancia está del destino y pregunta en la

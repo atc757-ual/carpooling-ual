@@ -258,6 +258,25 @@
               </ion-card>
             }
 
+            <!-- En el navegador, sin el permiso de ubicación (p. ej. «solo esta
+                 vez», ya caducado): la app no lo vuelve a pedir sola; lo pide
+                 el conductor con el botón -->
+            @if (isSharing() && isLocationBlocked()) {
+              <ion-card class="driver-live-trip__panel">
+                <ion-card-content>
+                  <output class="notice notice--warning driver-live-trip__gap">
+                    <span>
+                      <b>{{ 'live.locationOff.title' | transloco }}</b>
+                      {{ 'live.locationOff.hint' | transloco }}
+                    </span>
+                    <ion-button size="small" (click)="handleShareLocation()">{{
+                      'live.locationOff.share' | transloco
+                    }}</ion-button>
+                  </output>
+                </ion-card-content>
+              </ion-card>
+            }
+
             <!-- Las recogidas, en un carrusel por orden de recogida -->
             <!-- Escritorio ancho: «Tu ruta», una tarjeta con las recogidas y
                  terminar el viaje (sus títulos, subtítulos de 16px) -->

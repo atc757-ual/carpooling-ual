@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { ApiError } from '../../models/api-error.model';
 import { TripEntryResponse } from '../../models/my-trips.model';
 import { AuthService } from '../auth/auth.service';
-import { LocationService } from '../location/location.service';
+import { LocationError, LocationService } from '../location/location.service';
 import { TripsService } from '../trips/trips.service';
 import { ScreenWakeLockService } from '../ui/screen-wake-lock.service';
 import { DriverService } from './driver.service';
@@ -39,6 +39,10 @@ export class DriverTrackingService {
   readonly tripId = signal<string | null>(null);
   // Minutos que estuvo sin compartir la última vez (null si no ha pasado)
   readonly gapMinutes = signal<number | null>(null);
+  // En el navegador, sin el permiso de ubicación concedido (p. ej. «solo esta
+  // vez», ya caducado): los envíos automáticos no lo vuelven a pedir, y la
+  // pantalla ofrece «Compartir ubicación»
+  readonly isLocationBlocked = signal(false);
   // Si la pantalla se mantiene encendida durante el viaje
   readonly isScreenKeptOn = this.wakeLock.isActive;
 
@@ -118,7 +122,31 @@ export class DriverTrackingService {
     this.lastPoint = null;
     this.lastSentAt = null;
     this.gapMinutes.set(null);
+    this.isLocationBlocked.set(false);
     this.tripId.set(null);
+  }
+
+  // «Compartir ubicación»: lo pide el conductor, así que se puede preguntar.
+  // false si no la da (sin permiso o sin GPS)
+  async shareLocation(): Promise<boolean> {
+    const tripId = this.tripId();
+    if (tripId === null) {
+      return false;
+    }
+    try {
+      this.lastPoint = await this.location.getCurrentPoint('driving');
+    } catch (error) {
+      if (error instanceof LocationError) {
+        return false;
+      }
+      throw error;
+    }
+    this.isLocationBlocked.set(false);
+    if (this.watchId === null) {
+      void this.watch(tripId);
+    }
+    void this.send(tripId);
+    return true;
   }
 
   // El conductor ha leído el aviso del rato sin compartir
@@ -129,6 +157,7 @@ export class DriverTrackingService {
   private async watch(tripId: string): Promise<void> {
     const id = await this.location.watchPoint((point) => {
       this.lastPoint = point;
+      this.isLocationBlocked.set(false);
       // En segundo plano los temporizadores no son de fiar: se envía al llegar
       if (this.tripId() === tripId && this.isDueToSend(POSITION_INTERVAL_MS)) {
         void this.send(tripId);
@@ -162,7 +191,10 @@ export class DriverTrackingService {
       return;
     }
     try {
-      const point = this.lastPoint ?? (await this.location.getCurrentPoint('driving'));
+      const point = this.lastPoint ?? (await this.readPointWithoutAsking());
+      if (point === null) {
+        return;
+      }
       await this.driver.reportPosition(tripId, point);
       this.lastSentAt = Date.now();
     } catch (error) {
@@ -170,5 +202,19 @@ export class DriverTrackingService {
         this.stop();
       }
     }
+  }
+
+  // Los envíos que nadie ha pulsado (cada 15 s, al volver a la página) no
+  // preguntan: en el navegador, sin el permiso concedido, cada lectura sacaría
+  // el diálogo otra vez. null si no se puede leer sin preguntar
+  private async readPointWithoutAsking(): Promise<[number, number] | null> {
+    if (
+      !Capacitor.isNativePlatform() &&
+      (await this.location.checkDevicePermission()) !== 'granted'
+    ) {
+      this.isLocationBlocked.set(true);
+      return null;
+    }
+    return this.location.getCurrentPoint('driving');
   }
 }
