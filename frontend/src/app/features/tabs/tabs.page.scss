@@ -13,6 +13,31 @@ ion-tabs {
   display: contents;
 }
 
+// Texto grande del sistema: en iOS, Ionic hace que 1rem siga el tamaño de letra
+// que elige el usuario, y con el más grande la cabecera y la barra de abajo se
+// salían por los lados (las cinco pestañas no cabían en el ancho). Como en las
+// apps de Apple, aquí crecen hasta un tope; el resto de la app sigue creciendo.
+// Los px también crecen con el zoom del navegador (WCAG 1.4.4 no cambia).
+// Se redefinen los tokens: los heredan también los componentes de dentro
+// En tamaño normal ya ocupan todo el ancho de un móvil (las cinco pestañas
+// abajo; el logotipo y tres botones arriba), así que no crecen: se quedan en
+// su tamaño normal (min() con el mismo valor en px), y la barra de abajo solo
+// deja crecer un poco sus iconos
+.app-header,
+.tab-bar {
+  --control-height-s: min(2.75rem, 44px);
+  --box-size-m: min(2.25rem, 36px);
+  --icon-size-l: min(1.5rem, 24px);
+  --font-size-subtitle: min(clamp(1.25rem, 1.196rem + 0.238vw, 1.375rem), 22px);
+  --font-size-caption: min(0.75rem, 12px);
+  --space-xs: min(0.25rem, 4px);
+  --space-base: min(1rem, 16px);
+}
+
+.tab-bar {
+  --tab-icon-size: min(1.625rem, 30px); // 26px
+}
+
 // Cabecera móvil
 .app-header {
   border-bottom: var(--border-width-s) solid var(--color-border-subtle);
@@ -422,8 +447,8 @@ ion-tab-button {
   padding: 0;
 
   .live-tab__circle {
-    width: 3.25rem; // 52px
-    height: 3.25rem; // 52px
+    width: min(3.25rem, 60px); // 52px, con tope (texto grande del sistema)
+    height: min(3.25rem, 60px);
   }
 }
 

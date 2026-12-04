@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **iPhone con el texto grande:** la barra de pestañas y la cabecera móvil se salían por los lados («uscar», «Mensaj») porque crecían con el tamaño de letra del sistema (Ionic hace que 1rem lo siga). Ahora se quedan en su tamaño normal (los iconos de la barra crecen hasta 30px), como en las apps de Apple; el resto de la app sigue creciendo (prueba 8.8, RNF-20) (#523).
 - **Tanda rápida con NVDA y detalles del aviso de retraso:**
   - «Publicar viaje» ya no dice «no disponible» mientras publica: se queda activo y ocupado (`aria-busy`), y el segundo clic no hace nada (se escapó del #514).
   - Los botones con borde dentro de un aviso (p. ej. «Buscar otro viaje» en el de retraso) llevan el fondo de la superficie, blanco en claro: dejaban ver el color del aviso.
