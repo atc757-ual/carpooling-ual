@@ -219,6 +219,7 @@ export class PublishTripPage implements OnInit {
   private accountId = this.auth.currentUser()?.id ?? null;
   private accountGeneration = 0;
   private loadingVehiclesGeneration: number | null = null;
+  private hasEntered = false;
   // El viaje recién publicado (pantalla de confirmación)
   readonly published = signal<PublishedTrip | null>(null);
 
@@ -678,10 +679,15 @@ export class PublishTripPage implements OnInit {
     suspended: alertCircleOutline,
   };
 
-  // Ionic guarda la pantalla: al volver a la pestaña, el próximo viaje se pide
-  // de nuevo
+  // Ionic guarda la pantalla: al volver a la pestaña se piden de nuevo el
+  // próximo viaje, el estado del conductor y sus vehículos, que pueden haber
+  // cambiado en Mi perfil. La primera vez los pide ngOnInit
   ionViewWillEnter(): void {
     this.nextTrip()?.reload();
+    if (this.hasEntered) {
+      void this.load({ isRefresh: true });
+    }
+    this.hasEntered = true;
   }
 
   ngOnInit(): void {
@@ -725,10 +731,13 @@ export class PublishTripPage implements OnInit {
   }
 
   // Lo que necesita el paso 1 (los parkings) y el estado del conductor (paso 3).
-  // La lista de vehículos se pide al entrar en el paso 2 (loadVehicles)
-  async load(): Promise<void> {
+  // La lista de vehículos se pide al entrar en el paso 2 (loadVehicles). Al
+  // refrescar, la pantalla se queda como está mientras llegan los datos
+  async load({ isRefresh = false } = {}): Promise<void> {
     const generation = this.accountGeneration;
-    this.loadState.set('loading');
+    if (!isRefresh) {
+      this.loadState.set('loading');
+    }
     try {
       // Sin perfil de conductor (aún sin coche) no hay estado que pedir: el
       // paso 2 empieza por registrar el vehículo
@@ -754,11 +763,12 @@ export class PublishTripPage implements OnInit {
       this.hasDeclared.set(status.hasLicenseDeclared);
       this.publishingStatus.set(publishingStatus);
       this.loadState.set('ready');
-      if (this.step() === 2) {
-        await this.loadVehicles();
+      // Al refrescar, también la lista ya pedida (el resumen de los pasos 3 y 4)
+      if (this.step() === 2 || (isRefresh && this.vehiclesState() === 'ready')) {
+        await this.loadVehicles({ isRefresh });
       }
     } catch (error) {
-      if (generation === this.accountGeneration) {
+      if (generation === this.accountGeneration && !isRefresh) {
         this.loadState.set('error');
       }
       rethrowUnlessApiError(error);
@@ -766,12 +776,13 @@ export class PublishTripPage implements OnInit {
   }
 
   // La lista de vehículos, al llegar al paso 2. Si falla, la pantalla da un
-  // aviso con «Reintentar» en vez de quedarse cargando
-  async loadVehicles(): Promise<void> {
+  // aviso con «Reintentar» en vez de quedarse cargando. Al refrescar una lista
+  // ya cargada, no pasa por «Cargando» y, si falla, se queda la que había
+  async loadVehicles({ isRefresh = false } = {}): Promise<void> {
     const generation = this.accountGeneration;
     if (
       this.loadingVehiclesGeneration === generation ||
-      this.vehiclesState() === 'ready' ||
+      (this.vehiclesState() === 'ready' && !isRefresh) ||
       !this.auth.hasProfile('driver')
     ) {
       if (!this.auth.hasProfile('driver')) {
@@ -780,8 +791,11 @@ export class PublishTripPage implements OnInit {
       }
       return;
     }
+    const isSilent = this.vehiclesState() === 'ready';
     this.loadingVehiclesGeneration = generation;
-    this.vehiclesState.set('loading');
+    if (!isSilent) {
+      this.vehiclesState.set('loading');
+    }
     try {
       const vehicles = await this.driver.listVehicles();
       if (generation === this.accountGeneration) {
@@ -789,7 +803,7 @@ export class PublishTripPage implements OnInit {
         this.vehiclesState.set('ready');
       }
     } catch (error) {
-      if (generation === this.accountGeneration) {
+      if (generation === this.accountGeneration && !isSilent) {
         this.vehiclesState.set('error');
       }
       rethrowUnlessApiError(error);

@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Publicar, al volver a la pestaña:** el coche registrado desde Mi perfil no salía en el paso 2 hasta recargar, porque Ionic guarda la pantalla y la lista no se volvía a pedir. Ahora, al volver, se piden de nuevo el estado del conductor y sus vehículos, sin pasar por «Cargando»; si falla, se queda la lista que había (evaluación de Nielsen, E1) (#525).
 - **iPhone con el texto grande:** la barra de pestañas y la cabecera móvil se salían por los lados («uscar», «Mensaj») porque crecían con el tamaño de letra del sistema (Ionic hace que 1rem lo siga). Ahora se quedan en su tamaño normal (los iconos de la barra crecen hasta 30px), como en las apps de Apple; el resto de la app sigue creciendo (prueba 8.8, RNF-20) (#523).
 - **Tanda rápida con NVDA y detalles del aviso de retraso:**
   - «Publicar viaje» ya no dice «no disponible» mientras publica: se queda activo y ocupado (`aria-busy`), y el segundo clic no hace nada (se escapó del #514).

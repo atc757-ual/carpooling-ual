@@ -628,6 +628,65 @@ describe('PublishTripPage', () => {
     expect(page.vehiclesState()).toBe('error');
   });
 
+  // Ionic avisa también al entrar por primera vez: el refresco es la segunda
+  async function comeBackToTab(): Promise<void> {
+    page.ionViewWillEnter();
+    page.ionViewWillEnter();
+    await harness.fixture.whenStable();
+  }
+
+  it('shows the car registered in Mi perfil when coming back to the tab', async () => {
+    await openPage();
+    const auth = TestBed.inject(AuthService) as unknown as {
+      hasProfile: (profile: string) => boolean;
+    };
+    auth.hasProfile = (profile) => profile !== 'driver';
+    await page.load();
+    fillTrip();
+    await page.goToStep(2);
+    expect(page.vehicles()).toEqual([]);
+
+    auth.hasProfile = () => true;
+    await comeBackToTab();
+
+    expect(page.vehicles()).toEqual([VEHICLE]);
+    expect(page.hasDeclared()).toBe(true);
+  });
+
+  it('refreshes the cars without the loading state and replaces a deleted one', async () => {
+    await openPage();
+    fillTrip();
+    await page.goToStep(2);
+    page.tripForm.controls.vehicleId.setValue('v1');
+    const otherCars = [
+      { ...VEHICLE, id: 'v2' },
+      { ...VEHICLE, id: 'v3' },
+    ];
+    driver['listVehicles'].mockResolvedValueOnce(otherCars);
+
+    page.ionViewWillEnter();
+    page.ionViewWillEnter();
+    expect(page.loadState()).toBe('ready');
+    expect(page.vehiclesState()).toBe('ready');
+    await harness.fixture.whenStable();
+
+    expect(page.vehicles()).toEqual(otherCars);
+    // El selector pone el primero en lugar del borrado
+    expect(page.tripForm.controls.vehicleId.value).toBe('v2');
+  });
+
+  it('keeps the cars it had when refreshing them fails', async () => {
+    await openPage();
+    fillTrip();
+    await page.goToStep(2);
+    driver['listVehicles'].mockRejectedValueOnce(new ApiError(NETWORK_ERROR, 0));
+
+    await comeBackToTab();
+
+    expect(page.vehicles()).toEqual([VEHICLE]);
+    expect(page.vehiclesState()).toBe('ready');
+  });
+
   it('asks for nothing without the driver profile: step 2 starts by registering the car', async () => {
     await openPage();
     const auth = TestBed.inject(AuthService) as unknown as {
