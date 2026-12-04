@@ -64,7 +64,8 @@ describe('NewPasswordPage', () => {
 
     expect(resetPassword).toHaveBeenCalledWith(NEW_PASSWORD);
     expect(page.isDone()).toBe(true);
-    expect(showSuccess).toHaveBeenCalledWith('Contraseña actualizada.');
+    // Solo el aviso de la pantalla: con otro emergente, se oía dos veces
+    expect(showSuccess).not.toHaveBeenCalled();
     // La pantalla no cambia: el foco va a «Contraseña actualizada» para que
     // el lector lo anuncie
     fixture.detectChanges();

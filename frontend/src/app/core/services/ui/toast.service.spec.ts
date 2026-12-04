@@ -29,7 +29,7 @@ describe('ToastService', () => {
     });
   });
 
-  it('shows an error at the top, announced as an alert', async () => {
+  it('shows an error at the top, announced once by Ionic', async () => {
     await TestBed.inject(ToastService).showError('Correo o contraseña incorrectos.');
 
     expect(create).toHaveBeenCalledWith(
@@ -37,9 +37,10 @@ describe('ToastService', () => {
         message: 'Correo o contraseña incorrectos.',
         position: 'top',
         cssClass: expect.arrayContaining(['toast--danger']),
-        htmlAttributes: { role: 'alert' },
       }),
     );
+    // Sin role="alert" encima: con el de Ionic, se oía dos veces
+    expect(create.mock.lastCall?.[0]).not.toHaveProperty('htmlAttributes');
     expect(toasts[0].present).toHaveBeenCalled();
   });
 
@@ -105,10 +106,10 @@ describe('ToastService', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({
         cssClass: expect.arrayContaining(['toast--success']),
-        // Lo anuncia Ionic: sin otro role encima (se oía dos veces)
-        htmlAttributes: undefined,
       }),
     );
+    // Lo anuncia Ionic: sin otro role encima (se oía dos veces)
+    expect(create.mock.lastCall?.[0]).not.toHaveProperty('htmlAttributes');
     expect(toasts[0].dismiss).toHaveBeenCalled();
   });
 
@@ -118,9 +119,8 @@ describe('ToastService', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({
         cssClass: expect.arrayContaining(['toast--info']),
-        // Lo anuncia Ionic: sin otro role encima (se oía dos veces)
-        htmlAttributes: undefined,
       }),
     );
+    expect(create.mock.lastCall?.[0]).not.toHaveProperty('htmlAttributes');
   });
 });

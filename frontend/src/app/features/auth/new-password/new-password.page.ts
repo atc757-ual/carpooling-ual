@@ -146,7 +146,6 @@ export class NewPasswordPage implements OnInit {
     try {
       await this.passwordReset.resetPassword(this.form.getRawValue().password);
       this.isDone.set(true);
-      void this.toast.showSuccess(this.transloco.translate('auth.newPassword.updated'));
       afterNextRender(() => this.doneTitle()?.nativeElement.focus(), { injector: this.injector });
     } catch (error) {
       const apiError = ApiError.fromHttpError(error);
