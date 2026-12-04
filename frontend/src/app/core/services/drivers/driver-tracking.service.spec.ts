@@ -24,6 +24,7 @@ describe('DriverTrackingService', () => {
   let getCurrentPoint: ReturnType<typeof vi.fn>;
   let watchPoint: ReturnType<typeof vi.fn>;
   let clearWatch: ReturnType<typeof vi.fn>;
+  let checkDevicePermission: ReturnType<typeof vi.fn>;
   let wakeLock: {
     isActive: ReturnType<typeof signal<boolean>>;
     keepOn: ReturnType<typeof vi.fn>;
@@ -52,6 +53,7 @@ describe('DriverTrackingService', () => {
       return Promise.resolve('w1');
     });
     clearWatch = vi.fn().mockResolvedValue(undefined);
+    checkDevicePermission = vi.fn().mockResolvedValue('granted');
     wakeLock = {
       isActive: signal(false),
       keepOn: vi.fn().mockResolvedValue(undefined),
@@ -62,7 +64,10 @@ describe('DriverTrackingService', () => {
         provideAppTransloco(),
         { provide: DriverService, useValue: driver },
         { provide: TripsService, useValue: { listMyTripEntries } },
-        { provide: LocationService, useValue: { getCurrentPoint, watchPoint, clearWatch } },
+        {
+          provide: LocationService,
+          useValue: { getCurrentPoint, watchPoint, clearWatch, checkDevicePermission },
+        },
         { provide: ScreenWakeLockService, useValue: wakeLock },
         {
           provide: AuthService,
@@ -181,6 +186,100 @@ describe('DriverTrackingService', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(driver['reportPosition']).toHaveBeenCalledTimes(1);
+  });
+
+  describe('without the location permission in the browser', () => {
+    beforeEach(() => {
+      checkDevicePermission.mockResolvedValue('prompt');
+    });
+
+    it('does not ask again on its own, also on coming back, and warns', async () => {
+      tracking.start('t1');
+      await vi.advanceTimersByTimeAsync(POSITION_INTERVAL_MS * 3);
+      setVisibility('hidden');
+      setVisibility('visible');
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(getCurrentPoint).not.toHaveBeenCalled();
+      expect(driver['reportPosition']).not.toHaveBeenCalled();
+      expect(tracking.isLocationBlocked()).toBe(true);
+    });
+
+    it('clears the warning as soon as the GPS gives a position', async () => {
+      tracking.start('t1');
+      await vi.advanceTimersByTimeAsync(0);
+
+      onPoint([-2.41, 36.82]);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(tracking.isLocationBlocked()).toBe(false);
+      expect(driver['reportPosition']).toHaveBeenCalledWith('t1', [-2.41, 36.82]);
+    });
+
+    it('asks once when the driver shares it, and sends it', async () => {
+      tracking.start('t1');
+      await vi.advanceTimersByTimeAsync(0);
+
+      await expect(tracking.shareLocation()).resolves.toBe(true);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(getCurrentPoint).toHaveBeenCalledTimes(1);
+      expect(driver['reportPosition']).toHaveBeenCalledWith('t1', POINT);
+      expect(tracking.isLocationBlocked()).toBe(false);
+    });
+
+    it('follows the GPS again if it could not before', async () => {
+      watchPoint.mockResolvedValueOnce(null);
+      tracking.start('t1');
+      await vi.advanceTimersByTimeAsync(0);
+
+      await tracking.shareLocation();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(watchPoint).toHaveBeenCalledTimes(2);
+    });
+
+    it('says so if the driver does not give it', async () => {
+      getCurrentPoint.mockRejectedValueOnce(new LocationError('denied'));
+      tracking.start('t1');
+      await vi.advanceTimersByTimeAsync(0);
+
+      await expect(tracking.shareLocation()).resolves.toBe(false);
+      expect(tracking.isLocationBlocked()).toBe(true);
+    });
+
+    it('forgets the warning when it stops', async () => {
+      tracking.start('t1');
+      await vi.advanceTimersByTimeAsync(0);
+
+      tracking.stop();
+
+      expect(tracking.isLocationBlocked()).toBe(false);
+    });
+  });
+
+  it('has nothing to share without a trip in progress', async () => {
+    await expect(tracking.shareLocation()).resolves.toBe(false);
+    expect(getCurrentPoint).not.toHaveBeenCalled();
+  });
+
+  it('lets other errors through when sharing', async () => {
+    tracking.start('t1');
+    await vi.advanceTimersByTimeAsync(0);
+    getCurrentPoint.mockRejectedValueOnce(new Error('boom'));
+
+    await expect(tracking.shareLocation()).rejects.toThrow('boom');
+  });
+
+  it('reads the position without checking the browser permission in the native app', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    checkDevicePermission.mockResolvedValue('prompt');
+
+    tracking.start('t1');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(checkDevicePermission).not.toHaveBeenCalled();
+    expect(driver['reportPosition']).toHaveBeenCalledWith('t1', POINT);
   });
 
   it('skips a failed send and keeps sending', async () => {

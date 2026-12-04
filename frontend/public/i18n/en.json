@@ -1304,6 +1304,12 @@
     "gapTitle": "You went {{ minutes }} min without sharing your location",
     "conPantallaBloqueadaOtra": "With the screen locked or in another app, your passengers can't see where you are. Keep this screen open during the trip.",
     "entendido": "Got it",
+    "locationOff": {
+      "title": "We're not sharing your location",
+      "hint": "Your passengers can't see where you are. When you share it, choose “Allow while visiting the site” so we don't ask again.",
+      "share": "Share location",
+      "denied": "We can't see your location. Allow it for this site in the browser and turn on your phone's location."
+    },
     "recogidas": "Pick-ups",
     "onBoard": "{{ count }} of {{ total }} in the car",
     "droppedOff": {
