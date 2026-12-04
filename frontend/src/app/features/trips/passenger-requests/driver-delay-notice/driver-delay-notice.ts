@@ -31,6 +31,14 @@ export const DELAY_REFRESH_MS = 30_000;
   selector: 'app-driver-delay-notice',
   imports: [IonButton, IonSpinner, TranslocoPipe],
   templateUrl: './driver-delay-notice.html',
+  // Sin aviso, sus dos output siguen en la página (para que el lector anuncie
+  // cuando aparece) pero fuera del flujo: si no, la columna los contaba como un
+  // hueco más y su primera tarjeta bajaba 16px
+  styles: `
+    :host(:not(:has(.notice))) {
+      position: absolute;
+    }
+  `,
 })
 export class DriverDelayNotice {
   private readonly requests = inject(SeatRequestsService);
