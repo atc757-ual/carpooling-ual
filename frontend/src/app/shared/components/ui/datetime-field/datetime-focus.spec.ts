@@ -1,3 +1,6 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+import { provideTranslocoTestingSupport } from '../../../../core/i18n/testing-transloco';
 import { focusPickerInterior } from './datetime-focus';
 
 // Un ion-datetime de mentira: un elemento con su shadow DOM y lo que lleve dentro
@@ -20,6 +23,9 @@ function addWheel(datetime: HTMLElement): HTMLElement {
 
 describe('focusPickerInterior', () => {
   beforeEach(() => {
+    // El nombre del calendario se traduce
+    TestBed.configureTestingModule({ providers: [provideTranslocoTestingSupport()] });
+    TestBed.inject(TranslocoService);
     // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
     document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
   });
@@ -43,6 +49,17 @@ describe('focusPickerInterior', () => {
     await focusPickerInterior(datetime);
 
     expect(datetime.shadowRoot!.activeElement?.className).toBe('calendar-body');
+  });
+
+  // Para que NVDA pase a modo foco y las flechas cambien de día
+  it('turns the calendar into an application with its name', async () => {
+    const datetime = fakeDatetime('<div class="calendar-body" tabindex="0"></div>');
+
+    await focusPickerInterior(datetime);
+
+    const calendar = datetime.shadowRoot!.querySelector('.calendar-body');
+    expect(calendar?.getAttribute('role')).toBe('application');
+    expect(calendar?.getAttribute('aria-label')).toBeTruthy();
   });
 
   // La fecha también lleva ruedas ocultas (mes y año): manda el calendario
