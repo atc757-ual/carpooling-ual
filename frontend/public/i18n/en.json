@@ -1041,6 +1041,11 @@
     }
   },
   "auth": {
+    "bar": {
+      "access": "Sign in",
+      "createAccount": "Create an account",
+      "resetPassword": "Reset password"
+    },
     "layout": {
       "verifiedCommunity": "UAL Community · Verified Profiles",
       "trustNoticeWelcome": "We verify your UAL email so you can travel with your community.",
@@ -1097,6 +1102,7 @@
     },
     "register": {
       "title": "Create an account",
+      "heading": "Your details",
       "codeSent": "We've sent a code to your email.",
       "subtitle": "Join the University of Almería carpooling community.",
       "firstNameLabel": "First name",
@@ -1146,6 +1152,7 @@
     },
     "forgotPassword": {
       "title": "Reset password",
+      "heading": "Enter your email",
       "subtitle": "Enter your institutional email and we will send you a code to reset your password.",
       "emailLabel": "Email address",
       "emailPlaceholder": "user@ual.es",

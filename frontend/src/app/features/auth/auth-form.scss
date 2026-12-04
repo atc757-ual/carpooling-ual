@@ -12,10 +12,16 @@
   p {
     margin: 0;
   }
+
+  // Más pequeño que el título de las demás pantallas (24 → 28px, no 28 →
+  // 40px): son formularios cortos y con 40px se veía enorme junto al logotipo
+  .text-heading {
+    font-size: var(--font-size-title);
+  }
 }
 
-// Icono en una caja azul clara, sobre el título (p. ej. el sobre de las
-// pantallas del código)
+// Icono en una caja azul clara, sobre el título de las pantallas de estado
+// (p. ej. la cuenta desactivada); las de formulario no lo llevan
 .auth-icon {
   display: flex;
   align-items: center;

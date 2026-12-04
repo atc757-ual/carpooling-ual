@@ -1,12 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  effect,
-  inject,
-  OnInit,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, effect, inject, OnInit, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -22,7 +14,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { arrowBackOutline, mailUnreadOutline } from 'ionicons/icons';
+import { arrowBackOutline } from 'ionicons/icons';
 import { ApiError } from '../../../core/models/api-error.model';
 import { PasswordResetService } from '../../../core/services/auth/password-reset.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
@@ -90,7 +82,6 @@ export class ResetCodePage implements OnInit {
   });
 
   protected readonly backIcon = arrowBackOutline;
-  protected readonly mailIcon = mailUnreadOutline;
 
   ngOnInit(): void {
     // Sin correo (p. ej. al recargar la página) se vuelve a empezar

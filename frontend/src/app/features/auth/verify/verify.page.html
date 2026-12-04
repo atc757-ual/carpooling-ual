@@ -12,7 +12,7 @@
         <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
       </ion-button>
     </ion-buttons>
-    <ion-title>{{ 'auth.verify.title' | transloco }}</ion-title>
+    <ion-title>{{ barTitle() }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -29,13 +29,10 @@
       >
         <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
       </ion-button>
-      <span class="top-bar__title">{{ 'auth.verify.title' | transloco }}</span>
+      <span class="top-bar__title">{{ barTitle() }}</span>
     </div>
 
     <div class="auth-intro">
-      <span class="auth-icon" aria-hidden="true">
-        <ion-icon [icon]="mailIcon" />
-      </span>
       <h1 class="text-heading">{{ 'auth.verify.title' | transloco }}</h1>
       <p class="text-body text-color-muted">
         {{ 'auth.verify.subtitle' | transloco: { email: email() } }}
