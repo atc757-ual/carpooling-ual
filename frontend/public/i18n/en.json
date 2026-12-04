@@ -69,6 +69,7 @@
       "increase": "One more seat"
     },
     "datetime": {
+      "calendar": "Calendar: the arrow keys change the day and Enter picks it",
       "today": "Today",
       "tomorrow": "Tomorrow"
     },
@@ -1168,7 +1169,6 @@
     },
     "newPassword": {
       "title": "New password",
-      "updated": "Password updated.",
       "subtitle": "Choose a new password for your Carpooling UAL account.",
       "passwordLabel": "New password",
       "passwordPlaceholder": "••••••••",

@@ -69,6 +69,7 @@
       "increase": "Una plaza más"
     },
     "datetime": {
+      "calendar": "Calendario: las flechas cambian de día e Intro lo elige",
       "today": "Hoy",
       "tomorrow": "Mañana"
     },
@@ -1168,7 +1169,6 @@
     },
     "newPassword": {
       "title": "Nueva contraseña",
-      "updated": "Contraseña actualizada.",
       "subtitle": "Introduce tu nueva contraseña para acceder a Carpooling UAL.",
       "passwordLabel": "Nueva contraseña",
       "passwordPlaceholder": "••••••••",

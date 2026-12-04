@@ -33,7 +33,12 @@ describe('DatetimeField', () => {
   let root: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [Host], providers: [provideIonicAngular()] });
+    TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [provideIonicAngular(), provideTranslocoTestingSupport()],
+    });
+    // El calendario abierto lleva su nombre traducido
+    TestBed.inject(TranslocoService);
     const fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
     root = fixture.nativeElement as HTMLElement;
@@ -197,7 +202,12 @@ describe('DatetimeField on a desktop browser', () => {
       removeEventListener: vi.fn(),
     }));
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(isNativeApp);
-    TestBed.configureTestingModule({ imports: [Host], providers: [provideIonicAngular()] });
+    TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [provideIonicAngular(), provideTranslocoTestingSupport()],
+    });
+    // El calendario abierto lleva su nombre traducido
+    TestBed.inject(TranslocoService);
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -291,7 +301,12 @@ describe('DatetimeField inside a window', () => {
     ) {
       return closest.call(this, selector === 'ion-modal' ? 'ion-modal-stub' : selector);
     });
-    TestBed.configureTestingModule({ imports: [ModalHost], providers: [provideIonicAngular()] });
+    TestBed.configureTestingModule({
+      imports: [ModalHost],
+      providers: [provideIonicAngular(), provideTranslocoTestingSupport()],
+    });
+    // El calendario abierto lleva su nombre traducido
+    TestBed.inject(TranslocoService);
     const fixture = TestBed.createComponent(ModalHost);
     root = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();

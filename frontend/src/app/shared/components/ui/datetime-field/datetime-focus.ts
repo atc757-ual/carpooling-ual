@@ -1,3 +1,5 @@
+import { translate } from '@jsverse/transloco';
+
 // Lleva el foco dentro del selector de Ionic al abrirse su desplegable o su
 // hoja (WCAG 2.1.1): la trampa de foco de ion-popover e ion-modal solo ve los
 // controles fuera del shadow DOM, y con Tab no se llegaba a los días ni a las
@@ -13,10 +15,16 @@ export async function focusPickerInterior(datetime: HTMLElement | null): Promise
   if (!root) {
     return;
   }
-  await new Promise((resolve) => setTimeout(resolve));
   // Primero el calendario: la fecha también lleva ruedas (las del mes y el año,
   // ocultas hasta pulsar «diciembre de 2026»)
   const calendar = root.querySelector<HTMLElement>('.calendar-body');
+  // Los días son botones sueltos (Ionic no les da papel de calendario): sin
+  // esto, NVDA sigue en modo exploración y las flechas mueven su cursor de
+  // lectura en vez de cambiar de día. Como aplicación, pasa a modo foco y lee
+  // cada día al llegar («sábado, 5 de diciembre»)
+  calendar?.setAttribute('role', 'application');
+  calendar?.setAttribute('aria-label', translate('common.datetime.calendar'));
+  await new Promise((resolve) => setTimeout(resolve));
   const wheel = root
     .querySelector('ion-picker-column')
     ?.shadowRoot?.querySelector<HTMLElement>('[tabindex]');
