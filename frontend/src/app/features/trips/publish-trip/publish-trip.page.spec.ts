@@ -369,6 +369,34 @@ describe('PublishTripPage', () => {
     expect(page.myPreferences()).toEqual(['Charlar']);
   });
 
+  // Mientras publica, «Publicar viaje» no se desactiva (el lector decía «no
+  // disponible»): se marca como ocupado y el segundo envío no hace nada
+  it('keeps «Publicar viaje» busy, not disabled, and publishes once', async () => {
+    await openPage();
+    fillTrip({ withVehicle: true });
+    await page.goToStep(2);
+    await page.goToStep(3);
+    let finish = (): void => undefined;
+    driver['publishTrip'].mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = () => resolve({ id: 't1', offeredSeats: 2, maxDetourMin: 10 });
+      }),
+    );
+
+    const first = page.handleSubmit();
+    await vi.waitFor(() => expect(page.isSaving()).toBe(true));
+    harness.fixture.detectChanges();
+    const button = harness.routeNativeElement?.querySelector('ion-button.publish__next');
+    expect(button?.getAttribute('aria-busy')).toBe('true');
+    expect(button?.hasAttribute('disabled')).toBe(false);
+
+    await page.handleSubmit();
+    finish();
+    await first;
+
+    expect(driver['publishTrip']).toHaveBeenCalledTimes(1);
+  });
+
   it('needs the declaration the first time, publishes and celebrates in step 4', async () => {
     await openPage('/publish', { hasLicenseDeclared: false });
     fillTrip({ withVehicle: true });

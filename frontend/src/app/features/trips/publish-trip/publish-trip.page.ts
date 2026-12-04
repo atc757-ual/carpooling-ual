@@ -851,6 +851,10 @@ export class PublishTripPage implements OnInit {
   }
 
   private async handlePublish(): Promise<void> {
+    // Mientras envía, el botón sigue activo (aria-busy): el segundo clic no hace nada
+    if (this.isSaving()) {
+      return;
+    }
     const { place, ...offer } = this.tripForm.getRawValue();
     const parking = this.selectedParking();
     if (
