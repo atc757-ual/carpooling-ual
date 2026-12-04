@@ -1283,6 +1283,12 @@ ion-item.role-card {
     flex: none;
     margin: 0;
   }
+
+  // Con borde, sobre el fondo de la superficie (blanco en claro): sin él se
+  // veía el color del aviso detrás y parecía un enlace
+  > ion-button[fill="outline"] {
+    --background: var(--color-surface);
+  }
 }
 
 // Aviso corto con un icono delante (p. ej. «Este viaje ya terminó»): el
