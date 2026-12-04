@@ -17,8 +17,11 @@ describe('VerifyPage', () => {
   let resendVerificationCode: ReturnType<typeof vi.fn>;
   let navigateByUrl: ReturnType<typeof vi.spyOn>;
   let pendingEmail: string | null;
+  // Si viene del registro (cuenta nueva) o de entrar con una sin verificar
+  let isNewAccount: boolean;
 
   beforeEach(() => {
+    isNewAccount = true;
     // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
     document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     vi.useFakeTimers();
@@ -39,6 +42,7 @@ describe('VerifyPage', () => {
             verifyEmail,
             resendVerificationCode,
             getPendingVerificationEmail: () => pendingEmail,
+            isNewAccount: () => isNewAccount,
           },
         },
       ],
@@ -54,6 +58,22 @@ describe('VerifyPage', () => {
     page = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  // La barra dice el flujo y el h1, la acción (no el mismo texto dos veces)
+  it('names the flow in the bar: creating the account or signing in', () => {
+    open('ana@ual.es');
+    const bar = (): string | undefined =>
+      (fixture.nativeElement as HTMLElement).querySelector('.top-bar__title')?.textContent?.trim();
+
+    expect(bar()).toBe('Crear cuenta');
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain(
+      'Verifica tu correo',
+    );
+
+    isNewAccount = false;
+    open('ana@ual.es');
+    expect(bar()).toBe('Acceso');
+  });
 
   it('goes back to the login without a pending email', () => {
     open(null);

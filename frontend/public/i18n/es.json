@@ -1040,6 +1040,11 @@
     }
   },
   "auth": {
+    "bar": {
+      "access": "Acceso",
+      "createAccount": "Crear cuenta",
+      "resetPassword": "Recuperar contraseña"
+    },
     "layout": {
       "verifiedCommunity": "Comunidad UAL · Perfiles verificados",
       "trustNoticeWelcome": "Verificamos tu correo UAL para conectar con tu comunidad.",
@@ -1096,6 +1101,7 @@
     },
     "register": {
       "title": "Crear cuenta",
+      "heading": "Tus datos",
       "codeSent": "Te hemos enviado un código a tu correo.",
       "subtitle": "Únete a la red de coche compartido de la Universidad de Almería.",
       "firstNameLabel": "Nombre",
@@ -1145,6 +1151,7 @@
     },
     "forgotPassword": {
       "title": "Recuperar contraseña",
+      "heading": "Introduce tu correo",
       "subtitle": "Introduce tu correo institucional y te enviaremos un código para restablecerla.",
       "emailLabel": "Correo electrónico",
       "emailPlaceholder": "usuario@ual.es",

@@ -1,12 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  effect,
-  inject,
-  OnInit,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, effect, inject, OnInit, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -21,8 +13,9 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { arrowBackOutline, mailUnreadOutline } from 'ionicons/icons';
+import { translate, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { localizedComputed } from '../../../core/i18n/localized-computed';
+import { arrowBackOutline } from 'ionicons/icons';
 import { ACCOUNT_CREATED_PATH } from '../../../core/guards/redirect-paths';
 import { ApiError } from '../../../core/models/api-error.model';
 import { AuthService } from '../../../core/services/auth/auth.service';
@@ -63,6 +56,11 @@ const TOO_MANY_ATTEMPTS = 'TOO_MANY_ATTEMPTS';
 })
 export class VerifyPage implements OnInit {
   private readonly auth = inject(AuthService);
+  // La barra dice el flujo: el registro o, si viene de entrar con
+  // una cuenta sin verificar, «Acceso» (el h1 dice la acción)
+  protected readonly barTitle = localizedComputed(() =>
+    this.auth.isNewAccount() ? translate('auth.bar.createAccount') : translate('auth.bar.access'),
+  );
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
@@ -94,7 +92,6 @@ export class VerifyPage implements OnInit {
   });
 
   protected readonly backIcon = arrowBackOutline;
-  protected readonly mailIcon = mailUnreadOutline;
 
   ngOnInit(): void {
     const email = this.auth.getPendingVerificationEmail();
