@@ -77,7 +77,8 @@
   --dot-size: 0.625rem; // 10px
 
   // Barra de pestañas (guía, «Ritmo y tamaños»)
-  --tab-bar-height: 4.75rem; // 76px
+  // Con tope: con el texto grande del sistema (iOS), no crece sin fin
+  --tab-bar-height: min(4.75rem, 88px); // 76px
   --tab-icon-size: 1.625rem; // 26px
 
   // La flecha de volver de la cabecera (y el hueco que deja al otro lado)

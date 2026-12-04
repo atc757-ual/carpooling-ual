@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **iPhone con el texto grande:** la barra de pestañas y la cabecera móvil se salían por los lados («uscar», «Mensaj») porque crecían con el tamaño de letra del sistema (Ionic hace que 1rem lo siga). Ahora se quedan en su tamaño normal (los iconos de la barra crecen hasta 30px), como en las apps de Apple; el resto de la app sigue creciendo (prueba 8.8, RNF-20) (#523).
 - **Prueba con NVDA, tanda 1 (RNF-20):**
   - El calendario de fecha se usa con NVDA: el foco caía en el día, pero NVDA seguía en modo exploración y las flechas movían su cursor en vez de cambiar de día. El cuerpo del calendario es ahora una aplicación con nombre («Calendario: las flechas cambian de día e Intro lo elige»), y NVDA pasa a modo foco (WCAG 2.1.1).
   - Los avisos emergentes de error se oyen una vez: el `role="alert"` que se les puso encima se sumaba al anuncio de Ionic y se decían dos veces («Ese código no es válido»).
