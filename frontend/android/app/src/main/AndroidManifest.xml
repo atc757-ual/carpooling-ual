@@ -43,7 +43,32 @@
             android:value="trips" />
     </application>
 
-    <!-- Permissions -->
+    <!-- Permisos del dispositivo. Se declaran aquí todos los que usa la app,
+         aunque algún plugin los traiga, para no depender de él: si se quitara
+         ese plugin, la app dejaría de pedirlos sin avisar -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Ubicación: «Usar mi ubicación» en Buscar y Publicar (@capacitor/geolocation)
+         y la posición del conductor durante el viaje -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <!-- Seguir enviando la posición con la app minimizada o la pantalla bloqueada
+         (@capgo/background-geolocation): servicio en primer plano de ubicación,
+         con su notificación «Compartiendo tu ubicación». Sin
+         ACCESS_BACKGROUND_LOCATION (docs/despliegue.md, «App Android») -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Notificaciones (Android 13 o posterior): las push de solicitudes, mensajes
+         y avisos del viaje (@capacitor/push-notifications) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Entrar con huella (@capgo/capacitor-native-biometric); ningún plugin lo
+         declaraba -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
 </manifest>
