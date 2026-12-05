@@ -314,12 +314,20 @@ export class PlaceField implements ControlValueAccessor {
     }
   }
 
+  // Cada dirección resuelta sustituye a la anterior: si vale, quita el aviso
+  // que hubiera; si no, el aviso y ninguna dirección. En el móvil se escribe en
+  // la hoja (PlaceSearchModal), así que handleInput no los había limpiado
   private applyPlace(place: Place): void {
     this.text.set(place.name);
     if (place.isCovered) {
+      this.message.set(null);
       this.selected.set(toSearchPlace(place));
       this.onChange(this.selected());
     } else {
+      if (this.selected()) {
+        this.selected.set(null);
+        this.onChange(null);
+      }
       this.message.set(
         translate('screens.placeField.aunLlegamosEsperamosTener', {
           municipality: place.municipality,

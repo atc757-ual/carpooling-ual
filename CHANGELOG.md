@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Origen y destino en el móvil:** al elegir en la hoja de búsqueda una dirección válida después de una fuera de la zona, el aviso «Aún no llegamos a…» seguía a la vista; y al elegir una fuera de la zona después de una válida, el formulario se quedaba con la anterior (se podía buscar o publicar con un origen distinto del que se veía). Cada dirección elegida sustituye ahora a la anterior.
 - **Dependencias sin vulnerabilidades (las 22 alertas de Dependabot):** todas venían de dependencias de otras dependencias, y solo una llegaba al backend en ejecución. `npm audit` queda a 0 en el frontend y en el backend:
   - Frontend: `tar` forzado a la 8.1.2 (lo trae `@capacitor/cli`, que pide la 7, y sus arreglos solo están en la 8; Capacitor descomprime igual sus plantillas y `cap sync android` funciona), `minimatch` de la 11.0.1 a la 11.0.10 (el `overrides` del #151 se había quedado vulnerable) y, dentro de su rango, `glob` 14.0.7, `rimraf` 6.1.4 y `ws` 7.5.14.
   - Backend: `glob` forzado a la 14.0.7 (lo traen Jest y, en ejecución, `firebase-admin` por `rimraf` 5) (#527).
