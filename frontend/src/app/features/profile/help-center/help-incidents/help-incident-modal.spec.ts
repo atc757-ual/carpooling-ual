@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ModalController, provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
-import { provideTestingTransloco } from '../../../../core/i18n/testing-transloco';
+import {
+  initAppTranslations,
+  provideTestingTransloco,
+} from '../../../../core/i18n/testing-transloco';
 import type { MyIncident } from '../../../../core/models/my-incident.model';
 import { HelpIncidentModal, incidentMoments } from './help-incident-modal';
 import { incidentCategoryKey, incidentRoute, incidentTripLine } from './my-incident-labels';
@@ -47,6 +50,10 @@ describe('incidentMoments', () => {
 });
 
 describe('my incident labels', () => {
+  // La ruta y el día se escriben con translate() y el idioma de la app: sin
+  // esto, dependían de que otro fichero de tests los hubiera preparado antes
+  beforeEach(() => initAppTranslations());
+
   it('maps every category to its text, short or long', () => {
     expect(incidentCategoryKey('chat_behavior', true)).toBe(
       'screens.incidentCategories.chatBehaviorShort',
