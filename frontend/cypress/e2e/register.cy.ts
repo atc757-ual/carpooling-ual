@@ -54,11 +54,17 @@ for (const viewport of VIEWPORTS) {
       fillForm('mario.perez@ual.es');
 
       cy.get('app-phone-prefix-select .prefix-select__trigger').click();
-      // Cada prefijo con su bandera
-      cy.get('ion-popover.phone-prefix-popover ion-item .fi-it').should('be.visible');
-      cy.contains('ion-popover.phone-prefix-popover ion-item', '+39').click();
-      // Se cierra al elegir (el popover se queda en la página, oculto)
-      cy.get('ion-popover.phone-prefix-popover').should('have.class', 'overlay-hidden');
+      // La ventana «Código del país»: se busca por el nombre y cada país lleva
+      // su bandera y su prefijo
+      cy.get('app-phone-prefix-modal ion-searchbar input').type('ital');
+      cy.contains('app-phone-prefix-modal ion-item', 'Italia')
+        .should('contain', '+39')
+        .find('.fi-it')
+        .should('be.visible');
+      cy.contains('app-phone-prefix-modal ion-item', 'Italia').click();
+      // Se cierra al elegir
+      cy.get('app-phone-prefix-modal').should('not.exist');
+      cy.get('app-phone-prefix-select .prefix-select__trigger').should('contain', '+39');
       cy.get('ion-input[formControlName="phone"] input.native-input').clear();
       cy.get('ion-input[formControlName="phone"] input.native-input').type('333 123 4567');
       cy.contains('ion-button', 'Crear mi cuenta').click();

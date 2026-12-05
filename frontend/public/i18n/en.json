@@ -20,6 +20,13 @@
     "loading": "Loading…",
     "countryPrefixLabel": "Country calling code: {{ prefix }}",
     "countryPrefixList": "Available phone prefixes",
+    "countryPrefixTitle": "Country code",
+    "countryPrefixSearch": "Search for a country or a code",
+    "countryPrefixEmpty": "No country matches “{{ query }}”",
+    "countryPrefixCount": {
+      "one": "1 country",
+      "other": "{{ count }} countries"
+    },
     "accept": "OK",
     "back": "Back",
     "greeting": "Hello, {{ name }}!",
