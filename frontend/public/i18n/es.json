@@ -20,6 +20,13 @@
     "loading": "Cargando…",
     "countryPrefixLabel": "Prefijo del país: {{ prefix }}",
     "countryPrefixList": "Prefijos telefónicos disponibles",
+    "countryPrefixTitle": "Código del país",
+    "countryPrefixSearch": "Busca un país o un prefijo",
+    "countryPrefixEmpty": "Ningún país coincide con «{{ query }}»",
+    "countryPrefixCount": {
+      "one": "1 país",
+      "other": "{{ count }} países"
+    },
     "accept": "Aceptar",
     "back": "Volver",
     "greeting": "¡Hola, {{ name }}!",

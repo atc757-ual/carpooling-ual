@@ -1773,6 +1773,7 @@
           <li>Formularios, avisos y confirmaciones (<code>info-dialog</code>) y el mapa (<code>location-dialog</code>): lo que mida su contenido.</li>
           <li>Textos legales (<code>legal-dialog</code>): lo que mida el texto, como mucho el 70 %.</li>
           <li>Listas que se cargan al bajar (<code>list-dialog</code>, las reseñas): como mucho el 60 % (512px en escritorio), para abrirse del tamaño de las demás.</li>
+          <li>Ventana con buscador que filtra una lista (<code>search-dialog</code>, «Código del país»): de alto fijo, el máximo de las demás (92 %; en escritorio, 768px o el 90 %), para que no dé saltos al filtrar.</li>
           <li>En escritorio, centradas y de <b>720px</b> (<code>45rem</code>); en el móvil, una hoja pegada abajo con su muesca.</li>
         </ul>
       </li>
@@ -1790,6 +1791,7 @@
         </ul>
       </li>
       <li><b>Hojas del móvil:</b> el alto del contenido descuenta la cabecera y la muesca, para que el final (el botón «Entendido» de los textos legales) no quede cortado.</li>
+      <li><b>Ventana con buscador</b> («Código del país», <code>app-phone-prefix-modal</code>, la abre el prefijo del teléfono en el registro y en «Mi teléfono»): para elegir en una lista larga (unos 55 países). El buscador azul claro (<code>ion-searchbar.search-field</code>) fijo arriba y con el foco al abrir; busca por el nombre sin tildes ni mayúsculas («espana») y por el prefijo, con o sin «+». Debajo, los países por orden alfabético agrupados por su inicial (letra pequeña y gris), cada uno con su bandera, su nombre en el idioma de la app (<code>Intl.DisplayNames</code>) y el prefijo en gris a la derecha; el elegido, en azul claro (<code>aria-current</code>). Al elegir se cierra; un <code>&lt;output&gt;</code> oculto anuncia cuántos quedan y, sin resultados, «Ningún país coincide con «…»». Desde otra ventana («Mi teléfono») se abre encima con la flecha de volver, sin ✕. Para listas cortas y fijas (los 5 parkings del campus) se usa un desplegable (<code>ion-select</code>), no esta ventana.</li>
       <li><b>Contenido</b> (<code>.modal-body</code>): 16px de relleno (abajo, como mínimo 24px más la barra del sistema), fondo de superficie y <b>su propio scroll</b> cuando no cabe. Las confirmaciones, sin cabecera, también lo usan.</li>
       <li><b>Desliza para ver más</b> (directiva <code>appScrollHint</code> en el <code>.modal-body</code> y <code>&lt;app-scroll-hint&gt;</code> el último dentro):
         <ul>
