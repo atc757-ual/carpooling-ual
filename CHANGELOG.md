@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **App Android, compilación:** un comentario de `res/values/ic_launcher_background.xml` llevaba `--` (no se permite en un comentario XML) y la APK no compilaba; lo detectó el primer lanzamiento del workflow de release.
 - **App Android, permisos:** la entrada con huella no declaraba `USE_BIOMETRIC` (ningún plugin lo hacía), y la ubicación y las notificaciones solo llegaban porque las traía el plugin de la ubicación en segundo plano. El manifiesto declara ahora todos los permisos que usa la app, cada uno con su motivo.
 - **Origen y destino en el móvil:** al elegir en la hoja de búsqueda una dirección válida después de una fuera de la zona, el aviso «Aún no llegamos a…» seguía a la vista; y al elegir una fuera de la zona después de una válida, el formulario se quedaba con la anterior (se podía buscar o publicar con un origen distinto del que se veía). Cada dirección elegida sustituye ahora a la anterior.
 - **Dependencias sin vulnerabilidades (las 22 alertas de Dependabot):** todas venían de dependencias de otras dependencias, y solo una llegaba al backend en ejecución. `npm audit` queda a 0 en el frontend y en el backend:
