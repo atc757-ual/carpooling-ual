@@ -28,9 +28,10 @@
     visibility 650ms;
 }
 
-// «Carpooling UAL», en negrita, como el logotipo
+// «Carpooling UAL», en negrita y con la letra del logotipo (Barlow)
 .brand-greeting__word--brand {
   color: var(--color-text);
+  font-family: var(--font-family-brand);
   font-weight: var(--font-weight-bold);
 }
 

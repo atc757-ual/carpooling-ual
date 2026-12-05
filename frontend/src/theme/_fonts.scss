@@ -2,8 +2,8 @@
 // servicios externos. Origen: Google Fonts; licencia SIL OFL 1.1 (ficheros
 // OFL-*.txt junto a las fuentes).
 //
-// - Barlow (títulos y botones): 5 pesos, un fichero por peso.
-// - Inter (texto corrido): fuente variable, un solo fichero con 300-700.
+// - Inter (toda la app): fuente variable, un solo fichero con 300-700.
+// - Barlow (solo el logotipo «Carpooling UAL»): su único peso, 700.
 //
 // Cada fuente va en dos subconjuntos: latin (español, portugués…) y
 // latin-ext (resto de idiomas europeos). El navegador solo descarga latin-ext
@@ -30,9 +30,6 @@ $unicode-ranges: (
 }
 
 @each $subset, $range in $unicode-ranges {
-  @each $weight in (300, 400, 500, 600, 700) {
-    @include font-face('Barlow', 'barlow-#{$weight}-#{$subset}', $weight, $range);
-  }
-
   @include font-face('Inter', 'inter-variable-#{$subset}', 300 700, $range);
+  @include font-face('Barlow', 'barlow-700-#{$subset}', 700, $range);
 }

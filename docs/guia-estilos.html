@@ -14,16 +14,14 @@
 -->
 <style>
   /* ---------- Fuentes (los mismos ficheros que usa la app) ---------- */
-  @font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('../frontend/public/fonts/barlow-400-latin.woff2') format('woff2'); }
-  @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('../frontend/public/fonts/barlow-500-latin.woff2') format('woff2'); }
-  @font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('../frontend/public/fonts/barlow-600-latin.woff2') format('woff2'); }
   @font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url('../frontend/public/fonts/barlow-700-latin.woff2') format('woff2'); }
   @font-face { font-family: 'Inter'; font-weight: 300 700; font-display: swap; src: url('../frontend/public/fonts/inter-variable-latin.woff2') format('woff2'); }
 
   /* ---------- Tokens ---------- */
   :root {
-    --font-family-heading: 'Barlow', system-ui, sans-serif;
     --font-family-body: 'Inter', system-ui, sans-serif;
+    --font-family-heading: var(--font-family-body);
+    --font-family-brand: 'Barlow', system-ui, sans-serif;
     --font-family-card-title: var(--font-family-body);
 
     /* Tipografía por papel (tamaño / interlineado) */
@@ -436,7 +434,7 @@
   <section id="principios">
     <h2>1. Principios</h2>
     <div class="grid">
-      <div><h4>La ruta es la protagonista</h4><p class="note">La interfaz se aparta. Barlow aporta carácter a rutas y horas; Inter sostiene formularios y lectura. El hilo azul de la ilustración continúa en las paradas y los estados.</p></div>
+      <div><h4>La ruta es la protagonista</h4><p class="note">La interfaz se aparta. Una sola fuente, Inter, para rutas, horas, formularios y lectura; Barlow solo en el logotipo. El hilo azul de la ilustración continúa en las paradas y los estados.</p></div>
       <div><h4>Una función por color</h4><p class="note">Azul para actuar, verde bosque para la confianza, naranja como acento puntual. Ningún estado se comunica solo con color: siempre lleva texto o símbolo.</p></div>
       <div><h4>Cada estado dice qué pasa después</h4><p class="note">Vacío no es error. Cargando no es desactivado. Una solicitud no es una reserva. Mensajes humanos, acciones recuperables y la respuesta cerca de la acción.</p></div>
       <div><h4>Plano y ordenado</h4><p class="note">Sin sombras en las listas (nivel 0). La elevación se reserva para menús, modales y avisos flotantes. Las tarjetas solo agrupan algo excepcional, no cada viaje.</p></div>
@@ -471,14 +469,14 @@
   <!-- 3 -->
   <section id="tipografia">
     <h2>3. Tipografía</h2>
-    <p class="note">Barlow 600 para títulos, horas y cifras (interlineado ×1,1); Inter para leer y rellenar. Los títulos de tarjeta y de sección (18px: <code>ion-card-title</code>, «Tus incidencias», «Tu ruta»…) van en Inter 500 (<code>--font-family-card-title</code> y <code>--font-weight-card-title</code>): Barlow, más estrecha, los hacía parecer más pequeños que el texto de al lado. Tamaños en rem sobre la raíz del navegador (1rem = 16px por defecto, sin fijar el tamaño de <code>html</code>), así que respetan el texto ampliado.</p>
+    <p class="note"><b>Una sola fuente, Inter</b>, para títulos, horas, cifras, botones y texto (desde el 05/12/2026): con dos fuentes, Barlow, más estrecha, hacía que un título de 20px pareciera igual o más pequeño que uno de tarjeta de 18px en Inter. <b>Barlow 700 queda solo para el logotipo</b> «Carpooling UAL» (<code>--font-family-brand</code>; también el del saludo de la cabecera). <b>Escala de títulos</b>, la misma en el móvil y en escritorio: título de la pantalla, 20px (<code>--font-size-page-title</code>: la franja, el título dentro del contenido en el móvil y la barra con la flecha de volver); título de tarjeta, 18px (<code>ion-card-title</code>, <code>.text-card-title</code>, Inter 500); título de una tarjeta dentro de otra, 16px (<code>--font-size-card-title-nested</code>: automático en <code>ion-card</code> dentro de <code>ion-card</code> y con <code>.text-card-title--nested</code>). Las ventanas (<code>ion-title</code>) siguen con 18px en el móvil y 20px en escritorio. Tamaños en rem sobre la raíz del navegador (1rem = 16px por defecto, sin fijar el tamaño de <code>html</code>), así que respetan el texto ampliado.</p>
     <p class="text-display" style="margin:var(--space-base) 0">07:40 → 08:12</p>
     <div class="scroll"><table>
       <thead><tr><th>Clase</th><th>Ejemplo</th><th>Tamaño / interlineado</th><th>Familia y peso</th><th>Uso</th></tr></thead>
       <tbody>
-        <tr><td><code>.text-display</code></td><td class="text-display">07:40</td><td>2,75rem (44px) / 3,025rem</td><td>Barlow 600</td><td>Horas destacadas, lema del acceso</td></tr>
-        <tr><td><code>.text-heading</code></td><td class="text-heading">¿A dónde vas?</td><td>1,75rem (28px, móvil) → 2,5rem (40px, escritorio) / ×1,1</td><td>Barlow 700</td><td>Título principal de pantalla («Qué bueno verte por aquí.»)</td></tr>
-        <tr><td><code>.text-title</code></td><td class="text-title">Una comunidad en movimiento</td><td>1,5rem (24px) / 1,65rem</td><td>Barlow 600</td><td>Título de sección, horas de un viaje</td></tr>
+        <tr><td><code>.text-display</code></td><td class="text-display">07:40</td><td>2,75rem (44px) / 3,025rem</td><td>Inter 600</td><td>Horas destacadas, lema del acceso</td></tr>
+        <tr><td><code>.text-heading</code></td><td class="text-heading">¿A dónde vas?</td><td>1,75rem (28px, móvil) → 2,5rem (40px, escritorio) / ×1,1</td><td>Inter 700</td><td>Título principal de pantalla («Qué bueno verte por aquí.»)</td></tr>
+        <tr><td><code>.text-title</code></td><td class="text-title">Una comunidad en movimiento</td><td>1,5rem (24px) / 1,65rem</td><td>Inter 600</td><td>Título de sección, horas de un viaje</td></tr>
         <tr><td><code>.text-lead</code></td><td class="text-lead">Comparte el camino al campus.</td><td>1,125rem (18px) / 1,6875rem</td><td>Inter 400</td><td>Entradilla bajo el título</td></tr>
         <tr><td><code>.text-body</code></td><td class="text-body">La solicitud necesita la aceptación de Lucía.</td><td>1rem (16px) / 1,5rem</td><td>Inter 400 · 600 con <code>--strong</code></td><td>Texto corrido</td></tr>
         <tr><td><code>.text-label</code></td><td class="text-label">Ayuda, etiquetas y metadatos secundarios</td><td>0,875rem (14px) / 1,3125rem</td><td>Inter 400 · 600 con <code>--strong</code></td><td>Etiquetas de campo (600), ayudas</td></tr>
@@ -486,7 +484,7 @@
         <tr><td><code>.text-eyebrow</code></td><td class="text-eyebrow">Cada viaje cuenta</td><td>0,75rem (12px), mayúsculas, +0,06em</td><td>Inter 700</td><td>Epígrafe sobre un título</td></tr>
       </tbody>
     </table></div>
-    <p class="note">Títulos auxiliares (Barlow 600, ×1,1): 2,25rem y 2,5rem; panel de escritorio 3,5rem; splash 4rem.</p>
+    <p class="note">Títulos auxiliares (Inter 600, ×1,1): 2,25rem y 2,5rem; panel de escritorio 3,5rem; splash 4rem.</p>
   </section>
 
   <!-- 4 -->
@@ -548,7 +546,7 @@
         <tr><td>Tamaño de un icono (<code>font-size</code> de <code>ion-icon</code>, o ancho y alto de un SVG)</td><td><code>--icon-size-xs</code> · <code>-s</code> · <code>-m</code> · <code>-base</code> · <code>-l</code> · <code>-xl</code></td><td>14 · 16 · 18 · 20 · 24 · 32px</td></tr>
         <tr><td>Cajas cuadradas más pequeñas que un control (números de los pasos, botones de icono, avatares, círculos con icono)</td><td><code>--box-size-xs</code> · <code>-s</code> · <code>-m</code> · <code>-l</code></td><td>28 · 32 · 36 · 40px</td></tr>
         <tr><td>Puntos de estado, de la leyenda y muestras de color</td><td><code>--dot-size-s</code> · <code>--dot-size</code></td><td>8 · 10px</td></tr>
-        <tr><td>Tamaño de letra</td><td>Por papel: <code>--font-size-heading</code>, <code>-title</code>, <code>-subtitle</code>, <code>-subtitle-s</code> (18px, títulos de tarjeta y de sección, también en escritorio y en «En curso»), <code>-title-s</code> (24px, el título del panel en escritorio), <code>-header-title</code> (el título de las cabeceras: la franja de cada pantalla, Ayuda, el de Buscar o Tus viajes, la barra del móvil y las ventanas; 18px en el móvil y 20px en escritorio), <code>-body</code>, <code>-body-s</code>, <code>-caption</code></td><td>Los títulos, fluidos (<code>clamp()</code>)</td></tr>
+        <tr><td>Tamaño de letra</td><td>Por papel: <code>--font-size-heading</code>, <code>-title</code>, <code>-subtitle</code>, <code>-subtitle-s</code> (18px, títulos de tarjeta y de sección, también en escritorio y en «En curso»), <code>-title-s</code> (24px, el título del panel en escritorio), <code>-page-title</code> (20px, el título de cada pantalla: la franja, el de dentro del contenido en el móvil y la barra con la flecha de volver), <code>-card-title-nested</code> (16px, el título de una tarjeta dentro de otra), <code>-header-title</code> (el título de las ventanas y de la barra del móvil con <code>ion-title</code>; 18px en el móvil y 20px en escritorio), <code>-body</code>, <code>-body-s</code>, <code>-caption</code></td><td>Los títulos, fluidos (<code>clamp()</code>)</td></tr>
         <tr><td>Capas (<code>z-index</code>)</td><td><code>--z-raised</code> · <code>--z-dropdown</code> · <code>--z-dropdown-anchor</code> · <code>--z-drawer-backdrop</code> · <code>--z-drawer</code> · <code>--z-map-control</code></td><td>1 · 10 · 11 · 30 · 40 · 1000</td></tr>
         <tr><td>Opción elegida de un interruptor (tema, idioma)</td><td><code>--color-selected</code> · <code>--color-on-selected</code></td><td>Azul de la marca con blanco, en los dos modos</td></tr>
         <tr><td>Sombra de la hoja inferior (hacia arriba)</td><td><code>--shadow-sheet</code></td><td>Más intensa en oscuro</td></tr>
@@ -594,7 +592,7 @@
 
     <h3>Botones</h3>
     <ul class="rules">
-      <li>Altura 3,25rem, esquinas 0,5rem, Barlow 600 sin mayúsculas.</li>
+      <li>Altura 3,25rem, esquinas 0,5rem, Inter 600 sin mayúsculas.</li>
       <li>Un solo botón principal por pantalla.</li>
       <li>Las acciones destructivas (eliminar, cancelar, desactivar), siempre con confirmación y sin rojo.</li>
       <li><b>Orden en las ventanas</b> (también en las destructivas): la acción primero, en azul y con un texto que no deja dudas («Confirmar cancelación», «Eliminar»); volver atrás después, en blanco con borde («Mantener viaje», «Mantener mi plaza»). En escritorio, la acción a la izquierda («Confirmar cancelación · Mantener viaje»); en el móvil, arriba.</li>
@@ -1412,7 +1410,7 @@
     </ul>
 
     <h3 id="administracion">Administración</h3>
-    <p class="note">Panel de escritorio con la cabecera índigo. Las cifras son el protagonista (Barlow 600); las tarjetas solo agrupan bloques. Los datos de ejemplo se marcan como tales.</p>
+    <p class="note">Panel de escritorio con la cabecera índigo. Las cifras son el protagonista (Inter 600); las tarjetas solo agrupan bloques. Los datos de ejemplo se marcan como tales.</p>
     <div class="kpis">
       <div class="kpi"><span class="text-label muted">Usuarios activos</span><span class="kpi__value">108</span><span class="text-meta">120 en total · 8 sin verificar · 4 con perfil desactivado</span></div>
       <div class="kpi"><span class="text-label muted">Viajes hoy</span><span class="kpi__value">64</span><span class="text-meta">24 publicados · 8 en curso · 28 completados · 4 cancelados</span></div>
@@ -2159,7 +2157,7 @@
       </li>
       <li><b>Pie de confianza:</b> escudo (<code>shield-checkmark-outline</code>) y «Comunidad UAL · Perfiles verificados» (meta, verde, 600). Debajo, en la bienvenida, «Verificamos tu correo UAL para conectar con tu comunidad.»; en los formularios, «Verificamos tu correo institucional @ual.es o @inlumine.ual.es con la finalidad de que este sea un espacio seguro para la comunidad universitaria.»</li>
       <li><b>Espaciado (igual en todas: bienvenida, login, registro, verificar, modos, recuperar):</b> 24px (<code>--space-l</code>) entre bloques: logotipo → título y texto → formulario → botones → avisos → pie; 16px (<code>--space-base</code>) entre botones seguidos; 20px (1,25rem) entre los elementos de un formulario (campos, enlaces y botón de enviar); 4px entre un título y su texto; 8px entre una etiqueta y su campo.</li>
-      <li><b>Cabecera:</b> en el móvil, <code>ion-header</code> con <code>ion-toolbar</code> de 56px (también en iOS), flecha a la izquierda y título centrado (Barlow 600, 18px; 20px en escritorio, <code>--font-size-header-title</code>) y una línea fina debajo. En escritorio, sin barra: <code>.top-bar</code> con la misma flecha y el mismo título sobre el logotipo.</li>
+      <li><b>Cabecera:</b> en el móvil, <code>ion-header</code> con <code>ion-toolbar</code> de 56px (también en iOS), flecha a la izquierda y título centrado (Inter 600, 20px, <code>--font-size-page-title</code>) y una línea fina debajo. En escritorio, sin barra: <code>.top-bar</code> con la misma flecha y el mismo título sobre el logotipo.</li>
       <li><b>Flecha atrás:</b> <code>ion-back-button class="back-button"</code>, solo icono (<code>arrow-back-outline</code>, 28px) con <code>aria-label="Volver"</code>; botón de 52px con el icono centrado y alineado con el margen del contenido.</li>
       <li>Recuadros informativos por pantalla: «Una cuenta, varios perfiles» (registro), «Qué significa UAL verificado» (verificar), «Empezarás en modo pasajero» (modos), «Tu acceso, protegido» (login).</li>
       <li>Reenviar el código: botón desactivado con cuenta atrás («Reenviar código en 00:42»); después de enviar, «Si existe una cuenta asociada…», sin confirmar si el correo está registrado.</li>

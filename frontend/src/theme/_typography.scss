@@ -46,6 +46,11 @@
   line-height: var(--line-height-title);
 }
 
+// Título de una tarjeta dentro de otra (16px): un nivel por debajo
+.text-card-title--nested {
+  font-size: var(--font-size-card-title-nested);
+}
+
 .text-body {
   font-family: var(--font-family-body);
   font-size: var(--font-size-body);

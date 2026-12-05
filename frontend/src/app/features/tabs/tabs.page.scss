@@ -210,12 +210,12 @@ ion-tab-button {
   }
 }
 
-// El título de la pantalla: como el de una tarjeta (18px en el móvil y 20px en
-// escritorio, --font-size-header-title): más grande se come la cabecera
+// El título de la pantalla: 20px en el móvil y en escritorio
+// (--font-size-page-title), por encima de los de tarjeta (18px)
 .greeting-bar__title {
   margin: 0;
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-header-title);
+  font-size: var(--font-size-page-title);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
 }
