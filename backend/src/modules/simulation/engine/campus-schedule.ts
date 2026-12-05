@@ -39,13 +39,25 @@ function sampleSlot(
     counts,
     startMin,
     fromMin,
-  }: { counts: readonly number[]; startMin: number; fromMin: number },
+    toMin = startMin + counts.length * SLOT_MINUTES,
+  }: {
+    counts: readonly number[];
+    startMin: number;
+    fromMin: number;
+    toMin?: number;
+  },
 ): number {
   const first = Math.max(0, Math.floor((fromMin - startMin) / SLOT_MINUTES));
-  const total = counts.slice(first).reduce((sum, count) => sum + count, 0);
+  const last = Math.min(
+    counts.length - 1,
+    Math.ceil((toMin - startMin) / SLOT_MINUTES) - 1,
+  );
+  const total = counts
+    .slice(first, last + 1)
+    .reduce((sum, count) => sum + count, 0);
   let target = random() * total;
-  let slot = counts.length - 1;
-  for (let index = first; index < counts.length; index += 1) {
+  let slot = last;
+  for (let index = first; index <= last; index += 1) {
     target -= counts[index];
     if (target < 0) {
       slot = index;
@@ -54,7 +66,7 @@ function sampleSlot(
   }
   const slotStart = startMin + slot * SLOT_MINUTES;
   const from = Math.max(slotStart, fromMin);
-  const to = slotStart + SLOT_MINUTES;
+  const to = Math.min(slotStart + SLOT_MINUTES, toMin);
   return Math.min(to - 1, Math.floor(from + random() * (to - from)));
 }
 
@@ -75,4 +87,54 @@ export function sampleDeparture(random: Random, arrivalMin: number): number {
     startMin: DEPARTURE_FROM_MIN,
     fromMin: Math.max(DEPARTURE_FROM_MIN, arrivalMin + MIN_STAY_MIN),
   });
+}
+
+// Una ventana del día, en minutos: [desde, hasta)
+export type MinuteWindow = readonly [number, number];
+
+// La llegada dentro de una ventana (la de un horario de movilidad), con la
+// forma de la curva del wifi en ese tramo
+export function sampleArrivalIn(random: Random, window: MinuteWindow): number {
+  const [fromMin, toMin] = clampWindow(
+    window,
+    ARRIVAL_FROM_MIN,
+    ARRIVAL_TO_MIN,
+  );
+  return sampleSlot(random, {
+    counts: ARRIVAL_COUNTS,
+    startMin: ARRIVAL_FROM_MIN,
+    fromMin,
+    toMin,
+  });
+}
+
+// La vuelta dentro de una ventana, con la curva de las salidas y no antes de
+// MIN_STAY_MIN después de llegar (si la ventana ya ha pasado, solo eso)
+export function sampleDepartureIn(
+  random: Random,
+  { arrivalMin, window }: { arrivalMin: number; window: MinuteWindow },
+): number {
+  const earliest = arrivalMin + MIN_STAY_MIN;
+  const [fromMin, toMin] = clampWindow(
+    [Math.max(window[0], earliest), window[1]],
+    DEPARTURE_FROM_MIN,
+    DEPARTURE_TO_MIN,
+  );
+  if (fromMin >= toMin) {
+    return sampleDeparture(random, arrivalMin);
+  }
+  return sampleSlot(random, {
+    counts: DEPARTURE_COUNTS,
+    startMin: DEPARTURE_FROM_MIN,
+    fromMin,
+    toMin,
+  });
+}
+
+function clampWindow(
+  [fromMin, toMin]: MinuteWindow,
+  startMin: number,
+  endMin: number,
+): [number, number] {
+  return [Math.max(fromMin, startMin), Math.min(toMin, endMin)];
 }
