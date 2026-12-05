@@ -23,6 +23,7 @@ import {
 } from './ride-matcher';
 import { LegTally, tallyLeg } from './leg-tally';
 import { TwinFeed } from './twin-feed';
+import { legDriversOf, TwinTrip, twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 
 // Lo que comparten los tramos de una réplica: el azar con su semilla, los
@@ -31,6 +32,8 @@ interface ReplicaContext {
   random: Random;
   searchMs: number[];
   twinSnapshot: SystemTwinSnapshot | null;
+  // Los viajes de la copia que se pueden ofrecer (paso 2b)
+  twinTrips: readonly TwinTrip[];
   // Peso del desvío en la puntuación (parameters.detourWeight; si no, el de
   // la plataforma): lo cambia el filtro por recompensa
   detourWeight: number;
@@ -103,14 +106,29 @@ function maxDetourMOf(config: ScenarioConfig): number {
 
 function publish(
   feed: TwinFeed,
-  { driver, leg, config }: { driver: Driver; leg: Leg; config: ScenarioConfig },
+  offer: { driver: Driver; leg: Leg; config: ScenarioConfig },
 ): RideOffer {
+  const { driver } = offer;
   feed.trip('trip.published', driver.id, {
     vehicleId: `v-${driver.id}`,
     status: 'published',
     seats: driver.seats,
     free: driver.seats,
   });
+  return offerOf(offer);
+}
+
+// La oferta de un conductor, sin publicarla en el gemelo (los viajes de la
+// copia ya están en él)
+function offerOf({
+  driver,
+  leg,
+  config,
+}: {
+  driver: Driver;
+  leg: Leg;
+  config: ScenarioConfig;
+}): RideOffer {
   const pickupMode = pickupModeOf(config, leg);
   return {
     driver,
@@ -284,8 +302,15 @@ function simulateLeg(
   },
 ): LegResult {
   const feed = new TwinFeed(context.twinSnapshot);
-  const offers = population.drivers.map((driver) =>
-    publish(feed, { driver, leg, config }),
+  const { drivers, tallied } = legDriversOf(leg, {
+    population,
+    config,
+    trips: context.twinTrips,
+  });
+  const offers = drivers.map((driver) =>
+    feed.copiedTripIds.has(driver.id)
+      ? offerOf({ driver, leg, config })
+      : publish(feed, { driver, leg, config }),
   );
   const { random } = context;
   const firstUnmatched = matchAll(feed, {
@@ -306,7 +331,7 @@ function simulateLeg(
   const unmatched = [...firstUnmatched, ...stillUnmatched];
   const { states, sharedIds } = readTrips(feed);
   return {
-    ...tallyLeg(leg, population, { unmatched, sharedIds }),
+    ...tallyLeg(leg, tallied, { unmatched, sharedIds }),
     passengers: population.passengers.length,
     coveredPassengers: population.passengers.length - unmatched.length,
     affectedPassengers: affected.length,
@@ -328,6 +353,7 @@ export function simulateDay(
     random,
     searchMs: [],
     twinSnapshot,
+    twinTrips: twinTripsOf(twinSnapshot),
     detourWeight: detourWeightOf(config),
   };
   const toCampus = simulateLeg('to-campus', { population, config, context });

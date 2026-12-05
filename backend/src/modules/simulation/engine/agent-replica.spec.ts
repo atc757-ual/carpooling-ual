@@ -5,6 +5,18 @@ import type { ScenarioConfig } from '../scenario-config';
 import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
 import { createRandom } from './population';
+import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
+import {
+  CAMPUS_PARKING,
+  copiedTrip,
+  ROQUETAS,
+  snapshotWith,
+} from './twin-offers.testing';
+
+const point = (longitude: number, latitude: number) => ({
+  type: 'Point' as const,
+  coordinates: [longitude, latitude] as [number, number],
+});
 
 const BASELINE: ScenarioConfig = {
   code: 'S0',
@@ -108,9 +120,34 @@ describe('simulateDay', () => {
   });
 });
 
+// Una copia con viajes reales de ida y de vuelta en las 24 h siguientes, desde
+// varios puntos del área de Almería y a distintas horas (paso 2b)
+function copyWithRealTrips(): SystemTwinSnapshot {
+  const homes = [ROQUETAS, point(-2.46, 36.84), point(-2.55, 36.86)];
+  const trips = Array.from({ length: 30 }, (_, index) => {
+    const home = homes[index % homes.length];
+    const isBack = index % 2 === 1;
+    const hour = isBack ? 12 + (index % 8) : 6 + (index % 3);
+    return copiedTrip({
+      id: `viaje-${index + 1}`,
+      departureAt: `2026-12-05T${String(hour).padStart(2, '0')}:${String((index * 7) % 60).padStart(2, '0')}:00.000Z`,
+      route: {
+        origin: isBack ? CAMPUS_PARKING : home,
+        destination: isBack ? home : CAMPUS_PARKING,
+        stops: [],
+        track: [],
+        trackPoints: 0,
+        travelledKm: 0,
+      },
+    });
+  });
+  return snapshotWith(trips);
+}
+
 describe('agentReplica', () => {
-  // Parte de la copia del gemelo vivo, pero sus viajes aún no se ofrecen ni
-  // cuentan: con la misma semilla, las métricas son las de siempre
+  // Parte de la copia del gemelo vivo; sin viajes que servir en las 24 h
+  // siguientes (el publicado salió antes de la copia), las métricas son las
+  // de siempre con la misma semilla
   it('starts from the copy of the live twin without changing the metrics', () => {
     const twinSnapshot = protectSnapshot(
       liveTwin().snapshot(new Date('2026-11-28T08:46:00Z')),
@@ -119,6 +156,42 @@ describe('agentReplica', () => {
     expect(withoutTiming(agentReplica({ ...job(), twinSnapshot }, 0))).toEqual(
       withoutTiming(agentReplica(job(), 0)),
     );
+  });
+
+  it('ignores the real trips of the copy when the scenario turns them off', () => {
+    const twinSnapshot = copyWithRealTrips();
+    const off = job({ parameters: { twinOffers: 'off' } });
+
+    expect(withoutTiming(agentReplica({ ...off, twinSnapshot }, 0))).toEqual(
+      withoutTiming(agentReplica(off, 0)),
+    );
+  });
+
+  it('offers the real trips of the copy in place of generator drivers', () => {
+    const twinSnapshot = copyWithRealTrips();
+    const without = agentReplica(job(), 0);
+    const replaced = agentReplica({ ...job(), twinSnapshot }, 0);
+
+    // S0 no cambia (no hay pasajeros) y la oferta total tampoco: solo dónde y
+    // cuándo salen los conductores sustituidos
+    expect(replaced.baselineVehiclesUsed).toBe(without.baselineVehiclesUsed);
+    expect(withoutTiming(replaced)).not.toEqual(withoutTiming(without));
+    expect(withoutTiming(agentReplica({ ...job(), twinSnapshot }, 0))).toEqual(
+      withoutTiming(replaced),
+    );
+  });
+
+  it('adds the real trips as extra offer without counting their cars', () => {
+    const twinSnapshot = copyWithRealTrips();
+    const add = job({ parameters: { twinOffers: 'add' } });
+    const without = agentReplica(add, 0);
+    const added = agentReplica({ ...add, twinSnapshot }, 0);
+
+    expect(added.baselineVehiclesUsed).toBe(without.baselineVehiclesUsed);
+    expect(added.requestsCoveredPct).toBeGreaterThan(
+      without.requestsCoveredPct,
+    );
+    expect(added.vehiclesUsed).toBeLessThan(without.vehiclesUsed);
   });
 
   it('is reproducible with the same seed', () => {
