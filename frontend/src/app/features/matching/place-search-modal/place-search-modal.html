@@ -3,7 +3,7 @@
 <ion-content class="place-search">
   <div class="place-search__body">
     <ion-searchbar
-      class="place-search__bar"
+      class="search-field"
       [value]="text()"
       [placeholder]="placeholder"
       [appSearchbarLabels]="title"
@@ -12,17 +12,6 @@
       autocomplete="off"
       (ionInput)="handleInput($event.detail.value ?? '')"
     />
-
-    <!-- Con una dirección ya puesta en el campo: dejarlo vacío. Siempre a la
-         vista, también al escribir, sin tener que borrar antes el texto -->
-    @if (initialText) {
-      <ion-list class="place-search__clear" lines="full">
-        <ion-item button [detail]="false" (click)="handleClear()">
-          <ion-icon slot="start" [icon]="clearIcon" aria-hidden="true" />
-          <ion-label>{{ 'screens.placeSearch.clear' | transloco }}</ion-label>
-        </ion-item>
-      </ion-list>
-    }
 
     <!-- Antes de escribir: los atajos. Al escribir, la lista ocupa su sitio -->
     @if (text().trim().length === 0) {
@@ -54,6 +43,14 @@
           <ion-icon slot="start" [icon]="mapIcon" aria-hidden="true" />
           <ion-label>{{ 'screens.placeSearch.pickOnMap' | transloco }}</ion-label>
         </ion-item>
+        <!-- Con una dirección ya puesta en el campo: dejarlo vacío. La última:
+             es secundaria y no debe competir con lo que se busca -->
+        @if (initialText) {
+          <ion-item class="place-search__clear" button [detail]="false" (click)="handleClear()">
+            <ion-icon slot="start" [icon]="clearIcon" aria-hidden="true" />
+            <ion-label>{{ 'screens.placeSearch.clear' | transloco }}</ion-label>
+          </ion-item>
+        }
       </ion-list>
     }
 
@@ -84,6 +81,16 @@
       <p class="place-search__credit text-caption text-color-muted">
         {{ 'search.cartoCredit' | transloco }}
       </p>
+    }
+
+    <!-- Al escribir, «Quitar la dirección» sigue a mano, al final de la lista -->
+    @if (initialText && text().trim().length > 0) {
+      <ion-list class="place-search__shortcuts" lines="full">
+        <ion-item class="place-search__clear" button [detail]="false" (click)="handleClear()">
+          <ion-icon slot="start" [icon]="clearIcon" aria-hidden="true" />
+          <ion-label>{{ 'screens.placeSearch.clear' | transloco }}</ion-label>
+        </ion-item>
+      </ion-list>
     }
   </div>
 </ion-content>

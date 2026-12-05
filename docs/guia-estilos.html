@@ -640,13 +640,13 @@
     </ul>
     <h4>Dirección en el móvil (origen y destino)</h4>
     <ul class="rules">
-      <li>Por debajo de 768&nbsp;px el campo es de solo lectura; al tocarlo abre una hoja a media altura (<code>app-place-search-modal</code>) que se sube a pantalla completa arrastrándola.</li>
-      <li>Dentro: la búsqueda en azul claro, como la de Ayuda, y la lista de sugerencias con todo el alto que deja el teclado.</li>
+      <li>Por debajo de 768&nbsp;px el campo es de solo lectura; al tocarlo abre una hoja a pantalla completa (<code>app-place-search-modal</code>): a media altura, con el teclado abierto, la lista quedaba muy apretada. Se cierra arrastrándola hacia abajo.</li>
+      <li>Dentro: la búsqueda en azul claro (<code>ion-searchbar.search-field</code>, la misma de Ayuda y de «Código del país»), y la lista de sugerencias con todo el alto que deja el teclado.</li>
       <li>Antes de escribir, los atajos:
         <ul>
           <li>«Usar mi ubicación» (solo en el origen): propone la dirección arriba de la lista («Tu ubicación») y no se usa hasta tocarla.</li>
           <li>«Elegir en el mapa»: desde la dirección que haya o el centro de Almería.</li>
-          <li>«Quitar la dirección», si el campo ya tenía una.</li>
+          <li>«Quitar la dirección», si el campo ya tenía una: la última, porque es secundaria y no debe competir con lo que se busca. Al escribir, sigue a mano al final de la lista de direcciones.</li>
         </ul>
       </li>
       <li>En escritorio, el campo con su lista debajo.</li>

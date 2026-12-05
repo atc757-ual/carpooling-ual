@@ -7,21 +7,6 @@
   padding: var(--space-s) var(--space-base) var(--space-l);
 }
 
-// En azul claro, como el buscador de Ayuda (roles --color-search-field*)
-.place-search__bar {
-  --background: var(--color-search-field);
-  --box-shadow: none;
-  --border-radius: var(--radius-s);
-  --color: var(--color-on-search-field);
-  --placeholder-color: var(--color-search-field-muted);
-  --placeholder-opacity: 1;
-  --icon-color: var(--color-search-field-icon);
-  --clear-button-color: var(--color-search-field-muted);
-
-  min-height: var(--control-height-s);
-  padding: 0;
-}
-
 .place-search__clear ion-icon,
 .place-search__shortcuts ion-icon,
 .place-search__results ion-icon {
