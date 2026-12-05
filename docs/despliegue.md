@@ -90,6 +90,7 @@ La app nativa empaqueta el frontend (`frontend/www`) en `frontend/android/`. Hac
 - **Notificaciones push** (`@capacitor/push-notifications`): necesitan el `google-services.json` de la app Android del proyecto de Firebase en `frontend/android/app/` (Consola de Firebase → Configuración del proyecto → Tus apps → Android, con el id `es.ual.carpooling`). Está en el `.gitignore`: cada equipo que compile la app lo descarga. Sin él, la app compila pero activar las notificaciones falla. Llegan al canal «Viajes y mensajes» (`trips`), con el icono `ic_stat_notify`. En el emulador, usar una imagen con Google Play.
 - **Icono y splash:** el icono (adaptativo: el coche blanco del logo sobre el azul de la marca, `#1235FF`) se generó una vez desde `public/logo.png` en `res/mipmap-*` (`ic_launcher_foreground`, `ic_launcher` e `ic_launcher_round`). Si cambia el logo, hay que volver a generarlos (p. ej. con Image Asset de Android Studio). El splash es el nativo de Android (tema `AppTheme.NoActionBarLaunch`: ese icono sobre el mismo azul) y, con `@capacitor/splash-screen` (`launchAutoHide: false`), se queda hasta que la app pinta su primera pantalla (`SplashScreenPlugin`; como mucho 10 s).
 - **Entrar con huella** (`@capgo/capacitor-native-biometric`): el correo y la contraseña se guardan en el Keystore con una clave que solo se usa tras la huella (`BIOMETRY_ANY`: siguen valiendo si se añade otra huella). En el emulador, dar de alta una huella en Ajustes → Seguridad (pide un PIN) y, cuando la app la pida, simularla con `adb -e emu finger touch 1`.
+- **Permisos** (`android/app/src/main/AndroidManifest.xml`): se declaran todos los que usa la app, cada uno con su motivo, aunque algún plugin los traiga: ubicación (aproximada y precisa), servicio en primer plano de ubicación y `WAKE_LOCK` (posición con la pantalla bloqueada, sin `ACCESS_BACKGROUND_LOCATION`), notificaciones (`POST_NOTIFICATIONS`, Android 13+) y huella (`USE_BIOMETRIC`). Si se añade un plugin que pide un permiso nuevo, se declara también ahí.
 - **Comprobar en el móvil o el emulador:** que el icono y el splash salen con el logo, sin pantalla en blanco al abrir la app, que pide el permiso de ubicación y el de notificaciones, que al activar «Notificaciones» en Mi perfil llega la push de una solicitud con la app cerrada y que, al pulsarla, abre su pantalla, que aparece la notificación al iniciar un viaje y que el mapa del pasajero sigue moviéndose con la pantalla del conductor bloqueada. Para la huella: que tras entrar con la contraseña se ofrece, que al cerrar sesión «Entrar con huella» vuelve a entrar y que desde Mi perfil se desactiva.
 
 ## 8. Observabilidad: logs, Loki y Grafana
@@ -140,3 +141,26 @@ Nginx va delante de todo (RNF-04): sirve el frontend compilado, pasa `/api` al b
 
 - **Probar la restauración** de vez en cuando en una base de datos aparte y comparar los recuentos (usuarios, viajes, eventos, migraciones): una copia que no se ha restaurado nunca no se sabe si sirve.
 - **Datos personales:** una cuenta eliminada sigue en las copias hasta que caducan (14 días). Ese plazo debe constar en la Política de privacidad.
+
+## 11. Releases automáticas (entrega continua)
+
+El workflow `.github/workflows/release.yml` compila el backend, la web y la app Android y deja los tres ficheros listos, con su SHA-256 (`SHA256SUMS.txt`). No repite los tests: ya los pasan `backend-ci` y `frontend-ci` antes de cada merge.
+
+| Fichero | Qué es | Cómo se usa |
+|---|---|---|
+| `carpooling-backend-<versión>.tar.gz` | `dist/` (compilado), `src/` y la configuración de TypeScript (`npm run migrate` y `create-admin` usan `ts-node`), `package.json` y `package-lock.json` | Descomprimir, `npm ci`, el `.env` de la sección 1, `npm run migrate` (la primera vez, también `npm run create-admin`, sección 3) y `npm run start:prod` |
+| `carpooling-web-<versión>.zip` | La web compilada (`www/`) | Servirla con Nginx (sección 9) |
+| `carpooling-<versión>-debug.apk` | La app Android de depuración, sin firma | Instalarla en el móvil (abajo) |
+
+**Cuándo se lanza:**
+
+- **Al subir una etiqueta `v*`** sobre `main` (p. ej. `git tag v0.9.0 && git push origin v0.9.0`, tras el PR `dev → main`): crea la release de GitHub con los tres ficheros y, como notas, la sección `## [0.9.0]` del CHANGELOG (pasar antes `[Unreleased]` a esa versión).
+- **A mano**, en cualquier rama: *Actions → Release → Run workflow*. Los ficheros se descargan de la ejecución (*Artifacts*, 30 días), sin crear release. El campo «Dirección de la API» cambia la de la APK; vacío, la del túnel de ngrok.
+
+**La APK y la API.** La APK lleva grabada la dirección de la API. El workflow la cambia solo en su copia (el `environment.android.ts` del repositorio sigue con `localhost` para `adb reverse`, sección 7). Por defecto apunta al túnel de ngrok del autor (`https://skydiver-splashed-snugness.ngrok-free.dev/api`), que reenvía al `ng serve` del ordenador y este, `/api`, al backend. Para usarla:
+
+1. En el ordenador: la base de datos, el backend (`npm run dev`), el frontend (`npm start`) y el túnel de ngrok al 4200.
+2. En el móvil: descargar la APK (desde la release o el artefacto) y abrirla; Android pide permitir instalar apps de ese origen.
+3. Funciona con wifi o con datos móviles, sin cable.
+
+Es la APK de **depuración**: no lleva el `google-services.json` (sin notificaciones push) ni firma de publicación. Publicarla en Google Play exige firmarla y una dirección HTTPS propia del servidor (trabajo futuro).

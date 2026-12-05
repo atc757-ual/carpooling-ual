@@ -524,8 +524,8 @@ ion-modal.info-dialog.search-dialog {
   }
 }
 
-// El buscador dentro de una ventana: en azul claro, como el de Ayuda y el de
-// lugares (roles --color-search-field*)
+// Los buscadores (Ayuda, la hoja de direcciones y «Código del país»): en azul
+// claro (roles --color-search-field*)
 ion-searchbar.search-field {
   --background: var(--color-search-field);
   --box-shadow: none;
