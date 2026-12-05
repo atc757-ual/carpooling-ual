@@ -335,7 +335,7 @@ describe('PlaceField on mobile', () => {
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        initialBreakpoint: 0.6,
+        initialBreakpoint: 1,
         componentProps: expect.objectContaining({
           title: 'Origen',
           canLocate: true,

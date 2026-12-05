@@ -208,11 +208,12 @@ export class PlaceField implements ControlValueAccessor {
     if (!this.isMobile() || this.isDisabled()) {
       return;
     }
-    // Hoja de media altura (se sube a pantalla completa arrastrándola)
+    // Hoja a pantalla completa: con el teclado abierto, a media altura la
+    // lista de direcciones quedaba muy apretada. Se cierra arrastrándola
     const modal = await this.modalController.create({
       component: PlaceSearchModal,
-      breakpoints: [0, 0.6, 1],
-      initialBreakpoint: 0.6,
+      breakpoints: [0, 1],
+      initialBreakpoint: 1,
       handle: true,
       componentProps: {
         title: this.label(),

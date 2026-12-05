@@ -51,21 +51,29 @@ describe('PlaceSearchModal', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('opens with the address it had and offers removing it without clearing the text first', () => {
+  // Lo último de la hoja: después de los resultados o de los atajos
+  function lastItem(root: HTMLElement): Element | undefined {
+    return [...root.querySelectorAll('ion-item')].at(-1);
+  }
+
+  it('opens with the address it had and offers removing it, last, without clearing the text first', () => {
     const root = create({ canLocate: true, initialText: 'Calle Real, 3' });
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
 
     expect(modal().text()).toBe('Calle Real, 3');
     expect(root.textContent).not.toContain('Elegir en el mapa');
-    expect(root.querySelector('.place-search__clear')?.textContent).toContain(
-      'Quitar la dirección',
-    );
+    expect(root.querySelector('.place-search__results')).not.toBeNull();
+    expect(lastItem(root)?.textContent).toContain('Quitar la dirección');
 
     modal().handleInput('');
+    vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
     expect(root.textContent).toContain('Usar mi ubicación');
     expect(root.textContent).toContain('Elegir en el mapa');
-    expect(root.querySelectorAll('.place-search__clear')).toHaveLength(1);
+    expect(root.textContent?.match(/Quitar la dirección/g)).toHaveLength(1);
+    expect(lastItem(root)?.textContent).toContain('Quitar la dirección');
   });
 
   it('has no location on the destination and nothing to remove when empty', () => {
