@@ -1,0 +1,51 @@
+// Sin relleno arriba: el buscador se queda fijo arriba mientras la lista se
+// desplaza (el .modal-body es quien tiene el scroll)
+.prefix-modal {
+  padding-top: 0;
+}
+
+.prefix-modal__search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-s) 0;
+  background: var(--color-surface);
+}
+
+// La inicial de cada grupo, pequeña y gris, como un título de sección
+.prefix-modal__initial {
+  --background: transparent;
+  --color: var(--color-text-muted);
+  --padding-start: var(--space-base);
+
+  min-height: auto;
+  padding-top: var(--space-base);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+// Bandera de 24×18px con las esquinas un poco redondeadas, como la del botón
+// del prefijo y la lista de la matrícula (el tema solo trae las rectangulares)
+.prefix-modal__flag {
+  flex: 0 0 auto;
+  width: var(--icon-size-l);
+  height: var(--icon-size-m);
+  border-radius: var(--radius-xs);
+}
+
+.prefix-modal__name {
+  font-size: var(--font-size-body);
+}
+
+// El prefijo, a la derecha y en gris
+.prefix-modal__prefix {
+  margin-inline-start: var(--space-s);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.prefix-modal__empty {
+  margin: var(--space-base) 0 0;
+  text-align: center;
+}

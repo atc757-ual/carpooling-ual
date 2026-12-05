@@ -511,6 +511,35 @@ ion-modal.info-dialog.list-dialog {
   }
 }
 
+// Una ventana con buscador que filtra una lista («Código del país»): de alto
+// fijo, el máximo de las demás, para que no dé saltos al filtrar (con pocos
+// resultados se encogería y con muchos volvería a crecer). Con info-dialog
+ion-modal.info-dialog.search-dialog {
+  --height: 92%;
+}
+
+@include bp.up(md) {
+  ion-modal.info-dialog.search-dialog {
+    --height: min(90%, 48rem); // 768px
+  }
+}
+
+// El buscador dentro de una ventana: en azul claro, como el de Ayuda y el de
+// lugares (roles --color-search-field*)
+ion-searchbar.search-field {
+  --background: var(--color-search-field);
+  --box-shadow: none;
+  --border-radius: var(--radius-s);
+  --color: var(--color-on-search-field);
+  --placeholder-color: var(--color-search-field-muted);
+  --placeholder-opacity: 1;
+  --icon-color: var(--color-search-field-icon);
+  --clear-button-color: var(--color-search-field-muted);
+
+  min-height: var(--control-height-s);
+  padding: 0;
+}
+
 // El contenido de una ventana, debajo de su cabecera (app-modal-header, de
 // 56px): el alto que queda hasta el 92 %, con su propio scroll y sitio abajo
 // para la barra del sistema
@@ -686,16 +715,6 @@ ion-toast.toast--floating {
   --box-shadow: var(--shadow-base);
 }
 
-// Lista del prefijo del teléfono (registro): solo la bandera y el código, así
-// que más estrecha que un desplegable normal. Es global porque Ionic pinta el
-// desplegable fuera de la pantalla que lo abre
-.phone-prefix-popover {
-  --width: 8.5rem; // ~136px
-  --max-height: 18rem; // 288px
-  --box-shadow: var(--shadow-base);
-  --border-radius: var(--radius-s); // 8px
-}
-
 // Lista de países de la matrícula (app-plate-country-select): pegada al campo y
 // de su ancho (size="cover"), flotante y sin oscurecer la pantalla, con
 // altura para unos 7 países. Global porque Ionic la pinta fuera de la pantalla
@@ -705,11 +724,12 @@ ion-toast.toast--floating {
   --border-radius: var(--radius-s); // 8px
 }
 
-// Las opciones de los dos desplegables (prefijo y país): un ion-list con un
-// ion-item por opción, la bandera delante y 44px de alto táctil. El elegido,
-// en azul claro y seminegrita (no solo por el color)
-.phone-prefix-popover,
-.plate-country-popover {
+// Las opciones de las listas de países (el país de la matrícula y la ventana
+// «Código del país» del teléfono): un ion-list con un ion-item por opción, la
+// bandera delante y 44px de alto táctil. El elegido, en azul claro y
+// seminegrita (no solo por el color)
+.plate-country-popover,
+.prefix-modal__list {
   ion-list {
     padding: var(--space-xs) 0;
   }

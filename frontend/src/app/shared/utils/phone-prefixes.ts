@@ -54,6 +54,16 @@ const PREFIX_COUNTRIES: readonly (readonly [prefix: string, country: string])[] 
 
 export const PHONE_PREFIXES: readonly string[] = PREFIX_COUNTRIES.map(([prefix]) => prefix);
 
+// Un país de la lista con su prefijo (código ISO en minúsculas, como su bandera)
+export interface PhoneCountry {
+  readonly prefix: string;
+  readonly country: string;
+}
+
+export const PHONE_COUNTRIES: readonly PhoneCountry[] = PREFIX_COUNTRIES.map(
+  ([prefix, country]) => ({ prefix, country }),
+);
+
 // Código del país del prefijo, para su bandera ('' si no está en la lista)
 export function getPrefixCountry(prefix: string): string {
   return PREFIX_COUNTRIES.find(([code]) => code === prefix)?.[1] ?? '';
