@@ -103,8 +103,12 @@
   );
 
   // Tipografía: familias
-  --font-family-heading: 'Barlow', system-ui, sans-serif; // títulos y botones
+  // Una sola fuente (Inter) para todo: con la misma letra, la jerarquía de
+  // los títulos se ve por su tamaño (20/18/16px) y no depende de que una
+  // fuente sea más estrecha que otra. Barlow queda solo para el logotipo
   --font-family-body: 'Inter', system-ui, sans-serif; // texto corrido
+  --font-family-heading: var(--font-family-body); // títulos y botones
+  --font-family-brand: 'Barlow', system-ui, sans-serif; // solo el logotipo (700)
   --font-family-card-title: var(--font-family-body); // títulos de tarjeta y de sección (18px)
   --font-weight-card-title: var(--font-weight-medium); // 500, algo menos grueso
 
@@ -134,6 +138,12 @@
   // y 20px en escritorio (abajo), como un título de tarjeta: más grande se
   // come la cabecera
   --font-size-header-title: var(--font-size-subtitle-s);
+  // Escala de títulos de las pantallas, la misma en el móvil y en escritorio:
+  // el de la franja de la pantalla (Buscar, Ayuda, los detalles), 20px; el de
+  // una tarjeta, 18px (--font-size-subtitle-s); el de una tarjeta dentro de
+  // otra, 16px
+  --font-size-page-title: var(--font-size-subtitle-m); // 20px
+  --font-size-card-title-nested: var(--font-size-body); // 16px
   --font-size-body: 1rem; // 16px
   --font-size-body-s: 0.875rem; // 14px
   --font-size-label: 0.875rem; // 14px

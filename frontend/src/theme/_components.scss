@@ -150,7 +150,7 @@ ion-back-button.back-button {
 
 .top-bar__title {
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-header-title);
+  font-size: var(--font-size-page-title);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-subtitle);
   text-align: center;
@@ -941,6 +941,11 @@ ion-card-title {
   font-size: var(--font-size-subtitle-s);
   font-weight: var(--font-weight-card-title);
   line-height: var(--line-height-title);
+}
+
+// Una tarjeta dentro de otra: su título, un nivel por debajo (16px)
+ion-card ion-card ion-card-title {
+  font-size: var(--font-size-card-title-nested);
 }
 
 // Filas pulsables (ion-item con button o enlace): al pasar el ratón y al

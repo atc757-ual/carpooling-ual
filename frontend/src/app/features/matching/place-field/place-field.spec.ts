@@ -356,6 +356,47 @@ describe('PlaceField on mobile', () => {
     expect(fixture.componentInstance.place.value).toMatchObject({ id: 'a1' });
   });
 
+  // En el móvil se escribe en la hoja, no en el campo: lo que vale o no vale se
+  // decide al elegir, sin pasar por handleInput
+  const OUTSIDE: Place = {
+    id: 'r1',
+    name: 'Calle Real, 3',
+    locality: 'La Rinconada',
+    municipality: 'La Rinconada',
+    location: { type: 'Point', coordinates: [-5.98, 37.48] },
+    isCovered: false,
+  };
+
+  it('drops the out-of-area warning once a covered address is chosen', async () => {
+    places.getPlace.mockResolvedValueOnce(OUTSIDE).mockResolvedValueOnce(PLACE);
+    stubModals(
+      { data: { id: 'r1', name: OUTSIDE.name, locality: 'La Rinconada' }, role: 'suggestion' },
+      { data: SUGGESTION, role: 'suggestion' },
+    );
+
+    await field().handleOpenSearch();
+    expect(field().message()).toContain('La Rinconada');
+    await field().handleOpenSearch();
+
+    expect(field().message()).toBeNull();
+    expect(fixture.componentInstance.place.value).toMatchObject({ id: 'a1' });
+  });
+
+  it('forgets the previous address when an out-of-area one is chosen', async () => {
+    places.getPlace.mockResolvedValueOnce(PLACE).mockResolvedValueOnce(OUTSIDE);
+    stubModals(
+      { data: SUGGESTION, role: 'suggestion' },
+      { data: { id: 'r1', name: OUTSIDE.name, locality: 'La Rinconada' }, role: 'suggestion' },
+    );
+
+    await field().handleOpenSearch();
+    await field().handleOpenSearch();
+
+    expect(field().message()).toContain('La Rinconada');
+    expect(field().selected()).toBeNull();
+    expect(fixture.componentInstance.place.value).toBeNull();
+  });
+
   it('takes the current address confirmed in the sheet', async () => {
     stubModals({ data: PLACE, role: 'place' });
 
