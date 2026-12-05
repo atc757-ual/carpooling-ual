@@ -37,7 +37,7 @@ import { TabHeading } from '../../../../core/models/tab-heading.model';
     .section-heading__title {
       margin: 0;
       font-family: var(--font-family-heading);
-      font-size: var(--font-size-header-title);
+      font-size: var(--font-size-page-title);
       font-weight: var(--font-weight-semibold);
       line-height: var(--line-height-title);
     }
