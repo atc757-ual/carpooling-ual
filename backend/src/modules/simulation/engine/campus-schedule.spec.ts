@@ -1,92 +1,94 @@
 import {
-  ARRIVAL_COUNTS,
   ARRIVAL_FROM_MIN,
   ARRIVAL_TO_MIN,
-  DEPARTURE_COUNTS,
+  DEPARTURE_FROM_MIN,
   DEPARTURE_TO_MIN,
   MIN_STAY_MIN,
-  sampleArrival,
-  sampleDeparture,
+  SLOT_MINUTES,
+  STAY_COUNTS,
+  sampleStay,
 } from './campus-schedule';
 import { createRandom } from './population';
 
 const SAMPLES = 20_000;
 
-// Parte de las muestras entre dos horas (en minutos del día)
-function shareBetween(
-  values: number[],
-  fromMin: number,
-  toMin: number,
-): number {
-  return values.filter((v) => v >= fromMin && v < toMin).length / values.length;
-}
+const total = STAY_COUNTS.flat().reduce((sum, count) => sum + count, 0);
 
-function countsShare(
-  counts: readonly number[],
-  {
-    startMin,
-    fromMin,
-    toMin,
-  }: { startMin: number; fromMin: number; toMin: number },
+// Parte de la tabla en las casillas que cumplen la condición
+function tableShare(
+  isIncluded: (arrivalSlot: number, departureSlot: number) => boolean,
 ): number {
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  const inRange = counts
-    .filter((_, i) => startMin + i * 30 >= fromMin && startMin + i * 30 < toMin)
-    .reduce((sum, count) => sum + count, 0);
+  let inRange = 0;
+  STAY_COUNTS.forEach((row, arrivalSlot) =>
+    row.forEach((count, departureSlot) => {
+      if (isIncluded(arrivalSlot, departureSlot)) inRange += count;
+    }),
+  );
   return inRange / total;
 }
 
+const arrivalSlotOf = (minute: number) =>
+  Math.floor((minute - ARRIVAL_FROM_MIN) / SLOT_MINUTES);
+const departureSlotOf = (minute: number) =>
+  Math.floor((minute - DEPARTURE_FROM_MIN) / SLOT_MINUTES);
+
 describe('campus schedule (wifi of the UAL)', () => {
-  it('has one count per 30-minute slot of the day ranges', () => {
-    expect(ARRIVAL_COUNTS).toHaveLength(28);
-    expect(DEPARTURE_COUNTS).toHaveLength(28);
+  it('has a 28 x 28 table of 30-minute slots', () => {
+    expect(STAY_COUNTS).toHaveLength(28);
+    for (const row of STAY_COUNTS) expect(row).toHaveLength(28);
     expect(ARRIVAL_TO_MIN).toBe(21 * 60);
     expect(DEPARTURE_TO_MIN).toBe(22 * 60);
   });
 
-  it('draws the arrivals with the shape of the wifi curve', () => {
-    const random = createRandom(7);
-    const arrivals = Array.from({ length: SAMPLES }, () =>
-      sampleArrival(random),
+  it('only has stays that allow the minimum stay', () => {
+    STAY_COUNTS.forEach((row, arrivalSlot) =>
+      row.forEach((count, departureSlot) => {
+        const arrivalStart = ARRIVAL_FROM_MIN + arrivalSlot * SLOT_MINUTES;
+        const departureEnd =
+          DEPARTURE_FROM_MIN + (departureSlot + 1) * SLOT_MINUTES;
+        if (departureEnd - arrivalStart <= MIN_STAY_MIN) {
+          expect(count).toBe(0);
+        }
+      }),
     );
-
-    expect(Math.min(...arrivals)).toBeGreaterThanOrEqual(ARRIVAL_FROM_MIN);
-    expect(Math.max(...arrivals)).toBeLessThan(ARRIVAL_TO_MIN);
-    // De 9:00 a 10:00, la hora con más llegadas
-    const expected = countsShare(ARRIVAL_COUNTS, {
-      startMin: ARRIVAL_FROM_MIN,
-      fromMin: 9 * 60,
-      toMin: 10 * 60,
-    });
-    expect(shareBetween(arrivals, 9 * 60, 10 * 60)).toBeCloseTo(expected, 1);
-    // Y una ola de tarde (15:00-17:00)
-    expect(shareBetween(arrivals, 15 * 60, 17 * 60)).toBeGreaterThan(0.1);
   });
 
-  it('never leaves before the minimum stay, even when arriving late', () => {
+  it('draws arrival and departure together, with the shape of the table', () => {
+    const random = createRandom(7);
+    const stays = Array.from({ length: SAMPLES }, () => sampleStay(random));
+    const share = (
+      isIncluded: (arrivalSlot: number, departureSlot: number) => boolean,
+    ) =>
+      stays.filter(({ arrivalMin, departureMin }) =>
+        isIncluded(arrivalSlotOf(arrivalMin), departureSlotOf(departureMin)),
+      ).length / SAMPLES;
+    // Llegan de 8:00 a 10:00 y se van de 12:00 a 14:00 (clases de mañana)
+    const morning = (a: number, d: number) =>
+      a >= 2 && a < 6 && d >= 8 && d < 12;
+    // Llegan de 8:00 a 12:00 y se van a partir de las 18:00 (alargan)
+    const longDay = (a: number, d: number) => a >= 2 && a < 10 && d >= 20;
+
+    expect(share(morning)).toBeCloseTo(tableShare(morning), 1);
+    expect(share(longDay)).toBeCloseTo(tableShare(longDay), 1);
+  });
+
+  it('keeps every stay inside the day and at least the minimum stay long', () => {
     const random = createRandom(11);
-    for (const arrival of [
-      ARRIVAL_FROM_MIN,
-      12 * 60 + 10,
-      ARRIVAL_TO_MIN - 1,
-    ]) {
-      for (let i = 0; i < 500; i += 1) {
-        const departure = sampleDeparture(random, arrival);
-        expect(departure).toBeGreaterThanOrEqual(arrival + MIN_STAY_MIN);
-        expect(departure).toBeLessThan(DEPARTURE_TO_MIN);
-      }
+    for (let i = 0; i < SAMPLES; i += 1) {
+      const { arrivalMin, departureMin } = sampleStay(random);
+      expect(arrivalMin).toBeGreaterThanOrEqual(ARRIVAL_FROM_MIN);
+      expect(arrivalMin).toBeLessThan(ARRIVAL_TO_MIN);
+      expect(departureMin).toBeGreaterThanOrEqual(arrivalMin + MIN_STAY_MIN);
+      expect(departureMin).toBeLessThan(DEPARTURE_TO_MIN);
     }
   });
 
-  it('gives the same times with the same seed', () => {
+  it('gives the same stays with the same seed', () => {
     const first = createRandom(3);
     const second = createRandom(3);
-    const times = (random: () => number) =>
-      Array.from({ length: 50 }, () => {
-        const arrival = sampleArrival(random);
-        return [arrival, sampleDeparture(random, arrival)];
-      });
+    const stays = (random: () => number) =>
+      Array.from({ length: 50 }, () => sampleStay(random));
 
-    expect(times(first)).toEqual(times(second));
+    expect(stays(first)).toEqual(stays(second));
   });
 });

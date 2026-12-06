@@ -1,10 +1,5 @@
 import type { ScenarioConfig } from '../scenario-config';
-import { sampleArrivalIn, sampleDepartureIn } from './campus-schedule';
-import {
-  MobilitySchedule,
-  pickSchedule,
-  schedulesOf,
-} from './mobility-schedules';
+import { sampleStay } from './campus-schedule';
 
 export {
   ARRIVAL_FROM_MIN,
@@ -13,9 +8,8 @@ export {
   DEPARTURE_TO_MIN,
 } from './campus-schedule';
 
-// Supuestos por defecto de la demanda sintética (DP-06; las horas de llegada
-// y de vuelta salen de los datos de la UAL, campus-schedule.ts, dentro de
-// las ventanas del horario de movilidad de cada persona, mobility-schedules.ts)
+// Supuestos por defecto de la demanda sintética (DP-06; la llegada y la
+// vuelta salen del wifi de la UAL, campus-schedule.ts)
 const DRIVER_SHARE = 0.35;
 export const BASELINE_OCCUPANCY = 1.2;
 const DEFAULT_CAPACITY = 4;
@@ -133,27 +127,22 @@ function addCommuter(
     config: ScenarioConfig;
     random: Random;
     role: Role;
-    schedules: readonly MobilitySchedule[];
   },
 ): void {
   const { config, random, role } = context;
-  const schedule = pickSchedule(random, context.schedules);
+  // Todo se sortea siempre, adopte o no: el escenario y S0 consumen los
+  // mismos números (semillas emparejadas)
+  const stay = sampleStay(random);
   const commuter: Commuter = {
     id,
     origin: randomOrigin(random),
-    desiredArrivalMin: sampleArrivalIn(random, schedule.arrival),
+    desiredArrivalMin: stay.arrivalMin,
+    desiredDepartureMin: stay.departureMin,
     windowMin: windowOf(config, random),
-    desiredDepartureMin: 0,
   };
   const capacity = capacityOf(config, random);
   const isAdopter = random() < role.adoptionRate;
   const isDriver = random() < role.driverShare;
-  // La hora de vuelta también se sortea siempre, adopte o no: el escenario
-  // y S0 siguen consumiendo los mismos números (semillas emparejadas)
-  commuter.desiredDepartureMin = sampleDepartureIn(random, {
-    arrivalMin: commuter.desiredArrivalMin,
-    window: schedule.departure,
-  });
   if (role.isOtherMode) {
     commuter.isOtherMode = true;
   }
@@ -183,7 +172,6 @@ export function generatePopulation(
     passengers: [],
     soloCommuters: [],
   };
-  const schedules = schedulesOf(config.parameters);
   const carRole: Role = {
     adoptionRate: config.adoptionRate,
     driverShare: DRIVER_SHARE,
@@ -194,7 +182,6 @@ export function generatePopulation(
       config,
       random,
       role: carRole,
-      schedules,
     });
   }
   const otherMode = otherModeSharesOf(config);
@@ -208,7 +195,6 @@ export function generatePopulation(
       config,
       random,
       role: otherRole,
-      schedules,
     });
   }
   return population;
