@@ -139,12 +139,12 @@ describe('simulation metrics', () => {
     ]);
     const lines = csv.trimEnd().split('\n');
     expect(lines[0]).toBe(
-      'replica,seed,vehiclesUsed,baselineVehiclesUsed,vehiclesAvoidedPct,returnVehiclesUsed,returnBaselineVehiclesUsed,requestsCoveredPct,averageOccupancy,baselineAverageOccupancy,matchingP95Ms,recoveryPct,trips_finished,trips_expired,trips_cancelled,otherMode_passengerTrips,otherMode_coveredTrips,otherMode_coveredPct,otherMode_addedVehicles',
+      'replica,seed,vehiclesUsed,baselineVehiclesUsed,vehiclesAvoidedPct,returnVehiclesUsed,returnBaselineVehiclesUsed,requestsCoveredPct,averageOccupancy,baselineAverageOccupancy,matchingP95Ms,recoveryPct,trips_finished,trips_expired,trips_cancelled,otherMode_passengerTrips,otherMode_coveredTrips,otherMode_coveredPct,otherMode_addedVehicles,otherMode_minutesSavedPerTrip',
     );
     expect(lines[1]).toBe(
-      '1,7,85,100,15,40,50,70,1.4,1.2,250,,10,4,0,20,12,60,2',
+      '1,7,85,100,15,40,50,70,1.4,1.2,250,,10,4,0,20,12,60,2,',
     );
-    expect(lines[2]).toBe('2,7,85,100,15,,,70,1.4,1.2,250,75,,,,,,,');
+    expect(lines[2]).toBe('2,7,85,100,15,,,70,1.4,1.2,250,75,,,,,,,,');
   });
 
   it('gives the vehicles avoided on each leg, how the trips end and the other modes', () => {
@@ -169,7 +169,28 @@ describe('simulation metrics', () => {
       coveredTrips: { mean: 12 },
       coveredPct: { mean: 60 },
       addedVehicles: { mean: 2 },
+      // Réplicas de antes de medir los minutos frente al bus
+      minutesSavedPerTrip: null,
     });
+  });
+
+  it('gives the minutes saved against the bus when every replica has them', () => {
+    const withMinutes = (minutesSavedPerTrip: number) =>
+      replica({
+        otherMode: {
+          passengerTrips: 20,
+          coveredTrips: 12,
+          coveredPct: 60,
+          addedVehicles: 2,
+          minutesSavedPerTrip,
+        },
+      });
+    const { summary } = aggregate({
+      slots: ['08:00', '08:30'],
+      replicas: [withMinutes(20), withMinutes(30)],
+    });
+
+    expect(summary.otherMode?.minutesSavedPerTrip?.mean).toBe(25);
   });
 
   it('leaves the legs, the trip states and the other modes out of runs saved before them', () => {

@@ -138,11 +138,27 @@ function otherModeKpis({ summary }: SimulationResults): Kpi[] {
       hint: `De bus u otro modo a coche compartido: ${formatNumber(otherMode.coveredPct.mean)} % de los que piden plaza`,
       interval: interval(otherMode.coveredTrips),
     },
+    ...minutesSavedKpi(otherMode.minutesSavedPerTrip ?? null),
     {
       label: 'Coches de más',
       value: formatNumber(otherMode.addedVehicles.mean, 0),
       hint: 'De quien iba en otro modo y conduce porque lleva a alguien',
       interval: interval(otherMode.addedVehicles),
+    },
+  ];
+}
+
+// Colaboración: lo que gana frente al bus de su núcleo quien consigue plaza
+function minutesSavedKpi(minutes: MetricStat | null): Kpi[] {
+  if (minutes === null) {
+    return [];
+  }
+  return [
+    {
+      label: 'Minutos ganados frente al bus',
+      value: `${formatNumber(minutes.mean)} min`,
+      hint: 'Por tramo con plaza, frente al bus de su núcleo (horarios del Consorcio)',
+      interval: interval(minutes),
     },
   ];
 }

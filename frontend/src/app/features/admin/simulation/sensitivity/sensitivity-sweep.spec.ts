@@ -105,6 +105,17 @@ describe('SensitivitySweep', () => {
     expect(root.querySelector('app-sensitivity-chart')).not.toBeNull();
     expect(root.querySelectorAll('tbody tr')).toHaveLength(3);
     expect(root.textContent).toContain('Terminado');
+    // La columna de quien viene en bus, solo al variar nonCarAdoptionRate
+    expect(root.textContent).not.toContain('Desde el bus');
+  });
+
+  it('adds the column of who came by bus when that is the assumption', async () => {
+    sweeps.latest.mockResolvedValue({ ...SWEEP, parameter: 'nonCarAdoptionRate' });
+    await render();
+    await settle();
+
+    const headers = [...(fixture.nativeElement as HTMLElement).querySelectorAll('thead th')];
+    expect(headers.map((header) => header.textContent?.trim())).toContain('Desde el bus');
   });
 
   it('does not start with invalid values or while another run is active', async () => {

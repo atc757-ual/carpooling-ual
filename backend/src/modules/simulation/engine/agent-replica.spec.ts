@@ -292,6 +292,7 @@ describe('agentReplica', () => {
       coveredTrips: 0,
       coveredPct: 0,
       addedVehicles: 0,
+      minutesSavedPerTrip: 0,
     });
   });
 
@@ -307,6 +308,8 @@ describe('agentReplica', () => {
     expect(passengersOnly.otherMode?.passengerTrips).toBeGreaterThan(0);
     expect(passengersOnly.otherMode?.coveredTrips).toBeGreaterThan(0);
     expect(passengersOnly.otherMode?.addedVehicles).toBe(0);
+    // Colaboración: llegan antes que en el bus de su núcleo
+    expect(passengersOnly.otherMode?.minutesSavedPerTrip).toBeGreaterThan(0);
     expect(passengersOnly.baselineVehiclesUsed).toBe(
       carOnly.baselineVehiclesUsed,
     );

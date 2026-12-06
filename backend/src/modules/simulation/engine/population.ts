@@ -44,6 +44,8 @@ export interface Commuter {
   // Personas por coche de su grupo si va solo en su coche, como hoy (sin el
   // dato, las de los alumnos: BASELINE_OCCUPANCY)
   occupancy?: number;
+  // El núcleo de origen (origins.ts), para los tiempos del bus
+  originTown?: string;
 }
 
 export interface Driver extends Commuter {
@@ -153,9 +155,11 @@ function addCommuter(
   // Todo se sortea siempre, adopte o no: el escenario y S0 consumen los
   // mismos números (semillas emparejadas)
   const stay = group.sampleStay(random);
+  const origin = sampleOrigin(random);
   const commuter: Commuter = {
     id,
-    origin: sampleOrigin(random),
+    origin: origin.point,
+    originTown: origin.town,
     desiredArrivalMin: stay.arrivalMin,
     desiredDepartureMin: stay.departureMin,
     windowMin: windowOf(config, random),

@@ -21,7 +21,10 @@ describe('origins (UAL mobility survey)', () => {
 
   it('draws the towns with the weights of the survey', () => {
     const random = createRandom(5);
-    const origins = Array.from({ length: SAMPLES }, () => sampleOrigin(random));
+    const origins = Array.from(
+      { length: SAMPLES },
+      () => sampleOrigin(random).point,
+    );
     const total = ORIGIN_TOWNS.reduce((sum, { weight }) => sum + weight, 0);
     const roquetas = ORIGIN_TOWNS[1];
     const centre = toPlane(roquetas.lat, roquetas.lng);
@@ -46,7 +49,8 @@ describe('origins (UAL mobility survey)', () => {
       const centre = toPlane(town.lat, town.lng);
       for (const angleDraw of [0, 0.25, 0.5, 0.75, 0.999]) {
         const draws = [townDraw, 1, angleDraw];
-        const point = sampleOrigin(() => draws.shift() ?? 0);
+        const { point, town: drawn } = sampleOrigin(() => draws.shift() ?? 0);
+        expect(drawn).toBe(town.name);
         expect(point.y).toBeGreaterThanOrEqual(centre.y - 1e-9);
       }
     }

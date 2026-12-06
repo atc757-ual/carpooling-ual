@@ -47,6 +47,30 @@ describe('simulation labels', () => {
     ).toHaveLength(4);
   });
 
+  it('adds the minutes saved against the bus when the run measured them', () => {
+    const stat = (mean: number) => ({ mean, sd: 1, ciLow: mean - 1, ciHigh: mean + 1 });
+    const kpis = resultKpis(
+      {
+        ...RESULTS,
+        summary: {
+          ...RESULTS.summary,
+          otherMode: {
+            coveredTrips: stat(120),
+            coveredPct: stat(42.5),
+            addedVehicles: stat(0),
+            minutesSavedPerTrip: stat(18.5),
+          },
+        },
+      },
+      'S0',
+    );
+
+    expect(kpis.at(-2)).toMatchObject({
+      label: 'Minutos ganados frente al bus',
+      value: '18,5 min',
+    });
+  });
+
   it('adds the recovery card only with incidents', () => {
     const withIncidents = {
       ...RESULTS,

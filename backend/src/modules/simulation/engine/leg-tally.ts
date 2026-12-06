@@ -1,6 +1,9 @@
+import { busMinutesOf } from './bus-times';
 import { BASELINE_OCCUPANCY, Commuter, Population } from './population';
-import type { Leg } from './ride-matcher';
+import { travelMin, type Leg } from './ride-matcher';
 import { slotOf, SLOT_COUNT } from './day-slots';
+
+const CAMPUS = { x: 0, y: 0 };
 
 // Lo que deja un tramo (la ida o la vuelta): los vehículos y, aparte, lo de
 // quienes iban en transporte público o de otra forma (accesibilidad)
@@ -13,6 +16,30 @@ export interface LegTally {
   // Coches que salen de más: los de quien iba en otro modo y conduce porque
   // ha conseguido pasajeros
   addedVehicles: number;
+  // Colaboración: de los pasajeros de otros modos con plaza, los que tienen
+  // el tiempo del bus de su núcleo (bus-times.ts) y los minutos que ganan en
+  // total frente al bus
+  timedTrips: number;
+  minutesSaved: number;
+}
+
+// Lo que gana quien deja el bus: los minutos del bus de su núcleo menos los
+// del coche de su casa al campus (sin el desvío del conductor para recoger a
+// otros, que no pasa de 10 min: aproximación declarada)
+function busTimeSaved(covered: readonly Commuter[]): {
+  timedTrips: number;
+  minutesSaved: number;
+} {
+  let timedTrips = 0;
+  let minutesSaved = 0;
+  for (const passenger of covered) {
+    const busMin = busMinutesOf(passenger.originTown);
+    if (busMin !== null) {
+      timedTrips += 1;
+      minutesSaved += busMin - travelMin(passenger.origin, CAMPUS);
+    }
+  }
+  return { timedTrips, minutesSaved };
 }
 
 // Quien iba en coche y no comparte (no adopta, se queda sin plaza o conduce
@@ -46,14 +73,16 @@ export function tallyLeg(
   const otherModePassengers = population.passengers.filter(
     (passenger) => passenger.isOtherMode === true,
   );
+  const otherModeCovered = otherModePassengers.filter(
+    ({ id }) => !unmatchedIds.has(id),
+  );
   return {
     vehicles: aloneVehicles + shared.length,
     vehiclesBySlot,
     otherModePassengers: otherModePassengers.length,
-    otherModeCovered: otherModePassengers.filter(
-      ({ id }) => !unmatchedIds.has(id),
-    ).length,
+    otherModeCovered: otherModeCovered.length,
     addedVehicles: shared.filter((driver) => driver.isOtherMode === true)
       .length,
+    ...busTimeSaved(otherModeCovered),
   };
 }

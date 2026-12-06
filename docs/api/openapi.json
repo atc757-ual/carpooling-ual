@@ -23289,12 +23289,23 @@
                 "$ref": "#/components/schemas/MetricStatResource"
               }
             ]
+          },
+          "minutesSavedPerTrip": {
+            "nullable": true,
+            "description": "Minutes each trip with a seat saves against the bus from its town, on average (null for runs from before it was measured)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
           }
         },
         "required": [
           "coveredTrips",
           "coveredPct",
-          "addedVehicles"
+          "addedVehicles",
+          "minutesSavedPerTrip"
         ]
       },
       "WilcoxonResource": {
@@ -23691,6 +23702,18 @@
             "nullable": true,
             "description": "Mean %"
           },
+          "otherModeCoveredPct": {
+            "type": "object",
+            "example": 64.3,
+            "nullable": true,
+            "description": "People who came by public transport or another mode: mean % of their requested trips that got a seat"
+          },
+          "minutesSavedPerTrip": {
+            "type": "object",
+            "example": 18.5,
+            "nullable": true,
+            "description": "Mean minutes each of those trips saves against the bus from its town (null for runs from before it was measured)"
+          },
           "rejectsNull": {
             "type": "object",
             "nullable": true,
@@ -23721,6 +23744,8 @@
           "vehiclesAvoidedCiLow",
           "vehiclesAvoidedCiHigh",
           "requestsCoveredPct",
+          "otherModeCoveredPct",
+          "minutesSavedPerTrip",
           "rejectsNull",
           "criterionMet",
           "verdict"

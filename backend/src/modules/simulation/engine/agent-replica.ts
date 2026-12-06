@@ -66,6 +66,10 @@ interface DayResult {
   otherModePassengers: number;
   otherModeCovered: number;
   addedVehicles: number;
+  // De los que consiguen plaza, los que tienen el tiempo del bus de su núcleo
+  // y los minutos que ganan en total frente al bus
+  timedTrips: number;
+  minutesSaved: number;
 }
 
 // Percentil 95 por el método del rango más cercano
@@ -390,6 +394,8 @@ export function simulateDay(
     otherModePassengers: sum((leg) => leg.otherModePassengers),
     otherModeCovered: sum((leg) => leg.otherModeCovered),
     addedVehicles: sum((leg) => leg.addedVehicles),
+    timedTrips: sum((leg) => leg.timedTrips),
+    minutesSaved: sum((leg) => leg.minutesSaved),
   };
 }
 
@@ -450,6 +456,8 @@ export function agentReplica(
           ? round((day.otherModeCovered / day.otherModePassengers) * 100)
           : 0,
       addedVehicles: day.addedVehicles,
+      minutesSavedPerTrip:
+        day.timedTrips > 0 ? round(day.minutesSaved / day.timedTrips) : 0,
     },
   };
 }

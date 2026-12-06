@@ -135,6 +135,14 @@ class OtherModeStatsResource {
       'Extra cars: those of people from another mode who drive because they got passengers, per replica',
   })
   addedVehicles: MetricStatResource;
+
+  @ApiProperty({
+    type: MetricStatResource,
+    nullable: true,
+    description:
+      'Minutes each trip with a seat saves against the bus from its town, on average (null for runs from before it was measured)',
+  })
+  minutesSavedPerTrip: MetricStatResource | null;
 }
 
 class SimulationSummaryResource {
