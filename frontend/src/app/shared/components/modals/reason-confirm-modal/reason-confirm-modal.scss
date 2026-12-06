@@ -1,0 +1,18 @@
+// El campo del motivo ocupa todo el ancho, con el texto alineado a la izquierda
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  text-align: left;
+}
+
+// En escritorio, los dos botones a partes iguales (si no, ocupan solo su texto)
+.confirm__actions ion-button {
+  flex: 1;
+}
+
+.reason__error {
+  margin: 0;
+  color: var(--color-danger);
+}

@@ -1,0 +1,25 @@
+.driver-summary__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  width: 100%;
+}
+
+.driver-summary__route {
+  font-weight: var(--font-weight-semibold);
+}
+
+.driver-summary__pending {
+  color: var(--color-text);
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Lo que se hace al abrirla («Revisar solicitudes», «Ver viaje»), en el azul
+// de los enlaces: toda la tarjeta es el enlace
+.driver-summary__action {
+  color: var(--color-link);
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+}

@@ -1,0 +1,221 @@
+<app-modal-header
+  [title]="'profile.phoneModal.title' | transloco"
+  [closeLabel]="'common.close' | transloco"
+  (closed)="close()"
+/>
+
+<div class="modal-body profile-phone-modal">
+  @if (step() === 'number') {
+    <!-- El número actual y su estado; debajo, con quién se comparte -->
+    <div class="profile-phone-modal__current">
+      @if (formattedCurrentPhone(); as phone) {
+        <span class="text-body text-body--strong">{{ phone }}</span>
+        @if (isVerified()) {
+          <output class="status status--accepted">
+            <ion-icon [icon]="verifiedIcon" aria-hidden="true" />
+            {{ 'profile.phoneModal.verifiedBadge' | transloco }}
+          </output>
+        } @else {
+          <output class="status status--pending">{{
+            'profile.phoneModal.pendingBadge' | transloco
+          }}</output>
+        }
+      } @else {
+        <span class="text-body text-color-muted">{{
+          'profile.phoneModal.noPhone' | transloco
+        }}</span>
+      }
+    </div>
+    <p class="profile-phone-modal__note text-body-s text-color-muted">
+      {{ 'profile.phoneModal.note' | transloco }}
+    </p>
+
+    <form
+      class="profile-phone-modal__form"
+      [formGroup]="phoneForm"
+      (ngSubmit)="handleStartVerification()"
+      novalidate
+    >
+      <div class="auth-field">
+        <span class="text-label text-label--strong" aria-hidden="true">{{
+          'profile.phoneModal.phoneLabel' | transloco
+        }}</span>
+        <ion-input
+          formControlName="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel-national"
+          [attr.aria-label]="'profile.phoneModal.phoneLabel' | transloco"
+          fill="outline"
+          placeholder="612 345 678"
+          [errorText]="'profile.phoneModal.phoneError' | transloco"
+        >
+          <app-phone-prefix-select slot="start" formControlName="phonePrefix" />
+        </ion-input>
+      </div>
+
+      @if (isVerified()) {
+        <p class="profile-phone-modal__warning text-body-s">
+          {{ 'profile.phoneModal.changeWarning' | transloco }}
+        </p>
+      }
+
+      <!-- Un solo paso: cada número nuevo se verifica (guardar y enviar el
+           código); sin cambios, solo enviar el código si aún no está verificado -->
+      @if (isPhoneChanged() || !isVerified()) {
+        <div class="profile-phone-modal__actions">
+          <ion-button
+            type="submit"
+            expand="block"
+            [disabled]="phoneForm.invalid || isSaving() || isVerifying()"
+          >
+            @if (isSaving() || isVerifying()) {
+              <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+            } @else {
+              <ion-icon slot="start" [icon]="shieldIcon" aria-hidden="true" />
+            }
+            {{
+              (isPhoneChanged()
+                ? 'profile.phoneModal.saveAndVerify'
+                : 'profile.phoneModal.sendSmsCode'
+              ) | transloco
+            }}
+          </ion-button>
+        </div>
+      }
+    </form>
+
+    <!-- El teléfono es opcional: se puede quitar (con un paso de confirmación
+         en la misma ventana, para que no se vean dos) -->
+    @if (currentUser()?.phone) {
+      <form (submit)="$event.preventDefault(); step.set('remove')">
+        <ion-button
+          class="profile-phone-modal__remove"
+          type="submit"
+          fill="clear"
+          color="danger"
+          expand="block"
+        >
+          <ion-icon slot="start" [icon]="removeIcon" aria-hidden="true" />
+          {{ 'profile.phoneModal.remove' | transloco }}
+        </ion-button>
+      </form>
+    }
+  } @else if (step() === 'remove') {
+    <div class="profile-phone-modal__verify">
+      <div class="profile-phone-modal__verify-header">
+        <h2 class="profile-phone-modal__title">
+          {{ 'profile.phoneModal.removeTitle' | transloco }}
+        </h2>
+        <p class="text-body-s text-color-muted">
+          {{ 'profile.phoneModal.removeText' | transloco }}
+        </p>
+      </div>
+      <form (submit)="$event.preventDefault(); handleRemovePhone()">
+        <ion-button type="submit" color="danger" expand="block" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+          }
+          {{ 'profile.phoneModal.remove' | transloco }}
+        </ion-button>
+      </form>
+      <form (submit)="$event.preventDefault(); step.set('number')">
+        <ion-button type="submit" fill="clear" expand="block">
+          {{ 'common.cancel' | transloco }}
+        </ion-button>
+      </form>
+    </div>
+  } @else if (step() === 'confirm') {
+    <!-- Desde «Verificar»: qué va a pasar y a qué número, sin editarlo; el SMS
+         solo se envía al confirmar. Si no es el suyo, el enlace lleva al formulario -->
+    <div class="profile-phone-modal__verify">
+      <div class="profile-phone-modal__verify-header">
+        <h2 class="profile-phone-modal__title">
+          {{ 'profile.phoneModal.confirmTitle' | transloco }}
+        </h2>
+        <p class="text-body-s text-color-muted">
+          {{ 'profile.phoneModal.confirmText' | transloco }}
+        </p>
+      </div>
+
+      <div class="profile-phone-modal__current">
+        <span class="text-body text-body--strong">{{ formattedCurrentPhone() }}</span>
+      </div>
+
+      <form (submit)="$event.preventDefault(); handleStartVerification(false)">
+        <ion-button type="submit" expand="block" [disabled]="isVerifying()">
+          @if (isVerifying()) {
+            <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+          } @else {
+            <ion-icon slot="start" [icon]="shieldIcon" aria-hidden="true" />
+          }
+          {{ 'profile.phoneModal.sendSmsCode' | transloco }}
+        </ion-button>
+      </form>
+
+      <ion-button type="button" fill="clear" expand="block" (click)="step.set('number')">
+        {{ 'profile.phoneModal.changeNumber' | transloco }}
+      </ion-button>
+    </div>
+  } @else {
+    <!-- Paso de verificación con código OTP -->
+    <div class="profile-phone-modal__verify">
+      <div class="profile-phone-modal__verify-header">
+        <h2 class="profile-phone-modal__title">
+          {{ 'profile.phoneModal.verifyTitle' | transloco }}
+        </h2>
+        <p class="text-body-s text-color-muted">
+          {{ 'profile.phoneModal.verifySubtitle' | transloco }}
+        </p>
+      </div>
+
+      <form [formGroup]="codeForm" (ngSubmit)="handleConfirmCode()" novalidate>
+        <div class="auth-field code-field">
+          <span id="phone-otp-label" class="text-label text-label--strong">{{
+            'profile.phoneModal.codeLabel' | transloco
+          }}</span>
+          <app-code-input
+            formControlName="code"
+            labelledBy="phone-otp-label"
+            (completed)="handleConfirmCode()"
+          />
+        </div>
+
+        @if (isLocked()) {
+          <ion-text color="danger" class="text-body-s" role="alert">
+            {{ 'profile.phoneModal.tooManyAttempts' | transloco }}
+          </ion-text>
+        }
+
+        <div class="profile-phone-modal__verify-actions">
+          <ion-button
+            type="submit"
+            expand="block"
+            [disabled]="codeForm.invalid || isVerifying() || isLocked() || isRateLimited()"
+          >
+            @if (isVerifying()) {
+              <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+            }
+            {{ 'profile.phoneModal.confirmCode' | transloco }}
+          </ion-button>
+
+          <ion-button
+            type="button"
+            fill="clear"
+            expand="block"
+            [disabled]="secondsToResend() > 0"
+            (click)="handleResendCode()"
+          >
+            {{ resendLabel() }}
+          </ion-button>
+
+          @if (canGoBackToNumber()) {
+            <ion-button type="button" fill="clear" expand="block" (click)="backToNumber()">
+              {{ 'profile.phoneModal.backToNumber' | transloco }}
+            </ion-button>
+          }
+        </div>
+      </form>
+    </div>
+  }
+</div>

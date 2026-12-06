@@ -1,0 +1,43 @@
+<!-- Toda la fila es un enlace (ion-item [routerLink], con la flecha) al viaje -->
+<ion-item
+  class="driver-summary role-card role-card--driver"
+  [routerLink]="link()"
+  [detail]="true"
+  [attr.aria-label]="linkLabel()"
+>
+  <ion-label>
+    <div class="driver-summary__head">
+      <!-- La hora y, a su lado, el papel -->
+      <div class="role-card__when">
+        <span class="text-subtitle">{{ time() }}</span>
+        <span class="role-tag role-tag--driver">
+          <ion-icon [icon]="roleIcon" aria-hidden="true" />{{
+            (trip().status === 'finished' ? 'labels.role.drove' : 'labels.role.driving') | transloco
+          }}
+        </span>
+      </div>
+      <span
+        class="status"
+        [class.status--info]="trip().status === 'published'"
+        [class.status--accepted]="
+          trip().status === 'confirmed' || isInProgress() || trip().status === 'finished'
+        "
+        [class.status--danger]="trip().status === 'cancelled'"
+      >
+        {{ statusLabel() }}
+      </span>
+    </div>
+    @if (way(); as tripWay) {
+      <div class="trip-way">
+        <ion-icon [icon]="tripWay.icon" aria-hidden="true" />{{ tripWay.label }}
+      </div>
+    }
+    <div class="driver-summary__route">
+      <app-route-text [from]="route().origin" [to]="route().destination" />
+    </div>
+    <div class="text-caption text-color-muted">{{ seatsLabel() }}</div>
+    @if (pendingLabel(); as label) {
+      <div class="driver-summary__pending">{{ label }}</div>
+    }
+  </ion-label>
+</ion-item>

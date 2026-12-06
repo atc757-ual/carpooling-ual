@@ -1,0 +1,128 @@
+<app-modal-header
+  [title]="'profile.editInfo' | transloco"
+  [closeLabel]="'common.close' | transloco"
+  (closed)="close()"
+/>
+
+<div class="modal-body profile-public-modal">
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+    <!-- 1. Nombre y apellidos (los demás usuarios solo ven el nombre) -->
+    <div class="profile-public-modal__field">
+      <span class="text-label text-label--strong" aria-hidden="true">{{
+        'profile.firstName' | transloco
+      }}</span>
+      <ion-input
+        formControlName="firstName"
+        (ionInput)="handleNameInput($event, 'firstName')"
+        autocomplete="given-name"
+        fill="outline"
+        [placeholder]="'profile.firstName' | transloco"
+        [attr.aria-label]="'profile.firstName' | transloco"
+        [errorText]="nameErrorKey('firstName') | transloco"
+      />
+    </div>
+
+    <div class="profile-public-modal__field">
+      <span class="text-label text-label--strong" aria-hidden="true">{{
+        'profile.lastName' | transloco
+      }}</span>
+      <ion-input
+        formControlName="lastName"
+        (ionInput)="handleNameInput($event, 'lastName')"
+        autocomplete="family-name"
+        fill="outline"
+        [placeholder]="'profile.lastName' | transloco"
+        [attr.aria-label]="'profile.lastName' | transloco"
+        [errorText]="nameErrorKey('lastName') | transloco"
+      />
+    </div>
+
+    <!-- 2. Avatar en carrusel horizontal compacto -->
+    <div class="profile-public-modal__section">
+      <div class="profile-public-modal__field-header">
+        <span class="text-label text-label--strong">{{ 'profile.avatar' | transloco }}</span>
+        <span class="text-body-s text-color-muted">{{ selectedAvatarName() }}</span>
+      </div>
+
+      <div class="profile-public-modal__carousel">
+        <!-- Opción iniciales -->
+        <label
+          class="avatar-option avatar-option--initials"
+          [class.avatar-option--selected]="selectedAvatarKey() === null"
+        >
+          <input
+            type="radio"
+            name="avatarChoice"
+            class="visually-hidden"
+            [checked]="selectedAvatarKey() === null"
+            (change)="chooseAvatar(null)"
+          />
+          <span class="avatar-option__preview">{{ initials() }}</span>
+          @if (selectedAvatarKey() === null) {
+            <span class="avatar-option__check" aria-hidden="true">
+              <ion-icon [icon]="checkIcon" />
+            </span>
+          }
+        </label>
+
+        <!-- 12 avatares SVG en fila horizontal desplazable -->
+        @for (avatar of avatarCatalog(); track avatar.id) {
+          <label
+            class="avatar-option"
+            [class.avatar-option--selected]="selectedAvatarKey() === avatar.id"
+          >
+            <input
+              type="radio"
+              name="avatarChoice"
+              class="visually-hidden"
+              [checked]="selectedAvatarKey() === avatar.id"
+              (change)="chooseAvatar(avatar.id)"
+              [attr.aria-label]="avatar.name"
+            />
+            <div class="avatar-option__preview" aria-hidden="true">
+              <app-avatar-art class="avatar-option__svg" [graphic]="avatar.graphic" />
+            </div>
+            @if (selectedAvatarKey() === avatar.id) {
+              <span class="avatar-option__check" aria-hidden="true">
+                <ion-icon [icon]="checkIcon" />
+              </span>
+            }
+          </label>
+        }
+      </div>
+    </div>
+
+    <!-- 3. Sobre mí -->
+    <div class="profile-public-modal__field">
+      <div class="profile-public-modal__field-header">
+        <span class="text-label text-label--strong" aria-hidden="true">{{
+          'profile.aboutMe' | transloco
+        }}</span>
+        <span class="text-caption text-color-muted">{{ bioLength }} / 200</span>
+      </div>
+      <ion-textarea
+        formControlName="bio"
+        fill="outline"
+        rows="3"
+        maxlength="200"
+        [placeholder]="'profile.bioPlaceholder' | transloco"
+        [attr.aria-label]="'profile.aboutMe' | transloco"
+        [errorText]="isBioInvalid ? ('labels.forms.bioLength' | transloco) : ''"
+      />
+      <span class="text-body-s text-color-muted">{{ 'profile.bioHint' | transloco }}</span>
+    </div>
+
+    <div class="profile-public-modal__actions">
+      <ion-button
+        type="submit"
+        expand="block"
+        [disabled]="form.invalid || isBioInvalid || isSaving()"
+      >
+        @if (isSaving()) {
+          <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+        }
+        {{ 'common.save' | transloco }}
+      </ion-button>
+    </div>
+  </form>
+</div>

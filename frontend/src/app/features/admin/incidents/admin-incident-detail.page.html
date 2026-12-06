@@ -1,0 +1,210 @@
+<!-- La franja del panel (la pinta su cabecera): el código con su estado y,
+     debajo, el origen, el motivo, cuándo y quién la registró. Sin buscador, se
+     desplaza con el contenido. En el móvil, la cabecera lleva «Atrás» y el título -->
+<ng-template appHeadingContent mobileTitle="Detalle de incidencia" (mobileBack)="handleBack()">
+  @if (view(); as view) {
+    <div class="admin-heading__text">
+      <div class="admin-detail__title-row">
+        <h1 class="admin-heading__title">{{ view.title }}</h1>
+        <span [class]="view.statusClass">{{ view.status }}</span>
+      </div>
+      <p class="text-body-s admin-heading__subtitle admin-detail__wrap">
+        {{ view.source }} · {{ view.category }} · Registrada el {{ view.reportedAt }} por
+        {{ view.reporter }}
+      </p>
+    </div>
+  }
+  <!-- En escritorio, la ruta (vuelve a la lista con sus filtros); en el móvil
+       se vuelve desde la cabecera -->
+  <ion-breadcrumbs class="admin-detail__breadcrumbs ion-hide-md-down">
+    <ion-breadcrumb [href]="incidentsPath" (click)="handleBack($event)">Incidencias</ion-breadcrumb>
+    <ion-breadcrumb [active]="true">Detalle de incidencia</ion-breadcrumb>
+  </ion-breadcrumbs>
+</ng-template>
+
+@if (incident(); as incident) {
+  @if (view(); as view) {
+    <!-- En el móvil, el informe primero: hay que leerlo antes que sus datos -->
+    <div class="admin-detail admin-detail--main-first">
+      <div class="admin-detail__main">
+        <!-- El informe tal como se escribió, con la gravedad en el borde -->
+        <ion-card
+          [class]="'admin-detail__card incident-report incident-report--' + view.severity"
+          role="region"
+          aria-labelledby="incident-report"
+        >
+          <h2 id="incident-report" class="admin-list__title admin-detail__title">
+            <ion-icon [icon]="icons.report" aria-hidden="true" />Informe
+          </h2>
+          <p class="text-body incident-report__text">{{ incident.description }}</p>
+        </ion-card>
+
+        <!-- La revisión: el único sitio desde el que se gestiona -->
+        <ion-card class="admin-detail__card" role="region" aria-labelledby="incident-review">
+          <h2 id="incident-review" class="admin-list__title admin-detail__title">
+            <ion-icon [icon]="icons.review" aria-hidden="true" />Revisión
+          </h2>
+          <!-- Los momentos: registrada → en revisión (la lleva un administrador)
+               → atendida, con cuándo y quién; los que faltan, en gris -->
+          <ol class="incident-moments">
+            @for (moment of view.moments; track moment.label) {
+              <li
+                class="incident-moments__moment"
+                [class.incident-moments__moment--done]="moment.isDone"
+              >
+                <span class="text-body-s incident-moments__label">{{ moment.label }}</span>
+                @if (moment.isDone) {
+                  <span class="text-caption admin-detail__muted">
+                    <time [attr.datetime]="moment.datetime">{{ moment.time }}</time> ·
+                    {{ moment.detail }}
+                  </span>
+                  @if (moment.note; as note) {
+                    <p class="text-body-s incident-moments__note">{{ note }}</p>
+                  }
+                } @else {
+                  <span class="text-caption admin-detail__muted">Pendiente</span>
+                }
+              </li>
+            }
+          </ol>
+          @switch (reviewState()) {
+            @case ('open') {
+              <p class="text-body-s admin-detail__muted">
+                Nadie la está revisando. Al empezar, los demás administradores verán que la llevas
+                tú.
+              </p>
+              <div class="incident-review__actions">
+                <ion-button [disabled]="isBusy()" (click)="handleStartReview()">
+                  Empezar revisión
+                </ion-button>
+              </div>
+            }
+            @case ('mine') {
+              <p class="text-body-s admin-detail__muted">
+                La estás revisando desde el {{ view.reviewSince }}. Atenderla es definitivo: la
+                resolución queda junto al informe original y la verá quien la comunicó.
+              </p>
+              <div class="incident-review__actions">
+                <ion-button [disabled]="isBusy()" (click)="handleReview()">
+                  Marcar atendida
+                </ion-button>
+                <ion-button fill="outline" [disabled]="isBusy()" (click)="handleReleaseReview()">
+                  Dejar de revisar
+                </ion-button>
+              </div>
+            }
+            @case ('other') {
+              <div class="notice notice--info">
+                <span>
+                  <b>La está revisando {{ view.reviewer }}</b>
+                  Desde el {{ view.reviewSince }}. Solo esa persona puede atenderla o dejarla.
+                </span>
+              </div>
+            }
+            @case ('involved') {
+              <!-- Conflicto de intereses: la gestiona otro administrador -->
+              <div class="notice notice--warning">
+                <span>
+                  <b>Otro administrador debe gestionarla</b>
+                  Estás implicado en este viaje: la registraste, lo conduces o pediste plaza en él.
+                  @if (view.reviewer) {
+                    La está revisando {{ view.reviewer }} desde el {{ view.reviewSince }}.
+                  }
+                </span>
+              </div>
+            }
+          }
+        </ion-card>
+      </div>
+
+      <!-- Columna de 4 (debajo en el móvil): el viaje y las personas -->
+      <aside class="admin-detail__aside" aria-label="Viaje y personas">
+        <ion-card class="admin-detail__card" role="region" aria-labelledby="incident-trip">
+          <h2 id="incident-trip" class="admin-list__title admin-detail__title">
+            <ion-icon [icon]="icons.trip" aria-hidden="true" />Viaje
+          </h2>
+          <ul class="incident-stops" [attr.aria-label]="view.route">
+            <li class="text-body incident-stops__stop">
+              <ion-icon class="incident-stops__icon" [icon]="icons.origin" aria-hidden="true" />
+              {{ view.origin }}
+            </li>
+            <li class="text-body incident-stops__stop">
+              <ion-icon
+                class="incident-stops__icon"
+                [icon]="icons.destination"
+                aria-hidden="true"
+              />
+              {{ view.destination }}
+            </li>
+          </ul>
+          @if (view.departureAt) {
+            <p class="text-body-s admin-detail__muted">Salida: {{ view.departureAt }}</p>
+          }
+          @if (view.tripLink; as link) {
+            <a class="text-body-s incident-link" [routerLink]="link">Ver viaje</a>
+          } @else {
+            <p class="text-body-s admin-detail__muted">El viaje ya no existe.</p>
+          }
+        </ion-card>
+
+        <ion-card class="admin-detail__card" role="region" aria-labelledby="incident-people">
+          <h2 id="incident-people" class="admin-list__title admin-detail__title">
+            <ion-icon [icon]="icons.people" aria-hidden="true" />Personas
+          </h2>
+          <ul class="admin-detail__items">
+            @for (person of view.people; track person.id) {
+              <li class="admin-detail__item">
+                <span class="admin-detail__item-text">
+                  <a class="text-body incident-link" [routerLink]="person.link">{{
+                    person.name
+                  }}</a>
+                  <span class="text-body-s admin-detail__muted">{{ person.role }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        </ion-card>
+      </aside>
+    </div>
+  }
+} @else if (errorMessage(); as message) {
+  <div class="notice notice--danger admin-detail__state" role="alert">
+    <span>
+      <b>{{
+        isNotFound() ? 'No encontramos esta incidencia.' : 'No hemos podido cargar la incidencia.'
+      }}</b>
+      @if (!isNotFound()) {
+        {{ message }}
+      }
+    </span>
+    @if (isNotFound()) {
+      <ion-button fill="outline" size="small" [routerLink]="incidentsPath">Ver la lista</ion-button>
+    } @else {
+      <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
+    }
+  </div>
+} @else {
+  <div
+    class="admin-detail admin-detail--main-first"
+    aria-busy="true"
+    aria-label="Cargando la incidencia"
+  >
+    <div class="admin-detail__main">
+      @for (card of [1, 2]; track card) {
+        <ion-card class="admin-detail__card">
+          <ion-skeleton-text [animated]="true" class="admin-detail__skeleton-title" />
+          <ion-skeleton-text [animated]="true" />
+          <ion-skeleton-text [animated]="true" />
+        </ion-card>
+      }
+    </div>
+    <div class="admin-detail__aside">
+      @for (card of [1, 2]; track card) {
+        <ion-card class="admin-detail__card">
+          <ion-skeleton-text [animated]="true" class="admin-detail__skeleton-title" />
+          <ion-skeleton-text [animated]="true" />
+        </ion-card>
+      }
+    </div>
+  </div>
+}

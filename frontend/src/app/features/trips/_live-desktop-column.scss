@@ -1,0 +1,59 @@
+// Estilos compartidos de «En curso» (pasajero y conductor). En escritorio: cada columna, una pila
+// de tarjetas, una por lo que aporta cada sección (decidido con el autor el
+// 25/11/2026: antes era una sola tarjeta con las secciones planas). Se usa
+// dentro de @include bp.up(md) (768px o más)
+@mixin card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base); // 16px entre tarjeta y tarjeta
+}
+
+// Un aviso de «En curso» (¿Has llegado?, terminar el viaje): como las demás
+// tarjetas de estado, fondo blanco y borde azul, esquinas de 8px y 8px de
+// relleno. Se usa con ion-card.live-alert.live-alert[class], para ganar a las
+// tarjetas planas de la hoja y de la columna de escritorio
+@mixin alert {
+  --background: var(--color-surface);
+
+  border: var(--border-width-s) solid var(--color-primary);
+  border-radius: var(--radius-s);
+
+  ion-card-content[class] {
+    padding: var(--space-s);
+  }
+}
+
+// Dentro de un aviso (y de las filas parecidas): el título y el texto, uno
+// encima del otro, y el botón a su derecha, a 16px. Se incluye en la raíz de
+// la hoja de estilos de cada pantalla
+@mixin alert-layout {
+  .live-alert__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-base);
+
+    form {
+      flex: none;
+    }
+  }
+
+  .live-alert__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+
+    h2,
+    p {
+      margin: 0;
+    }
+
+    // Los títulos, como los de las tarjetas de la hoja: 16px en seminegrita
+    // (fuera de una tarjeta, .text-subtitle los dejaría más grandes)
+    h2 {
+      font-size: var(--font-size-body);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+}

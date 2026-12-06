@@ -1,6 +1,5 @@
 # Dependencias
 node_modules/
-package-lock.json
 
 # Builds
 dist/
@@ -31,5 +30,20 @@ coverage/
 # Docker
 docker-compose.override.yml
 
+# Copias de seguridad de la base de datos (scripts/backup-db.sh): tienen
+# datos personales
+backups/
+
+# Mapa de OSRM (se descarga y prepara con scripts/osrm-prepare.sh)
+osrm-data/
+
 # Claude Code (local, no subir)
 CLAUDE.md
+
+# Worktrees
+.worktrees/
+
+# Firebase: la configuración de la app Android (de cada proyecto de Firebase)
+# y, por si acaba dentro del repositorio, la cuenta de servicio (secreta)
+frontend/android/app/google-services.json
+*firebase-adminsdk*.json

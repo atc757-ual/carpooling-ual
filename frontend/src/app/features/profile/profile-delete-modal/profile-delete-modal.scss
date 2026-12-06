@@ -1,0 +1,61 @@
+.profile-delete-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+// Avisos de la guía; en este modal solo el último paso y los errores van en
+// rojo
+.profile-delete-modal__notice {
+  ion-icon {
+    flex-shrink: 0;
+    color: var(--notice-tone); // el del borde de su aviso
+    font-size: var(--icon-size-base);
+  }
+}
+
+// Despedida: corazón en un círculo azul claro, el título y una línea
+.profile-delete-modal__farewell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-s) 0;
+  text-align: center;
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.profile-delete-modal__farewell-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-l);
+  height: var(--control-height-l);
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: var(--icon-size-xl);
+}
+
+// Eliminar en blanco con el texto y el borde en rojo; quedarse, en azul
+.profile-delete-modal__delete {
+  --color: var(--color-danger);
+  --border-color: var(--color-danger);
+}
+
+// «Eliminar definitivamente» y «Mantener mi cuenta», uno encima de otro
+.profile-delete-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  form,
+  ion-button {
+    margin: 0;
+  }
+}

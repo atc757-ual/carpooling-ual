@@ -1,0 +1,57 @@
+@use 'breakpoints' as bp;
+
+.faq-modal {
+  gap: var(--space-base);
+
+  ion-input,
+  ion-textarea,
+  ion-select {
+    width: 100%;
+  }
+}
+
+// El tema y a quién va, a la par (en el móvil, uno debajo del otro)
+.faq-modal__row {
+  display: grid;
+  gap: var(--space-base);
+  width: 100%;
+
+  @include bp.up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.faq-modal__contexts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-l);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    width: 100%;
+    margin-block-end: var(--space-s);
+    padding: 0;
+  }
+}
+
+// Las pestañas del idioma a todo el ancho, mitad y mitad, como en los
+// documentos legales
+.faq-modal__langs {
+  display: flex;
+
+  .segmented-tabs__option {
+    flex: 1;
+  }
+}
+
+.faq-modal__notice {
+  width: 100%;
+}
+
+.faq-modal__error {
+  margin: 0;
+  color: var(--color-danger);
+}

@@ -1,0 +1,395 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  IonBreadcrumb,
+  IonBreadcrumbs,
+  IonButton,
+  IonButtons,
+  IonHeader,
+  IonIcon,
+  IonLabel,
+  IonRouterLink,
+  IonTabBar,
+  IonTabButton,
+  IonTabs,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
+import { filter, map } from 'rxjs';
+import {
+  addCircleOutline,
+  arrowBackOutline,
+  carSportOutline,
+  chatbubblesOutline,
+  helpCircleOutline,
+  logoGithub,
+  logoLinkedin,
+  logOutOutline,
+  mapOutline,
+  notificationsOutline,
+  personOutline,
+  searchOutline,
+  shieldCheckmarkOutline,
+} from 'ionicons/icons';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { WELCOME_PATH } from '../../core/guards/redirect-paths';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { confirmLogout } from '../../core/services/auth/confirm-logout';
+import { ConfirmService } from '../../core/services/ui/confirm.service';
+import { ApiError, rethrowUnlessApiError } from '../../core/models/api-error.model';
+import { TripEntryResponse } from '../../core/models/my-trips.model';
+import { SeatRequest } from '../../core/models/seat-request.model';
+import { TripsService } from '../../core/services/trips/trips.service';
+import { AppContextService } from '../../core/services/ui/app-context.service';
+import { HeadingContentService } from '../../core/services/ui/heading-content.service';
+import { LanguageService } from '../../core/services/ui/language.service';
+import { NavigationHistoryService } from '../../core/services/ui/navigation-history.service';
+import { DriverTrackingService } from '../../core/services/drivers/driver-tracking.service';
+import { ChatService } from '../../core/services/chat/chat.service';
+import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
+import { PushNotificationsService } from '../../core/services/push/push-notifications.service';
+import { openNotificationTarget } from '../notifications/notification-target';
+import { NotificationsService } from '../../core/services/notifications/notifications.service';
+import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
+import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-greeting';
+import { findTabHeading } from '../../core/models/tab-heading.model';
+import { keepChromeInActivePage } from './tabs-chrome';
+
+interface Tab {
+  // Ruta bajo /tabs
+  path: string;
+  labelKey: string;
+  icon: string;
+}
+
+const TRIPS_TAB: Tab = { path: 'trips', labelKey: 'common.nav.trips', icon: mapOutline };
+const SEARCH_TAB: Tab = { path: 'search', labelKey: 'common.nav.search', icon: searchOutline };
+const PUBLISH_TAB: Tab = {
+  path: 'publish',
+  labelKey: 'common.nav.publish',
+  icon: addCircleOutline,
+};
+const MESSAGES_TAB: Tab = {
+  path: 'messages',
+  labelKey: 'common.nav.messages',
+  icon: chatbubblesOutline,
+};
+// Cada cuánto se mira si hay mensajes nuevos (el punto de la pestaña)
+export const MESSAGES_REFRESH_MS = 30_000;
+export const NOTIFICATIONS_REFRESH_MS = 15_000;
+// El coche va entre Publicar y Tus viajes
+// La cifra de una insignia: hasta 9, y luego «9+» para que quepa
+export function badgeLabel(count: number): string {
+  return count > 9 ? '9+' : String(count);
+}
+
+const LIVE_TAB_INDEX = 2;
+// Las pantallas En curso (pasajero y conductor): cuelgan de Tus viajes, pero
+// en la navegación se marca el coche, no Tus viajes
+const LIVE_TRIP_URL = /^\/tabs\/trips\/(ride|drive)\//;
+// Ayuda vive bajo Mi perfil, pero en la cabecera es su propio botón: con
+// Ayuda abierta, Mi perfil no se marca
+const HELP_URL = /^\/tabs\/profile\/help(\/|\?|$)/;
+
+// Qué lado guarda cada pestaña al entrar (y por dónde se abre la próxima vez)
+const SIDES: readonly { path: string; mode: TravelMode }[] = [
+  { path: '/tabs/search', mode: 'passenger' },
+  { path: '/tabs/publish', mode: 'driver' },
+];
+
+// Layout del área con sesión: cinco destinos fijos (guía, «Navegación»):
+// Buscar, Publicar, Tus viajes, Mensajes y Mi perfil. Lo de fuera de ion-tabs
+// no se vuelve a montar al navegar: solo cambia el contenido de la pestaña.
+// - Móvil: cabecera con el título de la pantalla (y la flecha de volver en las
+//   pantallas de detalle) y la campana de Notificaciones; pestañas abajo. El logotipo y
+//   el saludo se turnan (BrandGreeting).
+// - Escritorio (≥ 768px): menú superior con el logotipo y el saludo, destinos
+//   centrados y campana; debajo, la franja con el título, que baja con el
+//   contenido (tabs-chrome.ts).
+// Al entrar en Buscar o Publicar se guarda ese lado (activeMode, en el
+// servidor): la próxima vez la app se abre ahí
+@Component({
+  selector: 'app-tabs',
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    NgTemplateOutlet,
+    IonBreadcrumb,
+    IonBreadcrumbs,
+    IonButton,
+    IonButtons,
+    IonHeader,
+    IonIcon,
+    IonLabel,
+    IonRouterLink,
+    IonTabBar,
+    IonTabButton,
+    IonTabs,
+    IonTitle,
+    IonToolbar,
+    BrandGreeting,
+    TranslocoPipe,
+  ],
+  templateUrl: './tabs.page.html',
+  styleUrl: './tabs.page.scss',
+})
+export class TabsPage implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly appContext = inject(AppContextService);
+  private readonly activeMode = inject(ActiveModeService);
+  private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationsService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly trips = inject(TripsService);
+  private readonly navController = inject(NavController);
+  private readonly chat = inject(ChatService);
+  protected readonly headingContent = inject(HeadingContentService);
+  private readonly push = inject(PushNotificationsService);
+  private readonly permissionPrompts = inject(PermissionPromptsService);
+  private readonly driverTracking = inject(DriverTrackingService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly chrome = viewChild.required<ElementRef<HTMLElement>>('chrome');
+  private readonly ionTabs = viewChild.required(IonTabs);
+  private readonly tabsElement = viewChild.required('tabsEl', { read: ElementRef<HTMLElement> });
+  private readonly history = inject(NavigationHistoryService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
+
+  // La cabecera propia de la pestaña que se ve, o null (saludo y logotipo)
+  readonly heading = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => {
+        if (!this.router.url.startsWith('/tabs/messages/')) {
+          this.headingContent.clear();
+        }
+        return findTabHeading(this.router.routerState.snapshot.root);
+      }),
+    ),
+    { initialValue: findTabHeading(this.router.routerState.snapshot.root) },
+  );
+
+  readonly firstName = computed(() => this.auth.currentUser()?.firstName ?? '');
+  // Los destinos, con el coche del viaje en curso en medio (LIVE_TAB_INDEX).
+  // Mi perfil va en la cabecera, junto a Notificaciones
+  readonly tabs: readonly Tab[] = [SEARCH_TAB, PUBLISH_TAB, TRIPS_TAB, MESSAGES_TAB];
+  readonly liveTabIndex = LIVE_TAB_INDEX;
+  readonly isOnLiveTrip = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => LIVE_TRIP_URL.test(this.router.url)),
+    ),
+    { initialValue: LIVE_TRIP_URL.test(this.router.url) },
+  );
+  readonly isOnHelp = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => HELP_URL.test(this.router.url)),
+    ),
+    { initialValue: HELP_URL.test(this.router.url) },
+  );
+
+  // El viaje en curso: el coche se enciende y lo abre; sin viaje, no hace nada
+  readonly liveTrip = this.chat.liveTrip;
+  readonly liveTabLabel = computed(() => {
+    this.language.currentLanguage();
+    return this.transloco.translate(
+      this.liveTrip() ? 'common.nav.liveTripOpen' : 'common.nav.liveTripNone',
+    );
+  });
+
+  // Notificaciones sin leer: la campana se sincroniza al navegar, al volver y
+  // cada 15 segundos mientras la aplicación está visible.
+  readonly unreadCount = this.notifications.unreadCount;
+  readonly unreadCountLabel = computed(() => badgeLabel(this.unreadCount()));
+  readonly bellPulse = signal(false);
+  readonly bellLabel = computed(() => {
+    this.language.currentLanguage();
+    const count = this.unreadCount();
+    if (count <= 0) {
+      return this.transloco.translate('common.nav.notifications');
+    }
+    const key =
+      count === 1
+        ? 'common.nav.notificationsWithCount.one'
+        : 'common.nav.notificationsWithCount.other';
+    return this.transloco.translate(key, { count });
+  });
+
+  // Mensajes nuevos: en la pestaña Mensajes, cuántas conversaciones tienen
+  // algo sin leer, con la misma insignia que la campana (un punto pasaba
+  // desapercibido). Al entrar, en cada navegación y cada 30 s
+  readonly unreadMessages = this.chat.unreadConversationCount;
+  readonly unreadMessagesLabel = computed(() => badgeLabel(this.unreadMessages()));
+
+  constructor() {
+    keepChromeInActivePage({
+      chrome: this.chrome,
+      tabs: this.ionTabs,
+      tabsElement: this.tabsElement,
+      destroyRef: this.destroyRef,
+    });
+    let previousVersion = this.notifications.arrivalVersion();
+    effect(() => {
+      const version = this.notifications.arrivalVersion();
+      if (version > previousVersion) {
+        previousVersion = version;
+        this.bellPulse.set(true);
+        setTimeout(() => this.bellPulse.set(false), 900);
+      }
+    });
+  }
+
+  protected readonly backIcon = arrowBackOutline;
+  protected readonly bellIcon = notificationsOutline;
+  protected readonly adminIcon = shieldCheckmarkOutline;
+  protected readonly logoutIcon = logOutOutline;
+  protected readonly profileIcon = personOutline;
+  protected readonly helpIcon = helpCircleOutline;
+  protected readonly carIcon = carSportOutline;
+
+  // El conductor, a su viaje en curso; el pasajero, a su pantalla En curso
+  // en curso (con el mapa en vivo), que se busca al pulsar
+  async openLiveTrip(): Promise<void> {
+    const live = this.liveTrip();
+    if (!live) {
+      return;
+    }
+    if (live.myRole === 'driver') {
+      await this.router.navigateByUrl(`/tabs/trips/drive/${live.tripId}`);
+      return;
+    }
+    const request = await this.findLiveRequest(live.tripId);
+    await this.router.navigateByUrl(request ? `/tabs/trips/ride/${request.id}` : '/tabs/trips');
+  }
+
+  // Su plaza en el viaje en curso: en «Próximos» o, si ya se bajó, en
+  // «Anteriores» (la primera página de cada una: van por la salida). Si la API
+  // falla, null y se abre Tus viajes
+  private async findLiveRequest(tripId: string): Promise<SeatRequest | null> {
+    for (const tab of ['upcoming', 'past'] as const) {
+      let items: TripEntryResponse[];
+      try {
+        ({ items } = await this.trips.listMyTripEntries(tab, 0));
+      } catch (error) {
+        if (error instanceof ApiError) {
+          return null;
+        }
+        throw error;
+      }
+      const found = items.find(
+        (entry) =>
+          entry.role === 'passenger' &&
+          entry.request.trip.id === tripId &&
+          (entry.request.status === 'accepted' || entry.request.status === 'completed'),
+      );
+      if (found?.role === 'passenger') {
+        return found.request;
+      }
+    }
+    return null;
+  }
+
+  // La flecha de volver: a la pantalla anterior de la app (también si es de
+  // otra pestaña) o, si no hay ninguna, a la sección de la ruta
+  handleBack(fallbackUrl: string): void {
+    this.history.back(fallbackUrl);
+  }
+
+  // Salir: siempre con la misma confirmación que en Mi perfil
+  async handleLogout(): Promise<void> {
+    if (!(await confirmLogout(this.confirm))) {
+      return;
+    }
+    await this.auth.logout();
+    await this.navController.navigateRoot(WELCOME_PATH);
+  }
+  // Acceso al panel solo con el perfil de administrador
+  protected readonly isAdmin = computed(() => this.auth.hasProfile('admin'));
+  protected readonly githubIcon = logoGithub;
+  protected readonly linkedinIcon = logoLinkedin;
+  protected readonly year = new Date().getFullYear();
+
+  ngOnInit(): void {
+    void this.appContext.remember('app');
+    this.countUnread();
+    const chatTimer = setInterval(() => {
+      if (this.auth.isLoggedIn() && !document.hidden) {
+        void this.chat.refreshUnread();
+        void this.chat.refreshLiveTrip();
+      }
+    }, MESSAGES_REFRESH_MS);
+    const notificationsTimer = setInterval(() => {
+      if (this.auth.isLoggedIn() && !document.hidden) void this.notifications.refreshUnread();
+    }, NOTIFICATIONS_REFRESH_MS);
+    this.destroyRef.onDestroy(() => clearInterval(chatTimer));
+    this.destroyRef.onDestroy(() => clearInterval(notificationsTimer));
+    const onVisibilityChange = (): void => {
+      if (!document.hidden && this.auth.isLoggedIn()) this.countUnread();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    this.destroyRef.onDestroy(() =>
+      document.removeEventListener('visibilitychange', onVisibilityChange),
+    );
+    // Push: el estado de este navegador y abrir la pantalla al pulsar una
+    this.push.onOpen((target) => {
+      void openNotificationTarget(
+        { router: this.router, auth: this.auth, activeMode: this.activeMode },
+        target,
+      );
+    });
+    void this.startPush();
+    // Un viaje en curso sigue compartiendo la posición al volver a la app
+    void this.driverTracking.resume();
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.countUnread();
+        void this.rememberSide();
+      });
+  }
+
+  // Solo con la sesión abierta: al cerrarla (o caducar) también se navega, y
+  // sin token la API respondería 401
+  // Con el estado de este dispositivo ya leído, los permisos de la primera vez
+  private async startPush(): Promise<void> {
+    await this.push.start();
+    // Ofrecerlo es opcional: si el dispositivo falla, se ofrece otro día
+    await this.permissionPrompts.offerOnEntry().catch(() => undefined);
+  }
+
+  private countUnread(): void {
+    if (this.auth.isLoggedIn()) {
+      void this.notifications.refreshUnread();
+      void this.chat.refreshUnread();
+      void this.chat.refreshLiveTrip();
+    }
+  }
+
+  // Buscar → pasajero, Publicar → conductor (si ya lo es: sin coche aún no).
+  // Solo si cambia; si falla, no pasa nada: es solo la pestaña de entrada
+  private async rememberSide(): Promise<void> {
+    const url = this.router.url;
+    const side = SIDES.find(({ path }) => url.startsWith(path))?.mode ?? null;
+    if (side === null || side === this.activeMode.mode() || !this.auth.hasProfile(side)) {
+      return;
+    }
+    await this.activeMode.setMode(side).catch(rethrowUnlessApiError);
+  }
+}

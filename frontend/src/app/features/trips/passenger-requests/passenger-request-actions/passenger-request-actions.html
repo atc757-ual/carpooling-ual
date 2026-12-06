@@ -1,0 +1,109 @@
+<!-- Sin nada que hacer (p. ej. viaje ya realizado), sin tarjeta vacía -->
+@if (hasContent()) {
+  <ion-card class="passenger-actions">
+    <!-- En «En curso», sin título: «¿Algo va mal?» ya lleva el suyo. Cerrada y
+         sin «Buscar con prioridad», tampoco: solo queda el aviso -->
+    @if (!inlineIncident() && (!closedReason() || canSearchAnother())) {
+      <ion-card-header>
+        <ion-card-title>{{ 'request.accionesSolicitud' | transloco }}</ion-card-title>
+      </ion-card-header>
+    }
+    <ion-card-content>
+      @if (isTripInProgress()) {
+        <!-- La frase explica qué hacer (bajarse y reportarlo) y, a la derecha,
+             el formulario de la incidencia -->
+        <div class="section-item">
+          <div class="section-item__text">
+            <h2 class="section-item__title">{{ 'request.algoMal' | transloco }}</h2>
+            <p class="section-item__subtitle">
+              {{ 'request.bajateSitioSeguroReportalo' | transloco }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-btn icon-btn--labeled"
+            [attr.aria-label]="'request.enviarReporteAbreFormulario' | transloco"
+            (click)="openIncidentModal()"
+          >
+            <ion-icon [icon]="formIcon" aria-hidden="true" />
+            <span class="icon-btn__label" aria-hidden="true">{{
+              'request.enviarReporte' | transloco
+            }}</span>
+          </button>
+        </div>
+      }
+
+      @if (canCancel()) {
+        <!-- Lo que cuesta cancelar, antes del botón. El botón, con borde azul y
+             fondo blanco (la guía: lo destructivo, sin rojo) -->
+        <div class="passenger-actions__block">
+          @if (cancellationIsLate()) {
+            <output class="notice notice--warning">
+              <ion-icon [icon]="warningIcon" aria-hidden="true" />
+              <span>
+                <b>{{ 'request.cancelasAhoraContaraComo' | transloco }}</b>
+                {{ 'request.con330Dias' | transloco }}
+              </span>
+            </output>
+          } @else if (cancelCost(); as cost) {
+            <div class="notice notice--info">
+              <span>{{ cost }}</span>
+            </div>
+          }
+          <form (submit)="$event.preventDefault(); handleCancel()">
+            <ion-button
+              type="submit"
+              fill="outline"
+              expand="block"
+              [attr.aria-busy]="isCancelling()"
+            >
+              @if (isCancelling()) {
+                <ion-spinner slot="start" name="crescent" aria-hidden="true" />
+              }
+              {{ isCancelling() ? ('myTrips.cancelling' | transloco) : cancelLabel() }}
+              @if (cancellationIsLate()) {
+                <span class="visually-hidden">{{
+                  'request.contaraComoCancelacionTardia' | transloco
+                }}</span>
+              }
+            </ion-button>
+          </form>
+        </div>
+      }
+
+      <!-- Cerrada: sin botón desactivado, solo por qué. Viaje realizado,
+           debajo, reportarlo (7 días, sin cancelar nada) -->
+      @if (closedReason(); as reason) {
+        <div class="notice notice--info notice--icon">
+          <ion-icon [icon]="closedIcon()" aria-hidden="true" />
+          <span>{{ reason }}</span>
+        </div>
+        @if (canReportAfterTrip()) {
+          <app-after-trip-report [tripId]="trip().id" />
+        }
+      }
+
+      @if (canSearchAnother()) {
+        <div class="passenger-actions__block">
+          <ion-button
+            type="button"
+            expand="block"
+            color="primary"
+            [attr.aria-busy]="isOpeningSearch()"
+            (click)="handleSearchAnother()"
+          >
+            @if (isOpeningSearch()) {
+              <ion-spinner slot="start" name="crescent" aria-hidden="true" />
+            } @else {
+              <ion-icon slot="start" [icon]="searchIcon" aria-hidden="true" />
+            }
+            {{ 'request.searchAnotherTrip' | transloco }}
+          </ion-button>
+          <p class="passenger-actions__hint text-caption">
+            {{ 'request.mantieneRutaHorarioBuscar' | transloco }}
+          </p>
+        </div>
+      }
+    </ion-card-content>
+  </ion-card>
+}

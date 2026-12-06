@@ -1,0 +1,410 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  flex-direction: column;
+}
+
+// Panel adaptable: ruta arriba, mensajes con scroll y compositor fijo abajo.
+.conversation {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.conversation__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  flex: 1;
+  padding: var(--space-xl) 0;
+}
+
+.conversation__loading {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-base);
+}
+
+.conversation__skeleton-bubble {
+  width: min(78%, 22rem); // 352px
+  height: 3.25rem; // 52px
+  margin: 0;
+  border-radius: var(--radius-base);
+}
+
+.conversation__skeleton-bubble--left {
+  align-self: flex-start;
+}
+
+.conversation__skeleton-bubble--right {
+  align-self: flex-end;
+  background: var(--color-primary-subtle);
+}
+
+.conversation__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.conversation__scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-base);
+  // Detrás de los mensajes, iconos de viaje muy suaves (coche, ubicación,
+  // hora, chat, la universidad y una hoja) en un mosaico de 240px que no se
+  // mueve al bajar. Gris con poca opacidad: se ve igual en claro y en oscuro
+  background-color: var(--color-surface-subtle);
+  background-image: url('/images/chat-pattern.svg');
+  background-size: 15rem; // 240px
+}
+
+.conversation__empty {
+  margin: 0;
+  text-align: center;
+}
+
+.conversation__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  max-width: 80%;
+  align-self: flex-start;
+  padding: var(--space-s) var(--space-base);
+  border-radius: var(--radius-base) var(--radius-base) var(--radius-base) var(--radius-xs);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.bubble--mine {
+  align-self: flex-end;
+  border-radius: var(--radius-base) var(--radius-base) var(--radius-xs) var(--radius-base);
+  background: var(--color-primary-subtle);
+}
+
+// El chat común anterior del viaje (lo veían todos): arriba, con su título y
+// separado de la conversación por una línea; solo lectura
+.conversation__shared {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin-bottom: var(--space-base);
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) dashed var(--color-border);
+}
+
+.conversation__shared-title {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Sus burbujas, más apagadas: se leen pero ya no se contestan
+.bubble--shared {
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  background: var(--color-surface-subtle);
+}
+
+.bubble__author {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.bubble__text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+// Las respuestas rápidas, en cursiva: se ve que son de un toque
+.bubble__text--quick {
+  font-style: italic;
+}
+
+// La hora a la derecha y, en los de los demás, la bandera de denunciar
+.bubble__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.bubble__time {
+  color: var(--color-text-muted);
+}
+
+// Confirmación de lectura del mensaje propio (✓ enviado, ✓✓ leído por todos)
+.bubble__status {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-caption);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.bubble__status--read {
+  color: var(--color-primary);
+}
+
+// Abajo, fijo: las respuestas rápidas y la caja de texto
+.conversation-footer {
+  flex: none;
+  padding: var(--space-s) var(--space-base);
+  padding-bottom: max(var(--space-s), env(safe-area-inset-bottom, 0px));
+  background: var(--color-surface);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.conversation-footer__closed {
+  align-items: center;
+
+  ion-icon {
+    flex-shrink: 0;
+    color: var(--color-link);
+  }
+}
+
+// Las respuestas rápidas en una fila que se desliza (sin saltar de línea)
+// Un fieldset (agrupa los botones para los lectores de pantalla) sin el borde
+// ni el relleno que trae el navegador
+.conversation-footer__quick {
+  display: flex;
+  gap: var(--space-s);
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  padding: 0 0 var(--space-s);
+  border: 0;
+  scrollbar-width: none;
+}
+
+.quick-reply {
+  flex: none;
+  min-height: var(--control-height-s);
+  padding: 0 var(--space-base);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body-s);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-l) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.conversation-footer__hint {
+  margin: 0;
+}
+
+// Enviar, arriba, a la altura del campo (el contador va debajo)
+.conversation-footer__form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+}
+
+.conversation-footer__input {
+  flex: 1;
+}
+
+.conversation-footer__send {
+  flex: none;
+  margin: 0;
+}
+
+.conversation__heading-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+// Móvil: origen y destino uno debajo del otro, cada uno con su icono
+.conversation__route {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.conversation__place {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.conversation__place-icon {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-xs);
+}
+
+// Si no cabe, con puntos suspensivos
+.conversation__place-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation__arrow {
+  display: none;
+}
+
+// Escritorio: en una línea, con sus iconos y una flecha entre los dos
+@include bp.up(md) {
+  .conversation__route {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .conversation__arrow {
+    display: block;
+    flex: none;
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-s);
+  }
+}
+
+// Separador de cada día, centrado como en las apps de mensajería
+.conversation__day {
+  align-self: center;
+  margin-block: var(--space-xs);
+  padding: var(--space-xxs) var(--space-s); // 2px 8px
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+// El estado del viaje y los botones, a la derecha del título: el estado arriba
+// y los botones abajo, separados para ocupar todo el alto del título
+.conversation__actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.conversation__buttons {
+  display: flex;
+}
+
+// Denunciar es discreto, en gris y rojo al pasar el ratón, con 44px de área
+.conversation__report {
+  --color: var(--color-text-muted);
+  --color-hover: var(--color-danger);
+
+  flex: none;
+  min-width: var(--control-height-s);
+  min-height: var(--control-height-s);
+  margin: 0;
+}
+
+// Área táctil de 44px (guía de estilos)
+.conversation__call {
+  --color: var(--color-link);
+
+  flex: none;
+  min-width: var(--control-height-s);
+  min-height: var(--control-height-s);
+  margin: 0;
+}
+
+// Opciones de conversación (tres puntos): 44px de área táctil
+.conversation__options {
+  --color: var(--color-text-muted);
+  --color-hover: var(--color-text);
+
+  flex: none;
+  min-width: var(--control-height-s);
+  min-height: var(--control-height-s);
+  margin: 0;
+}
+
+// Aún no se puede llamar: en gris (sigue pudiéndose pulsar para saber por qué)
+.conversation__call--unavailable {
+  --color: var(--color-text-muted);
+}
+
+// En el móvil, el título del viaje en la franja del título (en lugar de
+// «Conversación»): la misma fila que la cabecera de la tarjeta
+.conversation-heading-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+// Mientras carga la conversación: el hueco del avatar y dos líneas
+.conversation-heading-bar__loading {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.conversation-heading-bar__avatar {
+  width: var(--control-height-s); // 44px, como el avatar
+  height: var(--control-height-s);
+  flex: none;
+  margin: 0;
+  border-radius: 50%;
+}
+
+.conversation-heading-bar__line {
+  width: 70%;
+  height: 0.875rem; // 14px
+  margin: 0;
+  border-radius: var(--radius-s);
+}
+
+.conversation-heading-bar__line--short {
+  width: 45%;
+}

@@ -1,0 +1,2009 @@
+@use 'breakpoints' as bp;
+
+// Aspecto por defecto de los componentes de Ionic con los tokens del tema.
+// Solo con sus variables CSS y ::part(), sin !important (ver CLAUDE.md).
+
+// Título de las barras superiores: tipografía de títulos y centrado en la
+// barra en Android e iOS. Ocupa toda la barra (como hace Ionic en iOS) para
+// quedar en el centro aunque solo haya botones a un lado; el relleno lateral
+// deja sitio a esos botones
+ion-title {
+  position: absolute;
+  inset: 0;
+  padding-inline: var(--space-xxxl);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-header-title);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  pointer-events: none;
+}
+
+// Cabecera separada del contenido por una línea suave, igual en md e ios (con
+// ion-no-border, sin la sombra de Material ni la línea propia de iOS)
+ion-header {
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+// Sin el rebote al tirar más allá de arriba o de abajo, en la app y en el
+// panel: en el móvil dejaba ver el fondo gris por encima de la franja del
+// título. Ninguna pantalla usa ion-refresher, que lo necesitaría en iOS
+ion-content::part(scroll) {
+  overscroll-behavior-y: none;
+}
+
+// Los chips que se pulsan (directiva appChipButton): el anillo del foco con
+// el teclado, como el resto de botones
+ion-chip[role='button']:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+// En escritorio, la cabecera va pegada arriba dentro del contenido: al llevar
+// un elemento a la vista (el foco con el teclado, un enlace a un ancla), que
+// no quede debajo de ella (el foco, a la vista: WCAG 2.4.7 y 2.4.11)
+@include bp.up(md) {
+  app-tabs ion-content::part(scroll) {
+    scroll-padding-top: var(--top-nav-height);
+  }
+
+  app-admin-layout ion-content::part(scroll) {
+    scroll-padding-top: var(--admin-header-height);
+  }
+}
+
+// Barras superiores: 56px de alto también en iOS (que trae 44px) y el mismo
+// margen lateral que el contenido del móvil
+ion-toolbar {
+  --min-height: var(--control-height-l);
+  --padding-start: var(--space-base);
+  --padding-end: var(--space-base);
+}
+
+// Sin el margen que Ionic pone a los botones de la barra: así la flecha
+// (.back-button) queda alineada con el margen del contenido
+ion-toolbar ion-buttons[slot='start'] {
+  margin-inline-start: 0;
+}
+
+ion-back-button {
+  --color: var(--color-text);
+}
+
+// Flecha atrás, igual en la barra del móvil y sobre el logotipo en escritorio
+// y en los modos md e ios: <ion-back-button class="back-button" text=""
+// aria-label="Volver" …>. Cuadrado de 52px (la altura de los controles) con el
+// icono de 28px en el centro, también por dentro (::part(native)), para que el
+// círculo de hover y foco quede centrado. Se desplaza hacia fuera
+// (52 − 28) / 2 = 12px para que el icono empiece en el margen del contenido
+// Con destino fijo (routerLink) es un ion-button; se aplica a los dos
+// Botón cuadrado de 52px con el icono de 28px en el centro (el círculo de
+// hover y foco queda centrado), desplazado 12px hacia fuera para que el icono
+// empiece en el margen del contenido. Sin tocar el tamaño de letra: Ionic
+// calcula el alto y el relleno del botón en em. En la barra (in-buttons) Ionic
+// pone sus propios márgenes y alto, con selectores más fuertes: el segundo
+// selector les gana
+ion-button.back-button,
+ion-toolbar ion-buttons ion-button.back-button.button-has-icon-only.button-clear {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --border-radius: 50%;
+  --color: var(--color-text);
+
+  align-self: flex-start;
+  width: var(--back-button-size);
+  min-width: var(--back-button-size);
+  max-width: var(--back-button-size);
+  height: var(--back-button-size);
+  margin: 0;
+  margin-inline-start: -0.75rem; // 12px: (52 − 28) / 2
+
+  ion-icon {
+    width: 1.75rem; // 28px
+    height: 1.75rem; // 28px
+    font-size: 1.75rem; // 28px
+  }
+}
+
+ion-back-button.back-button {
+  --padding-start: 0;
+  --padding-end: 0;
+  --margin-start: 0;
+  --margin-end: 0;
+  --icon-margin-start: 0;
+  --icon-margin-end: 0;
+  --icon-font-size: 1.75rem; // 28px
+  --min-width: var(--back-button-size);
+  --min-height: var(--back-button-size);
+
+  align-self: flex-start;
+  width: var(--back-button-size);
+  height: var(--back-button-size);
+  margin-inline-start: -0.75rem; // 12px
+
+  &::part(native) {
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+}
+
+// Cabecera sin barra (escritorio): la flecha a la izquierda y el título de la
+// pantalla centrado, con el mismo estilo que el ion-title del móvil
+// (<div class="top-bar"><ion-back-button class="back-button" …>
+// <span class="top-bar__title">…</span></div>). La tercera columna, vacía y
+// del ancho de la flecha, mantiene el título en el centro
+.top-bar {
+  display: grid;
+  grid-template-columns: var(--back-button-size) 1fr var(--back-button-size); // la flecha
+  align-items: center;
+  // Sale 12px por cada lado (lo que se desplaza la flecha): el icono empieza
+  // en el margen y el título queda en el centro del contenido
+  margin-inline: -0.75rem;
+
+  .back-button {
+    margin-inline-start: 0;
+  }
+}
+
+.top-bar__title {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-subtitle);
+  text-align: center;
+}
+
+// Botones: altura táctil, esquinas de 0,5rem, planos (sin la sombra de
+// Material) y tipografía de títulos, sin mayúsculas (Ionic las pone en Android)
+ion-button {
+  --border-radius: var(--radius-s);
+  --box-shadow: none;
+
+  min-height: var(--control-height-base);
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-semibold);
+  text-transform: none;
+  letter-spacing: var(--letter-spacing-normal);
+
+  &[size='small'],
+  &.button-small {
+    min-height: var(--box-size-s);
+    --min-height: var(--box-size-s);
+    height: var(--box-size-s);
+    font-size: var(--font-size-label);
+    position: relative;
+
+    // Se ve de 32px, pero se toca en 44px: una franja invisible de 6px arriba
+    // y abajo (el clic en el host lo recoge el propio ion-button)
+    &::after {
+      position: absolute;
+      inset: calc((var(--box-size-s) - var(--control-height-s)) / 2) 0;
+      content: '';
+      cursor: pointer; // La manita también sobre la franja
+    }
+  }
+}
+
+// Editar (Perfil, «Mi trayecto habitual»): botón cuadrado de 32px con fondo
+// azul suave e icono de 20px. Se toca en 44 × 44px (franja invisible de 6px
+// alrededor)
+ion-button.edit-button {
+  --background: var(--color-primary-subtle);
+  --background-hover: var(--color-primary-subtle);
+  --color: var(--color-primary);
+  --border-radius: var(--radius-s);
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+
+  position: relative;
+  width: var(--box-size-s); // Icono de 20px con 6px alrededor
+  min-width: var(--box-size-s);
+  height: var(--box-size-s);
+  min-height: var(--box-size-s); // El tema da 48px a todos los ion-button
+  margin: 0;
+
+  &::after {
+    position: absolute;
+    inset: calc((var(--box-size-s) - var(--control-height-s)) / 2);
+    content: '';
+    cursor: pointer; // La manita también sobre la franja
+  }
+
+  ion-icon {
+    font-size: var(--icon-size-base);
+  }
+}
+
+// «Datos de ejemplo» (Inicio y Buscar): que no se confunda con datos reales
+ion-badge.example-badge {
+  --background: var(--color-warning-subtle);
+  --color: var(--color-warning-text);
+  --padding-start: var(--space-s);
+  --padding-end: var(--space-s);
+
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+// Calendario y ruedas de la hora (ion-datetime): sobre el fondo de la app (en
+// md, Ionic les pone un gris) y con la franja de la opción elegida en gris
+// claro. Sus botones «Cancelar» y «Aceptar» van en el slot buttons
+// (.datetime-actions), con la letra de los botones de la app: los de Ionic
+// van en mayúsculas y no se pueden cambiar
+// La ventana se ajusta al calendario o a las ruedas (Ionic la hace de 600×500
+// en escritorio y de pantalla completa en el móvil, y el calendario, de ancho
+// fijo, quedaba perdido en medio)
+ion-modal.datetime-modal {
+  --width: fit-content;
+  --min-width: 20rem; // 320px
+  --height: fit-content;
+  --border-radius: var(--radius-s);
+}
+
+// En el escritorio, el mismo calendario o ruedas en un desplegable bajo el
+// campo, con el ancho del calendario (Ionic lo hace de 250px y lo recorta),
+// opaco y con el borde de los menús
+ion-popover.datetime-popover {
+  --width: fit-content;
+  --min-width: 20rem; // 320px
+  --background: var(--color-surface);
+  --border-radius: var(--radius-s);
+  --box-shadow: var(--shadow-l);
+
+  &::part(content) {
+    border: var(--border-width-s) solid var(--color-border);
+  }
+
+  ion-datetime {
+    --background: var(--color-surface);
+  }
+}
+
+ion-datetime {
+  --background: var(--ion-background-color);
+  --background-rgb: var(--ion-background-color-rgb);
+  --wheel-highlight-background: var(--color-surface-subtle);
+}
+
+.datetime-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-base) var(--space-base);
+}
+
+.datetime-actions__button {
+  min-height: var(--control-height-s);
+  padding: 0 var(--space-base);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-link);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+.datetime-actions__button--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+// Campos sin verde: un valor válido no es un aviso, y el borde del foco es
+// azul en todos (homogéneos). El rojo de error se mantiene donde se muestra
+// un texto de error; los desplegables obligatorios aún sin elegir tampoco se
+// ponen rojos al abrirlos (no es un error: el botón de seguir espera).
+// Con [class]: Ionic fija estos colores con una clase (.sc-ion-input-md-h) y
+// con solo la etiqueta ganaba su verde al enfocar un campo válido
+ion-input[class],
+ion-textarea[class],
+ion-select[class] {
+  --highlight-color-valid: var(--color-link);
+  --highlight-color-focused: var(--color-link);
+}
+
+ion-select[class] {
+  --highlight-color-invalid: var(--color-link);
+}
+
+// iPhone (Safari, la app instalada y la de Capacitor): iOS amplía la pantalla
+// al enfocar un campo con la letra por debajo de 16px y no la devuelve a su
+// tamaño. Red de seguridad para los campos de texto de Ionic: nunca por debajo
+// de 16px, aunque hereden un tamaño menor; si heredan uno mayor, se mantiene.
+// Solo en iOS (el único que entiende -webkit-touch-callout), para no cambiar
+// nada en Android ni en escritorio. Con esto basta: el viewport no lleva
+// maximum-scale, que limitaría el zoom con los dedos (WCAG 1.4.4)
+@supports (-webkit-touch-callout: none) {
+  ion-input[class],
+  ion-textarea[class],
+  ion-searchbar[class] .searchbar-input,
+  // El campo de verdad (iOS mira su tamaño, no el del componente): con dos
+  // clases para ganar a las reglas de Ionic (.native-input.sc-ion-input-md)
+  ion-input .native-input.native-input,
+  ion-textarea .native-textarea.native-textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  textarea,
+  select {
+    // 16px fijos: en iOS, Ionic hace que 1rem siga el tamaño de letra del
+    // sistema (-apple-system-body), así que con la letra pequeña bajaría de 16px
+    font-size: max(var(--font-size-body), 1em, 16px);
+  }
+}
+
+// Edge añade su propio ojo (y una ✕ para borrar) a los campos de contraseña;
+// ya llevan el nuestro, así que se quita el del navegador para que no salgan
+// dos
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+// La ayuda y el error de debajo de los campos, alineados con el borde
+// izquierdo del campo (Ionic los mete con el margen interior del texto); la
+// ayuda, en 12px y gris como el resto de ayudas de la app (.field-hint), a 8px del
+// campo (la de .field-hint, por el gap de su columna)
+// (la clase repetida sube la especificidad sin !important: Ionic usa
+// «.input-bottom.sc-ion-input-md» para el margen y cuatro clases para el
+// color de la ayuda)
+ion-input .input-bottom.input-bottom.input-bottom,
+ion-textarea .textarea-bottom.textarea-bottom.textarea-bottom {
+  padding-inline: 0;
+  padding-top: var(--space-s);
+}
+
+ion-input .input-bottom.input-bottom .helper-text.helper-text.helper-text,
+ion-textarea .textarea-bottom.textarea-bottom .helper-text.helper-text.helper-text,
+.field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+}
+
+.field-hint {
+  margin: 0;
+}
+
+// El error de debajo del campo, a 14px: pide una acción, así que no va en el
+// tamaño pequeño de las ayudas (los errores con role="alert" usan .text-body-s)
+ion-input .input-bottom.input-bottom .error-text.error-text.error-text,
+ion-textarea .textarea-bottom.textarea-bottom .error-text.error-text.error-text {
+  font-size: var(--font-size-body-s);
+  line-height: 1.4;
+}
+
+// Campos numéricos sin las flechas del navegador: llevan sus propios − y +
+// (las flechas no salen en iPhone y en escritorio se verían dos controles)
+ion-input input[type='number'] {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+// Casillas (consentimiento y declaraciones): de 24px, más fáciles de ver y de
+// tocar que las 18px de Ionic
+ion-checkbox {
+  --size: 1.5rem; // 24px
+}
+
+// Ventanas (también el calendario y la hora, y en el móvil las hojas que
+// suben desde abajo): con las esquinas del resto de tarjetas
+ion-modal {
+  --border-radius: var(--radius-s);
+}
+
+// En las ventanas, el título va a la izquierda (como un diálogo, no como una
+// pantalla), con sitio a la derecha para cerrar
+ion-modal ion-title {
+  padding-inline: var(--space-base) var(--space-xxxl);
+  text-align: start;
+}
+
+// Con la flecha de volver (app-modal-header): el título empieza después de
+// ella (el título va encima de la barra, en absoluto, y la taparía)
+ion-modal .modal-header--with-back ion-title {
+  padding-inline-start: calc(var(--control-height-base) + var(--space-base));
+}
+
+// Todas las ventanas tienen el mismo marco: en escritorio, centradas y de 720px
+// de ancho; en el móvil, una hoja pegada abajo. Las de formularios, avisos y
+// confirmaciones (info-dialog) y la de la ubicación (location-dialog) son tan
+// altas como su contenido, como mucho el 92 % de la pantalla (en escritorio,
+// más abajo, 768px); los textos legales (legal-dialog), como mucho el 70 %. El
+// contenido de las primeras no usa ion-content (con él, Ionic no podría
+// calcular el alto): va en un .modal-body con su propio scroll
+ion-modal.location-dialog,
+ion-modal.info-dialog,
+ion-modal.legal-dialog {
+  --max-height: 92%;
+  --height: auto;
+
+  .ion-page {
+    position: relative;
+    display: block;
+    contain: content;
+  }
+}
+
+// «Sin conexión» al abrir la app con la sesión guardada: a pantalla completa
+// también en escritorio (tapa la app hasta recuperar la sesión)
+ion-modal.offline-dialog {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+}
+
+// Una ventana con otra abierta encima desde ella (presentOverParent, p. ej.
+// «Usar mi ubicación» en «Editar búsqueda»): oculta, para que se vea una sola
+ion-modal.modal-covered {
+  visibility: hidden;
+}
+
+ion-modal.legal-dialog {
+  --max-height: 70%;
+
+  .modal-body {
+    max-height: calc(70vh - 3.5rem); // menos la cabecera (56px)
+  }
+}
+
+@include bp.up(md) {
+  ion-modal.location-dialog,
+  ion-modal.info-dialog,
+  ion-modal.legal-dialog {
+    --width: 45rem; // 720px
+    --border-radius: var(--radius-s);
+  }
+
+  // Las confirmaciones son más estrechas (448px) para centrar la atención
+  ion-modal.confirm-dialog {
+    --width: 28rem;
+  }
+}
+
+// En escritorio, las de formularios y avisos, como mucho de 768px de alto (o el
+// 90 % si la pantalla es más baja): con 720px de ancho, más alto se ve
+// desproporcionado. Lo que no cabe se desplaza dentro (.modal-body)
+@include bp.up(md) {
+  ion-modal.info-dialog {
+    --max-height: min(90%, 48rem); // 768px
+
+    .modal-body {
+      max-height: calc(min(90vh, 48rem) - 3.5rem); // 768px 56px
+    }
+  }
+}
+
+// Una lista que se carga al bajar («Tus reseñas», como los comentarios de las
+// redes sociales): tan alta como su contenido, como el resto de ventanas,
+// pero con un tope más bajo, para que se abra del tamaño de las demás y no
+// tape la pantalla: el 60 % en el móvil (como el buscador de lugares); en
+// escritorio, 512px (o el 70 % si la pantalla es más baja). Pasado el tope, la
+// lista se desplaza dentro, con «Desliza para ver más». Con info-dialog
+ion-modal.info-dialog.list-dialog {
+  --max-height: 60%;
+
+  .modal-body {
+    max-height: calc(60vh - 3.5rem); // menos la cabecera (56px)
+  }
+}
+
+@include bp.up(md) {
+  ion-modal.info-dialog.list-dialog {
+    --max-height: min(70%, 32rem); // 512px
+
+    .modal-body {
+      max-height: calc(min(70vh, 32rem) - 3.5rem); // 512px 56px
+    }
+  }
+}
+
+// Una ventana con buscador que filtra una lista («Código del país»): de alto
+// fijo, el máximo de las demás, para que no dé saltos al filtrar (con pocos
+// resultados se encogería y con muchos volvería a crecer). Con info-dialog
+ion-modal.info-dialog.search-dialog {
+  --height: 92%;
+}
+
+@include bp.up(md) {
+  ion-modal.info-dialog.search-dialog {
+    --height: min(90%, 48rem); // 768px
+  }
+}
+
+// Los buscadores (Ayuda, la hoja de direcciones y «Código del país»): en azul
+// claro (roles --color-search-field*)
+ion-searchbar.search-field {
+  --background: var(--color-search-field);
+  --box-shadow: none;
+  --border-radius: var(--radius-s);
+  --color: var(--color-on-search-field);
+  --placeholder-color: var(--color-search-field-muted);
+  --placeholder-opacity: 1;
+  --icon-color: var(--color-search-field-icon);
+  --clear-button-color: var(--color-search-field-muted);
+
+  min-height: var(--control-height-s);
+  padding: 0;
+}
+
+// El contenido de una ventana, debajo de su cabecera (app-modal-header, de
+// 56px): el alto que queda hasta el 92 %, con su propio scroll y sitio abajo
+// para la barra del sistema
+.modal-body {
+  max-height: calc(92vh - 3.5rem); // 56px
+  overflow-y: auto;
+  padding: var(--space-base);
+  padding-bottom: max(var(--space-l), calc(var(--space-base) + env(safe-area-inset-bottom, 0px)));
+  background: var(--color-surface);
+}
+
+// Texto de un documento legal (llega del backend ya saneado, por innerHTML):
+// en el modal y en la pantalla que pide aceptar una versión nueva
+.legal {
+  max-width: 40rem; // 640px: ancho cómodo de lectura
+  margin: 0 auto;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-s);
+  line-height: var(--line-height-body-s);
+
+  h2,
+  h3 {
+    margin: var(--space-l) 0 var(--space-xs);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-body);
+  }
+
+  p,
+  ul,
+  ol {
+    margin: 0 0 var(--space-s);
+  }
+
+  a {
+    color: var(--color-link);
+  }
+}
+
+// En el móvil, las ventanas son hojas que suben desde abajo: a todo el ancho,
+// con las esquinas redondeadas solo arriba y la muesca (una barrita gris
+// centrada) que indica que se pueden cerrar. El calendario y la hora, igual,
+// y con sitio abajo para la barra del sistema (las demás ya lo dejan en su
+// contenido)
+@include bp.down(md) {
+  ion-modal.location-dialog,
+  ion-modal.info-dialog,
+  ion-modal.legal-dialog,
+  ion-modal.datetime-modal {
+    --border-radius: var(--radius-s) var(--radius-s) 0 0;
+
+    align-items: flex-end;
+
+    .ion-page::before {
+      display: block;
+      flex: none;
+      width: 2.25rem; // 36px
+      height: 0.25rem; // 4px
+      margin: var(--space-s) auto 0;
+      border-radius: var(--radius-full);
+      background: var(--color-border);
+      content: '';
+    }
+  }
+
+  // El contenido descuenta también la muesca (4px y su margen de arriba):
+  // sin ella, un texto que llena la hoja perdía su final y el botón de abajo
+  // («Entendido» en los textos legales) quedaba cortado
+  ion-modal.location-dialog,
+  ion-modal.info-dialog {
+    .modal-body {
+      max-height: calc(92vh - 3.5rem - 0.25rem - var(--space-s)); // 56px 4px
+    }
+  }
+
+  ion-modal.legal-dialog .modal-body {
+    max-height: calc(70vh - 3.5rem - 0.25rem - var(--space-s)); // 56px 4px
+  }
+
+  ion-modal.datetime-modal {
+    --width: 100%;
+
+    .ion-page {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    ion-datetime {
+      width: 100%;
+      max-width: none;
+    }
+  }
+}
+
+// La ✕ de cerrar las ventanas y la flecha de volver (app-modal-header): un
+// botón redondo de 48px
+// con el icono de 28px en el color del texto (al pasar el ratón, el velo
+// suave de Ionic). El selector es largo a propósito: ion-buttons fija el
+// tamaño de los iconos con sus clases (sc-ion-buttons-*) y ganaría a uno más
+// corto
+ion-toolbar ion-buttons ion-button.modal-close-button,
+ion-toolbar ion-buttons ion-button.modal-back-button {
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: var(--radius-full);
+  --color: var(--color-text);
+
+  width: var(--control-height-base);
+  height: var(--control-height-base);
+  margin: 0;
+
+  ion-icon[slot='icon-only'] {
+    font-size: 1.75rem; // 28px
+  }
+}
+
+// Campos rellenados por el autocompletado del navegador: Chrome pinta de azul
+// solo el <input> interno (deja fuera el icono y el ojo) y no deja quitar ese
+// color. Se tapa con una sombra interior del color de la superficie y el texto
+// mantiene su color, también en modo oscuro. El <input> ocupa todo el alto del
+// campo, borde incluido: se recorta 2px arriba y abajo (el borde más grueso, el
+// del foco) para que la sombra no lo pise
+ion-input input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100vmax var(--color-surface) inset;
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  clip-path: inset(var(--border-width-m) 0);
+}
+
+// Avisos breves (ToastService), con los colores tintados de la guía: texto e
+// icono del color del estado sobre su fondo claro
+ion-toast {
+  --min-height: var(--control-height-l); // 56px, el alto de la cabecera
+
+  font-size: var(--font-size-body);
+}
+
+ion-toast.toast--danger {
+  --background: var(--color-danger-subtle);
+  --color: var(--color-danger);
+  --border-color: var(--color-danger);
+}
+
+ion-toast.toast--success {
+  --background: var(--color-success-subtle);
+  --color: var(--color-success);
+  --border-color: var(--color-success);
+}
+
+ion-toast.toast--info {
+  --background: var(--color-primary-subtle);
+  --color: var(--color-link);
+  --border-color: var(--color-link);
+}
+
+// Barra arriba (móvil y columna del formulario en escritorio): de lado a lado,
+// sin márgenes, borde ni esquinas
+ion-toast.toast--bar {
+  --start: 0;
+  --end: 0;
+  --width: 100%;
+  --max-width: 100%;
+  --border-radius: 0;
+  --box-shadow: none;
+}
+
+// Escritorio: flota arriba, con borde de 1px del color del texto
+ion-toast.toast--floating {
+  --width: 30rem; // 480px
+  --border-radius: var(--radius-s);
+  --border-width: var(--border-width-s);
+  --border-style: solid;
+  --box-shadow: var(--shadow-base);
+}
+
+// Lista de países de la matrícula (app-plate-country-select): pegada al campo y
+// de su ancho (size="cover"), flotante y sin oscurecer la pantalla, con
+// altura para unos 7 países. Global porque Ionic la pinta fuera de la pantalla
+.plate-country-popover {
+  --max-height: 18rem; // 288px
+  --box-shadow: var(--shadow-base);
+  --border-radius: var(--radius-s); // 8px
+}
+
+// Las opciones de las listas de países (el país de la matrícula y la ventana
+// «Código del país» del teléfono): un ion-list con un ion-item por opción, la
+// bandera delante y 44px de alto táctil. El elegido, en azul claro y
+// seminegrita (no solo por el color)
+.plate-country-popover,
+.prefix-modal__list {
+  ion-list {
+    padding: var(--space-xs) 0;
+  }
+
+  ion-item {
+    --min-height: var(--control-height-s); // 44px
+    --padding-start: var(--space-base);
+    --inner-padding-end: var(--space-base);
+    --color: var(--color-text);
+    --background-hover: var(--color-surface-subtle);
+    --background-hover-opacity: 1;
+
+    [slot='start'] {
+      margin-inline-end: var(--space-s);
+    }
+
+    ion-label {
+      margin: 0;
+    }
+
+    &.select-option--selected {
+      --background: var(--color-primary-subtle);
+      --color: var(--color-link);
+
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+}
+
+// Tarjetas de opción (guía de estilos): un ion-radio-group con un ion-item por
+// opción y su ion-radio, que da el teclado (flechas) y el papel de grupo. Toda
+// la tarjeta elige; el círculo del radio no se ve: la elegida, con borde azul
+// de 2px y fondo azul claro. El texto del radio (título y explicación) puede
+// ocupar varias líneas
+ion-item.option-card {
+  --background: var(--color-surface);
+  --background-hover: var(--color-surface-subtle);
+  --background-hover-opacity: 1;
+  --color: var(--color-text);
+  --min-height: var(--control-height-s); // 44px
+  --padding-start: var(--space-base);
+  --inner-padding-end: var(--space-base);
+  --padding-top: var(--space-s);
+  --padding-bottom: var(--space-s);
+
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+
+  // En una rejilla, la tarjeta se estira a la altura de la más alta: el fondo
+  // (que Ionic pinta dentro) la sigue, para que no quede un hueco abajo
+  &::part(native) {
+    height: 100%;
+  }
+
+  ion-radio {
+    width: 100%;
+
+    &::part(container) {
+      display: none;
+    }
+
+    &::part(label) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xxs);
+      margin: 0;
+      overflow: visible;
+      white-space: normal;
+    }
+  }
+
+  &:has(ion-radio.radio-checked) {
+    --background: var(--color-primary-subtle);
+    --background-hover: var(--color-primary-subtle);
+
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 var(--border-width-s) var(--color-primary);
+  }
+
+  &:has(ion-radio.ion-focused) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// Pestañas del panel (control segmentado: idioma y vista del texto en los
+// documentos legales, idioma de una pregunta frecuente): un fieldset con un
+// botón por opción, una al lado de la otra, esquinas de 8px y la elegida en
+// azul
+.segmented-tabs {
+  display: inline-flex;
+  gap: var(--space-xxs);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-xxs);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--color-surface-subtle);
+}
+
+.segmented-tabs__option {
+  min-height: var(--box-size-m);
+  padding: 0 var(--space-base);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+.segmented-tabs__option--selected {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Menú de opciones de la cabecera de conversación (tres puntos): flotante y compacto
+.conversation-options-popover {
+  --width: auto;
+  --min-width: 11.5rem; // ~184px
+
+  ion-list {
+    padding: var(--space-xs) 0;
+  }
+
+  ion-item {
+    --background: var(--color-surface);
+    --background-hover: var(--color-danger-subtle);
+    --background-hover-opacity: 1;
+    --background-focused: var(--color-danger-subtle);
+    --background-focused-opacity: 1;
+    --padding-start: var(--space-base);
+    --inner-padding-end: var(--space-base);
+    --min-height: var(--control-height-s);
+    font-size: var(--font-size-body-s);
+    color: var(--color-danger-text);
+    cursor: pointer;
+
+    ion-icon {
+      margin-inline-end: var(--space-s); // 8px en lugar de los 32px por defecto de Ionic
+      font-size: var(--icon-size-base);
+      color: var(--color-danger-text);
+    }
+  }
+}
+
+// Opciones de desplegables (ion-select-popover): tipografía a 14px para que no
+// se vean desproporcionadas, manteniendo la altura táctil y la apariencia nativa
+ion-select-popover {
+  ion-item {
+    font-size: var(--font-size-body-s);
+  }
+
+  ion-radio {
+    font-size: var(--font-size-body-s);
+
+    &::part(label) {
+      font-size: var(--font-size-body-s);
+    }
+  }
+
+  .select-option-label {
+    font-size: var(--font-size-body-s);
+  }
+}
+
+// Tarjetas (ion-card): blancas, con borde fino y esquinas de 8px, sin la
+// sombra ni los márgenes de Ionic (la separación la pone quien las coloca).
+// Relleno de 16px
+ion-card {
+  --background: var(--color-surface);
+  --color: var(--color-text);
+
+  margin: 0;
+  border: var(--border-width-s) solid var(--color-card-border);
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-card);
+}
+
+// El título, con 16px por todos los lados (también debajo, antes del
+// contenido)
+ion-card-header {
+  padding: var(--space-base);
+}
+
+// Cabecera en fila: el título a la izquierda y un dato pequeño a la derecha
+// en la misma línea (p. ej. «Fuente: MITECO» en las tarjetas de impacto)
+ion-card-header.card-header--row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-s); // 4px entre filas, 8px entre los dos
+}
+
+// Títulos de tarjeta: 18px en el móvil y en escritorio
+ion-card-title {
+  color: var(--color-text);
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-title);
+}
+
+// Una tarjeta dentro de otra: su título, un nivel por debajo (16px)
+ion-card ion-card ion-card-title {
+  font-size: var(--font-size-card-title-nested);
+}
+
+// Filas pulsables (ion-item con button o enlace): al pasar el ratón y al
+// pulsar, el mismo azul muy suave (sin la onda de Ionic, que lo oscurecía);
+// con el foco del teclado, algo más para que se vea
+ion-item {
+  --background-hover: var(--color-link);
+  --background-hover-opacity: 0.06;
+  --background-focused: var(--color-link);
+  --background-focused-opacity: 0.1;
+  --background-activated: var(--color-link);
+  --background-activated-opacity: 0.06;
+  --ripple-color: transparent;
+}
+
+// Subtítulo de una tarjeta: texto secundario (14px, peso normal, gris y la
+// letra del cuerpo), no el de Ionic (peso medio y casi tan oscuro como el
+// título, que lo hacía parecer igual de grande)
+ion-card-subtitle {
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-s);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+// Dentro de ion-card y con [class]: así gana a las reglas de Ionic
+// (.card-content-md: display block, que anula el gap, y 13px 16px de relleno);
+// 16px por todos los lados
+ion-card ion-card-content[class] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  color: var(--color-text);
+  // El texto, en peso normal (los títulos y las etiquetas de los campos llevan
+  // el suyo)
+  font-weight: var(--font-weight-regular);
+
+  p {
+    margin: 0;
+  }
+}
+
+ion-card-header + ion-card-content[class] {
+  padding-top: 0;
+}
+
+// Etiqueta de estado (status de la guía): el estado en texto, nunca solo con
+// color, en una píldora del color suave de su tipo (solicitudes y viajes)
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xxs) var(--space-s); // 2px 8px
+  // La neutra (cancelado, cerrada…) lleva borde: su fondo casi no se
+  // distingue sobre una superficie blanca. Las de color no lo necesitan
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+
+  ion-icon {
+    font-size: var(--icon-size-s);
+  }
+}
+
+// En el encabezado de un detalle (junto al título), más grande: 14px
+.status--heading {
+  padding: var(--space-xs) var(--space-s); // 4px 8px
+  font-size: var(--font-size-label);
+}
+
+// El origen y el destino uno debajo del otro, cada uno con su icono (como el
+// título de la conversación) y con … si no cabe: en las tarjetas del estado
+// de un viaje, en el móvil y en escritorio
+.trip-ends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+.trip-ends__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+
+  ion-icon {
+    flex: none;
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-xs);
+  }
+}
+
+.trip-ends__place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Tarjeta del estado de un viaje («Viaje en curso», «Próximo viaje»): fondo
+// con un tinte suave y borde del color del estado, y el estado como la
+// etiqueta de un campo, sobre la línea de arriba, a la izquierda. El marco
+// deja sitio arriba a la etiqueta; la tarjeta, dentro, pinta el borde con
+// --status-card-tone y el fondo con --status-card-background. Azul (en curso),
+// índigo (publicado), ámbar (pendiente) o verde (confirmado)
+.status-card-frame {
+  --status-card-tone: var(--color-primary);
+  --status-card-text: var(--color-link);
+  // El fondo: un tinte muy suave del color del estado (el de antes del hover)
+  --status-card-background: color-mix(in srgb, var(--status-card-tone) 6%, var(--color-surface));
+
+  position: relative;
+  display: block;
+  padding-top: 0.625rem; // 10px: la mitad de la etiqueta
+}
+
+.status-card-frame--pending {
+  --status-card-tone: var(--color-warning);
+  --status-card-text: var(--color-warning-text); // el ámbar puro no llega a 2:1
+}
+
+.status-card-frame--accepted {
+  --status-card-tone: var(--color-success);
+  --status-card-text: var(--color-success);
+}
+
+// Publicado (aún sin plazas confirmadas): en índigo, el color de la guía que
+// no usa ningún otro estado (el del panel; en oscuro, índigo-300), con el
+// mismo tinte suave de fondo
+.status-card-frame--published {
+  --status-card-tone: var(--color-admin);
+  --status-card-text: var(--color-admin);
+}
+
+// La etiqueta: sin pastilla. La línea se corta a su paso con el fondo de la
+// tarjeta solo por debajo (arriba se ve la página). Va después de la tarjeta
+// en el HTML, para pintarse encima; la lee el texto oculto de la tarjeta
+.status-card-label {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: var(--space-s);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-xs);
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - var(--border-width-s)),
+    var(--status-card-background) calc(50% - var(--border-width-s))
+  );
+  color: var(--status-card-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25rem; // 20px: el doble del hueco de arriba
+  pointer-events: none;
+}
+
+// En curso: el punto que late delante (como «En directo» al compartir)
+.status-card-label__dot {
+  position: relative;
+  flex: none;
+  width: var(--dot-size-s);
+  height: var(--dot-size-s);
+  border-radius: var(--radius-full);
+  background: var(--status-card-tone);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: status-card-pulse 1.6s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-card-label__dot::after {
+    animation: none;
+  }
+}
+
+@keyframes status-card-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.status--pending {
+  border-color: transparent;
+  background: var(--color-warning-subtle);
+  color: var(--color-warning-text); // ~4,8:1 sobre el fondo (AA); el ámbar puro no llega a 2:1
+}
+
+.status--accepted {
+  border-color: transparent;
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.status--info {
+  border-color: transparent;
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+}
+
+// La informativa en sólido, para un fondo azul claro (p. ej. «Próximo viaje»),
+// donde la suave no se distinguiría
+.status--info-strong {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+// No se hizo: cancelado, rechazada, caducada, no se presentó
+.status--danger {
+  border-color: transparent;
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text); // texto oscuro del rojo: AA sobre el fondo suave
+}
+
+// Papel en un viaje (Tus viajes): «Conduces» o «Viajas», con su icono y una
+// franja del color del papel a la izquierda de la tarjeta. El papel se lee en
+// el texto, nunca solo por el color; y no es una píldora, para no
+// confundirlo con el estado
+.role-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+
+  ion-icon {
+    font-size: var(--icon-size-s);
+  }
+}
+
+.role-tag--driver ion-icon {
+  color: var(--color-link);
+}
+
+.role-tag--passenger ion-icon {
+  color: var(--color-accent);
+}
+
+// Ida o vuelta de un viaje (Tus viajes), encima del trayecto: «Ida al campus»
+// con el birrete o «Vuelta a casa» con la casa. En texto, nunca solo el icono
+.trip-way {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+
+  ion-icon {
+    font-size: var(--icon-size-s);
+    color: var(--color-link);
+  }
+}
+
+// Los viajes de Tus viajes: filas de un ion-list (ion-item con la flecha y la
+// línea de Ionic entre ellas, sin tarjeta dentro de la tarjeta), compactas
+// (8px arriba y abajo, 16px a los lados y 2px entre líneas), con el borde
+// izquierdo del color del papel
+ion-item.role-card {
+  --background: transparent;
+  --border-color: var(--color-border-subtle);
+  --padding-start: var(--space-base);
+  --inner-padding-end: var(--space-s);
+  --padding-top: var(--space-s);
+  --padding-bottom: var(--space-s);
+  --detail-icon-color: var(--color-text-muted);
+
+  ion-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xxs);
+    margin: 0;
+    white-space: normal;
+  }
+}
+
+// La hora y el papel, en la misma línea
+.role-card__when {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.role-card--driver {
+  border-inline-start: var(--border-width-l) solid var(--color-primary);
+}
+
+.role-card--passenger {
+  border-inline-start: var(--border-width-l) solid var(--color-accent);
+}
+
+// Aviso (notice de la guía): un texto en una caja de color suave con el título
+// en negrita encima, en el color del tipo de aviso. Información en el azul de
+// los enlaces (el tema no tiene un color propio de información)
+.notice {
+  display: flex;
+  // El icono centrado en vertical con el texto, sea de una línea o de varias
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s); // 8px por los cuatro lados
+  // El color del tipo de aviso: el del borde y el del icono
+  --notice-tone: var(--color-link);
+
+  border: var(--border-width-s) solid transparent;
+  border-radius: var(--radius-s); // 8px
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+
+  b {
+    display: block;
+  }
+
+  // Dentro de una frase (un párrafo), las cifras en negrita siguen en la
+  // línea; también las que llegan con [innerHTML] desde el diccionario, a las
+  // que no alcanzan los estilos encapsulados de cada pantalla
+  p b {
+    display: inline;
+  }
+}
+
+// Aviso con una acción (p. ej. «Reintentar»): el texto ocupa lo que queda y el
+// botón va a su derecha, centrado y sin estirarse; si no cabe, debajo
+.notice:has(> ion-button) {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+
+  > span {
+    flex: 1 1 14rem; // 224px: por debajo, el botón baja
+    min-width: 0;
+  }
+
+  > ion-button {
+    flex: none;
+    margin: 0;
+  }
+
+  // Con borde, sobre el fondo de la superficie (blanco en claro): sin él se
+  // veía el color del aviso detrás y parecía un enlace
+  > ion-button[fill="outline"] {
+    --background: var(--color-surface);
+  }
+}
+
+// Aviso corto con un icono delante (p. ej. «Este viaje ya terminó»): el
+// icono centrado con el texto y del alto de su línea (20px)
+.notice--icon {
+  align-items: center;
+
+  > ion-icon {
+    flex: none;
+    font-size: var(--icon-size-base);
+  }
+}
+
+.notice--info {
+  --notice-tone: var(--color-link);
+
+  border-color: var(--notice-tone);
+  background: var(--color-primary-subtle);
+
+  b {
+    color: var(--color-link);
+  }
+}
+
+.notice--success {
+  --notice-tone: var(--color-success);
+
+  border-color: var(--notice-tone);
+  background: var(--color-success-subtle);
+
+  b {
+    color: var(--color-success);
+  }
+}
+
+// Estimación del CO₂ ahorrado (Buscar, Publicar): las cifras resaltan con el
+// color y en semibold, no en negrita, para que la frase se lea seguida. La
+// fuente (<app-co2-source onBorder />) va en una etiqueta sobre el borde
+// superior: con ella, aire por fuera para la mitad que sobresale
+.notice--impact {
+  position: relative;
+
+  b {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.notice--impact:has(> app-co2-source) {
+  margin-top: var(--space-s); // 8px
+}
+
+.notice--warning {
+  --notice-tone: var(--color-warning);
+
+  border-color: var(--notice-tone);
+  background: var(--color-warning-subtle);
+
+  b {
+    color: var(--color-warning-text);
+  }
+}
+
+.notice--danger {
+  --notice-tone: var(--color-danger);
+
+  border-color: var(--notice-tone);
+  background: var(--color-danger-subtle);
+
+  b {
+    color: var(--color-danger);
+  }
+}
+
+// El icono del aviso, siempre del color de su borde: directo o con la clase
+// .notice__icon si va dentro de otro elemento (los iconos de los botones del
+// aviso no cambian)
+.notice > ion-icon,
+.notice .notice__icon {
+  color: var(--notice-tone);
+}
+
+// Franja del título del panel de administración (la pinta su cabecera; cada
+// sección pone su plantilla con appHeadingContent): como la de la app, el
+// título a 20px en el móvil y 24px en escritorio y la descripción a 14px, sobre
+// el color del panel. Sin botones (las acciones van en el contenido); el
+// buscador, si lo lleva, debajo
+.admin-heading__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.admin-heading__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-subtitle-m);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+
+  @include bp.up(md) {
+    font-size: var(--font-size-title-s);
+  }
+}
+
+// El gris de la app no se lee sobre el color del panel: su color con algo de
+// transparencia
+.admin-heading__subtitle {
+  max-width: 70ch;
+  margin: 0;
+  opacity: 0.85;
+}
+
+// Blanco, a 16px de la descripción (12px más los 4px de la franja). En el
+// móvil, a todo el ancho; en escritorio, el de la columna de 8 (la de la lista).
+// Con la etiqueta en el selector, para ganar al ancho de Ionic (100 %)
+ion-searchbar.admin-heading__search {
+  min-height: var(--control-height-s);
+  margin-block-start: calc(var(--space-base) - var(--space-xs));
+  padding: 0;
+  --background: var(--color-surface);
+  --color: var(--color-text);
+  --border-radius: var(--radius-base);
+
+  @include bp.up(md) {
+    width: calc((100% - var(--space-base)) * 2 / 3);
+  }
+}
+
+// Listas del panel (Usuarios, Viajes): la tabla dentro de una ion-card
+// (.admin-list), con la paginación al pie. clip (y no hidden) recorta las
+// esquinas sin crear una caja de desplazamiento: así la cabecera de la tabla
+// puede quedarse fija al bajar por la página
+.admin-list {
+  overflow: clip;
+  // Contenedor de su tabla: la tabla pasa a tarjetas según el ancho de la
+  // lista, no el de la ventana (entre 768 y ~1200px, con la columna de 4 al
+  // lado, la de 8 es estrecha)
+  container: admin-list / inline-size;
+}
+
+// La tabla con el margen de 16px de su tarjeta, bajo su título
+.admin-list--padded {
+  padding: 0 var(--space-base) var(--space-base);
+
+  .admin-list__pagination {
+    padding-inline: 0;
+  }
+}
+
+.admin-list__head {
+  padding-block: var(--space-base);
+}
+
+// Título de tarjeta: 18px siempre
+.admin-list__title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-title);
+}
+
+.admin-list__pagination {
+  display: block;
+  padding: 0 var(--space-base);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-label);
+
+  th,
+  td {
+    padding: var(--space-s) var(--space-base);
+    border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  // Cabecera fija al bajar, como un epígrafe (.text-eyebrow: 12px, negrita y
+  // mayúsculas) en el color del panel, sobre un tinte suave de ese color y con
+  // una línea de 2px debajo: se distingue de las filas y conversa con la
+  // cabecera
+  th {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-raised);
+    border-bottom: var(--border-width-m) solid var(--color-admin);
+    background: color-mix(in srgb, var(--color-admin) 10%, var(--color-surface));
+    color: var(--color-admin);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-wide);
+    line-height: var(--line-height-caption);
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    transition: background-color var(--motion-duration-fast) ease;
+  }
+
+  tbody tr:hover {
+    background: var(--color-surface-subtle);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+// «Ver perfil», «Ver detalle»
+.admin-table__link {
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+// Lista estrecha (menos de 768px: el móvil o la columna de 8 en anchos
+// intermedios): cada fila, una tarjeta dentro de la lista (cada pantalla
+// reparte sus celdas con grid-template-areas). La tabla sigue siendo la misma
+// para el lector de pantalla
+@include bp.container-down(admin-list, md) {
+  .admin-table {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody tr {
+      display: grid;
+      gap: var(--space-xs) var(--space-s);
+      padding: var(--space-base);
+      border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+    }
+
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+    }
+  }
+}
+
+// El enlace al detalle de la fila: en escritorio, el texto; en el móvil, una
+// flecha (el texto sigue para el lector de pantalla) y toda la fila se pulsa
+.admin-table__link-icon {
+  display: none;
+}
+
+@include bp.container-down(admin-list, md) {
+  .admin-table tbody tr:has(.admin-table__link--row) {
+    position: relative;
+  }
+
+  .admin-table__link--row {
+    color: var(--color-text-muted);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .admin-table__link-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .admin-table__link-icon {
+      display: block;
+      font-size: var(--icon-size-base);
+    }
+  }
+}
+
+// Estado vacío de las listas del panel, como el de los resultados de Buscar:
+// un icono en un círculo azul claro, el título en seminegrita (tamaño de
+// texto) y, si hace falta, la explicación pequeña en gris y una acción
+.admin-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xl) var(--space-l);
+  text-align: center;
+
+  > ion-icon {
+    box-sizing: content-box;
+    margin-bottom: var(--space-xs);
+    padding: var(--space-s);
+    border-radius: var(--radius-full);
+    background: var(--color-primary-subtle);
+    color: var(--color-link);
+    font-size: var(--icon-size-l);
+  }
+
+  ion-button {
+    margin: var(--space-s) 0 0;
+  }
+}
+
+.admin-empty__title {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-empty__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+// Campo del código (etiqueta y casillas de app-code-input). En escritorio las
+// casillas van centradas: el campo entero se centra con el ancho de las
+// casillas, así la etiqueta queda alineada con la primera. En el móvil, a todo
+// el ancho (las casillas se reparten)
+.code-field {
+  @include bp.up(md) {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+}
+
+// Lista de puntos en las ventanas (confirmaciones y avisos): cada efecto en su
+// línea en lugar de un párrafo. Alineada a la izquierda aunque la ventana vaya
+// centrada, con el texto pequeño y gris de la explicación
+.bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  margin: 0;
+  padding-left: var(--space-l);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+// Interruptor (ion-toggle), solo con roles (el modo oscuro los redefine).
+// Apagado, la pista con el gris de los bordes de los campos: ≥ 3:1 sobre la
+// tarjeta en los dos modos (WCAG 1.4.11; con --color-surface-raised era 1:1
+// en claro y 1,3:1 en oscuro). Encendido, el azul de la app con la bolita del
+// color que va sobre él
+// Ionic 9 pinta la pista con --track-background (--background era de Ionic 6
+// y ya no se lee: en oscuro la pista quedaba casi transparente y la bolita,
+// del color de la tarjeta, no se veía)
+ion-toggle {
+  --track-background: var(--color-border-strong);
+  --track-background-checked: var(--color-link);
+  --handle-background: var(--color-surface);
+  --handle-background-checked: var(--color-on-primary);
+}
+
+// Botón de icono de 44 × 44px con esquinas de 8px (chat, llamar, compartir,
+// «Ha bajado», SOS…): borde gris e icono azul; al pasar, fondo gris claro; con el teclado,
+// el anillo de foco; desactivado o no disponible, en gris. --danger: relleno
+// rojo con el texto en blanco (el SOS que llama al 112). Con <button> o <a>
+// y siempre con aria-label (no lleva texto visible)
+.icon-btn {
+  display: grid;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--control-height-s);
+  height: var(--control-height-s);
+  padding: 0;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s); // 8px
+  background: var(--color-surface);
+  color: var(--color-link);
+  cursor: pointer;
+  place-items: center;
+  text-decoration: none;
+  transition: background-color var(--motion-duration-fast) ease;
+
+  ion-icon {
+    font-size: var(--icon-size-base);
+  }
+
+  // Al pasar (ratón) o al pulsar (táctil): azul claro con el borde azul. El
+  // gris claro de antes casi no se distinguía del blanco de la tarjeta
+  @media (any-hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      border-color: var(--color-link);
+      background: var(--color-primary-subtle);
+    }
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--color-link);
+    background: var(--color-primary-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-m) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    color: var(--color-text-disabled);
+    cursor: default;
+  }
+
+  // Con icono y texto (p. ej. el teléfono y «SOS»): tan ancho y alto como
+  // pida, con 8px de relleno (como las pastillas a su lado)
+  &--labeled {
+    display: inline-flex;
+    gap: var(--space-xs);
+    width: auto;
+    height: auto;
+    padding: var(--space-s);
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: var(--icon-size-s);
+    }
+  }
+
+  &--danger {
+    border-color: transparent;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+
+    @media (any-hover: hover) {
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        border-color: transparent;
+        background: var(--color-danger-text);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      border-color: transparent;
+      background: var(--color-danger-text);
+    }
+  }
+
+  // Acción negativa que no es urgente (p. ej. «No se presentó»): borde y
+  // texto rojos, sin relleno, para no confundirse con el SOS (relleno rojo);
+  // al pasar o pulsar, rojo claro. Desactivado, gris como los demás
+  &--danger-outline:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--color-danger);
+    color: var(--color-danger-text);
+
+    @media (any-hover: hover) {
+      &:hover {
+        border-color: var(--color-danger);
+        background: var(--color-danger-subtle);
+      }
+    }
+
+    &:active {
+      border-color: var(--color-danger);
+      background: var(--color-danger-subtle);
+    }
+  }
+}
+
+// El texto de un botón de icono (.icon-btn--labeled): siempre a la vista. Los
+// botones que solo enseñaban el icono y se desplegaban al primer toque
+// obligaban a tocar dos veces (también el 112) y movían el botón bajo el dedo;
+// se quitaron tras la revisión de accesibilidad del 26/11/2026
+.icon-btn__label {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.icon-btn--labeled ion-spinner {
+  width: var(--icon-size-s);
+  height: var(--icon-size-s);
+}
+
+// En una fila de varias acciones (p. ej. «En curso» en el móvil, o chat y
+// llamar junto a una persona): el icono arriba y su nombre debajo, como una barra de herramientas. Todas igual de anchas (72px; en la
+// fila de «En curso», el ancho repartido), sin que el texto empuje a las
+// vecinas, y con 48px de alto como mínimo
+.icon-btn--labeled.icon-btn--stacked {
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 4.5rem; // 72px
+  min-height: var(--control-height-base);
+  padding: var(--space-xxs);
+  // Sin recuadro alrededor: el cuadro es el del icono (como un botón de
+  // imagen) y el nombre va debajo, suelto. Toda la casilla se pulsa
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text);
+
+  ion-icon {
+    box-sizing: content-box;
+    padding: 0.625rem; // 10px: el icono de 24px en un cuadro de 44px
+    border: var(--border-width-s) solid var(--color-border);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-size: var(--icon-size-base);
+    transition: background-color var(--motion-duration-fast) ease;
+  }
+
+  // Al pasar o pulsar, solo el cuadro del icono se pone azul claro
+  @media (any-hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      border-color: transparent;
+      background: transparent;
+
+      ion-icon {
+        border-color: var(--color-link);
+        background: var(--color-primary-subtle);
+      }
+    }
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    border-color: transparent;
+    background: transparent;
+
+    ion-icon {
+      border-color: var(--color-link);
+      background: var(--color-primary-subtle);
+    }
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    color: var(--color-text-disabled);
+
+    ion-icon {
+      color: var(--color-text-disabled);
+    }
+  }
+
+  // El 112: el cuadro del icono en rojo y el nombre en el rojo oscuro del texto
+  &.icon-btn--danger {
+    color: var(--color-danger-text);
+
+    ion-icon {
+      border-color: transparent;
+      background: var(--color-danger);
+      color: var(--color-on-danger);
+    }
+
+    @media (any-hover: hover) {
+      &:hover:not(:disabled, [aria-disabled='true']) ion-icon {
+        border-color: transparent;
+        background: var(--color-danger-text);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) ion-icon {
+      border-color: transparent;
+      background: var(--color-danger-text);
+    }
+  }
+
+  // El nombre entero, en las líneas que haga falta (también con el texto
+  // ampliado al 200 %, WCAG 1.4.4): sin cortarse con «…»
+  .icon-btn__label {
+    max-width: 100%;
+    line-height: var(--line-height-caption);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Secciones una debajo de otra separadas por una línea fina (p. ej. «En
+// curso» en escritorio, sin pastillas). La clase, tres veces: tiene que ganar
+// al «border: 0» con que la columna de escritorio deja planas sus tarjetas
+// (_live-desktop-column.scss), sin !important
+.sections-divided.sections-divided.sections-divided > * + * {
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+// «En curso» en el móvil: las acciones del viaje en una fila de botones con
+// su nombre debajo (.icon-btn--stacked); el SOS, el último. Sin margen
+// arriba: la fila va justo debajo de la tarjeta anterior
+.live-actions {
+  padding-top: 0;
+  container: live-actions / inline-size;
+}
+
+.live-actions__row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-s);
+
+  // Sin «>»: «Compartir», «Reportar» y el SOS van dentro de componentes con
+  // «display: contents» y tienen que repartirse la fila igual que el primero
+  .icon-btn--stacked {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+// En una columna estrecha (tabletas), con 16px debajo, que en el móvil pone
+// la hoja
+.live-actions--compact {
+  padding-bottom: var(--space-base);
+}
+
+// Una fila de acción (p. ej. «Terminar viaje», «Viaje seguro»): a la izquierda
+// el título y, debajo, la descripción entera (como mínimo el alto de dos
+// líneas, para que las tarjetas no salten); a la derecha, el botón centrado en vertical, a 16px. Si el texto
+// se quedaría con menos de 192px (una tarjeta estrecha), el botón baja
+// debajo, a la izquierda, en vez de apretar el título
+.section-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-base);
+}
+
+.section-item__text {
+  display: flex;
+  flex: 1 1 12rem; // 192px
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+// La clase, dos veces: dentro de una tarjeta, Ionic deja los h2 sin negrita
+// (.card-content-md h2 { font-weight: normal }) y su selector pesa más que
+// una sola clase. Sin !important
+.section-item__title.section-item__title {
+  margin: 0;
+  font-family: var(--font-family-card-title);
+  // Como los títulos de tarjeta: 18px en el móvil y 20px en escritorio
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-subtitle);
+}
+
+@include bp.up(md) {
+  .section-item__title.section-item__title {
+    font-size: var(--font-size-subtitle-m);
+  }
+}
+
+.section-item__subtitle {
+  min-height: 2rem; // 32px: el alto de dos líneas
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption); // 12px
+  line-height: var(--line-height-caption);
+}
+
+.section-item > :not(.section-item__text) {
+  flex: none;
+  margin: 0;
+}
+
+// En escritorio, el botón siempre debajo del texto y a todo el ancho de la
+// tarjeta (44px de alto): se ve como la acción de la tarjeta y no se aprieta
+// con el título. En el móvil sigue a la derecha
+@include bp.up(md) {
+  .section-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-s);
+  }
+
+  // En columna, la base de 192px del texto sería una altura
+  .section-item__text {
+    flex: none;
+  }
+
+  .section-item > :not(.section-item__text),
+  .section-item > form > .icon-btn {
+    width: 100%;
+  }
+
+  .section-item .icon-btn--labeled {
+    min-height: var(--control-height-s);
+  }
+}

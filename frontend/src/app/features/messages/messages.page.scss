@@ -1,0 +1,329 @@
+@use 'breakpoints' as bp;
+
+// El menú y la franja van al principio del contenido (tabs-chrome.ts): el
+// contenido es una columna y Mensajes ocupa solo lo que queda debajo, sin
+// desplazar la página
+ion-content::part(scroll) {
+  display: flex;
+  flex-direction: column;
+}
+
+.messages {
+  flex: 1;
+  align-items: stretch;
+  min-height: 0;
+}
+
+// En el móvil, la conversación ocupa la pantalla de lado a lado: sin el margen
+// de la página (.tab-page)
+.messages--mobile-detail {
+  padding: 0;
+}
+
+.messages__layout {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  // Una columna que no crece con el texto (los nombres largos se cortan)
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(17rem, 1fr) minmax(0, 2fr);
+    grid-template-areas: 'main detail';
+    align-items: stretch;
+  }
+}
+
+.messages__main {
+  grid-area: main;
+}
+
+.messages__detail {
+  display: none;
+  grid-area: detail;
+
+  @include bp.up(md) {
+    display: flex;
+    min-height: 32rem; // 512px
+  }
+}
+
+.messages__layout--mobile-detail {
+  min-height: 0;
+  grid-template-areas: 'detail';
+
+  .messages__main {
+    display: none;
+  }
+
+  .messages__detail {
+    display: flex;
+    min-height: 0;
+  }
+
+  // En el móvil, la conversación ocupa la pantalla: sin borde ni sombra
+  .messages__conversation-card {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.messages__main ion-card,
+.messages__detail ion-card {
+  width: 100%;
+  margin: 0;
+}
+
+@include bp.up(md) {
+  // Ambos paneles ocupan la misma fila del grid y se estiran hasta su altura.
+  // El contenido de la lista puede crecer; el chat acompaña esa altura.
+  .messages__main,
+  .messages__detail {
+    display: flex;
+    min-width: 0;
+    min-height: 32rem; // 512px
+  }
+
+  .messages__main ion-card,
+  .messages__detail ion-card {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.messages__conversation-card,
+.messages__conversation-card app-conversation {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.messages__conversation-card {
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.messages__panel {
+  overflow: hidden;
+}
+
+.messages__panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-base);
+}
+
+.messages__empty-detail {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.messages__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.messages__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  ion-chip {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    min-height: var(--box-size-m);
+    margin: 0;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-medium);
+    --background: var(--color-surface);
+    --color: var(--color-text-muted);
+    --border-color: transparent;
+    --border-width: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+    --padding-start: var(--space-s);
+    --padding-end: var(--space-s);
+  }
+
+  // El elegido, en azul con el texto blanco (como los filtros de Tus viajes).
+  // Con una clase y no con color="primary": el color de Ionic pintaba el texto
+  // azul sobre un fondo apenas teñido y, en oscuro, no llegaba a 4,5:1
+  ion-chip.messages__chip--selected {
+    font-weight: var(--font-weight-semibold);
+    --background: var(--color-primary);
+    --color: var(--color-on-primary);
+  }
+}
+
+.messages__chip-label,
+.messages__chip-count {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.messages__chip-count {
+  margin-inline-start: var(--space-xxs);
+  font-size: var(--font-size-caption);
+  opacity: 0.85;
+}
+
+// Lista vacía, error o carga (app-empty-state, app-loading-state): de 208px
+.messages__state {
+  --empty-state-min-height: 13rem; // 208px
+  --loading-state-min-height: 13rem; // 208px
+}
+
+.messages__list {
+  padding: 0;
+  background: var(--color-surface);
+}
+
+// Cada conversación, un ion-item (button), como los avisos: sin esquinas, el
+// borde izquierdo de 4px (gris; azul si tiene mensajes sin leer o está
+// abierta) y una línea entre filas (la de Ionic se quita con lines="none")
+.conversation {
+  --background: transparent;
+  --background-hover: var(--color-surface-subtle);
+  --background-hover-opacity: 1;
+  --padding-start: var(--space-s);
+  --padding-top: var(--space-s);
+  --padding-bottom: var(--space-s);
+  --inner-padding-end: var(--space-s);
+  --color: var(--color-text);
+
+  border-bottom: var(--border-width-s) solid var(--color-border);
+  border-inline-start: var(--border-width-xl) solid var(--color-border); // como los avisos
+  transition: border-color var(--motion-duration-fast) var(--motion-easing);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.ion-focused {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset-inset);
+  }
+}
+
+.conversation--selected {
+  --background: var(--color-primary-subtle);
+}
+
+.conversation--unread,
+.conversation--selected {
+  border-inline-start-color: var(--color-primary);
+}
+
+.conversation__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+// Una fila con el texto a la izquierda (se corta si no cabe) y la fecha o
+// la etiqueta a la derecha
+.conversation__row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.conversation__trip,
+.conversation__preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// «07:30 · Campus UAL · Parking P3 (Este)»: el título de la conversación
+.conversation__trip {
+  font-weight: var(--font-weight-semibold);
+}
+
+.conversation__date {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.conversation__preview {
+  color: var(--color-text-muted);
+}
+
+// Con mensajes sin leer, el último mensaje y su fecha resaltan
+.conversation--unread {
+  .conversation__preview,
+  .conversation__date {
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.conversation__unread {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--icon-size-base);
+  height: var(--icon-size-base);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.messages__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-top: var(--space-s);
+}
+
+.messages__more {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-s);
+}
+
+@include bp.down(md) {
+  .messages__filters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-block: var(--space-xs);
+    scroll-snap-type: x proximity;
+
+    ion-chip {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+}

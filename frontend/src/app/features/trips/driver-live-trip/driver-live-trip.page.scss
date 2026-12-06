@@ -1,0 +1,529 @@
+@use '../live-desktop-column' as live-column;
+@use 'breakpoints' as bp;
+
+// Viaje en curso del conductor. En el móvil, el mapa a toda la pantalla y
+// los detalles en la hoja inferior (live-sheet, en el tema); en escritorio,
+// el mapa a la izquierda (8) y los detalles a la derecha (4), fijos al bajar
+.driver-live-trip {
+  // Todo el ancho, como el detalle del viaje (tab-page pone el fondo y el margen)
+  box-sizing: border-box;
+  width: 100%;
+  align-items: stretch;
+
+  ion-card {
+    margin: 0;
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+// No encontrado o aún sin empezar (app-empty-state), del alto de la tarjeta
+.driver-live-trip__state {
+  --empty-state-min-height: var(--state-min-height-l);
+}
+
+.driver-live-trip__layout,
+.driver-live-trip__column,
+.driver-live-trip__main,
+.driver-live-trip__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.driver-live-trip__panel ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  // Ionic da a los h2 de ion-card-content un peso normal: los títulos de las
+  // tarjetas, en seminegrita, como en la pantalla del pasajero
+  h2 {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  // Ionic da a los h2 de ion-card-content un peso normal, que gana a
+  // .text-subtitle: los títulos de las tarjetas, en seminegrita
+  > h2 {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// El mapa, grande. En el móvil, sin márgenes ni tarjeta y del alto de la
+// pantalla (menos la cabecera y la barra de pestañas)
+.driver-live-trip__main {
+  // Sin el margen propio del mapa: ya lo da la tarjeta
+  --live-trip-map-padding: 0px; // con unidad: va dentro de calc()
+  --live-trip-map-height: calc(100dvh - var(--tab-bar-height) - 12rem); // 192px de cabecera
+  // 420px: con «Otras acciones» debajo, cabe todo sin desplazarse
+  --live-trip-map-height-desktop: 26.25rem; // 420px
+}
+
+@include bp.down(md) {
+  .driver-live-trip {
+    padding: 0;
+  }
+
+  .driver-live-trip__main {
+    // El mapa, de borde a borde y sin su línea de estado (va en la tarjeta)
+    --live-trip-map-padding: 0px; // con unidad: va dentro de calc()
+    --live-trip-map-radius: 0;
+    --live-trip-map-canvas-radius: 0;
+    --live-trip-map-status-display: none;
+    --live-trip-map-height: calc(
+      100dvh - var(--tab-bar-height) - 3.5rem - var(--ion-safe-area-top, 0px)
+    ); // 56px: la barra del título
+    --border-radius: 0;
+
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    ion-card-content {
+      padding: 0;
+    }
+  }
+}
+
+// Las recogidas en un carrusel: una tarjeta por pasajero, que encaja al
+// deslizar. La que toca validar, con el borde azul; las demás, atenuadas
+// hasta que les llega el turno; la de quien va en el coche, en azul claro, y
+// la de quien ya se bajó, en verde claro
+.pickup-carousel {
+  display: flex;
+  gap: var(--space-s);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Cada tarjeta: arriba el nombre y dónde está con los iconos a la derecha;
+// debajo, a todo el ancho, el correo y el código con «Validar» (hasta que sube)
+.pickup-slide {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  box-sizing: border-box;
+  // Cada recogida, en su recuadro con relleno para que el texto no toque el
+  // borde. Las que aún no tocan, con el borde gris y atenuadas; la que toca,
+  // en azul; la de quien va en el coche, en verde, y la de quien ya se bajó,
+  // en gris
+  padding: var(--space-s);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  gap: var(--space-s);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  opacity: 0.6;
+  scroll-snap-align: start;
+
+  // Como las demás tarjetas de estado: fondo blanco y el borde del color.
+  // La que toca (donde se escribe el código): borde azul
+  &--active {
+    border-color: var(--color-primary);
+    opacity: 1;
+  }
+
+  // En el coche: borde verde (ya recogido), para no confundirla con la que toca
+  &--done {
+    border-color: var(--color-success);
+    opacity: 1;
+  }
+
+  // Ya se bajó (también lleva --done): en gris, como desactivada
+  &--off {
+    border-color: var(--color-border);
+    background: var(--color-surface-subtle);
+    opacity: 0.6;
+  }
+}
+
+// Sus hijos van directamente a la rejilla de la tarjeta, a todo el ancho
+.pickup-slide__main {
+  display: contents;
+
+  > * {
+    grid-column: 1 / -1;
+  }
+}
+
+// El nombre y dónde está, a la izquierda de los botones
+.pickup-slide__who {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1;
+
+  .pickup-slide__main > & {
+    grid-column: 1;
+  }
+}
+
+// El correo, debajo de lado a lado y entero (se parte si no cabe): así los
+// botones caben al lado del nombre también en el móvil
+.pickup-slide__email {
+  grid-row: 2;
+}
+
+// Las casillas a la izquierda y, al extremo derecho, «No se presentó» (o el
+// spinner mientras se valida), siempre en una línea: es el contenedor de
+// las consultas de abajo, que encogen el botón y las casillas si no caben
+.pickup-slide__code {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-s);
+  container-type: inline-size;
+}
+
+// «Pide a Alex su código de recogida», pegado a las casillas
+.pickup-slide__code-help {
+  margin: 0 0 var(--space-xs);
+}
+
+.pickup-slide__no-show,
+.pickup-slide__spinner {
+  margin-inline-start: auto;
+}
+
+// El spinner, en el sitio del botón (44px): la fila no se mueve
+ion-spinner.pickup-slide__spinner {
+  flex: none;
+  width: var(--control-height-s);
+  height: 1.5rem; // 24px
+  color: var(--color-link);
+}
+
+// «No se presentó» con su texto si cabe; si la fila no llega a 384px, solo
+// el icono (lleva su aria-label)
+@container (max-width: 24rem) {
+  .icon-btn.icon-btn--labeled.pickup-slide__no-show {
+    width: var(--control-height-s);
+    height: var(--control-height-s);
+    padding: 0;
+
+    .icon-btn__label {
+      display: none;
+    }
+  }
+}
+
+// Chat, llamar y, ya a bordo, «Ha bajado»: en fila, a la derecha del nombre
+.pickup-slide__actions {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  gap: var(--space-xs);
+}
+
+// «Ha bajado», con su texto, a la altura del chat y llamar (44px)
+.icon-btn.pickup-slide__drop-off {
+  height: var(--control-height-s);
+}
+
+// Los puntos: uno por pasajero, el que se ve más largo y en azul
+.pickup-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+// En escritorio, los puntos sobran (las flechas van junto al título): la
+// tarjeta, más baja
+@include bp.up(md) {
+  .pickup-dots {
+    display: none;
+  }
+}
+
+// El título «Recogidas» y, a su derecha, las flechas (solo en escritorio)
+.pickups-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.pickups-head__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+// «Compartiendo ubicación con pasajeros»: una etiqueta pequeña, azul muy
+// claro con el texto azul, que se parte en dos líneas si no cabe
+.pickups-head__tag {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 50%;
+  padding: var(--space-xxs) var(--space-s); // 2px 8px
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+
+  ion-icon {
+    flex: none;
+  }
+}
+
+.pickups-head__arrows {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+
+  @include bp.down(md) {
+    display: none;
+  }
+}
+
+// Anterior y siguiente: botones de icono de 32px. Con las dos clases, para
+// ganar a .icon-btn
+.icon-btn.pickup-arrow {
+  width: var(--box-size-s);
+  height: var(--box-size-s);
+}
+
+.pickup-dots__dot {
+  width: var(--dot-size-s);
+  height: var(--dot-size-s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  transition: width var(--motion-duration-base) ease;
+
+  &--current {
+    width: var(--icon-size-base);
+    background: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-m) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// El código de embarque: 4 casillas como las del código del correo
+// (code-input), de 44px de alto, sin el relleno de Ionic y con la cifra en la
+// letra de los títulos. Con la clase del tamaño en el selector, para ganar a
+// :host(.input-otp-size-small) de Ionic
+ion-input-otp.driver-live-trip__code.input-otp-size-small {
+  // Al escribir, el azul del foco (el código no se valida aquí: sin el verde)
+  --highlight-color-valid: var(--color-link);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --height: var(--control-height-s); // 44px
+  // Cada casilla, de 44px como mucho; si la fila no da para todo, encoge
+  // (hasta 32px) para dejar sitio al botón de 44px: el ancho de la fila
+  // (100cqi) menos el botón, el hueco hasta él y los 3 huecos entre casillas
+  --width: clamp(2rem, calc((100cqi - 2.75rem - 0.5rem - 1.5rem) / 4), 2.75rem);
+  --min-width: var(--width);
+  --border-radius: var(--radius-s);
+  // Casillas en blanco, con su borde, en la recogida que toca
+  --background: var(--color-surface);
+
+  flex: none;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-subtitle-m);
+  font-weight: var(--font-weight-semibold);
+
+  // Las casillas, a la izquierda (Ionic las centra), alineadas con el nombre
+  // (8px entre ellas, el hueco que cuenta --width)
+  ::ng-deep .input-otp-group {
+    justify-content: flex-start;
+    gap: var(--space-s);
+  }
+
+  // Cada casilla: borde gris de 1px; la del foco, azul y de 2px (su input es
+  // HTML interno del componente: ::ng-deep, limitado a esta pantalla)
+  ::ng-deep .native-input {
+    border-width: var(--border-width-s);
+    border-color: var(--color-border-strong);
+
+    &:focus {
+      border-width: var(--border-width-m);
+      border-color: var(--color-link);
+    }
+  }
+
+  // Desactivadas (la recogida aún no toca): fondo gris claro y el borde gris
+  // también (el de Ionic casi no se ve)
+  &.input-otp-disabled {
+    --background: var(--color-surface-subtle);
+
+    ::ng-deep .native-input {
+      border-color: var(--color-border);
+    }
+  }
+}
+
+// «Terminar» y «Seguir en el viaje», uno debajo del otro
+.driver-live-trip__finish {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.driver-live-trip__panel ion-button {
+  margin: 0;
+}
+
+@include bp.up(md) {
+  .driver-live-trip__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  // La columna de 4 baja con la página (fija, si era más alta que la
+  // pantalla, su final no se llegaba a ver)
+
+  // Cada columna, una sola tarjeta (_live-desktop-column.scss)
+  .driver-live-trip__column,
+  .driver-live-trip__side {
+    @include live-column.card;
+  }
+
+  // El mapa, con 16px abajo dentro de la tarjeta de la columna
+  .driver-live-trip__main ion-card-content[class] {
+    padding-bottom: var(--space-base);
+  }
+}
+
+// El aviso del rato sin compartir, con «Entendido» a la derecha
+.driver-live-trip__gap {
+  align-items: center;
+
+  ion-button {
+    flex-shrink: 0;
+    margin: 0;
+  }
+}
+
+// Terminado: el ✓ verde con el aviso
+// Los encabezados de la hoja (terminado y «¿Terminar el viaje?»), con una
+// línea fina debajo: 16px entre el texto y la línea y 16px entre la línea y lo
+// siguiente (el gap de 8px de la tarjeta más 8px de margen)
+.driver-live-trip__done,
+.driver-live-trip__confirm-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-s);
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+// «¿Terminar el viaje?»: el icono encima y la pregunta, centrados
+.driver-live-trip__confirm-head {
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-s);
+  text-align: center;
+}
+
+// Terminado y ya valorado: centrado como el del pasajero
+.driver-live-trip__done--centered {
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-base);
+  text-align: center;
+
+  .driver-live-trip__done-text {
+    flex: none;
+  }
+}
+
+.driver-live-trip__confirm-icon {
+  color: var(--color-link);
+  font-size: var(--icon-size-xl);
+
+  // Lejos del destino, en ámbar como el aviso
+  &--far {
+    color: var(--color-warning-text);
+  }
+}
+
+.driver-live-trip__done-text {
+  flex: 1;
+  min-width: 0;
+}
+
+// «1 de 2», en el extremo derecho, a la altura del título y el subtítulo
+.driver-live-trip__done-step {
+  flex: none;
+}
+
+.driver-live-trip__done-icon {
+  flex: none;
+  color: var(--color-success);
+  font-size: var(--icon-size-xl);
+}
+
+.driver-live-trip__done-title {
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+}
+
+// Pastillas y lo que muestran, en una sola sección de la hoja (sin la línea
+// entre secciones): arriba las pastillas y el SOS en la esquina, debajo lo
+// elegido. 12px arriba, como las demás secciones de la hoja
+.driver-live-trip__choice {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: calc(var(--space-s) + var(--space-xs)); // 12px
+}
+.driver-live-trip__choice-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+}
+
+.driver-live-trip__choice-bar app-filter-chips {
+  flex: 1;
+  min-width: 0;
+}
+
+// «¿Has llegado?» / «Ya no queda nadie por llevar»: el aviso de «En curso»
+// (_live-desktop-column.scss), con su fila de título, texto y botón
+ion-card.live-alert.live-alert[class] {
+  @include live-column.alert;
+}
+
+@include live-column.alert-layout;
+
+// «Terminar viaje»: botón azul con su texto (sin icono), del alto de los
+// demás botones (44px), a la derecha
+ion-button.driver-live-trip__finish-btn {
+  flex: none;
+  height: var(--control-height-s);
+  margin: 0;
+}

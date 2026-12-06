@@ -1,0 +1,153 @@
+// En una rejilla, todas las tarjetas de una fila miden lo mismo
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+// Tarjeta de vehículo: borde inferior gris; elegida, borde azul y fondo azul muy claro
+.vehicle-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 4.75rem; // 76px
+  align-items: center;
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-radius: var(--radius-s); // 8px
+  background: var(--color-surface);
+  transition:
+    background var(--motion-duration-fast),
+    border-color var(--motion-duration-fast);
+}
+
+.vehicle-card--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+// Toda la tarjeta (menos el lápiz y la papelera) elige el vehículo
+.vehicle-card__choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+  min-height: 4rem; // 64px
+  padding: var(--space-s);
+  border-radius: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+
+  // El foco del radio (oculto) se ve en la tarjeta
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring);
+  }
+}
+
+// Solo para ver: no se puede pulsar
+.vehicle-card__choice--static {
+  cursor: default;
+}
+
+.vehicle-card__car {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-l);
+}
+
+.vehicle-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+// Marca y modelo en su línea (con «…» si no caben) y la placa debajo
+.vehicle-card__name {
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle-card__plate {
+  align-self: flex-start;
+  margin: var(--space-xxs) 0;
+}
+
+// Color, plazas y motor en una línea; si no cabe, se corta con «…»
+.vehicle-card__specs {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle-card__swatch {
+  display: inline-block;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin-inline-end: var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--swatch-color);
+  vertical-align: -0.0625rem;
+}
+
+// El check: círculo gris vacío o azul con ✓
+.vehicle-card__check {
+  flex: none;
+  color: var(--color-border-strong);
+  font-size: var(--icon-size-l);
+
+  .vehicle-card--selected & {
+    color: var(--color-primary);
+  }
+}
+
+// Botones de acción (editar y eliminar), acordes a los botones de editar de las tarjetas
+.vehicle-card__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-s);
+  height: var(--box-size-s);
+  margin-inline-end: var(--space-xs);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: var(--icon-size-base);
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast),
+    color var(--motion-duration-fast);
+
+  ion-icon {
+    font-size: var(--icon-size-base);
+  }
+
+  &:hover {
+    background: var(--color-surface-subtle);
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+.vehicle-card__action--danger {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+
+  &:hover {
+    background: var(--color-surface-subtle);
+    color: var(--color-primary);
+  }
+}

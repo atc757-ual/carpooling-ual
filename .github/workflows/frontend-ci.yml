@@ -2,54 +2,64 @@ name: Frontend CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, dev]
     paths:
       - 'frontend/**'
       - '.github/workflows/frontend-ci.yml'
+      - 'scripts/audit-check*.mjs'
   pull_request:
-    branches: [main, develop]
+    branches: [main, dev]
     paths:
       - 'frontend/**'
       - '.github/workflows/frontend-ci.yml'
+      - 'scripts/audit-check*.mjs'
 
 jobs:
   test:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: ./frontend
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
-          node-version: '24'
-
-      - name: Check if package.json exists
-        id: check-package
-        run: |
-          if [ -f frontend/package.json ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-          fi
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        if: steps.check-package.outputs.exists == 'true'
-        working-directory: ./frontend
-        run: npm install
+        run: npm ci
+
+      # npm audit --omit=dev con nivel alto, con las excepciones revisadas y con
+      # fecha de scripts/audit-check.mjs (antes se prueba el propio script)
+      - name: Audit dependencies
+        run: |
+          node --test ../scripts/audit-check.test.mjs
+          node ../scripts/audit-check.mjs frontend
 
       - name: Run linter
-        if: steps.check-package.outputs.exists == 'true'
-        working-directory: ./frontend
-        run: npm run lint --if-present
+        run: npm run lint
 
-      - name: Run tests
-        if: steps.check-package.outputs.exists == 'true'
-        working-directory: ./frontend
-        run: npm test -- --watch=false --browsers=ChromeHeadless --if-present
+      # Vitest (sin navegador); falla si la cobertura de líneas baja del 80 %
+      - name: Run tests with coverage
+        run: npm run test:cov
 
       - name: Build
-        if: steps.check-package.outputs.exists == 'true'
-        working-directory: ./frontend
-        run: npm run build --if-present
+        run: npm run build
+
+      # Tests e2e (Cypress) contra la app con ng serve; la API se simula con
+      # cy.intercept, así que no hacen falta backend ni base de datos
+      - name: Run e2e tests
+        run: |
+          npm start &
+          for attempt in $(seq 1 60); do
+            curl -sf http://localhost:4200 > /dev/null && break
+            sleep 2
+          done
+          npm run e2e -- --browser chrome

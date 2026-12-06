@@ -1,0 +1,105 @@
+<!-- Solo en el móvil: la barra con la vuelta al registro y el título -->
+<ion-header class="ion-hide-md-up ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button
+        class="back-button"
+        fill="clear"
+        routerLink="/auth/register"
+        routerDirection="back"
+        [attr.aria-label]="'auth.layout.back' | transloco"
+      >
+        <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ barTitle() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <app-auth-layout>
+    <!-- En escritorio, sin barra: la flecha y el título sobre el logotipo -->
+    <div class="top-bar ion-hide-md-down" authLayoutTop>
+      <ion-button
+        class="back-button"
+        fill="clear"
+        routerLink="/auth/register"
+        routerDirection="back"
+        [attr.aria-label]="'auth.layout.back' | transloco"
+      >
+        <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
+      </ion-button>
+      <span class="top-bar__title">{{ barTitle() }}</span>
+    </div>
+
+    <div class="auth-intro">
+      <h1 class="text-heading">{{ 'auth.verify.title' | transloco }}</h1>
+      <p class="text-body text-color-muted">
+        {{ 'auth.verify.subtitle' | transloco: { email: email() } }}
+      </p>
+    </div>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+      <div class="auth-field code-field">
+        <span id="verify-code-label" class="text-label text-label--strong">{{
+          'auth.verify.codeLabel' | transloco
+        }}</span>
+        <app-code-input
+          formControlName="code"
+          labelledBy="verify-code-label"
+          [focusOnStart]="false"
+          (completed)="handleSubmit()"
+        />
+      </div>
+
+      @if (isLocked()) {
+        <ion-text color="danger" class="text-body-s" role="alert">
+          {{ 'auth.verify.locked' | transloco }}
+        </ion-text>
+      }
+
+      <!-- Sin botón de verificar: el código se envía solo al completarlo -->
+      @if (isSubmitting()) {
+        <output class="verify__checking text-body-s text-color-muted">
+          <ion-spinner name="crescent" aria-hidden="true" />
+          {{ 'auth.verify.checking' | transloco }}
+        </output>
+      }
+
+      <!-- 16px entre los botones -->
+      <div class="verify__actions">
+        <!-- Envía el formulario de reenvío (verify-resend), no el del código -->
+        <ion-button
+          type="submit"
+          form="verify-resend"
+          expand="block"
+          fill="outline"
+          class="auth-resend"
+          [class.auth-resend--blocked]="isResendBlocked()"
+        >
+          @if (secondsToResend() > 0) {
+            {{ 'auth.verify.resendWait' | transloco: { time: resendTime() } }}
+          } @else {
+            {{ 'auth.verify.resendNow' | transloco }}
+          }
+        </ion-button>
+        <ion-button class="verify__edit" type="button" fill="clear" routerLink="/auth/register">
+          {{ 'auth.verify.editEmail' | transloco }}
+        </ion-button>
+      </div>
+    </form>
+    <form id="verify-resend" (submit)="$event.preventDefault(); handleResend()"></form>
+
+    <div class="auth-notice" role="note">
+      <p class="text-body-s text-body-s--strong text-color-primary">
+        {{ 'auth.verify.tipsTitle' | transloco }}
+      </p>
+      <!-- Lista y no párrafo: un <p> no puede contener una lista -->
+      <ul class="verify__tips text-caption">
+        <li>{{ 'auth.verify.tipAddress' | transloco }}</li>
+        <li>{{ 'auth.verify.tipSpam' | transloco }}</li>
+        <li>{{ 'auth.verify.tipResend' | transloco }}</li>
+      </ul>
+    </div>
+  </app-auth-layout>
+</ion-content>

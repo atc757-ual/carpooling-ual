@@ -1,0 +1,308 @@
+<div class="conversation">
+  @if (isLoading() && messages().length === 0) {
+    <output
+      class="conversation__loading"
+      [attr.aria-label]="'conversation.loading' | transloco"
+      aria-busy="true"
+    >
+      <ion-skeleton-text
+        class="conversation__skeleton-bubble conversation__skeleton-bubble--left"
+        animated
+      />
+      <ion-skeleton-text
+        class="conversation__skeleton-bubble conversation__skeleton-bubble--right"
+        animated
+      />
+      <ion-skeleton-text
+        class="conversation__skeleton-bubble conversation__skeleton-bubble--left"
+        animated
+      />
+    </output>
+  } @else if (hasError()) {
+    <div class="conversation__status" role="alert">
+      <ion-icon [icon]="errorIcon" aria-hidden="true" />
+      <span>{{ 'conversation.loadError' | transloco }}</span>
+      <form (submit)="$event.preventDefault(); handleRetry()">
+        <ion-button type="submit" fill="outline" size="small">{{
+          'messages.retry' | transloco
+        }}</ion-button>
+      </form>
+    </div>
+  } @else {
+    <!-- En el móvil, el título del viaje va en la cabecera fija (inPageHeading) -->
+    @if (!inPageHeading()) {
+      <header class="conversation__heading">
+        <app-conversation-avatar [name]="partnerName()" [avatarKey]="partnerAvatarKey()" />
+        <ng-container [ngTemplateOutlet]="tripTitle" />
+        <ng-container [ngTemplateOutlet]="tripActions" />
+      </header>
+    }
+    <div #scrollContainer class="conversation__scroll">
+      @if (messageGroups().length === 0) {
+        <p class="conversation__empty text-body-s text-color-muted">
+          {{ 'conversation.empty' | transloco }}
+        </p>
+      }
+      <!-- Historial del chat anterior del viaje (compartido): solo lectura, sin ✓ -->
+      @if (sharedGroups().length > 0) {
+        <section class="conversation__shared" aria-labelledby="conversation-shared-title">
+          <h2 id="conversation-shared-title" class="conversation__shared-title text-caption">
+            <ion-icon [icon]="closedIcon" aria-hidden="true" />
+            {{ 'conversation.legacy' | transloco }}
+          </h2>
+          <ol
+            class="conversation__messages"
+            [attr.aria-label]="'conversation.legacyMessages' | transloco"
+          >
+            @for (group of sharedGroups(); track group.day) {
+              <li class="conversation__day text-caption">{{ group.day }}</li>
+              @for (message of group.messages; track message.id) {
+                <ng-container
+                  [ngTemplateOutlet]="bubble"
+                  [ngTemplateOutletContext]="{ $implicit: message }"
+                />
+              }
+            }
+          </ol>
+        </section>
+      }
+      <ol class="conversation__messages" [attr.aria-label]="'conversation.messages' | transloco">
+        @for (group of messageGroups(); track group.day) {
+          <li class="conversation__day text-caption">{{ group.day }}</li>
+          @for (message of group.messages; track message.id) {
+            <ng-container
+              [ngTemplateOutlet]="bubble"
+              [ngTemplateOutletContext]="{ $implicit: message }"
+            />
+          }
+        }
+      </ol>
+    </div>
+  }
+</div>
+
+<!-- Un mensaje: los míos a la derecha, con su ✓ o ✓✓ (los de la conversación) -->
+<ng-template #bubble let-message>
+  <li
+    class="bubble"
+    [class.bubble--mine]="isMine(message)"
+    [class.bubble--shared]="message.isShared"
+  >
+    @if (!isMine(message)) {
+      <span class="bubble__author text-caption">
+        {{ message.author.name }}
+        @if (message.authorRole === 'driver') {
+          · {{ 'conversation.drives' | transloco }}
+        }
+      </span>
+    }
+    <span class="bubble__text" [class.bubble__text--quick]="message.kind === 'quick'">{{
+      text(message)
+    }}</span>
+    <span class="bubble__footer">
+      <span class="bubble__time text-caption">{{ time(message.createdAt) }}</span>
+      @if (hasReceipt(message)) {
+        <span
+          class="bubble__status"
+          [class.bubble__status--read]="message.readByAll"
+          [title]="statusAriaLabel(message)"
+        >
+          <span aria-hidden="true">{{ message.readByAll ? '✓✓' : '✓' }}</span>
+          <span class="visually-hidden">{{ statusAriaLabel(message) }}</span>
+        </span>
+      }
+    </span>
+  </li>
+</ng-template>
+
+@if (!isLoading() && !hasError()) {
+  <footer class="conversation-footer">
+    @if (!canWrite()) {
+      <output class="notice notice--info conversation-footer__closed">
+        <ion-icon [icon]="closedIcon" aria-hidden="true" />
+        <span>{{ 'conversation.closed' | transloco }}</span>
+      </output>
+    } @else {
+      <!-- De un toque: útiles con el coche en marcha -->
+      <fieldset class="conversation-footer__quick">
+        <legend class="visually-hidden">{{ 'conversation.quickReplies' | transloco }}</legend>
+        @for (quickReply of quickReplies(); track quickReply) {
+          <button
+            type="button"
+            class="quick-reply"
+            [attr.aria-busy]="isSending()"
+            (click)="handleQuickReply(quickReply)"
+          >
+            {{ quickReplyText(quickReply) }}
+          </button>
+        }
+      </fieldset>
+      <!-- Escribir, siempre (también el conductor: puede estar parado); con el
+           viaje en marcha, se le recuerda que mejor las respuestas rápidas -->
+      @if (isDriverOnTrip()) {
+        <p class="conversation-footer__hint text-caption text-color-muted">
+          {{ 'conversation.drivingHint' | transloco }}
+        </p>
+      }
+      <form class="conversation-footer__form" (submit)="$event.preventDefault(); handleSendText()">
+        <ion-textarea
+          class="conversation-footer__input"
+          fill="outline"
+          [autoGrow]="true"
+          [rows]="1"
+          [maxlength]="maxLength"
+          [counter]="true"
+          [placeholder]="'conversation.placeholder' | transloco"
+          [attr.aria-label]="'conversation.messageLabel' | transloco"
+          [value]="draft()"
+          (ionInput)="handleDraft($event.detail.value)"
+          (keydown.enter)="handleEnter($event)"
+        />
+        <ion-button
+          class="conversation-footer__send"
+          type="submit"
+          [disabled]="!canSendText()"
+          [attr.aria-label]="'conversation.send' | transloco"
+        >
+          @if (isSending()) {
+            <ion-spinner slot="icon-only" name="crescent" aria-hidden="true" />
+          } @else {
+            <ion-icon slot="icon-only" [icon]="sendIcon" aria-hidden="true" />
+          }
+        </ion-button>
+      </form>
+    }
+  </footer>
+}
+
+<!-- El título del viaje: el origen y el destino con sus iconos (en el móvil,
+     uno debajo del otro; en escritorio, en una línea con una flecha) y la
+     hora con quien conduce -->
+<ng-template #tripTitle>
+  <span class="conversation__heading-info">
+    <!-- En el móvil va en la franja fija en lugar del título de la pantalla:
+         ahí la ruta es el encabezado principal (en escritorio lo es el título) -->
+    <span
+      class="conversation__route text-label text-label--strong"
+      [attr.role]="inPageHeading() ? 'heading' : null"
+      [attr.aria-level]="inPageHeading() ? 1 : null"
+    >
+      <span class="conversation__place">
+        <ion-icon class="conversation__place-icon" [icon]="originIcon" aria-hidden="true" />
+        <span class="conversation__place-name">{{ originName() }}</span>
+      </span>
+      <ion-icon class="conversation__arrow" [icon]="arrowIcon" aria-hidden="true" />
+      <span class="visually-hidden">{{ 'conversation.to' | transloco }}</span>
+      <span class="conversation__place">
+        <ion-icon class="conversation__place-icon" [icon]="destinationIcon" aria-hidden="true" />
+        <span class="conversation__place-name">{{ destinationName() }}</span>
+      </span>
+    </span>
+    <span class="conversation__details text-body-s text-color-muted">
+      {{ departureTime() }}
+      @if (partnerLabel()) {
+        · {{ partnerLabel() }}
+      }
+    </span>
+  </span>
+</ng-template>
+
+<!-- A la derecha del título: el estado del viaje y los botones de llamar
+     y opciones (el estado arriba y los botones debajo, para no quitarle ancho al
+     título) -->
+<ng-template #tripActions>
+  <span class="conversation__actions">
+    @if (conversation(); as current) {
+      <span
+        class="conversation__trip-status status"
+        [class.status--accepted]="current.trip.status === 'confirmed'"
+        [class.status--info]="current.trip.status === 'in_progress'"
+        >{{ statusLabel() }}</span
+      >
+    }
+    <span class="conversation__buttons">
+      @if (conversation()) {
+        <ng-container [ngTemplateOutlet]="callButton" />
+      }
+      <ng-container [ngTemplateOutlet]="optionsButton" />
+    </span>
+  </span>
+</ng-template>
+
+<!-- Llamar: siempre a la vista, también con el chat cerrado; deshabilitado y en
+     gris si no hay a quién (viaje no confirmado ni en curso o sin teléfono
+     verificado) -->
+<ng-template #callButton>
+  <ion-button
+    class="conversation__call"
+    [class.conversation__call--unavailable]="!canCall()"
+    fill="clear"
+    [disabled]="!canCall()"
+    [attr.aria-label]="callLabel()"
+    [title]="callLabel()"
+    (click)="handleCall()"
+  >
+    <ion-icon slot="icon-only" [icon]="callIcon" aria-hidden="true" />
+  </ion-button>
+</ng-template>
+
+<!-- Opciones de conversación (tres puntos): menú con denunciar la conversación -->
+<ng-template #optionsButton>
+  <ion-button
+    class="conversation__options"
+    fill="clear"
+    [attr.aria-label]="optionsLabel()"
+    [title]="optionsLabel()"
+    (click)="handleOpenOptions($event)"
+  >
+    <ion-icon slot="icon-only" [icon]="optionsIcon" aria-hidden="true" />
+  </ion-button>
+</ng-template>
+
+<!-- Desplegable de opciones (tres puntos): flotante y alineado con el botón -->
+<ion-popover
+  [isOpen]="isOptionsOpen()"
+  [event]="optionsEvent"
+  [showBackdrop]="false"
+  [dismissOnSelect]="true"
+  (didDismiss)="isOptionsOpen.set(false)"
+  side="bottom"
+  alignment="end"
+  cssClass="conversation-options-popover"
+>
+  <ng-template>
+    <ion-list lines="none">
+      <ion-item button [detail]="false" (click)="handleReport()">
+        <ion-icon slot="start" [icon]="reportIcon" aria-hidden="true" />
+        <ion-label>{{ 'conversation.report' | transloco }}</ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-template>
+</ion-popover>
+
+<!-- Lo que se pone en la franja del título del móvil (HeadingContentService).
+     Se pone al entrar, antes de que llegue la conversación, con un esqueleto
+     mientras carga: así no asoma el título genérico de la ruta -->
+<ng-template #headingTitle>
+  <div class="conversation-heading-bar">
+    @if (conversation()) {
+      <app-conversation-avatar [name]="partnerName()" [avatarKey]="partnerAvatarKey()" />
+      <ng-container [ngTemplateOutlet]="tripTitle" />
+      <ng-container [ngTemplateOutlet]="tripActions" />
+    } @else {
+      <output
+        class="conversation-heading-bar__loading"
+        [attr.aria-label]="'conversation.loading' | transloco"
+      >
+        <ion-skeleton-text class="conversation-heading-bar__avatar" animated />
+        <span class="conversation__heading-info">
+          <ion-skeleton-text class="conversation-heading-bar__line" animated />
+          <ion-skeleton-text
+            class="conversation-heading-bar__line conversation-heading-bar__line--short"
+            animated
+          />
+        </span>
+      </output>
+    }
+  </div>
+</ng-template>

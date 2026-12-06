@@ -1,0 +1,13 @@
+<!-- Abre la ventana «Código del país» con el buscador y la lista -->
+<button
+  type="button"
+  class="prefix-select__trigger"
+  aria-haspopup="dialog"
+  [attr.aria-label]="'common.countryPrefixLabel' | transloco: { prefix: value() }"
+  [disabled]="isDisabled()"
+  (click)="handleOpen()"
+>
+  <span class="prefix-select__flag fi fi-{{ country() }}" aria-hidden="true"></span>
+  <span>{{ value() }}</span>
+  <ion-icon class="prefix-select__caret" [icon]="caretIcon" aria-hidden="true" />
+</button>

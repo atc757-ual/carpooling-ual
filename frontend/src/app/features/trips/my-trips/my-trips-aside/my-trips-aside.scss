@@ -1,0 +1,118 @@
+@use '../../live-desktop-column' as live-column;
+@use 'breakpoints' as bp;
+
+// Dos secciones: arriba las cifras; debajo, «Te puede interesar». En el
+// móvil, una tarjeta cada una; en escritorio, la columna de 4 es una sola
+// tarjeta, como en el detalle del viaje y «En curso»
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+@include bp.up(md) {
+  :host {
+    @include live-column.card;
+  }
+}
+
+.my-trips-aside {
+  margin: 0;
+}
+
+ion-card.my-trips-aside ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+// Cifra del impacto ambiental (CO2 ahorrado)
+.my-trips-aside__stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+// Los km de cada papel, a la par y con una línea encima que los separa del CO₂
+.my-trips-aside__stats--km {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); // 112px
+  padding-block-start: var(--space-s);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+// El icono va con el valor (en la etiqueta la partía en dos líneas)
+.my-trips-aside__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+
+  ion-icon {
+    flex: none;
+    font-size: var(--icon-size-s);
+  }
+}
+
+.my-trips-aside__leaf {
+  color: var(--color-eco);
+}
+
+// Los km, con el icono de su papel en gris: el verde es solo para el CO₂
+.my-trips-aside__value--km ion-icon {
+  color: var(--color-text-muted);
+}
+
+// Te puede interesar: un ion-list de filas con icono, título, detalle y
+// flecha, separadas por una línea; sin el fondo ni el relleno de ion-list
+.my-trips-aside__list {
+  padding: 0;
+  background: transparent;
+}
+
+// Toda la fila es el enlace: al pasar o pulsar, fondo azul claro entero
+.my-trips-aside__item {
+  --background: transparent;
+  --background-hover: var(--color-primary-subtle);
+  --background-hover-opacity: 1;
+  --background-activated: var(--color-primary-subtle);
+  --background-activated-opacity: 1;
+  --border-color: var(--color-border-subtle);
+  --border-radius: var(--radius-s);
+  --padding-start: var(--space-s);
+  --inner-padding-end: var(--space-s);
+  --detail-icon-color: var(--color-text-muted);
+  --detail-icon-opacity: 1;
+
+  &.ion-focused {
+    outline: var(--border-width-l) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.my-trips-aside__item-icon {
+  margin-inline-end: var(--space-base);
+  color: var(--color-primary);
+  font-size: var(--icon-size-l);
+}
+
+.my-trips-aside__item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  white-space: normal;
+}

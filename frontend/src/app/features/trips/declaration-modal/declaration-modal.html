@@ -1,0 +1,6 @@
+<app-modal-header [title]="title" (closed)="close()" />
+
+<!-- Sin ion-content: así la ventana toma el alto de su contenido -->
+<div class="modal-body">
+  <app-declaration-content [document]="document" (accepted)="accept()" />
+</div>

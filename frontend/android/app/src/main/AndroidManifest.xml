@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+            <!-- Notificaciones push (Firebase): el icono pequeño y el canal por
+             defecto (el mismo que crea la app y manda el backend) -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="trips" />
+    </application>
+
+    <!-- Permisos del dispositivo. Se declaran aquí todos los que usa la app,
+         aunque algún plugin los traiga, para no depender de él: si se quitara
+         ese plugin, la app dejaría de pedirlos sin avisar -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Ubicación: «Usar mi ubicación» en Buscar y Publicar (@capacitor/geolocation)
+         y la posición del conductor durante el viaje -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <!-- Seguir enviando la posición con la app minimizada o la pantalla bloqueada
+         (@capgo/background-geolocation): servicio en primer plano de ubicación,
+         con su notificación «Compartiendo tu ubicación». Sin
+         ACCESS_BACKGROUND_LOCATION (docs/despliegue.md, «App Android») -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Notificaciones (Android 13 o posterior): las push de solicitudes, mensajes
+         y avisos del viaje (@capacitor/push-notifications) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Entrar con huella (@capgo/capacitor-native-biometric); ningún plugin lo
+         declaraba -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
+</manifest>

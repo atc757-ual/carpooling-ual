@@ -1,0 +1,141 @@
+@if (part() !== 'driver') {
+  <ion-card class="passenger-route">
+    <ion-card-content>
+      <!-- Lo que pone la página arriba: el estado, el código y el seguimiento -->
+      <ng-content />
+
+      <ion-card-title role="heading" aria-level="2">{{
+        'request.recorrido' | transloco
+      }}</ion-card-title>
+
+      @if (route(); as route) {
+        <app-trip-route-map
+          [route]="route"
+          [origin]="mapEnds().origin"
+          [pickups]="pickupPoints()"
+          [destination]="mapEnds().destination"
+        />
+      } @else if (routeResource.isLoading()) {
+        <app-loading-state [label]="'request.cargandoMapaDelViaje' | transloco" />
+      } @else if (routeResource.error()) {
+        <p class="text-caption text-color-muted">
+          {{ 'request.pudimosCargarMapaRuta' | transloco }}
+        </p>
+      }
+
+      <app-route-timeline [stops]="stops()" />
+
+      <!-- Los datos del trayecto, en una fila -->
+      <dl class="passenger-route__facts">
+        @for (fact of facts(); track fact.label) {
+          <div>
+            <dt class="text-caption">{{ fact.label }}</dt>
+            <dd class="text-body text-body--strong">{{ fact.value }}</dd>
+          </div>
+        }
+      </dl>
+
+      <!-- Con quién se comparten las plazas: los demás pasajeros con plaza, avatar
+           y nombre de pila, sin perfil -->
+      <app-co-passengers [tripId]="holdsSeat() ? trip().id : null" />
+    </ion-card-content>
+  </ion-card>
+}
+
+@if (part() !== 'route') {
+  <ion-card class="passenger-route">
+    <ion-card-header>
+      <div class="passenger-route__driver-header">
+        <ion-card-title>{{ 'request.conductorCoche' | transloco }}</ion-card-title>
+        @if (rating(); as ratingVal) {
+          <button
+            class="trip-driver__rating trip-driver__rating--button"
+            type="button"
+            [attr.aria-label]="'request.ratingLabel' | transloco: { rating: ratingVal }"
+            (click)="openReviews()"
+          >
+            <ion-icon class="trip-driver__medal" [icon]="medalIcon" aria-hidden="true" />
+            <span>{{ ratingVal }}</span>
+          </button>
+        }
+      </div>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="passenger-route__driver-row">
+        <!-- Con la plaza aceptada (también después), su nombre abre su perfil -->
+        <app-trip-driver
+          [driver]="driver()"
+          [showRating]="false"
+          [profileTripId]="hadSeat() ? trip().id : null"
+        />
+        @if (request().status === 'accepted') {
+          <div class="passenger-route__driver-actions">
+            @if (hasChat()) {
+              <ion-button
+                class="passenger-route__chat-btn"
+                fill="clear"
+                size="small"
+                [routerLink]="['/tabs/messages', trip().id]"
+                [attr.aria-label]="chatDriverLabel()"
+                [title]="chatDriverLabel()"
+              >
+                <ion-icon slot="icon-only" [icon]="chatIcon" aria-hidden="true" />
+              </ion-button>
+            }
+            <ion-button
+              class="passenger-route__call-btn"
+              [class.passenger-route__call-btn--unavailable]="!canCallDriver()"
+              fill="clear"
+              size="small"
+              [attr.aria-label]="callDriverLabel()"
+              [title]="callDriverLabel()"
+              (click)="handleCallDriver()"
+            >
+              <ion-icon slot="icon-only" [icon]="callIcon" aria-hidden="true" />
+            </ion-button>
+          </div>
+        }
+      </div>
+      <!-- Con plaza, las preferencias están en su perfil (su nombre lo abre) -->
+      @if (!hadSeat() && preferences().length > 0) {
+        <section
+          class="passenger-route__preferences"
+          [attr.aria-label]="'request.preferenciasDelConductor' | transloco"
+        >
+          @for (preference of preferences(); track preference) {
+            <span class="passenger-route__preference">{{ preference }}</span>
+          }
+        </section>
+      }
+
+      <!-- Con plaza (también después), su correo UAL en una fila propia, como
+           la del coche -->
+      @if (hadSeat()) {
+        <div class="passenger-route__contact">
+          <ion-icon [icon]="mailIcon" aria-hidden="true" />
+          <app-participant-email
+            [showIcon]="false"
+            [tripId]="trip().id"
+            [userId]="trip().driver.id"
+            [name]="driverFirstName()"
+          />
+        </div>
+      }
+
+      @if (trip().vehicle; as vehicle) {
+        <!-- El coche: su icono (como el del correo), el modelo y el color y, con
+             la plaza aceptada, la matrícula como una placa -->
+        <div class="passenger-route__vehicle">
+          <ion-icon [icon]="carIcon" aria-hidden="true" />
+          <div class="passenger-route__vehicle-text">
+            <span class="text-body-s text-body--strong">{{ vehicleName(vehicle) }}</span>
+            <span class="text-caption text-color-muted">{{ vehicleColor(vehicle.color) }}</span>
+          </div>
+          @if (request().status === 'accepted' && request().vehiclePlate; as plate) {
+            <app-license-plate class="passenger-route__plate" [plate]="plate" />
+          }
+        </div>
+      }
+    </ion-card-content>
+  </ion-card>
+}

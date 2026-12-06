@@ -1,0 +1,273 @@
+<ion-content>
+  <!-- Móvil: el título, dentro del contenido para que se desplace con él -->
+  <app-section-heading />
+  <div class="tab-page notifications">
+    <div class="notifications__layout">
+      <section class="notifications__main" [attr.aria-label]="'notifications.listAria' | transloco">
+        <ion-card class="notifications__panel">
+          <ion-card-content class="notifications__panel-content">
+            <div class="notifications__toolbar notifications__toolbar--mobile">
+              <fieldset class="notifications__filters">
+                <legend class="visually-hidden">
+                  {{ 'notifications.filterLegend' | transloco }}
+                </legend>
+                @for (filter of filterOptions; track filter.key) {
+                  <ion-chip
+                    appChipButton
+                    class="notifications__filter-chip notifications__filter-chip--{{ filter.key }}"
+                    [class.notifications__filter-chip--selected]="activeFilter() === filter.key"
+                    [attr.aria-pressed]="activeFilter() === filter.key"
+                    [attr.aria-label]="filter.labelKey | transloco"
+                    (click)="handleFilter(filter.key)"
+                  >
+                    <ion-icon [icon]="filter.icon" aria-hidden="true" />
+                    <span class="notifications__chip-content">
+                      <span class="notifications__chip-label">{{
+                        filter.labelKey | transloco
+                      }}</span>
+                      @if (filter.key === 'unread' && unreadCount() > 0) {
+                        <span class="notifications__chip-count">({{ unreadCount() }})</span>
+                      }
+                    </span>
+                  </ion-chip>
+                }
+              </fieldset>
+            </div>
+
+            @if (isLoading() && all().length === 0) {
+              <app-loading-state
+                class="notifications__state"
+                [label]="'notifications.loading' | transloco"
+                [isCentered]="true"
+              />
+            } @else if (error() && all().length === 0) {
+              <app-empty-state
+                class="notifications__state"
+                role="alert"
+                [icon]="errorIcon"
+                [heading]="'notifications.loadError' | transloco"
+              >
+                <form (submit)="$event.preventDefault(); handleRetry()">
+                  <ion-button type="submit" fill="outline" size="small">{{
+                    'common.retry' | transloco
+                  }}</ion-button>
+                </form>
+              </app-empty-state>
+            } @else if (all().length === 0) {
+              <app-empty-state
+                class="notifications__state"
+                [icon]="emptyIcon"
+                illustration="/images/notifications-empty-inbox.svg"
+                [heading]="emptyHeadingKey() | transloco"
+                [hint]="emptyHintKey() | transloco"
+              />
+            } @else {
+              @if (error()) {
+                <div class="notice notice--danger" role="alert">
+                  {{ 'notifications.loadMoreError' | transloco }}
+                  <ion-button fill="outline" size="small" (click)="handleRetry()">{{
+                    'common.retry' | transloco
+                  }}</ion-button>
+                </div>
+              }
+              <!-- ion-list (role="list"): cada aviso, un ion-item que lo abre -->
+              <ion-list class="notifications__list">
+                @for (item of all(); track item.notification.id) {
+                  <ion-item
+                    class="notification"
+                    [button]="true"
+                    [detail]="false"
+                    lines="none"
+                    [class.notification--unread]="!item.notification.isRead"
+                    [class.notification--read]="item.notification.isRead"
+                    [class.notification--travel]="categoryOf(item.notification.type) === 'travel'"
+                    [class.notification--account]="categoryOf(item.notification.type) === 'account'"
+                    [class.notification--incident]="
+                      categoryOf(item.notification.type) === 'incident'
+                    "
+                    (click)="handleOpen(item)"
+                  >
+                    <span class="notification__row">
+                      <span
+                        class="notification__read-icon"
+                        [class.notification__read-icon--unread]="!item.notification.isRead"
+                        [attr.title]="
+                          (item.notification.isRead ? 'notifications.read' : 'notifications.unread')
+                            | transloco
+                        "
+                      >
+                        <ion-icon
+                          [icon]="item.notification.isRead ? readIcon : unreadIcon"
+                          aria-hidden="true"
+                        />
+                        <span class="visually-hidden">
+                          {{
+                            (item.notification.isRead
+                              ? 'notifications.readHidden'
+                              : 'notifications.unreadHidden'
+                            ) | transloco
+                          }}
+                        </span>
+                      </span>
+                      <span class="notification__body">
+                        <span class="notification__message">
+                          {{ 'notifications.types.' + item.notification.type | transloco }}
+                        </span>
+                        <span class="notification__detail text-body-s text-color-muted">
+                          @if (item.trip; as trip) {
+                            <span class="notification__departure">
+                              <span class="notification__detail-label">{{
+                                'notifications.tripDeparture' | transloco
+                              }}</span>
+                              <span>· {{ tripDepartureInfo(trip) }}</span>
+                            </span>
+                            <span class="notification__route">
+                              @let ends = tripRoute(trip);
+                              <app-route-text [from]="ends.origin" [to]="ends.destination" />
+                            </span>
+                          } @else if (item.notification.type === 'incident_reported') {
+                            <span class="notification__detail-label">{{
+                              'notifications.incidentLabel' | transloco
+                            }}</span>
+                            <span>{{ 'notifications.incidentDetail' | transloco }}</span>
+                          } @else {
+                            <!-- Con su número: dos avisos seguidos del mismo
+                                 documento se distinguen -->
+                            <span class="notification__detail-label">{{
+                              'notifications.documentLabel'
+                                | transloco: { version: item.notification.legalDocument?.version }
+                            }}</span>
+                            <span>{{ 'notifications.documentDetail' | transloco }}</span>
+                          }
+                        </span>
+                        <!-- Otro administrador ya la ha cogido: no hace falta cogerla -->
+                        @if (item.notification.reviewerName; as reviewer) {
+                          <span class="status status--info notification__reviewer">
+                            {{ 'notifications.reviewing' | transloco: { name: reviewer } }}
+                          </span>
+                        }
+                      </span>
+                      <time
+                        class="notification__time text-body-s text-color-muted"
+                        [attr.datetime]="item.notification.createdAt"
+                      >
+                        {{ elapsed(item.notification) }}
+                      </time>
+                    </span>
+                  </ion-item>
+                }
+              </ion-list>
+              @if (isLoading()) {
+                <div class="notifications__more" aria-live="polite">
+                  <ion-spinner name="crescent" aria-hidden="true" />
+                </div>
+              }
+              @if (total() > 0) {
+                <nav
+                  class="notifications__pagination"
+                  [attr.aria-label]="'notifications.paginationAria' | transloco"
+                >
+                  <span
+                    class="notifications__page-range notifications__page-range--desktop"
+                    aria-live="polite"
+                  >
+                    {{ 'notifications.range' | transloco: pageRange() }}
+                  </span>
+                  @if (hasMore()) {
+                    <ion-button
+                      class="notifications__load-more"
+                      type="button"
+                      fill="outline"
+                      size="small"
+                      [disabled]="isLoading()"
+                      (click)="handleLoadMore()"
+                    >
+                      {{ 'notifications.loadMore' | transloco }}
+                    </ion-button>
+                  }
+                  <span
+                    class="notifications__page-range notifications__page-range--mobile"
+                    aria-live="polite"
+                  >
+                    {{ 'notifications.shown' | transloco: { shown: all().length, total: total() } }}
+                  </span>
+                  @if (total() > pageSize) {
+                    <div class="notifications__page-controls">
+                      <ion-button
+                        class="notifications__page-arrow"
+                        type="button"
+                        fill="outline"
+                        shape="round"
+                        [attr.aria-label]="'notifications.previousPage' | transloco"
+                        [disabled]="offset() === 0 || isLoading()"
+                        (click)="handlePreviousPage()"
+                      >
+                        <ion-icon [icon]="previousIcon" aria-hidden="true" />
+                      </ion-button>
+                      <span class="notifications__page-number">{{
+                        'notifications.pageOf'
+                          | transloco: { page: pageNumber(), count: pageCount() }
+                      }}</span>
+                      <ion-button
+                        class="notifications__page-arrow"
+                        type="button"
+                        fill="outline"
+                        shape="round"
+                        [attr.aria-label]="'notifications.nextPage' | transloco"
+                        [disabled]="offset() + pageSize >= total() || isLoading()"
+                        (click)="handleNextPage()"
+                      >
+                        <ion-icon [icon]="nextIcon" aria-hidden="true" />
+                      </ion-button>
+                    </div>
+                  }
+                </nav>
+              }
+            }
+          </ion-card-content>
+        </ion-card>
+      </section>
+
+      <aside
+        class="notifications__aside"
+        [attr.aria-label]="'notifications.filterLegend' | transloco"
+      >
+        <ion-card class="notifications__panel">
+          <ion-card-header>
+            <ion-card-title>
+              {{ 'notifications.filterLegend' | transloco }}
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="notifications__panel-content notifications__sidebar-content">
+            <ion-list class="notifications__sidebar-list" lines="none">
+              @for (filter of filterOptions; track filter.key) {
+                <ion-item
+                  class="notifications__sidebar-item notifications__sidebar-item--{{ filter.key }}"
+                  [class.notifications__sidebar-item--selected]="activeFilter() === filter.key"
+                  [button]="true"
+                  [detail]="false"
+                  (click)="handleFilter(filter.key)"
+                >
+                  <ion-icon slot="start" [icon]="filter.icon" aria-hidden="true" />
+                  <ion-label>
+                    {{ filter.labelKey | transloco }}
+                    <!-- El elegido solo se veía resaltado: el lector no sabía
+                         cuál era (WCAG 4.1.2; en el móvil, aria-pressed) -->
+                    @if (activeFilter() === filter.key) {
+                      <span class="visually-hidden">, {{ 'common.selected' | transloco }}</span>
+                    }
+                  </ion-label>
+                  @if (filter.key === 'unread' && unreadCount() > 0) {
+                    <ion-badge slot="end">
+                      {{ unreadCount() }}
+                    </ion-badge>
+                  }
+                </ion-item>
+              }
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </aside>
+    </div>
+  </div>
+</ion-content>

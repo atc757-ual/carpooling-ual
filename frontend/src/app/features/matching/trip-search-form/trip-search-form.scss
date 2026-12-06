@@ -1,0 +1,189 @@
+// El formulario se coloca según su propio ancho (container queries), no el
+// de la pantalla: va en la tarjeta ancha de Inicio y en la columna estrecha
+// de Buscar. Desde 600px de ancho, el trayecto en una fila y los cuatro
+// detalles juntos; por debajo (móvil y columna de Buscar), apilados
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+// 16px entre los bloques del formulario
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  p {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.search-form__content,
+.search-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.search-form__illustration {
+  display: none;
+}
+
+// Etiqueta encima del campo, a 8px
+.search-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+// Fecha, hora, margen y plazas: de dos en dos y, con sitio, los cuatro en una
+// fila
+.search-form__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  // Con un selector abierto a todo el ancho (datetime-field), el campo de al
+  // lado vuelve a su sitio en la fila de arriba
+  grid-auto-flow: row dense;
+  align-items: start;
+  gap: var(--space-base) var(--space-s);
+}
+
+@container (min-width: 600px) {
+  .search-form__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Margen: a todo el ancho, con la flecha a la derecha (el
+// texto ocupa el hueco que queda), igualando el alto y esquinas con los demás campos
+.search-form__select {
+  width: 100%;
+  --min-height: var(--control-height-l);
+  min-height: var(--control-height-l);
+  --border-radius: var(--radius-s);
+  --border-color: var(--color-border);
+  --border-width: var(--border-width-s);
+  background: var(--color-surface);
+  border-radius: var(--radius-s);
+}
+
+.search-form__select::part(container) {
+  flex: 1;
+  min-height: var(--control-height-l);
+  align-items: center;
+}
+
+// Ahorro aproximado del trayecto: aviso verde claro con la hoja y las cifras
+// en negrita
+.search-form__impact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+
+  ion-icon {
+    flex: none;
+    margin-top: var(--space-xxs); // 2px: a la altura de la primera línea
+    color: var(--color-success);
+    font-size: var(--icon-size-base);
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--font-size-body-s);
+    line-height: var(--line-height-body-s);
+  }
+}
+
+// «Nueva búsqueda» a la izquierda y «Buscar viaje» a la derecha, centrados en
+// vertical y del mismo alto; en el móvil (estrecho), uno debajo del otro a
+// todo el ancho, «Buscar viaje» primero
+.search-form__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-s);
+
+  ion-button {
+    width: 100%;
+  }
+}
+
+.search-form__new {
+  min-height: var(--control-height-base);
+  padding: 0 var(--space-base);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--color-link);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+@container (min-width: 600px) {
+  // En escritorio, los campos ocupan la columna izquierda y la ilustración
+  // acompaña a la derecha; se conserva la disposición actual en móvil.
+  .search-form__content {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--space-base);
+  }
+
+  .search-form__illustration {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    max-height: 18rem;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .search-form__fields {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .search-form__content--plain {
+    display: flex;
+    align-items: stretch;
+
+    .search-form__fields {
+      grid-column: auto;
+    }
+  }
+
+  // Botón corto alineado abajo a la derecha; «Nueva búsqueda» queda a su
+  // izquierda cuando aparece.
+  .search-form__actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+
+    > button {
+      flex: 0 1 auto;
+    }
+
+    ion-button {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 10rem;
+    }
+  }
+}

@@ -1,0 +1,86 @@
+@use 'breakpoints' as bp;
+
+// En el móvil, una columna de tarjetas: el viaje en curso, las pastillas de
+// estado y los viajes, por días. En escritorio, esa columna (8 de 12) y a la
+// derecha la de 4 con los atajos y las cifras, fija al hacer scroll
+.my-trips {
+  align-items: stretch;
+  // Todo el ancho (hasta el máximo): sin él, con pocos viajes, la página se
+  // encogía a lo que ocupaba su contenido
+  box-sizing: border-box;
+  width: 100%;
+
+  ion-card {
+    margin: 0;
+  }
+}
+
+.my-trips__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+// En el móvil, la columna de 4 va debajo de la lista
+.my-trips__aside {
+  order: 1;
+}
+
+@include bp.up(md) {
+  .my-trips {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  .my-trips__main {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .my-trips__aside {
+    position: sticky;
+    top: calc(var(--top-nav-height) + var(--space-l));
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+// Carga, vacío y error: centrados y con el mismo alto mínimo (como en
+// Avisos), así la tarjeta no salta al terminar de cargar
+.my-trips__state {
+  --empty-state-padding: var(--space-l) var(--space-base);
+  --empty-state-min-height: var(--state-min-height-s);
+  --loading-state-min-height: var(--state-min-height-s);
+}
+
+// La tarjeta de la columna de 8: las pastillas y, debajo, los viajes en
+// columna, a 8px (los viajes son filas con borde, sin sombra: .role-card)
+ion-card.my-trips__panel ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base);
+}
+
+// El día de cada grupo de viajes: más pequeño y más grueso que el eyebrow
+// (12px seminegrita), para que separe sin pesar
+.my-trips__day {
+  margin: var(--space-s) 0 0;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+// Los viajes de cada día: un ion-list sin relleno ni fondo propio, dentro
+// de la tarjeta (las filas, en .role-card del tema)
+.my-trips__list {
+  padding: 0;
+  background: transparent;
+}
+
+// El paginador, bajo la lista y separado de ella por una línea fina
+.my-trips__pagination {
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}

@@ -1,0 +1,76 @@
+<div class="auth-layout" [class.auth-layout--welcome]="isWelcome()">
+  <!-- div y no main: Ionic ya pone role="main" al ion-content de la pantalla,
+       y dos «principal», uno dentro de otro, confunden al lector -->
+  <div class="auth-layout__panel">
+    <div class="auth-layout__content">
+      <!-- Lo que la pantalla marque con authLayoutTop (p. ej. «Volver» en
+           escritorio) va encima del logotipo -->
+      <ng-content select="[authLayoutTop]" />
+
+      <div class="auth-layout__brand">
+        @if (isWelcome()) {
+          <div class="auth-layout__brand-row">
+            <app-brand-logo />
+            <app-language-switch [label]="'auth.layout.language' | transloco" />
+          </div>
+          <img
+            class="auth-layout__illustration ion-hide-md-up"
+            src="images/welcome-illustration.svg"
+            alt=""
+          />
+        } @else {
+          <!-- En los formularios, el logotipo con el lema (igual en móvil y escritorio) -->
+          @if (showLanguageSwitch()) {
+            <div class="auth-layout__brand-row">
+              <app-brand-logo variant="tile" />
+              <app-language-switch [label]="'auth.layout.language' | transloco" />
+            </div>
+          } @else {
+            <app-brand-logo variant="tile" />
+          }
+        }
+      </div>
+
+      <ng-content />
+
+      <!-- En los formularios, solo en escritorio y tras una línea (en el móvil
+           ya son largos) -->
+      <footer
+        class="auth-layout__footer"
+        [class.auth-layout__footer--separated]="!isWelcome()"
+        [class.ion-hide-md-down]="!isWelcome()"
+      >
+        <div class="auth-layout__footer-title">
+          <ion-icon [icon]="shieldIcon" class="text-color-eco" aria-hidden="true" />
+          <p class="text-caption text-caption--strong text-color-eco">
+            {{ 'auth.layout.verifiedCommunity' | transloco }}
+          </p>
+        </div>
+        <p class="text-caption text-color-muted">
+          @if (isWelcome()) {
+            {{ 'auth.layout.trustNoticeWelcome' | transloco }}
+          } @else {
+            {{ 'auth.layout.trustNoticeForm' | transloco }}
+          }
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Solo en escritorio, a la izquierda y igual en todas las pantallas de
+       acceso: la ilustración y el lema debajo -->
+  <aside class="auth-layout__visual ion-hide-md-down">
+    <div class="auth-layout__visual-art">
+      <img class="auth-layout__visual-image" src="images/welcome-illustration.svg" alt="" />
+    </div>
+    <div class="auth-layout__message">
+      <p class="text-eyebrow text-color-primary auth-layout__eyebrow">
+        {{ 'auth.layout.eyebrow' | transloco }}
+      </p>
+      <p class="text-display">{{ 'auth.layout.visualTitle' | transloco }}</p>
+      <p class="text-body text-color-muted">
+        {{ 'auth.layout.visualDescription' | transloco }}
+      </p>
+    </div>
+  </aside>
+</div>

@@ -1,0 +1,149 @@
+@use 'breakpoints' as bp;
+
+// La página pública del viaje compartido: cabecera con la marca y, debajo, en
+// 8 + 4 desde 768px como «En curso». En curso y en el móvil, el mapa de
+// fondo (de borde a borde) y el detalle en la hoja inferior
+.shared-trip__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: 0 var(--space-base);
+  color: var(--color-text);
+}
+
+.shared-trip__brand-title {
+  margin-left: auto;
+}
+
+.shared-trip__logo {
+  display: grid;
+  flex: none;
+  width: var(--box-size-s);
+  height: var(--box-size-s);
+  border-radius: var(--radius-full);
+  background: var(--color-link);
+  color: var(--color-on-primary);
+  font-size: var(--icon-size-s);
+  place-items: center;
+}
+
+.shared-trip {
+  max-width: 72rem; // 1152px
+  margin: 0 auto;
+  padding: var(--space-base) var(--space-base) var(--space-xl);
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.shared-trip__layout,
+.shared-trip__main,
+.shared-trip__aside,
+.shared-trip__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.shared-trip__card,
+.shared-trip__map-card {
+  margin: 0;
+}
+
+.shared-trip__card ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.shared-trip__map-card {
+  --trip-route-map-height: 34rem; // 544px
+}
+
+// El estado (antes de salir o terminado; app-empty-state), con mucho aire
+.shared-trip__state {
+  --empty-state-padding: var(--space-xxl) var(--space-base);
+}
+
+.shared-trip__status {
+  align-items: flex-start;
+}
+
+.shared-trip__live-dot {
+  flex: none;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin-top: 0.375rem; // 6px: centrado con la primera línea
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+}
+
+.shared-trip__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  margin: 0;
+}
+
+.shared-trip__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  dd {
+    margin: 0;
+  }
+}
+
+.shared-trip__plate {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+// Enlace no disponible o cargando (app-empty-state y app-loading-state), con
+// aire arriba
+.shared-trip__empty {
+  --empty-state-padding: var(--space-xxxl) var(--space-base) var(--space-base);
+}
+
+.shared-trip__loading {
+  --loading-state-padding: var(--space-xxxl) var(--space-base) var(--space-base);
+}
+
+@include bp.up(md) {
+  .shared-trip__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  .shared-trip__aside {
+    position: sticky;
+    top: calc(var(--top-nav-height) + var(--space-l));
+  }
+}
+
+// En curso y en el móvil: el mapa de borde a borde bajo la cabecera
+@include bp.down(md) {
+  .shared-trip--live {
+    padding: 0;
+  }
+
+  .shared-trip--live .shared-trip__map-card {
+    --trip-route-map-height: calc(
+      100dvh - 3.5rem - var(--ion-safe-area-top, 0px)
+    ); // 56px: la cabecera
+
+    border-radius: 0;
+    box-shadow: none;
+
+    ion-card-content {
+      padding: 0;
+    }
+  }
+}

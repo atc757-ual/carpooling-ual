@@ -1,0 +1,145 @@
+// Estilos comunes de las pantallas de acceso con formulario (login, registro,
+// verificar el correo…). Cada pantalla los incluye en styleUrls junto a los
+// suyos. Espaciado: 4px entre un título y su texto, 8px entre una etiqueta y
+// su campo y 20px dentro del formulario (entre bloques, 24px: ver auth-layout)
+
+.auth-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  // Más pequeño que el título de las demás pantallas (24 → 28px, no 28 →
+  // 40px): son formularios cortos y con 40px se veía enorme junto al logotipo
+  .text-heading {
+    font-size: var(--font-size-title);
+  }
+}
+
+// Icono en una caja azul clara, sobre el título de las pantallas de estado
+// (p. ej. la cuenta desactivada); las de formulario no lo llevan
+.auth-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-l);
+  height: var(--control-height-l);
+  margin-bottom: var(--space-s);
+  border-radius: var(--radius-base);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: var(--icon-size-xl);
+}
+
+// La misma caja, en verde, para lo que ha salido bien (p. ej. la cuenta creada)
+.auth-icon--success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// Etiqueta encima del campo (como en el diseño) e icono gris delante
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  ion-icon {
+    margin-inline-end: var(--space-s);
+    color: var(--color-text-muted);
+  }
+}
+
+// El ojo para mostrar la contraseña, dentro del campo: gris, con el área
+// táctil mínima y foco visible
+.auth-password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-s);
+  height: var(--control-height-s);
+  margin-inline-end: calc(-1 * var(--space-s));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  ion-icon {
+    margin: 0;
+    font-size: var(--icon-size-base);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// Recuadro informativo azul claro («Tu acceso, protegido»…)
+.auth-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-s) var(--space-base);
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Variantes del recuadro, como en la guía (notice--success, notice--warning):
+// verde para lo que ha salido bien y ámbar para avisar. El título, del color
+// del aviso; el texto, del normal
+.auth-notice--success {
+  background: var(--color-success-subtle);
+
+  .auth-notice__title {
+    color: var(--color-success);
+
+    // Recibe el foco por código para que el lector lo anuncie (p. ej.
+    // «Contraseña actualizada»): sin anillo, como el h1 de Ionic
+    &[tabindex='-1']:focus {
+      outline: none;
+    }
+  }
+}
+
+.auth-notice--warning {
+  background: var(--color-warning-subtle);
+
+  .auth-notice__title {
+    color: var(--color-warning-text);
+  }
+}
+
+// Línea que separa el formulario de lo que va debajo (24px a cada lado, el
+// espacio entre bloques)
+.auth-divider {
+  margin: 0;
+  border: 0;
+  border-top: var(--border-width-s) solid var(--color-border);
+}
+
+// «Reenviar código» durante la espera: se ve apagado como un botón
+// desactivado de Ionic (opacidad 0,5), pero no se desactiva: sigue en el
+// orden del teclado y el lector lee su texto con el tiempo que falta
+.auth-resend--blocked {
+  cursor: default;
+  opacity: 0.5;
+}

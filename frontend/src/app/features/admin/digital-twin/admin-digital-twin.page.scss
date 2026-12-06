@@ -1,0 +1,195 @@
+@use 'breakpoints' as bp;
+
+// Móvil: el aviso y las cifras arriba y debajo el filtro con los eventos.
+// Escritorio: el filtro y «Actualizar» con la tabla de eventos a la que se
+// aplican en la columna de 8, y el aviso y las cifras en la de 4
+.twin {
+  display: grid;
+  grid-template-areas: 'status' 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas:
+      'status status'
+      'main aside';
+    align-items: start;
+  }
+}
+
+// Arriba de todo: el aviso de sincronización en una caja azul claro con borde
+// azul y, dentro, a la derecha, «Actualizar». Con retraso, en ámbar
+.twin__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  grid-area: status;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-base);
+  border: var(--border-width-s) solid var(--color-primary);
+  border-radius: var(--radius-base);
+  background: var(--color-primary-subtle);
+  color: var(--color-text);
+}
+
+.twin__status--warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-subtle);
+}
+
+.twin__sync {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.twin__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+  grid-area: main;
+}
+
+.twin__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+  grid-area: aside;
+}
+
+// «Actualizar»: el icono de recargar, sin borde, con 44px de área
+.twin__refresh {
+  flex: none;
+  width: var(--control-height-s);
+  height: var(--control-height-s);
+  margin: 0;
+  --border-radius: var(--radius-full);
+  --color: var(--color-link);
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+// Cabecera de los eventos: el título y, a la derecha, el tipo de evento
+// (estrecho)
+.twin__events-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-base);
+  padding-block: var(--space-base);
+}
+
+// Móvil: el título y el tipo, mitad y mitad (así el desplegable se ve entero)
+@include bp.down(md) {
+  .twin__events-head {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.twin__events-title {
+  flex: 1 1 12rem; // 192px
+  margin: 0;
+}
+
+.twin__events-tools {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-s);
+
+  @include bp.up(md) {
+    flex: none;
+  }
+}
+
+.twin__select {
+  flex: 1;
+  min-width: 0;
+
+  // En el móvil, el texto a 14px: se lee entero en pantallas estrechas
+  @include bp.down(md) {
+    font-size: var(--font-size-label);
+  }
+
+  @include bp.up(md) {
+    flex: none;
+    width: 15rem; // 240px
+  }
+}
+
+.twin__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.twin__skeleton-row {
+  height: var(--icon-size-l);
+  margin: var(--space-s) var(--space-base);
+}
+
+// --- Últimos eventos (.admin-table y .admin-list del tema) ---
+
+.twin__row--open td {
+  border-bottom: 0;
+}
+
+// El tipo abre el payload: parece un enlace, con el foco visible del tema
+.twin__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.twin__mono,
+.twin__date {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Móvil: cada evento en una línea, el tipo a la izquierda y la hora a la
+// derecha (la entidad se ve en escritorio y en el detalle); el payload,
+// debajo, a todo el ancho
+@include bp.container-down(admin-list, md) {
+  .twin__table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'type date';
+    align-items: center;
+  }
+
+  .twin__table tbody tr.twin__payload-row {
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 0;
+  }
+
+  .twin__cell-type {
+    grid-area: type;
+  }
+
+  .twin__cell-entity {
+    display: none;
+  }
+
+  .twin__cell-date {
+    grid-area: date;
+  }
+}
+
+.twin__state {
+  margin: var(--space-base);
+}

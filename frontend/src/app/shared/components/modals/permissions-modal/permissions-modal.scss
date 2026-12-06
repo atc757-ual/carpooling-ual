@@ -1,0 +1,77 @@
+// Cada permiso en una fila: su icono, para qué sirve y su botón
+.permissions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  width: 100%;
+  margin: var(--space-s) 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  ion-button {
+    flex: none;
+    margin: 0;
+  }
+}
+
+.permissions__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.permissions__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-l);
+  height: var(--box-size-l);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--icon-size-base);
+}
+
+.permissions__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.permissions__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.permissions__terms {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.permissions__close {
+  width: 100%;
+  margin: 0;
+}
+
+// «Uso de la ubicación» dentro de la ventana: recibe el foco al abrirse (por
+// código, sin contorno: no es un control)
+.permissions__document {
+  outline: none;
+}
+
+.permissions__understood {
+  margin-top: var(--space-l);
+
+  ion-button {
+    margin: 0;
+  }
+}

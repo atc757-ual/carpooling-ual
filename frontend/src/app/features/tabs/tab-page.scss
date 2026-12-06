@@ -1,0 +1,21 @@
+// Estilos comunes del contenido de cada pestaña (cada pantalla los incluye en
+// styleUrls junto a los suyos): sobre fondo gris claro, con las tarjetas
+// (ion-card, ver theme/_components.scss) en blanco encima, y con el mismo
+// margen lateral que el menú y la franja del saludo, así todo empieza a la
+// altura del logotipo
+ion-content {
+  --background: var(--color-surface-subtle);
+}
+
+.tab-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  padding: var(--space-l) var(--page-gutter);
+
+  h1,
+  p {
+    margin: 0;
+  }
+}

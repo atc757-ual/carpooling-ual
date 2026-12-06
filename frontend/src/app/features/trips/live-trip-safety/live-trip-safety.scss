@@ -1,0 +1,35 @@
+// «Viaje seguro»: el título y el enlace en directo (pasajero) o la fila de
+// compartir (conductor)
+:host {
+  display: block;
+}
+
+ion-card {
+  margin: 0;
+}
+
+ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  // Ionic da a los h2 de ion-card-content un peso normal, que gana a
+  // .text-subtitle: 16px en seminegrita, como los demás títulos de la hoja
+  h2 {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// Conductor: el texto a la izquierda y compartir a la derecha, a 16px
+.live-safety__row {
+  display: flex;
+  align-items: center; // el botón, centrado en vertical con el texto
+  gap: var(--space-base);
+
+  p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+}

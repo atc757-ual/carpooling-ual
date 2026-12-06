@@ -1,0 +1,200 @@
+<!-- El título y su estado en una línea y debajo, qué documento se edita -->
+<ion-card class="legal-editor__card">
+  <div class="legal-editor__head">
+    <h2 class="admin-list__title">Documento</h2>
+    @if (!errorMessage() && versions.hasValue()) {
+      <div class="legal-editor__chips">
+        @if (current(); as current) {
+          <span class="status status--accepted">Vigente: versión {{ current.version }}</span>
+        } @else {
+          <span class="status">Aún sin publicar</span>
+        }
+        @if (draft(); as draft) {
+          <span class="status status--info">Borrador {{ draft.version }} sin publicar</span>
+        }
+        @if (isDirty()) {
+          <span class="status status--pending">Cambios sin guardar</span>
+        }
+      </div>
+    }
+  </div>
+  <!-- El documento y el idioma: en escritorio, en la misma línea; en el
+       móvil, el desplegable arriba y las pestañas debajo -->
+  <div class="legal-editor__pick">
+    <ion-select
+      #documentSelect
+      class="legal-editor__select"
+      aria-label="Documento"
+      fill="outline"
+      justify="space-between"
+      interface="popover"
+      [value]="type()"
+      (ionChange)="handleType($event.detail.value, documentSelect)"
+    >
+      @for (option of types; track option.value) {
+        <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+      }
+    </ion-select>
+    <!-- El idioma que se edita: «Qué ha cambiado» y el texto -->
+    <fieldset class="legal-editor__tabs segmented-tabs">
+      <legend class="visually-hidden">Idioma</legend>
+      @for (option of langs; track option.value) {
+        <button
+          type="button"
+          class="legal-editor__tab segmented-tabs__option"
+          [class.segmented-tabs__option--selected]="lang() === option.value"
+          [attr.aria-pressed]="lang() === option.value"
+          (click)="handleLang(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </fieldset>
+  </div>
+</ion-card>
+
+@if (errorMessage(); as message) {
+  <div class="notice notice--danger" role="alert">
+    <span>
+      <b>No hemos podido cargar el documento.</b>
+      {{ message }}
+    </span>
+    <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
+  </div>
+} @else if (versions.hasValue()) {
+  <!-- El tipo decide el número de versión y si hay que volver a aceptarla: toda
+       la tarjeta elige (tarjetas de opción con ion-radio, como en la guía) -->
+  <ion-card class="legal-editor__card legal-editor__change">
+    <h2 class="admin-list__title">Preparar el cambio</h2>
+    <fieldset class="legal-editor__fieldset">
+      <legend class="visually-hidden">Tipo de cambio</legend>
+      <ion-radio-group
+        class="legal-editor__options"
+        [value]="changeType()"
+        (ionChange)="handleChangeType($event.detail.value)"
+      >
+        @for (option of changeOptions(); track option.value) {
+          <ion-item class="option-card" lines="none">
+            <ion-radio [value]="option.value" labelPlacement="end" justify="start">
+              <span class="legal-editor__option-head">
+                <span class="text-body legal-editor__option-title">{{ option.label }}</span>
+                @if (option.version; as version) {
+                  <span class="status status--info">Versión {{ version }}</span>
+                }
+              </span>
+              <span class="text-body-s legal-editor__muted">{{ option.note }}</span>
+            </ion-radio>
+          </ion-item>
+        }
+      </ion-radio-group>
+    </fieldset>
+    <ion-textarea
+      [label]="lang() === 'es' ? 'Qué ha cambiado' : 'Qué ha cambiado (en inglés)'"
+      label-placement="stacked"
+      fill="outline"
+      helperText="Se muestra encima del documento. Obligatorio para publicar."
+      [autoGrow]="true"
+      [rows]="2"
+      [counter]="true"
+      [maxlength]="1000"
+      [value]="shownSummary()"
+      (ionInput)="handleSummary($event.detail.value)"
+    />
+  </ion-card>
+
+  <!-- El texto ocupa la tarjeta: se edita, se comprueba o se compara -->
+  <ion-card class="legal-editor__card">
+    <div class="legal-editor__head">
+      <h2 class="admin-list__title">Texto</h2>
+      <fieldset class="legal-editor__tabs segmented-tabs">
+        <legend class="visually-hidden">Vista del texto</legend>
+        @for (option of views(); track option.value) {
+          <button
+            type="button"
+            class="legal-editor__tab segmented-tabs__option"
+            [class.segmented-tabs__option--selected]="view() === option.value"
+            [attr.aria-pressed]="view() === option.value"
+            (click)="handleView(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </fieldset>
+    </div>
+
+    @switch (view()) {
+      @case ('edit') {
+        <ion-textarea
+          [label]="lang() === 'es' ? 'Texto (HTML)' : 'Texto en inglés (HTML)'"
+          label-placement="stacked"
+          fill="outline"
+          [autoGrow]="true"
+          [rows]="14"
+          [value]="shownContent()"
+          (ionInput)="handleInput($event.detail.value)"
+        />
+      }
+      @case ('preview') {
+        <section class="legal-editor__preview" aria-label="Vista previa">
+          <div class="legal" [innerHTML]="shownContent()"></div>
+        </section>
+      }
+      @case ('compare') {
+        <div class="legal-editor__compare">
+          <section class="legal-editor__preview" aria-labelledby="legal-compare-current">
+            <h3 id="legal-compare-current" class="text-label legal-editor__compare-title">
+              Vigente · versión {{ current()?.version }}
+            </h3>
+            <div class="legal" [innerHTML]="shownCurrentContent()"></div>
+          </section>
+          <section class="legal-editor__preview" aria-labelledby="legal-compare-next">
+            <h3 id="legal-compare-next" class="text-label legal-editor__compare-title">
+              Nueva · versión {{ nextVersion() }}
+            </h3>
+            <div class="legal" [innerHTML]="shownContent()"></div>
+          </section>
+        </div>
+      }
+    }
+
+    <div class="legal-editor__actions">
+      @if (publishHint(); as hint) {
+        <output class="text-body-s legal-editor__muted legal-editor__hint">{{ hint }}</output>
+      }
+      <div class="legal-editor__buttons">
+        <ion-button fill="outline" [disabled]="isBusy()" (click)="handleSave()">
+          Guardar borrador
+        </ion-button>
+        <ion-button [disabled]="!canPublish()" (click)="handlePublish()">Publicar</ion-button>
+      </div>
+    </div>
+  </ion-card>
+
+  @if (published().length > 0) {
+    <ion-card class="legal-editor__card">
+      <h2 class="admin-list__title">Versiones publicadas</h2>
+      <ul class="legal-editor__history">
+        @for (entry of published(); track entry.version) {
+          <li class="legal-editor__entry">
+            <div class="legal-editor__entry-head">
+              <span class="text-body legal-editor__entry-version">Versión {{ entry.version }}</span>
+              <span [class]="entry.kindClass">{{ entry.kind }}</span>
+              <time class="text-body-s legal-editor__muted legal-editor__entry-date">{{
+                entry.date
+              }}</time>
+            </div>
+            @if (entry.summary) {
+              <p class="text-body-s legal-editor__muted legal-editor__entry-summary">
+                {{ entry.summary }}
+              </p>
+            }
+            <details class="legal-editor__entry-text">
+              <summary class="text-body-s">Ver el texto</summary>
+              <div class="legal" [innerHTML]="entry.content"></div>
+            </details>
+          </li>
+        }
+      </ul>
+    </ion-card>
+  }
+}

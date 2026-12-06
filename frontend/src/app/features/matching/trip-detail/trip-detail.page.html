@@ -1,0 +1,271 @@
+<ion-content>
+  <div class="tab-page trip-detail">
+    @if (trip(); as trip) {
+      <!-- Columna de 8 en escritorio: «Tu recorrido» y, debajo, «Solicitar plaza»
+           (en el móvil, la acción principal ya no queda al final) -->
+      <div class="trip-detail__main">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ 'tripDetail.route' | transloco }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (tripData.hasValue()) {
+              @let data = tripData.value();
+              @if (pickup(); as pickup) {
+                @if (mapEnds(); as ends) {
+                  <app-trip-route-map
+                    [route]="data.route"
+                    [origin]="ends.origin"
+                    [pickups]="[pickup]"
+                    [destination]="ends.destination"
+                  />
+                }
+              }
+            } @else if (tripData.isLoading()) {
+              <app-loading-state [label]="'tripDetail.mapLoading' | transloco" />
+            } @else if (tripData.error()) {
+              <p class="text-caption text-color-muted">{{ 'tripDetail.mapError' | transloco }}</p>
+            }
+
+            <app-route-timeline [stops]="stops()" />
+
+            <dl class="trip-detail__facts">
+              @for (fact of facts(); track fact.label) {
+                <div>
+                  <dt class="text-caption">{{ fact.label }}</dt>
+                  <dd class="text-body text-body--strong">{{ fact.value }}</dd>
+                </div>
+              }
+            </dl>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="trip-detail__actions">
+          <ion-card-header>
+            <ion-card-title>
+              {{
+                (request()?.status === 'pending' || request()?.status === 'accepted'
+                  ? 'tripDetail.yourRequest'
+                  : isAutoAccept()
+                    ? 'tripDetail.book'
+                    : 'tripDetail.request'
+                ) | transloco
+              }}
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @switch (request()?.status) {
+              @case ('pending') {
+                <output class="notice notice--warning">
+                  <span>
+                    <b>{{ 'tripDetail.pending' | transloco: { driver: driverFirstName() } }}</b>
+                    {{
+                      'tripDetail.pendingHint'
+                        | transloco
+                          : { seats: formatSeats(request()!.seats), driver: driverFirstName() }
+                    }}
+                  </span>
+                </output>
+              }
+              @case ('accepted') {
+                <output class="notice notice--success">
+                  <span>
+                    <b>{{ 'tripDetail.accepted' | transloco: { driver: driverFirstName() } }}</b>
+                    {{
+                      'tripDetail.acceptedHint'
+                        | transloco: { seats: formatSeats(request()!.seats) }
+                    }}
+                  </span>
+                </output>
+              }
+              @case ('rejected') {
+                <output class="notice notice--info">
+                  <span>
+                    <b>{{ 'tripDetail.rejected' | transloco }}</b>
+                    {{ 'tripDetail.rejectedHint' | transloco }}
+                  </span>
+                </output>
+              }
+              @case ('cancelled') {
+                <output class="notice notice--info">
+                  <span>
+                    <b>{{ 'tripDetail.cancelled' | transloco }}</b>
+                    {{ 'tripDetail.cancelledHint' | transloco }}
+                  </span>
+                </output>
+              }
+              @case ('expired') {
+                <output class="notice notice--danger">
+                  <span>
+                    <b>{{ 'tripDetail.expired' | transloco }}</b>
+                    {{ 'tripDetail.expiredHint' | transloco: { driver: driverFirstName() } }}
+                  </span>
+                </output>
+              }
+            }
+
+            @if (myRequest.isLoading()) {
+              <app-loading-state [label]="'tripDetail.checking' | transloco" />
+            } @else if (canRequest()) {
+              <div class="trip-detail__action-block">
+                <!-- Con el aviso de una solicitud anterior (rechazada, cancelada o
+                     caducada), solo ese: el de cómo funciona sobra -->
+                @if (!hasClosedRequest()) {
+                  @if (isAutoAccept()) {
+                    <!-- Con aceptación automática: la plaza se asigna directamente -->
+                    <div class="notice notice--success">
+                      <span>
+                        <b>{{ 'tripDetail.autoAccept' | transloco }}</b>
+                        {{ 'tripDetail.autoAcceptHint' | transloco: { driver: driverFirstName() } }}
+                      </span>
+                    </div>
+                  } @else {
+                    <!-- Antes del botón: qué pasa al solicitar -->
+                    <div class="notice notice--info">
+                      <span>
+                        <b>{{
+                          'tripDetail.howItWorks' | transloco: { driver: driverFirstName() }
+                        }}</b>
+                        {{ 'tripDetail.howItWorksHint' | transloco }}
+                      </span>
+                    </div>
+                  }
+                }
+                <form (submit)="$event.preventDefault(); handleRequest()">
+                  <ion-button type="submit" expand="block" [attr.aria-busy]="isSending()">
+                    @if (isSending()) {
+                      <ion-spinner slot="start" name="crescent" aria-hidden="true" />
+                    }
+                    {{
+                      (isAutoAccept() ? 'tripDetail.bookSeats' : 'tripDetail.requestSeats')
+                        | transloco: { seats: requestedSeats() }
+                    }}
+                  </ion-button>
+                </form>
+              </div>
+            } @else if (request()?.status === 'expired') {
+              <div class="trip-detail__action-block">
+                <ion-button expand="block" [disabled]="true">
+                  {{ 'tripDetail.requestSeats' | transloco: { seats: requestedSeats() } }}
+                  <span class="visually-hidden">. {{ 'tripDetail.closed' | transloco }}</span>
+                </ion-button>
+                <p class="trip-detail__hint text-caption" aria-hidden="true">
+                  {{ 'tripDetail.closed' | transloco }}
+                </p>
+              </div>
+            } @else {
+              @if (request(); as currentRequest) {
+                <ion-button
+                  expand="block"
+                  [routerLink]="['/tabs/trips/requests', currentRequest.id]"
+                >
+                  {{ 'tripDetail.viewRequest' | transloco }}
+                </ion-button>
+              }
+              <div class="trip-detail__action-block">
+                <form (submit)="$event.preventDefault(); handleCancel()">
+                  <ion-button
+                    type="submit"
+                    expand="block"
+                    fill="clear"
+                    color="danger"
+                    [attr.aria-busy]="isSending()"
+                  >
+                    {{ 'tripDetail.cancel' | transloco }}
+                  </ion-button>
+                </form>
+                <p class="trip-detail__hint text-caption">
+                  {{
+                    'tripDetail.cancelHint' | transloco: { seats: formatSeats(request()!.seats) }
+                  }}
+                </p>
+              </div>
+            }
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Columna de 4 en escritorio; debajo en el móvil: el conductor y el coche -->
+      <aside class="trip-detail__aside" [attr.aria-label]="'tripDetail.driverAndCar' | transloco">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ 'tripDetail.driverAndCar' | transloco }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <app-trip-driver [driver]="trip.driver" />
+
+            @if (trip.vehicle; as vehicle) {
+              <div class="trip-detail__vehicle">
+                <ion-icon [icon]="carIcon" aria-hidden="true" />
+                <div>
+                  <div class="text-body-s text-body--strong">{{ vehicleName(vehicle) }}</div>
+                  <div class="text-caption text-color-muted">
+                    <span
+                      class="trip-detail__swatch"
+                      [style.--swatch-color]="vehicleSwatch(vehicle.color)"
+                      aria-hidden="true"
+                    ></span>
+                    {{ vehicleColor(vehicle.color) }}
+                    @if (request()?.status === 'accepted' && request()?.vehiclePlate; as plate) {
+                      · {{ 'tripDetail.plate' | transloco }} <b>{{ plate }}</b>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (driverPreferences().length > 0) {
+              <section
+                class="trip-detail__preferences"
+                [attr.aria-label]="'searchFilters.legend' | transloco"
+              >
+                @for (preference of driverPreferences(); track preference) {
+                  <span class="trip-detail__preference">{{ preference }}</span>
+                }
+              </section>
+            }
+          </ion-card-content>
+        </ion-card>
+      </aside>
+    } @else {
+      <app-empty-state
+        class="trip-detail__missing trip-detail__state"
+        [isCard]="true"
+        [icon]="notFoundIcon"
+        [heading]="'tripDetail.notFound' | transloco"
+        [hint]="'tripDetail.notFoundHint' | transloco"
+      >
+        <ion-button routerLink="/tabs/search" routerDirection="back">{{
+          'tripDetail.backToSearch' | transloco
+        }}</ion-button>
+      </app-empty-state>
+    }
+  </div>
+</ion-content>
+
+<!-- Cuándo, sentido y disponibilidad/estado en la franja fija del título -->
+<ng-template #tripHeading>
+  @if (trip()) {
+    <div class="trip-detail__heading">
+      <div class="trip-detail__title-row">
+        <h1 class="trip-detail__title">{{ headingTitle() }}</h1>
+        <span
+          class="status status--heading"
+          [class.status--pending]="headerBadge().kind === 'pending'"
+          [class.status--accepted]="headerBadge().kind === 'accepted'"
+        >
+          {{ headerBadge().label }}
+        </span>
+      </div>
+      <ion-breadcrumbs class="trip-detail__breadcrumbs ion-hide-md-down">
+        <ion-breadcrumb routerLink="/tabs/search" routerDirection="back">
+          {{ 'search.submit' | transloco }}
+        </ion-breadcrumb>
+        <ion-breadcrumb routerLink="/tabs/search/results" routerDirection="back">
+          {{ 'searchResults.yourSearch' | transloco }}
+        </ion-breadcrumb>
+        <ion-breadcrumb [active]="true">{{ 'tripDetail.breadcrumb' | transloco }}</ion-breadcrumb>
+      </ion-breadcrumbs>
+    </div>
+  }
+</ng-template>

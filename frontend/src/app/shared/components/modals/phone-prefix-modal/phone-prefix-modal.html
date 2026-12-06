@@ -1,0 +1,68 @@
+<app-modal-header
+  [title]="'common.countryPrefixTitle' | transloco"
+  [hasClose]="!isNested"
+  [hasBack]="isNested"
+  (closed)="handleClose()"
+  (back)="handleClose()"
+/>
+
+<div class="modal-body prefix-modal">
+  <!-- Fijo arriba mientras la lista se desplaza -->
+  <div class="prefix-modal__search">
+    <ion-searchbar
+      class="search-field"
+      [value]="text()"
+      [placeholder]="'common.countryPrefixSearch' | transloco"
+      [appSearchbarLabels]="'common.countryPrefixTitle' | transloco"
+      [clearLabel]="'common.clearSearch' | transloco"
+      [debounce]="0"
+      autocomplete="off"
+      (ionInput)="handleInput($event.detail.value ?? '')"
+    />
+  </div>
+
+  <!-- Cuántos países quedan al escribir: lo leen los lectores de pantalla -->
+  <output class="visually-hidden">
+    @if (text().trim()) {
+      {{ countLabelKey() | transloco: { count: resultCount() } }}
+    }
+  </output>
+
+  @if (groups().length > 0) {
+    <!-- La lista (papel de lista de ion-list) y, por cada inicial, su grupo con su letra -->
+    <ion-list
+      class="prefix-modal__list"
+      lines="none"
+      [attr.aria-label]="'common.countryPrefixList' | transloco"
+    >
+      @for (group of groups(); track group.initial) {
+        <ion-item-group>
+          <ion-item-divider class="prefix-modal__initial" aria-hidden="true">
+            <ion-label>{{ group.initial }}</ion-label>
+          </ion-item-divider>
+          @for (country of group.countries; track country.prefix) {
+            <ion-item
+              button
+              [detail]="false"
+              [class.select-option--selected]="country.prefix === selected"
+              [attr.aria-current]="country.prefix === selected"
+              (click)="handleChoose(country.prefix)"
+            >
+              <span
+                slot="start"
+                class="prefix-modal__flag fi fi-{{ country.country }}"
+                aria-hidden="true"
+              ></span>
+              <ion-label class="prefix-modal__name">{{ country.name }}</ion-label>
+              <span slot="end" class="prefix-modal__prefix">{{ country.prefix }}</span>
+            </ion-item>
+          }
+        </ion-item-group>
+      }
+    </ion-list>
+  } @else {
+    <p class="prefix-modal__empty text-body-s text-color-muted">
+      {{ 'common.countryPrefixEmpty' | transloco: { query: text().trim() } }}
+    </p>
+  }
+</div>

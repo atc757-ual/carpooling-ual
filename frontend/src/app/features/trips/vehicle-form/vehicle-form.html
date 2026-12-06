@@ -1,0 +1,179 @@
+<form class="vehicle-form" [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+  <!-- Al leer la declaración: dentro de esta misma ventana (no otra encima),
+       con «Volver» debajo; el formulario se esconde sin perder lo escrito -->
+  @if (isReadingDeclaration()) {
+    <section class="vehicle-form__declaration-step" aria-labelledby="vehicle-declaration-title">
+      <h3 id="vehicle-declaration-title" class="vehicle-form__step-title">
+        {{ 'publish.declaracionDelVehiculo' | transloco }}
+      </h3>
+      <app-declaration-content
+        document="vehicle_declaration"
+        (accepted)="handleDeclarationAccepted()"
+      />
+      <ion-button
+        type="button"
+        fill="clear"
+        expand="block"
+        (click)="isReadingDeclaration.set(false)"
+      >
+        {{ 'publish.back' | transloco }}
+      </ion-button>
+    </section>
+  }
+  <div class="vehicle-form__fields" [class.vehicle-form__fields--hidden]="isReadingDeclaration()">
+    @if (summary(); as summary) {
+      <!-- Al editar: lo que no se puede cambiar, en una fila de solo lectura
+         (como en su tarjeta), y debajo solo lo editable -->
+      <div class="vehicle-form__summary">
+        <div class="vehicle-form__summary-row">
+          <span class="vehicle-form__summary-name">{{ summary.name }}</span>
+          <app-license-plate [plate]="summary.plate" [country]="summary.sign" />
+        </div>
+      </div>
+    } @else {
+      <!-- Cada campo con su etiqueta encima (como la de los asientos), para que
+         los de una fila queden a la misma altura. Marca y modelo, en una fila -->
+      <div class="vehicle-form__row">
+        <div class="vehicle-form__field">
+          <label class="text-label text-label--strong" for="vehicle-brand">{{
+            'publish.marca' | transloco
+          }}</label>
+          <app-brand-field id="vehicle-brand" formControlName="brand" />
+        </div>
+        <div class="vehicle-form__field">
+          <span class="text-label text-label--strong" aria-hidden="true">{{
+            'publish.modelo' | transloco
+          }}</span>
+          <ion-input
+            formControlName="model"
+            [attr.aria-label]="'publish.modelo' | transloco"
+            fill="outline"
+            [placeholder]="'publish.ibiza' | transloco"
+            autocapitalize="words"
+            [errorText]="'labels.forms.modelError' | transloco"
+          />
+        </div>
+      </div>
+    }
+    <!-- Color y motor, a la vista y de un toque (sin desplegables: nada flota
+       fuera de la ventana). Botones de opción nativos, con teclado -->
+    <!-- Colores: solo círculos; el nombre del elegido, junto a la etiqueta, y el
+       de cada uno, para los lectores de pantalla -->
+    <fieldset class="vehicle-form__choices">
+      <legend class="text-label text-label--strong">
+        {{ 'publish.color' | transloco }}
+        @if (colorLabel(); as label) {
+          <span class="vehicle-form__choice-name">· {{ label }}</span>
+        }
+      </legend>
+      <div class="vehicle-form__colors">
+        @for (color of colors(); track color.value) {
+          <label class="vehicle-form__color" [style.--swatch-color]="color.hex">
+            <input
+              type="radio"
+              formControlName="color"
+              [value]="color.value"
+              [attr.aria-label]="color.label"
+            />
+            <ion-icon class="vehicle-form__color-check" [icon]="checkIcon" aria-hidden="true" />
+          </label>
+        }
+      </div>
+    </fieldset>
+    <!-- Motor, matrícula y asientos. Al registrar: el motor en su fila y debajo
+       la matrícula y los asientos; al editar (sin matrícula), los asientos
+       debajo del motor -->
+    <div class="vehicle-form__grid" [class.vehicle-form__grid--edit]="summary() !== null">
+      <fieldset class="vehicle-form__choices vehicle-form__area-engine">
+        <!-- Como los colores: solo el icono en un círculo; el nombre del elegido,
+           junto a la etiqueta -->
+        <legend class="text-label text-label--strong">
+          {{ 'publish.engine' | transloco }}
+          @if (engineLabel(); as label) {
+            <span class="vehicle-form__choice-name">· {{ label }}</span>
+          }
+        </legend>
+        <div class="vehicle-form__engines">
+          @for (engine of engines; track engine.value) {
+            <label class="vehicle-form__engine">
+              <input
+                type="radio"
+                formControlName="engine"
+                [value]="engine.value"
+                [attr.aria-label]="engine.label"
+              />
+              <ion-icon [icon]="engine.icon" aria-hidden="true" />
+            </label>
+          }
+        </div>
+      </fieldset>
+      @if (summary() === null) {
+        <!-- País de la matrícula: España por defecto; el resto de la UE, el EEE
+           y Suiza, que también circulan por España -->
+        <div class="vehicle-form__field vehicle-form__area-country">
+          <span class="text-label text-label--strong" aria-hidden="true">{{
+            'publish.paisMatricula' | transloco
+          }}</span>
+          <app-plate-country-select formControlName="plateCountry" />
+        </div>
+        <div class="vehicle-form__field vehicle-form__area-plate">
+          <span class="text-label text-label--strong" aria-hidden="true">{{
+            'publish.matricula' | transloco
+          }}</span>
+          @if (isSpanishPlate()) {
+            <ion-input
+              formControlName="plate"
+              [attr.aria-label]="'publish.matricula' | transloco"
+              fill="outline"
+              [placeholder]="'publish.t1234Bcd' | transloco"
+              autocapitalize="characters"
+              [helperText]="'labels.forms.plateHelp' | transloco"
+              [errorText]="'labels.forms.plateError' | transloco"
+            />
+          } @else {
+            <ion-input
+              formControlName="plate"
+              [attr.aria-label]="'publish.matricula' | transloco"
+              fill="outline"
+              [placeholder]="'publish.t123' | transloco"
+              autocapitalize="characters"
+              [helperText]="'labels.forms.foreignPlateHelp' | transloco"
+              [errorText]="'labels.forms.foreignPlateError' | transloco"
+            />
+          }
+        </div>
+      }
+      <div class="vehicle-form__field vehicle-form__area-seats">
+        <app-seat-stepper
+          formControlName="totalSeats"
+          [label]="'publish.asientos' | transloco"
+          [min]="minTotalSeats"
+          [max]="maxTotalSeats"
+        />
+        <p class="field-hint">{{ 'publish.asientosTotalesDelVehiculo' | transloco }}</p>
+      </div>
+    </div>
+    <!-- Al registrarlo: la declaración del vehículo (seguro e ITV) -->
+    @if (!vehicle()) {
+      <app-declaration-field
+        class="vehicle-form__declaration"
+        document="vehicle_declaration"
+        [control]="form.controls.declared"
+        [isInline]="true"
+        (readRequested)="isReadingDeclaration.set(true)"
+      />
+    }
+    <!-- Se activa al completar los campos (cada uno dice lo que le falta) -->
+    <ion-button
+      type="submit"
+      expand="block"
+      [disabled]="!isComplete()"
+      [attr.aria-busy]="isSaving()"
+    >
+      @if (isSaving()) {
+        <ion-spinner slot="start" name="crescent" aria-hidden="true" />
+      }
+      {{ submitLabel() }}
+    </ion-button>
+  </div>
+</form>

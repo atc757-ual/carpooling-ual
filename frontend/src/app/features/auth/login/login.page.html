@@ -1,0 +1,153 @@
+<!-- Solo en el móvil (lo único que cambia frente a escritorio): la barra con
+     la vuelta a la bienvenida y el título de la pantalla -->
+<ion-header class="ion-hide-md-up ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button
+        class="back-button"
+        fill="clear"
+        routerLink="/auth/welcome"
+        routerDirection="back"
+        [attr.aria-label]="'auth.layout.back' | transloco"
+      >
+        <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ 'auth.bar.access' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <app-auth-layout [showLanguageSwitch]="true">
+    <!-- En escritorio no hay barra: la flecha y el título de la pantalla, como
+         en la barra del móvil, van sobre el logotipo -->
+    <div class="top-bar ion-hide-md-down" authLayoutTop>
+      <ion-button
+        class="back-button"
+        fill="clear"
+        routerLink="/auth/welcome"
+        routerDirection="back"
+        [attr.aria-label]="'auth.layout.back' | transloco"
+      >
+        <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
+      </ion-button>
+      <span class="top-bar__title">{{ 'auth.bar.access' | transloco }}</span>
+    </div>
+
+    <div class="auth-intro">
+      <h1 class="text-heading">{{ 'auth.login.title' | transloco }}</h1>
+      <p class="text-body text-color-muted">{{ 'auth.login.subtitle' | transloco }}</p>
+    </div>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+      <!-- La etiqueta va encima del campo, como en el diseño; el campo lleva el
+           mismo nombre para los lectores de pantalla -->
+      <div class="auth-field">
+        <span class="text-label text-label--strong" aria-hidden="true">
+          {{ 'auth.login.emailLabel' | transloco }}
+        </span>
+        <ion-input
+          formControlName="email"
+          [appCombobox]="emailSuggestions.combobox"
+          type="email"
+          inputmode="email"
+          autocomplete="off"
+          [attr.aria-label]="'auth.login.emailLabel' | transloco"
+          fill="outline"
+          [placeholder]="'auth.login.emailPlaceholder' | transloco"
+          [helperText]="'auth.login.emailHelper' | transloco"
+          [errorText]="emailErrorKey() | transloco"
+        >
+          <ion-icon slot="start" [icon]="mailIcon" aria-hidden="true" />
+        </ion-input>
+        <app-email-suggestions #emailSuggestions [control]="form.controls.email" />
+      </div>
+
+      <div class="auth-field">
+        <span class="text-label text-label--strong" aria-hidden="true">
+          {{ 'auth.login.passwordLabel' | transloco }}
+        </span>
+        <ion-input
+          formControlName="password"
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          [attr.aria-label]="'auth.login.passwordLabel' | transloco"
+          fill="outline"
+          [maxlength]="72"
+          [errorText]="passwordErrorKey() | transloco"
+        >
+          <ion-icon slot="start" [icon]="lockIcon" aria-hidden="true" />
+          <!-- Botón nativo y no ion-input-password-toggle: ese trae su nombre
+               para lectores de pantalla fijo en inglés («Show password»). Con
+               el teclado se llega a él tras el campo (WCAG 2.1.1) -->
+          <button
+            slot="end"
+            type="button"
+            class="auth-password-toggle"
+            [attr.aria-label]="
+              (isPasswordVisible() ? 'auth.password.hide' : 'auth.password.show') | transloco
+            "
+            [attr.aria-pressed]="isPasswordVisible()"
+            (click)="isPasswordVisible.set(!isPasswordVisible())"
+          >
+            <ion-icon [icon]="isPasswordVisible() ? eyeOffIcon : eyeIcon" aria-hidden="true" />
+          </button>
+        </ion-input>
+      </div>
+
+      <!-- Activo solo con un correo de la UAL y una contraseña de 8 o más -->
+      <ion-button type="submit" expand="block">
+        @if (isSubmitting()) {
+          <ion-spinner name="crescent" aria-hidden="true" />
+          <span class="visually-hidden">{{ 'auth.login.submitting' | transloco }}</span>
+        } @else {
+          {{ 'auth.login.submit' | transloco }}
+        }
+      </ion-button>
+
+      <!-- Solo en la app Android, si se activó la huella en este móvil -->
+      @if (biometric.enabledEmail(); as biometricEmail) {
+        <div class="login__biometric">
+          <ion-button
+            type="button"
+            expand="block"
+            fill="outline"
+            [attr.aria-busy]="isSubmitting()"
+            (click)="handleBiometricLogin()"
+          >
+            <ion-icon slot="start" [icon]="fingerPrintIcon" aria-hidden="true" />
+            {{ 'auth.biometric.loginButton' | transloco }}
+          </ion-button>
+          <p class="text-caption text-color-muted">
+            {{ 'auth.biometric.account' | transloco: { email: biometricEmail } }}
+          </p>
+        </div>
+      }
+
+      <ion-button
+        type="button"
+        fill="clear"
+        class="login__forgot"
+        routerLink="/auth/forgot-password"
+      >
+        {{ 'auth.login.forgotPassword' | transloco }}
+      </ion-button>
+    </form>
+
+    <div class="login__register">
+      <p class="text-body-s text-color-muted">{{ 'auth.login.noAccountPrompt' | transloco }}</p>
+      <ion-button expand="block" fill="outline" routerLink="/auth/register">{{
+        'auth.login.registerLink' | transloco
+      }}</ion-button>
+    </div>
+
+    <div class="auth-notice" role="note">
+      <p class="text-body-s text-body-s--strong text-color-primary">
+        {{ 'auth.login.securityTitle' | transloco }}
+      </p>
+      <p class="text-caption">
+        {{ 'auth.login.securityDescription' | transloco }}
+      </p>
+    </div>
+  </app-auth-layout>
+</ion-content>

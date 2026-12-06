@@ -1,0 +1,111 @@
+// La distribución, las tarjetas y las listas, las de los detalles del panel
+// (theme/_admin-detail.scss); aquí, lo propio del usuario
+.detail__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+}
+
+// Iniciales en un círculo claro sobre el color del panel (va en la franja)
+.detail__avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-l);
+  height: var(--control-height-l);
+  border-radius: 50%;
+  background: var(--color-on-admin);
+  color: var(--color-admin);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-bold);
+}
+
+.detail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.detail__chip--success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.detail__chip--info {
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+}
+
+.detail__chip--warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning-text);
+}
+
+.detail__chip--danger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text);
+}
+
+// Cada perfil: su icono en un círculo (gris si no está activo) y sus datos
+.detail__profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.detail__profile-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-m);
+  height: var(--box-size-m);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--icon-size-m);
+}
+
+.detail__profile-icon--off {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+}
+
+.detail__profile-meta {
+  display: block;
+}
+
+.detail__profile-action {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  --padding-start: var(--space-base);
+  --padding-end: var(--space-base);
+}
+
+.detail__subheading {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Los perfiles, como las filas de una lista (ion-item): una línea gris clara
+// entre ellos y 12px a cada lado de la línea
+.admin-detail__list.detail__profiles {
+  gap: 0;
+
+  > li + li {
+    margin-top: calc(var(--space-s) + var(--space-xs)); // 12px
+    padding-top: calc(var(--space-s) + var(--space-xs)); // 12px
+    border-top: var(--border-width-s) solid var(--color-border-subtle);
+  }
+}
+
+.detail__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}

@@ -1,0 +1,321 @@
+@use 'breakpoints' as bp;
+
+// Ayuda y soporte: la franja fija del título (los estilos de la cabecera de
+// las pestañas no llegan a una plantilla de la pantalla) y las columnas 8 + 4
+
+.help-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.help-heading__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+.help-heading__subtitle {
+  margin: 0;
+}
+
+.help-heading__breadcrumbs {
+  margin: 0;
+  padding: var(--space-s) 0 0;
+
+  ion-breadcrumb {
+    --color: var(--color-text-muted);
+    --color-active: var(--color-text);
+    --color-hover: var(--color-link);
+
+    font-size: var(--font-size-caption);
+  }
+
+  ion-breadcrumb:first-child::part(native) {
+    padding-inline-start: 0;
+  }
+}
+
+// El buscador: el común azul claro (ion-searchbar.search-field, en el tema),
+// con las esquinas también por fuera, como su desplegable. En escritorio, del
+// ancho de la columna de 8 y separado de las migas
+.help-heading__search {
+  border-radius: var(--radius-s); // 8px
+
+  // En escritorio, 8px menos a la derecha: el borde derecho del campo cuadra
+  // con el de la columna de 8 (en el móvil, a todo el ancho). Su contenedor
+  // es HTML interno de Ionic: ::ng-deep, limitado a este buscador
+  @include bp.up(md) {
+    ::ng-deep .searchbar-input-container {
+      padding-right: var(--space-s);
+    }
+  }
+}
+
+// El buscador y su desplegable, por encima del fondo que se oscurece
+.help-search {
+  position: relative;
+  z-index: var(--z-dropdown-anchor);
+  margin-top: var(--space-s);
+
+  // En escritorio, del ancho de la columna de 8 de debajo. No vale el % de
+  // la franja del título: a la derecha lleva 16px y no el margen de la
+  // página, así que es más ancha que el contenido. Se calcula como el de la
+  // página: el ancho de la ventana (como mucho, el máximo) menos sus
+  // márgenes, menos el hueco entre columnas, por 2/3
+  @include bp.up(md) {
+    width: calc(
+      (min(100vw, var(--page-max-width)) - 2 * var(--page-gutter-min) - var(--space-base)) * 2 / 3
+    );
+    margin-top: var(--space-base);
+  }
+}
+
+// Las preguntas que coinciden, en una lista bajo el buscador
+.help-search__panel {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  left: 0;
+  max-height: min(24rem, 60vh); // 384px como mucho
+  overflow-y: auto;
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-radius: var(--radius-s); // 8px
+  background: var(--color-surface);
+  box-shadow: var(--shadow-l);
+}
+
+// Sin el fondo de ion-list
+.help-search__list {
+  padding: var(--space-xs) 0;
+  background: transparent;
+}
+
+// Cada resultado, un ion-item compacto con solo la pregunta (4px arriba y
+// abajo, 44px de alto táctil), su flecha gris y la línea fina entre filas:
+// azul claro al pasar o con el foco
+.help-search__item {
+  --border-color: var(--color-border-subtle);
+  --detail-icon-color: var(--color-text-muted);
+  --detail-icon-opacity: 1;
+  --background: transparent;
+  --background-hover: var(--color-primary-subtle);
+  --background-hover-opacity: 1;
+  --background-focused: var(--color-primary-subtle);
+  --background-focused-opacity: 1;
+  --min-height: var(--control-height-s); // 44px
+  --padding-start: var(--space-base);
+  --padding-top: var(--space-xs);
+  --padding-bottom: var(--space-xs);
+  --inner-padding-end: var(--space-base);
+  --color: var(--color-text);
+}
+
+.help-search__question {
+  margin: 0;
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-medium);
+  white-space: normal;
+}
+
+.help-search__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-base);
+}
+
+// Fuera del desplegable: transparente en escritorio (solo cierra al pulsar)
+// y, en el móvil, el fondo oscurecido
+.help-search__backdrop {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  inset: 0;
+
+  @include bp.down(md) {
+    background: var(--color-backdrop);
+  }
+}
+
+// Las tarjetas de estas pantallas, sin sombra: solo el borde (también las de
+// las preguntas, app-faq-card, con su variable)
+.help-page {
+  --faq-card-shadow: none;
+
+  align-items: stretch;
+
+  ion-card {
+    margin: 0;
+    box-shadow: none;
+    text-align: left;
+    border-radius: var(--radius-s); // 8px
+  }
+}
+
+// Móvil: el contenido y debajo la columna de 4 (soporte y, sin incidencias
+// que destacar, «Tus incidencias»); con incidencias activas o atendidas hace
+// poco, «Tus incidencias» va arriba del todo. Escritorio: el contenido en la
+// columna de 8 y a la derecha, en la de 4, las incidencias y el soporte
+.help-page__layout {
+  display: grid;
+  gap: var(--space-base);
+  grid-template-areas:
+    'main'
+    'aside';
+
+  &--incidents-first {
+    grid-template-areas:
+      'incidents'
+      'main'
+      'aside';
+  }
+
+  @include bp.up(md) {
+    grid-template-columns: 2fr 1fr;
+    grid-template-areas: 'main aside';
+    align-items: start;
+
+    &--incidents-first {
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        'main incidents'
+        'main aside';
+    }
+  }
+}
+
+.help-page__incidents {
+  grid-area: incidents;
+}
+
+.help-page__main,
+.help-page__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.help-page__main {
+  grid-area: main;
+}
+
+.help-page__aside {
+  grid-area: aside;
+}
+
+.help-page__section-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-title);
+}
+
+// La tarjeta grande de la columna de 8: las pestañas (o el título de los
+// resultados) y debajo las tarjetas de los temas
+.help-faqs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-base);
+  border-radius: var(--radius-s); // 8px
+}
+
+// Los temas: una tarjeta cada uno, con borde, dentro de la grande; en
+// escritorio, dos por fila (cada fila, del alto de la tarjeta más alta)
+.help-topics-grid {
+  display: grid;
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Un tema: el título con su icono en un círculo azul claro y las preguntas
+// como filas con la flecha de abrir; las líneas, dentro del relleno
+.help-page .help-topic-card {
+  padding: var(--space-base) var(--space-base) var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-radius: var(--radius-s); // 8px
+}
+
+.help-topic-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin: 0;
+  // Separado de las preguntas por una línea, dentro del relleno de la tarjeta
+  padding-bottom: var(--space-s);
+  border-bottom: var(--border-width-s) solid var(--color-border);
+  color: var(--color-text);
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-title);
+}
+
+.help-topic-card__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-s);
+  height: var(--box-size-s);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--icon-size-m);
+}
+
+.help-topic-card__list {
+  padding: 0;
+  background: transparent;
+}
+
+.help-topic-card__item {
+  // Sin relleno a los lados: el de la tarjeta hace que las líneas entre
+  // preguntas no lleguen a los bordes
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: var(--control-height-s);
+  --detail-icon-color: var(--color-text-muted);
+  --detail-icon-opacity: 1;
+}
+
+.help-topic-card__question {
+  font-size: var(--font-size-body-s); // 14px
+  white-space: normal;
+}
+
+.help-page__skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-base);
+}
+
+.help-page__skeleton {
+  height: var(--icon-size-l);
+  margin: 0;
+}
+
+// Sin resultados: el aviso centrado
+.help-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-l) var(--space-base);
+  text-align: center;
+
+  ion-icon {
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-xl);
+  }
+}

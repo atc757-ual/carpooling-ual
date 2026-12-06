@@ -1,0 +1,102 @@
+<form class="trip-review" (submit)="$event.preventDefault(); handleSend()">
+  <!-- Una escala de 5 botones con su número entre la medalla vacía y la
+       rellena (se guarda de 1 a 5; todas las notas son buenas). Cada botón, un radio nativo oculto
+       (teclado y lector de pantalla de serie) de 48 × 48px;
+       en dorado claro hasta el elegido y el elegido en dorado, como la medalla -->
+  <fieldset class="trip-review__fieldset">
+    <legend class="text-label text-label--strong">
+      {{ 'tripReview.question' | transloco: { name: targetName() } }}
+    </legend>
+    <div class="trip-review__scale">
+      <ion-icon
+        class="trip-review__end trip-review__end--empty"
+        [icon]="emptyIcon"
+        aria-hidden="true"
+      />
+      <div class="trip-review__steps">
+        @for (option of options; track option) {
+          <label
+            class="trip-review__step"
+            [class.trip-review__step--on]="rating() >= option"
+            [class.trip-review__step--current]="rating() === option"
+          >
+            <input
+              class="visually-hidden"
+              type="radio"
+              [name]="'trip-review-' + targetId()"
+              [value]="option"
+              [checked]="rating() === option"
+              [attr.aria-label]="
+                ('tripReview.ofFive' | transloco: { rating: option }) + ', ' + ratingName(option)
+              "
+              (change)="rating.set(option)"
+            />
+            <span class="trip-review__button" aria-hidden="true">{{ option }}</span>
+          </label>
+        }
+      </div>
+      <ion-icon
+        class="trip-review__end trip-review__end--full"
+        [icon]="fullIcon"
+        aria-hidden="true"
+      />
+    </div>
+    <p class="trip-review__chosen" [class.text-color-muted]="rating() === 0" aria-hidden="true">
+      @if (rating() === 0) {
+        {{ 'tripReview.chooseRating' | transloco }}
+      } @else {
+        <b>{{ 'tripReview.ofFive' | transloco: { rating: rating() } }}</b> ·
+        {{ ratingName(rating()) }}
+      }
+    </p>
+  </fieldset>
+
+  <!-- El comentario, opcional: se abre al pedirlo (la hoja del móvil es baja) -->
+  @if (isCommentOpen()) {
+    <ion-textarea
+      fill="outline"
+      [rows]="2"
+      [maxlength]="maxComment"
+      [counter]="true"
+      [placeholder]="'tripReview.cuentaloQuieresOpcional' | transloco"
+      [attr.aria-label]="'tripReview.comentario' | transloco"
+      [value]="comment()"
+      (ionInput)="comment.set($event.detail.value ?? '')"
+    />
+  } @else {
+    <ion-button
+      class="trip-review__add-comment"
+      type="button"
+      fill="clear"
+      size="small"
+      (click)="isCommentOpen.set(true)"
+    >
+      <ion-icon slot="start" [icon]="addIcon" aria-hidden="true" />
+      {{ 'tripReview.anadirComentario' | transloco }}
+    </ion-button>
+  }
+
+  @if (error(); as message) {
+    <p class="trip-review__error text-body-s" role="alert">{{ message }}</p>
+  }
+  <!-- Uno debajo del otro, de lado a lado: enviar y, si se puede, «Ahora no» -->
+  <div class="trip-review__actions">
+    <ion-button type="submit" expand="block" [disabled]="rating() === 0 || isSending()">
+      @if (isSending()) {
+        <ion-spinner slot="start" name="crescent" aria-hidden="true" />
+      }
+      {{ (isSending() ? 'tripReview.sending' : 'tripReview.send') | transloco }}
+    </ion-button>
+    @if (canSkip()) {
+      <ion-button
+        type="button"
+        expand="block"
+        fill="outline"
+        [attr.aria-busy]="isSending()"
+        (click)="skipped.emit()"
+      >
+        {{ 'tripReview.ahora' | transloco }}
+      </ion-button>
+    }
+  </div>
+</form>

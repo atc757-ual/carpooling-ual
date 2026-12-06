@@ -1,0 +1,11 @@
+// Como «Publicar también la vuelta»: la casilla y, debajo, lo demás apilado a
+// 8px
+.repeat-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  p {
+    margin: 0;
+  }
+}

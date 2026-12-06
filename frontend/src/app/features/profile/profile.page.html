@@ -1,0 +1,229 @@
+<ion-content>
+  <div class="tab-page profile">
+    <div class="profile__layout">
+      <!-- Columna principal en escritorio (col-8): Mi información y Accesos a ajustes -->
+      <div class="profile__main">
+        @if (user(); as user) {
+          <!-- Bloque 1: Identidad (Avatar / Nombre / Editar / Sobre mí) -->
+          <ion-card class="profile-card profile-card--identity">
+            <ion-card-content class="profile-card__content">
+              <div class="profile__row-three">
+                <!-- 1. Avatar a la izquierda -->
+                <div class="profile__avatar" aria-hidden="true">
+                  @if (avatarGraphic.value(); as avatar) {
+                    <app-avatar-art class="profile__avatar-svg" [graphic]="avatar" />
+                  } @else {
+                    <span class="profile__avatar-initials">{{ initials() }}</span>
+                  }
+                </div>
+
+                <!-- 2. Nombre y correo en el centro -->
+                <div class="profile__center-info">
+                  <span class="profile__name">{{ displayName() }}</span>
+                  <span class="text-body-s text-color-muted">{{ user.email }}</span>
+                </div>
+
+                <!-- 3. Icono de edición a la derecha -->
+                <div class="profile__edit-action">
+                  <form (submit)="$event.preventDefault(); handleEditPublic()">
+                    <ion-button
+                      type="submit"
+                      class="edit-button"
+                      [attr.aria-label]="'profile.editInfo' | transloco"
+                    >
+                      <ion-icon slot="icon-only" [icon]="editIcon" aria-hidden="true" />
+                    </ion-button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Sobre mí (corto si no hay) -->
+              <div class="profile__bio-section">
+                @if (user.bio) {
+                  <fieldset class="profile__bio-box">
+                    <legend class="profile__bio-title">
+                      {{ 'profile.aboutMe' | transloco }}
+                    </legend>
+                    <p class="profile__bio-text">{{ user.bio }}</p>
+                  </fieldset>
+                } @else {
+                  <p class="profile__bio-empty text-body text-color-muted">
+                    {{ 'profile.emptyBio' | transloco }}
+                  </p>
+                }
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        <!-- Bloque 2: Accesos directos a subpantallas -->
+        <ion-card class="profile-card">
+          <ion-card-header class="profile-card__header">
+            <ion-card-title>{{ 'profile.preferencesAndSettings' | transloco }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="profile-card__content profile-card__content--rows">
+            <ion-list class="profile__legal-list" lines="none">
+              <!-- Configuración de mis viajes -->
+              <ion-item
+                class="profile__legal-row profile__nav-row"
+                routerLink="/tabs/profile/preferences"
+                [detail]="true"
+              >
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon profile__nav-icon"
+                  [icon]="carIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="text-body text-body--strong">{{
+                    'profile.tripSettingsNav' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.tripSettingsDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+
+              <!-- Configuración y privacidad -->
+              <ion-item
+                class="profile__legal-row profile__nav-row"
+                routerLink="/tabs/profile/settings"
+                [detail]="true"
+              >
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon profile__nav-icon"
+                  [icon]="settingsIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="text-body text-body--strong">{{
+                    'profile.appSettingsNav' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.appSettingsDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Columna lateral en escritorio (col-4): Cuenta -->
+      <div class="profile__aside">
+        <!-- Bloque 3: Cuenta -->
+        <ion-card class="profile-card">
+          <ion-card-header class="profile-card__header">
+            <ion-card-title>{{ 'profile.account.title' | transloco }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="profile-card__content">
+            <ion-list class="profile__legal-list" lines="none">
+              <!-- Cambiar contraseña -->
+              <ion-item
+                class="profile__legal-row"
+                [button]="true"
+                [detail]="true"
+                (click)="handleOpenPassword()"
+              >
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon"
+                  [icon]="keyIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="text-body text-body--strong">{{
+                    'profile.account.changePassword' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.account.changePasswordDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+
+              <!-- Entrar con huella (solo la app Android, con biometría) -->
+              <app-biometric-setting />
+
+              <!-- Ayuda y soporte: las preguntas frecuentes y, desde ellas, escribir -->
+              <ion-item class="profile__legal-row" routerLink="/tabs/profile/help" [detail]="true">
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon"
+                  [icon]="helpIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="text-body text-body--strong">{{
+                    'profile.account.help' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.account.helpDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+
+              <!-- Descargar mis datos (RGPD, acceso y portabilidad) -->
+              <ion-item
+                class="profile__legal-row"
+                [button]="true"
+                [detail]="true"
+                (click)="handleOpenDataExport()"
+              >
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon"
+                  [icon]="downloadIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="text-body text-body--strong">{{
+                    'profile.account.dataExport' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.account.dataExportDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+
+              <!-- Darse de baja / Eliminar cuenta -->
+              <ion-item
+                class="profile__legal-row profile__legal-row--danger"
+                [button]="true"
+                [detail]="true"
+                (click)="handleOpenDeleteAccount()"
+              >
+                <ion-icon
+                  slot="start"
+                  class="profile__legal-icon"
+                  [icon]="trashIcon"
+                  aria-hidden="true"
+                />
+                <ion-label class="profile__legal-text">
+                  <span class="profile__legal-title text-body text-body--strong">{{
+                    'profile.account.deleteAccount' | transloco
+                  }}</span>
+                  <span class="text-body-s text-color-muted">{{
+                    'profile.account.deleteAccountDesc' | transloco
+                  }}</span>
+                </ion-label>
+              </ion-item>
+            </ion-list>
+
+            <!-- Solo en el móvil: en escritorio, «Salir» ya está en la cabecera -->
+            <ion-button
+              class="profile__logout ion-hide-md-up"
+              type="button"
+              expand="block"
+              (click)="handleLogout()"
+            >
+              <ion-icon slot="start" [icon]="logoutIcon" aria-hidden="true" />
+              {{ 'profile.logout' | transloco }}
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </div>
+</ion-content>

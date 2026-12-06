@@ -2,15 +2,17 @@ name: Backend CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, dev]
     paths:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
+      - 'scripts/audit-check*.mjs'
   pull_request:
-    branches: [main, develop]
+    branches: [main, dev]
     paths:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
+      - 'scripts/audit-check*.mjs'
 
 jobs:
   test:
@@ -18,7 +20,7 @@ jobs:
 
     services:
       postgres:
-        image: postgis/postgis:15-3.3
+        image: postgis/postgis:18-3.6
         env:
           POSTGRES_USER: carpooling
           POSTGRES_PASSWORD: carpooling_test
@@ -33,12 +35,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
 
       - name: Check if package.json exists
         id: check-package
@@ -54,17 +56,37 @@ jobs:
         working-directory: ./backend
         run: npm install
 
+      # npm audit --omit=dev con nivel alto, con las excepciones revisadas y con
+      # fecha de scripts/audit-check.mjs (antes se prueba el propio script)
+      - name: Audit dependencies
+        if: steps.check-package.outputs.exists == 'true'
+        working-directory: ./backend
+        run: |
+          node --test ../scripts/audit-check.test.mjs
+          node ../scripts/audit-check.mjs backend
+
       - name: Run linter
         if: steps.check-package.outputs.exists == 'true'
         working-directory: ./backend
         run: npm run lint --if-present
 
+      - name: Run migrations (up, down, up)
+        if: steps.check-package.outputs.exists == 'true'
+        working-directory: ./backend
+        run: |
+          npm run migrate
+          npm run migration:revert
+          npm run migrate
+        env:
+          DATABASE_URL: postgresql://carpooling:carpooling_test@localhost:5432/carpooling_test
+
       - name: Run tests
         if: steps.check-package.outputs.exists == 'true'
         working-directory: ./backend
-        run: npm test --if-present
+        run: npm run test:cov
         env:
           DATABASE_URL: postgresql://carpooling:carpooling_test@localhost:5432/carpooling_test
+          JWT_SECRET: ci-test-only-secret-not-used-anywhere-else
 
       - name: Build
         if: steps.check-package.outputs.exists == 'true'

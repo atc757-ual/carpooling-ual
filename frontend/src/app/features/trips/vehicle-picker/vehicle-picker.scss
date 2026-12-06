@@ -1,0 +1,103 @@
+// Se coloca según su propio ancho: desde 600px, las tarjetas de dos en dos
+// y las plazas con el botón al lado; por debajo, apiladas
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.vehicle-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Sin el borde ni el relleno del fieldset (la etiqueta, solo para lectores)
+.vehicle-picker__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.vehicle-picker__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+}
+
+// «Añadir vehículo»: enlace arriba a la derecha (el paso ya lleva el nombre)
+.vehicle-picker__add {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: var(--space-xs);
+  min-height: var(--box-size-s);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: var(--icon-size-m);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// Sin vehículos: el coche en un círculo azul claro, qué falta y cómo seguir,
+// centrado y a todo el ancho de la rejilla
+.vehicle-picker__empty {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-l) var(--space-base);
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-radius: var(--radius-base);
+  text-align: center;
+}
+
+.vehicle-picker__empty-icon {
+  box-sizing: content-box;
+  margin-bottom: var(--space-xs);
+  padding: var(--space-s);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--icon-size-l);
+}
+
+.vehicle-picker__empty-title {
+  font-weight: var(--font-weight-semibold);
+}
+
+// Plazas y el botón para seguir: apilados y, con sitio, en una fila con el
+// botón abajo a la derecha
+.vehicle-picker__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+@container (min-width: 600px) {
+  .vehicle-picker__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vehicle-picker__row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}

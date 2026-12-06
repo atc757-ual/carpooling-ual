@@ -1,0 +1,121 @@
+.trip-review-card {
+  margin: 0;
+}
+
+ion-card.trip-review-card ion-card-content {
+  display: flex;
+  flex-direction: column;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Una sección por persona, separadas por una línea
+.trip-review-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base) 0;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  & + & {
+    border-top: var(--border-width-s) solid var(--color-border-subtle);
+  }
+}
+
+// De uno en uno, al acabar: una línea por persona, el nombre a la izquierda y
+// la nota (o «Más tarde») a la derecha
+// De uno en uno: el formulario o, al acabar, el resumen y el agradecimiento
+.trip-review-card__stepped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+// El resumen al acabar, alineado a la izquierda como el resto de la tarjeta:
+// su título como etiqueta y una fila por persona a todo el ancho
+.trip-review-card__done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.trip-review-card__summary {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// El nombre a la izquierda y, a la derecha, las medallas con la nota debajo;
+// entre persona y persona, una línea gris clara
+.trip-review-card__summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-block: var(--space-s);
+
+  & + & {
+    border-top: var(--border-width-s) solid var(--color-border-subtle);
+  }
+}
+
+// Las medallas de 20px (16px por defecto) y, pegada debajo (2px), la palabra
+// de la nota en gris de 12px: mandan las medallas y la fila crece poco (el
+// número ya lo dicen ellas)
+.trip-review-card__summary-verdict {
+  --rating-medals-size: var(--icon-size-base);
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xxs);
+}
+
+// La que diste: el comentario a la izquierda y las medallas a la derecha
+.trip-review-card__given {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.trip-review-card__comment {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  font-style: italic;
+}
+
+// Las medallas y, pegada debajo, la palabra de la nota (como en el resumen)
+.trip-review-card__verdict {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xxs);
+  color: var(--color-text);
+}
+
+// El título y, a la derecha, «1 de 2»
+.trip-review-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}

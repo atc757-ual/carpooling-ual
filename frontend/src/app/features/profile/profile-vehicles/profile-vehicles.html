@@ -1,0 +1,59 @@
+<ion-card class="profile-card">
+  <ion-card-header class="profile-card__header profile-vehicles__header">
+    <ion-card-title>{{ 'profile.vehicles.title' | transloco }}</ion-card-title>
+    @if (canAdd()) {
+      <form (submit)="$event.preventDefault(); handleOpen(null)">
+        <ion-button class="profile-vehicles__add" type="submit" fill="clear">
+          <ion-icon slot="start" [icon]="addIcon" aria-hidden="true" />
+          {{ 'profile.vehicles.register' | transloco }}
+        </ion-button>
+      </form>
+    }
+  </ion-card-header>
+  <ion-card-content class="profile-vehicles">
+    @if (vehicles.isLoading() && !vehicles.hasValue()) {
+      <output class="profile-vehicles__status">
+        <ion-spinner name="crescent" aria-hidden="true" />
+        <span class="text-color-muted">{{ 'profile.vehicles.loading' | transloco }}</span>
+      </output>
+    } @else if (vehicles.error()) {
+      <p class="text-body text-color-muted" role="alert">{{
+        'profile.vehicles.error' | transloco
+      }}</p>
+      <form (submit)="$event.preventDefault(); vehicles.reload()">
+        <ion-button type="submit" size="small" fill="outline">{{
+          'common.retry' | transloco
+        }}</ion-button>
+      </form>
+    } @else {
+      @if (activeVehicles().length === 0) {
+        <p class="text-body text-color-muted">
+          {{ 'profile.vehicles.empty' | transloco }}
+        </p>
+      }
+      @if (activeVehicles().length > 1) {
+        <p class="text-body-s text-color-muted">
+          {{ 'profile.vehicles.multipleNote' | transloco }}
+        </p>
+      }
+      <!-- Una tarjeta por vehículo: pulsarla lo deja como predeterminado; a la
+           derecha, editar y eliminar -->
+      <ul class="profile-vehicles__list">
+        @for (vehicle of activeVehicles(); track vehicle.id) {
+          <li>
+            <app-vehicle-card
+              [vehicle]="vehicle"
+              groupName="default-vehicle"
+              [isSelected]="vehicle.id === defaultId()"
+              [hasActions]="true"
+              [hasIcon]="false"
+              (selected)="handleSetDefault($event)"
+              (edit)="handleOpen($event)"
+              (remove)="handleRemove($event)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  </ion-card-content>
+</ion-card>

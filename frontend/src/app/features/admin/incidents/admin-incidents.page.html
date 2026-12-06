@@ -1,0 +1,126 @@
+<!-- La franja del panel (la pinta su cabecera); sin buscador, se desplaza con
+     el contenido -->
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Incidencias</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Revisa las incidencias registradas durante los viajes.
+    </p>
+  </div>
+</ng-template>
+
+<div class="incidents">
+  <!-- Columna de 4 (arriba en el móvil): estado (todas por defecto) y
+       categoría. Cambiar uno vuelve a la primera página -->
+  <aside class="incidents__aside" aria-label="Filtrar incidencias">
+    <app-filters-card
+      [activeFilters]="activeFilters()"
+      [hasFilters]="activeFilters().length > 0"
+      (removeFilter)="handleRemoveFilter($event)"
+      (clearFilters)="handleClearFilters()"
+    >
+      <app-filter-chips
+        legend="Estado"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        [allLabel]="null"
+        (valueChange)="handleStatus($event)"
+      />
+      <app-filter-chips
+        legend="Categoría"
+        allLabel="Todas"
+        [options]="categoryOptions"
+        [value]="query().category"
+        (valueChange)="handleCategory($event)"
+      />
+    </app-filters-card>
+  </aside>
+
+  <!-- Columna de 8: la lista con su paginación -->
+  <section class="incidents__main" aria-label="Lista de incidencias">
+    <ion-card class="admin-list admin-list--padded">
+      <div class="admin-list__head">
+        <h2 class="admin-list__title">Lista de incidencias</h2>
+      </div>
+      @if (errorMessage(); as message) {
+        <div class="notice notice--danger incidents__state" role="alert">
+          <span>
+            <b>No hemos podido cargar las incidencias.</b>
+            {{ message }}
+          </span>
+          <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
+        </div>
+      } @else if (page.isLoading() && !page.hasValue()) {
+        <div aria-busy="true" aria-label="Cargando incidencias">
+          @for (row of skeletonRows; track row) {
+            <ion-skeleton-text [animated]="true" class="incidents__skeleton-row" />
+          }
+        </div>
+      } @else if (rows().length === 0) {
+        <output class="admin-empty">
+          <ion-icon [icon]="emptyIcon" aria-hidden="true" />
+          <p class="admin-empty__title">
+            {{
+              statusFilter() === 'open' ? 'No hay incidencias registradas' : 'No hay incidencias'
+            }}
+          </p>
+          <p class="text-body-s admin-empty__text">
+            Cambia el estado o la categoría para ver otras.
+          </p>
+        </output>
+      } @else {
+        <!-- Toda la fila abre el detalle, el único sitio desde el que se
+             gestiona. La gravedad, en el borde izquierdo de la fila -->
+        <table class="admin-table incidents__table" [attr.aria-busy]="page.isLoading()">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Viaje</th>
+              <th scope="col">Registrada</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr [class]="'incidents__row incidents__row--' + row.severity">
+                <td class="incidents__nowrap incidents__cell-code">{{ row.code }}</td>
+                <td class="incidents__cell-category">{{ row.category }}</td>
+                <td class="incidents__cell-route">{{ row.route }}</td>
+                <td class="incidents__nowrap incidents__cell-date">{{ row.date }}</td>
+                <td class="incidents__cell-status">
+                  <span [class]="row.statusClass">{{ row.status }}</span>
+                  <!-- Registrada hace 24 h o más y sin coger: en rojo (la coma,
+                       para que el lector de pantalla no lo lea junto) -->
+                  @if (row.isOverdue) {
+                    <span class="visually-hidden">, </span>
+                    <span class="status status--danger incidents__overdue">Más de 24 h</span>
+                  }
+                </td>
+                <td class="incidents__cell-action">
+                  <a class="admin-table__link admin-table__link--row" [routerLink]="[row.id]">
+                    <span class="admin-table__link-text">Ver detalle</span>
+                    <ion-icon
+                      class="admin-table__link-icon"
+                      [icon]="rowLinkIcon"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <app-pagination
+          class="admin-list__pagination"
+          [offset]="query().offset"
+          [limit]="pageSize"
+          [total]="total()"
+          [isLoading]="page.isLoading()"
+          (offsetChange)="handleOffset($event)"
+        />
+      }
+    </ion-card>
+  </section>
+</div>

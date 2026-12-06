@@ -1,0 +1,797 @@
+<ion-content>
+  <main class="tab-page driver-live-trip">
+    @if (tripResource.isLoading() && !trip()) {
+      <app-loading-state [label]="'live.cargandoViaje' | transloco" />
+    } @else if (tripResource.error() && !trip()) {
+      <!-- Sin el viaje en pantalla: no existe, o no se ha podido cargar -->
+      <app-live-trip-connection
+        [hasTrip]="false"
+        [error]="tripResource.error()"
+        (retry)="tripResource.reload()"
+      />
+    } @else if (trip(); as trip) {
+      <!-- Con el viaje en pantalla, si falla un refresco: el aviso encima -->
+      <app-live-trip-connection
+        [hasTrip]="true"
+        [error]="tripResource.error()"
+        (retry)="tripResource.reload()"
+      />
+      @if (!isInProgress()) {
+        <app-empty-state
+          class="driver-live-trip__state"
+          [isCard]="true"
+          [icon]="waitingIcon"
+          [heading]="'live.esteViajeEstaCurso' | transloco"
+          [hint]="'live.podrasSeguirloAquiCuando' | transloco"
+        >
+          <ion-button routerLink="/tabs/trips">{{ 'live.volverTusViajes' | transloco }}</ion-button>
+        </app-empty-state>
+      } @else {
+        <!-- Lo que hay que hacer ahora: en la columna de 4 en escritorio y en
+             la hoja inferior que se arrastra en el móvil -->
+        <ng-template #liveDetails>
+          <!-- Terminar: la confirmación sustituye al resto (no abre otra
+               ventana); «Seguir en el viaje» lo vuelve a mostrar. Lejos del
+               destino (más de 300 m), en ámbar con la distancia -->
+          <!-- Terminado: el aviso y valorar a cada pasajero, en la misma hoja -->
+          @if (justFinished()) {
+            <ion-card class="driver-live-trip__panel">
+              <ion-card-content>
+                <!-- Al acabar de valorar (o sin nadie a quien valorar), centrado
+                     como el del pasajero -->
+                <div
+                  class="driver-live-trip__done"
+                  [class.driver-live-trip__done--centered]="
+                    reviewTargets().length === 0 || areReviewsDone()
+                  "
+                >
+                  <ion-icon
+                    class="driver-live-trip__done-icon"
+                    [icon]="finishedIcon"
+                    aria-hidden="true"
+                  />
+                  <!-- Mientras valora, el subtítulo dice qué toca y, a la
+                       derecha, «1 de 2»; al acabar, los coches de menos -->
+                  <div class="driver-live-trip__done-text">
+                    <h2 class="driver-live-trip__done-title">
+                      {{ 'live.viajeTerminado' | transloco }}
+                    </h2>
+                    <p class="text-body-s text-color-muted">
+                      @if (reviewStep()) {
+                        {{ 'live.valoraTusPasajeros' | transloco }}
+                      } @else {
+                        {{
+                          (boardedCount() === 1 ? 'live.sharedWith.one' : 'live.sharedWith.other')
+                            | transloco: { count: boardedCount() }
+                        }}
+                      }
+                    </p>
+                  </div>
+                  @if (reviewStep(); as step) {
+                    @if (step.total > 1) {
+                      <span class="driver-live-trip__done-step text-caption text-color-muted">
+                        {{ 'live.stepOf' | transloco: { number: step.number, total: step.total } }}
+                      </span>
+                    }
+                  }
+                </div>
+                <!-- En la misma tarjeta: valorar de uno en uno y, al acabar
+                     (o sin nadie a quien valorar), volver -->
+                @if (reviewTargets().length > 0) {
+                  <app-trip-review-card
+                    [tripId]="trip.id"
+                    [targets]="reviewTargets()"
+                    targetRole="passenger"
+                    [isStepped]="true"
+                    (stepChange)="reviewStep.set($event)"
+                    (stepsDone)="areReviewsDone.set(true)"
+                  />
+                }
+                @if (reviewTargets().length === 0 || areReviewsDone()) {
+                  <ion-button expand="block" (click)="leaveFinished()">
+                    {{ 'live.volverTusViajes' | transloco }}
+                  </ion-button>
+                }
+              </ion-card-content>
+            </ion-card>
+          } @else if (pendingDropOff(); as dropOff) {
+            <!-- Confirmar «Ha bajado» en la hoja (sin ventana encima), como
+                 «¿Terminar el viaje?» -->
+            <ion-card class="driver-live-trip__panel">
+              <ion-card-content>
+                <div class="driver-live-trip__confirm-head">
+                  <ion-icon
+                    class="driver-live-trip__confirm-icon"
+                    [icon]="dropOffIcon"
+                    aria-hidden="true"
+                  />
+                  <h2 class="driver-live-trip__done-title">
+                    {{
+                      'live.dropOffQuestion'
+                        | transloco: { name: firstName(dropOff.passenger.name) }
+                    }}
+                  </h2>
+                </div>
+                <p class="text-body-s text-color-muted">
+                  {{ 'live.dropOffHelp' | transloco: { name: firstName(dropOff.passenger.name) } }}
+                </p>
+                <div class="driver-live-trip__finish">
+                  <ion-button
+                    expand="block"
+                    [disabled]="isDroppingOff(dropOff.id)"
+                    (click)="confirmDropOff(dropOff)"
+                  >
+                    {{ 'live.bajado' | transloco }}
+                  </ion-button>
+                  <ion-button
+                    expand="block"
+                    fill="outline"
+                    [disabled]="isDroppingOff(dropOff.id)"
+                    (click)="pendingDropOff.set(null)"
+                  >
+                    {{ 'live.todavia' | transloco }}
+                  </ion-button>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          } @else if (sheet.isDesktop() ? null : finishCheck(); as check) {
+            <ion-card class="driver-live-trip__panel">
+              <ion-card-content>
+                <!-- El encabezado centrado (icono y pregunta) con la línea
+                     debajo; después, el aviso y los botones -->
+                <div class="driver-live-trip__confirm-head">
+                  <ion-icon
+                    class="driver-live-trip__confirm-icon"
+                    [class.driver-live-trip__confirm-icon--far]="check.isFar"
+                    [icon]="confirmFinishIcon"
+                    aria-hidden="true"
+                  />
+                  <h2 class="driver-live-trip__done-title">
+                    {{ 'live.terminarViaje' | transloco }}
+                  </h2>
+                </div>
+                <output
+                  class="notice"
+                  [class.notice--warning]="check.isFar"
+                  [class.notice--info]="!check.isFar"
+                >
+                  <span>
+                    @if (check.isFar && check.distance !== null) {
+                      <b>{{
+                        'live.stillFar' | transloco: { distance: formatDistance(check.distance) }
+                      }}</b>
+                      {{ 'live.terminasAhoraTusPasajeros' | transloco }}
+                    } @else {
+                      {{ 'live.dejarasCompartirUbicacionViaje' | transloco }}
+                    }
+                  </span>
+                </output>
+                <div class="driver-live-trip__finish">
+                  <ion-button expand="block" [disabled]="isFinishing()" (click)="confirmFinish()">
+                    @if (isFinishing()) {
+                      {{ 'live.terminando' | transloco }}
+                    } @else {
+                      {{ (check.isFar ? 'live.finishAnyway' : 'live.terminar') | transloco }}
+                    }
+                  </ion-button>
+                  <ion-button
+                    expand="block"
+                    fill="outline"
+                    [disabled]="isFinishing()"
+                    (click)="cancelFinish()"
+                  >
+                    {{ 'live.seguirViaje' | transloco }}
+                  </ion-button>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          } @else if (isReportingIncident() && !sheet.isDesktop()) {
+            <!-- Reportar: el formulario sustituye al resto; «Continuar el viaje»
+                 lo vuelve a mostrar -->
+            <ion-card class="driver-live-trip__panel">
+              <ion-card-content>
+                <app-passenger-incident-modal
+                  [tripId]="trip.id"
+                  [isInline]="true"
+                  [isDriver]="true"
+                  (reported)="handleIncidentReported()"
+                  (cancelled)="isReportingIncident.set(false)"
+                />
+              </ion-card-content>
+            </ion-card>
+          } @else {
+            <!-- Lo siguiente que hay que hacer, lo primero que se ve. En
+                 escritorio va encima del mapa (la columna de 4 se llena) -->
+            @if (!sheet.isDesktop()) {
+              <ng-container [ngTemplateOutlet]="liveHero" />
+            }
+
+            <!-- Sin nadie en el coche o cerca del destino: terminar, en un aviso
+                 como «¿Has llegado?» del pasajero (y sin la pastilla «Viaje») -->
+            @if (showFinishAlert()) {
+              <ion-card
+                class="driver-live-trip__panel live-alert"
+                role="region"
+                aria-labelledby="finish-alert-title"
+              >
+                <ion-card-content>
+                  <div class="live-alert__row">
+                    <div class="live-alert__text">
+                      <h2 id="finish-alert-title" class="text-subtitle">
+                        {{
+                          (isReadyToFinish() ? 'live.nobodyLeft' : 'live.hasLlegado') | transloco
+                        }}
+                      </h2>
+                      <p class="text-caption text-color-muted">
+                        {{ 'live.terminaViajeParaDejar' | transloco }}
+                      </p>
+                    </div>
+                    <ion-button
+                      class="driver-live-trip__finish-btn"
+                      [disabled]="isFinishing()"
+                      (click)="handleFinish()"
+                    >
+                      {{ (isFinishing() ? 'live.checking' : 'live.terminarViaje3') | transloco }}
+                    </ion-button>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            }
+
+            <!-- Solo si estuvo un rato sin compartir la ubicación (pantalla
+                 bloqueada u otra app: en el navegador no se comparte en segundo
+                 plano), encima de las recogidas. Mientras se comparte no hace
+                 falta avisar: la hoja ya es la del viaje en directo -->
+            @if (isSharing() && gapMinutes(); as minutes) {
+              <ion-card class="driver-live-trip__panel">
+                <ion-card-content>
+                  <output class="notice notice--warning driver-live-trip__gap">
+                    <span>
+                      <b>{{ 'live.gapTitle' | transloco: { minutes } }}</b>
+                      {{ 'live.conPantallaBloqueadaOtra' | transloco }}
+                    </span>
+                    <ion-button fill="clear" size="small" (click)="dismissGap()">{{
+                      'live.entendido' | transloco
+                    }}</ion-button>
+                  </output>
+                </ion-card-content>
+              </ion-card>
+            }
+
+            <!-- En el navegador, sin el permiso de ubicación (p. ej. «solo esta
+                 vez», ya caducado): la app no lo vuelve a pedir sola; lo pide
+                 el conductor con el botón -->
+            @if (isSharing() && isLocationBlocked()) {
+              <ion-card class="driver-live-trip__panel">
+                <ion-card-content>
+                  <output class="notice notice--warning driver-live-trip__gap">
+                    <span>
+                      <b>{{ 'live.locationOff.title' | transloco }}</b>
+                      {{ 'live.locationOff.hint' | transloco }}
+                    </span>
+                    <ion-button size="small" (click)="handleShareLocation()">{{
+                      'live.locationOff.share' | transloco
+                    }}</ion-button>
+                  </output>
+                </ion-card-content>
+              </ion-card>
+            }
+
+            <!-- Las recogidas, en un carrusel por orden de recogida -->
+            <!-- Escritorio ancho: «Tu ruta», una tarjeta con las recogidas y
+                 terminar el viaje (sus títulos, subtítulos de 16px) -->
+            <section
+              [class.live-group]="hasActionRows()"
+              [attr.aria-labelledby]="hasActionRows() ? 'route-group-title' : null"
+            >
+              @if (hasActionRows()) {
+                <h2 id="route-group-title" class="live-group__title">
+                  {{ 'live.tuRuta' | transloco }}
+                </h2>
+              }
+              <ion-card
+                class="driver-live-trip__panel"
+                role="region"
+                aria-labelledby="pickups-title"
+              >
+                <ion-card-content>
+                  <!-- El título y, en escritorio, las flechas de anterior y
+                     siguiente a su derecha (más fácil que arrastrar) -->
+                  <div class="pickups-head" [class.pickups-head--desktop]="sheet.isDesktop()">
+                    <!-- El título y, debajo, cuántos van; a la derecha, la etiqueta
+                       de que se comparte la ubicación (y en escritorio, las flechas) -->
+                    <div class="pickups-head__text">
+                      <h2 id="pickups-title" class="text-subtitle">
+                        {{ 'live.recogidas' | transloco }}
+                      </h2>
+                      @if (passengers().length > 0) {
+                        <p class="text-caption text-color-muted">
+                          {{
+                            'live.onBoard'
+                              | transloco: { count: onBoardCount(), total: passengers().length }
+                          }}
+                          @if (droppedOffCount() > 0) {
+                            ·
+                            {{
+                              (droppedOffCount() === 1
+                                ? 'live.droppedOff.one'
+                                : 'live.droppedOff.other'
+                              ) | transloco: { count: droppedOffCount() }
+                            }}
+                          }
+                        </p>
+                      }
+                    </div>
+                    @if (isSharing()) {
+                      <span class="pickups-head__tag text-caption">
+                        <ion-icon [icon]="locationIcon" aria-hidden="true" />
+                        {{ 'live.ubicacionDirecto' | transloco }}
+                      </span>
+                    }
+                    @if (passengers().length > 1) {
+                      <ng-container [ngTemplateOutlet]="pickupArrows" />
+                    }
+                  </div>
+                  <ng-template #pickupArrows>
+                    <div class="pickups-head__arrows">
+                      <button
+                        type="button"
+                        class="icon-btn pickup-arrow"
+                        [attr.aria-label]="'live.pasajeroAnterior' | transloco"
+                        [disabled]="carouselIndex() === 0"
+                        (click)="scrollToPickup(passengers()[carouselIndex() - 1].id)"
+                      >
+                        <ion-icon [icon]="previousIcon" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-btn pickup-arrow"
+                        [attr.aria-label]="'live.pasajeroSiguiente' | transloco"
+                        [disabled]="carouselIndex() >= passengers().length - 1"
+                        (click)="scrollToPickup(passengers()[carouselIndex() + 1].id)"
+                      >
+                        <ion-icon [icon]="nextIcon" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </ng-template>
+                  @if (requests.isLoading() && !requests.hasValue()) {
+                    <p class="text-caption text-color-muted">
+                      {{ 'live.cargandoTusPasajeros' | transloco }}
+                    </p>
+                  } @else if (passengers().length === 0) {
+                    <p class="text-body-s text-color-muted">
+                      {{ 'live.viajasSinPasajeros' | transloco }}
+                    </p>
+                  } @else {
+                    <!-- Un pasajero por tarjeta, en orden de recogida; solo se valida
+                     el que toca (el primero que no ha subido) -->
+                    <section
+                      class="pickup-carousel"
+                      appDragScroll
+                      [attr.aria-roledescription]="'live.carousel' | transloco"
+                      [attr.aria-label]="'live.pasajerosPorOrdenRecogida' | transloco"
+                      (scroll)="handleCarouselScroll($event)"
+                    >
+                      @for (request of passengers(); track request.id) {
+                        @let isActive = request.id === activePickupId();
+                        <!-- Aún no toca recogerlo: su tarjeta, en gris y sin
+                           contacto (ni correo, ni chat, ni llamada) -->
+                        @let isLater =
+                          !isActive && !request.boardedAt && request.status !== 'completed';
+                        <section
+                          class="pickup-slide"
+                          [id]="'pickup-' + request.id"
+                          [class.pickup-slide--active]="request.id === focusPassengerId()"
+                          [class.pickup-slide--done]="request.boardedAt"
+                          [class.pickup-slide--off]="request.status === 'completed'"
+                          [attr.aria-roledescription]="'live.passengerRole' | transloco"
+                          [attr.aria-label]="firstName(request.passenger.name)"
+                        >
+                          <div class="pickup-slide__main">
+                            <!-- En curso, el nombre sin abrir su perfil (sería una ventana
+                               sobre la hoja) y dónde está; los botones, a su derecha, y
+                               el correo, debajo y de lado a lado (solo informativo) -->
+                            <div class="pickup-slide__who">
+                              <span class="text-body text-body--strong">{{
+                                firstName(request.passenger.name)
+                              }}</span>
+                              <span class="text-caption text-color-muted">
+                                @if (request.status === 'completed') {
+                                  {{ 'live.bajado2' | transloco }}
+                                } @else {
+                                  {{
+                                    request.boardedAt
+                                      ? ('live.inCar' | transloco)
+                                      : pickupPlace(request)
+                                  }}
+                                }
+                              </span>
+                            </div>
+                            <app-participant-email
+                              class="pickup-slide__email participant-email--wrap"
+                              [tripId]="trip.id"
+                              [userId]="request.passenger.id"
+                              [name]="firstName(request.passenger.name)"
+                              [isDisabled]="isLater"
+                              [isLink]="false"
+                            />
+
+                            @if (!request.boardedAt) {
+                              <!-- El código de 4 cifras, en casillas como el del correo
+                                 (texto con teclado numérico: conserva un 0 delante).
+                                 Del que aún no toca, desactivadas. Se valida solo al
+                                 escribir la cuarta cifra, con un spinner a la derecha.
+                                 Encima, qué hay que hacer (sin botón no se entendería) -->
+                              <p
+                                class="pickup-slide__code-help text-body-s text-color-muted"
+                                [id]="'pickup-help-' + request.id"
+                              >
+                                {{
+                                  (isActive ? 'live.codeHelp' : 'live.codeLater')
+                                    | transloco: { name: firstName(request.passenger.name) }
+                                }}
+                              </p>
+                              <div class="pickup-slide__code">
+                                <ion-input-otp
+                                  #codeInput
+                                  class="driver-live-trip__code"
+                                  [length]="4"
+                                  type="text"
+                                  inputmode="numeric"
+                                  pattern="[0-9]"
+                                  fill="outline"
+                                  shape="soft"
+                                  size="small"
+                                  [disabled]="!isActive"
+                                  [value]="boardCode(request.id)"
+                                  [attr.aria-label]="
+                                    'live.codeAria'
+                                      | transloco: { name: firstName(request.passenger.name) }
+                                  "
+                                  (ionInput)="setBoardCode(request.id, $event.detail.value ?? '')"
+                                  (ionComplete)="handleBoard(request.id, codeInput)"
+                                />
+                                <!-- El lector de pantalla oye «Comprobando…» mientras se valida -->
+                                <output class="visually-hidden" aria-live="polite">
+                                  @if (isValidatingBoard(request.id)) {
+                                    {{ 'live.checking' | transloco }}
+                                  }
+                                </output>
+                                <!-- Al extremo derecho, «No se presentó» (la otra salida de
+                                     la recogida; se activa 5 min después de su hora) o,
+                                     mientras se comprueba el código, el spinner en su sitio -->
+                                @if (isValidatingBoard(request.id)) {
+                                  <ion-spinner
+                                    class="pickup-slide__spinner"
+                                    name="crescent"
+                                    aria-hidden="true"
+                                  />
+                                } @else {
+                                  <button
+                                    type="button"
+                                    class="icon-btn icon-btn--labeled icon-btn--danger-outline pickup-slide__no-show"
+                                    [attr.aria-disabled]="
+                                      isActive && canMarkNoShow(request) ? null : 'true'
+                                    "
+                                    [attr.aria-describedby]="
+                                      isActive
+                                        ? canMarkNoShow(request)
+                                          ? null
+                                          : 'no-show-wait-' + request.id
+                                        : 'pickup-help-' + request.id
+                                    "
+                                    [attr.aria-label]="
+                                      'live.noShowAria'
+                                        | transloco: { name: firstName(request.passenger.name) }
+                                    "
+                                    (click)="
+                                      isActive && canMarkNoShow(request) && handleNoShow(request.id)
+                                    "
+                                  >
+                                    <ion-icon [icon]="noShowIcon" aria-hidden="true" />
+                                    <span class="icon-btn__label" aria-hidden="true">{{
+                                      'live.presento' | transloco
+                                    }}</span>
+                                  </button>
+                                }
+                              </div>
+                              @if (isActive && !canMarkNoShow(request)) {
+                                <span
+                                  class="text-caption text-color-muted"
+                                  [id]="'no-show-wait-' + request.id"
+                                >
+                                  {{
+                                    'live.noShowIn'
+                                      | transloco: { minutes: noShowWaitMinutes(request) }
+                                  }}
+                                </span>
+                              }
+                            }
+                          </div>
+
+                          <!-- Chat, llamar y, ya a bordo, «Ha bajado» -->
+                          <div class="pickup-slide__actions">
+                            <!-- Ya se bajó: sin chat ni llamada (su viaje ha terminado) -->
+                            @if (request.status === 'completed') {
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                disabled
+                                [attr.aria-label]="
+                                  'live.droppedNoChat'
+                                    | transloco: { name: firstName(request.passenger.name) }
+                                "
+                              >
+                                <ion-icon [icon]="chatIcon" aria-hidden="true" />
+                              </button>
+                            } @else if (isLater) {
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                disabled
+                                [attr.aria-label]="
+                                  'live.messageTo'
+                                    | transloco: { name: firstName(request.passenger.name) }
+                                "
+                              >
+                                <ion-icon [icon]="chatIcon" aria-hidden="true" />
+                              </button>
+                            } @else {
+                              <a
+                                class="icon-btn"
+                                [title]="'live.enviarMensaje' | transloco"
+                                [routerLink]="['/tabs/messages', trip.id, request.passenger.id]"
+                                [attr.aria-label]="
+                                  'live.messageTo'
+                                    | transloco: { name: firstName(request.passenger.name) }
+                                "
+                              >
+                                <ion-icon [icon]="chatIcon" aria-hidden="true" />
+                              </a>
+                            }
+                            <button
+                              type="button"
+                              class="icon-btn"
+                              [title]="
+                                'common.tripCall.callTo'
+                                  | transloco: { name: firstName(request.passenger.name) }
+                              "
+                              [disabled]="
+                                request.status === 'completed' ||
+                                isLater ||
+                                !canCallPassenger(request.passenger.id)
+                              "
+                              [attr.aria-label]="
+                                callPassengerLabel(request.passenger.name, request.passenger.id)
+                              "
+                              (click)="handleCallPassenger(request.passenger)"
+                            >
+                              <ion-icon [icon]="callIcon" aria-hidden="true" />
+                            </button>
+                            <!-- «No se presentó» va junto a las casillas del código -->
+                            @if (request.boardedAt && request.status === 'accepted') {
+                              <!-- A bordo: «Ha bajado» cierra su plaza (con el coche
+                                 parado). Con su texto (el icono no basta para
+                                 saber qué hace), a la altura del chat y llamar -->
+                              <button
+                                type="button"
+                                class="icon-btn icon-btn--labeled pickup-slide__drop-off"
+                                [disabled]="isDroppingOff(request.id)"
+                                [attr.aria-label]="
+                                  'live.droppedOffAria'
+                                    | transloco: { name: firstName(request.passenger.name) }
+                                "
+                                (click)="handleDropOff(request)"
+                              >
+                                @if (isDroppingOff(request.id)) {
+                                  <ion-spinner name="crescent" aria-hidden="true" />
+                                } @else {
+                                  <ion-icon [icon]="dropOffIcon" aria-hidden="true" />
+                                }
+                                <span class="icon-btn__label" aria-hidden="true">
+                                  {{ 'live.bajado' | transloco }}
+                                </span>
+                              </button>
+                            }
+                          </div>
+                        </section>
+                      }
+                    </section>
+
+                    <!-- Los puntos, solo con más de un pasajero -->
+                    @if (passengers().length > 1) {
+                      <div class="pickup-dots">
+                        @for (request of passengers(); track request.id; let index = $index) {
+                          <button
+                            type="button"
+                            class="pickup-dots__dot"
+                            [class.pickup-dots__dot--current]="index === carouselIndex()"
+                            [attr.aria-label]="
+                              'live.seeName'
+                                | transloco: { name: firstName(request.passenger.name) }
+                            "
+                            [attr.aria-current]="index === carouselIndex() ? 'true' : null"
+                            (click)="scrollToPickup(request.id)"
+                          ></button>
+                        }
+                      </div>
+                    }
+                  }
+                </ion-card-content>
+              </ion-card>
+              @if (hasActionRows() && !showFinishAlert()) {
+                <ng-container [ngTemplateOutlet]="finishPanel" />
+              }
+            </section>
+
+            <!-- La fila de botones, en la hoja del móvil (en tableta y
+                 escritorio va debajo del mapa) -->
+            @if (!sheet.isDesktop()) {
+              <ng-container [ngTemplateOutlet]="actionRow" />
+            }
+          }
+        </ng-template>
+
+        <!-- La fila de botones: en el móvil, en la hoja; en tableta, debajo del mapa -->
+        <ng-template #actionRow>
+          <div
+            class="driver-live-trip__choice"
+            [class.driver-live-trip__choice--desktop]="sheet.isDesktop()"
+          >
+            <!-- Móvil: las acciones en una fila de botones, cada una con su
+                 nombre debajo y el SOS al final -->
+            <div class="live-actions" [class.live-actions--compact]="sheet.isDesktop()">
+              <div class="live-actions__row">
+                @if (!showFinishAlert()) {
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn--labeled icon-btn--stacked"
+                    [attr.aria-label]="'live.terminarViaje2' | transloco"
+                    [disabled]="isFinishing()"
+                    (click)="handleFinish()"
+                  >
+                    <ion-icon [icon]="confirmFinishIcon" aria-hidden="true" />
+                    <span class="icon-btn__label" aria-hidden="true">{{
+                      'live.terminar' | transloco
+                    }}</span>
+                  </button>
+                }
+                <app-live-trip-quick-actions
+                  [reportLabel]="'live.reportarAbreFormulario' | transloco"
+                  (shared)="handleShareTrip()"
+                  (reported)="handleReport()"
+                />
+              </div>
+            </div>
+          </div>
+        </ng-template>
+
+        <!-- «Otras acciones» en escritorio ancho: debajo del mapa, en la columna
+             de 8, las tres tarjetas en fila (compartir, reportar y la emergencia) -->
+        <ng-template #otherActions>
+          <app-live-trip-other-actions [shareText]="safetyShareText()">
+            <ng-container [ngTemplateOutlet]="reportPanel" />
+          </app-live-trip-other-actions>
+        </ng-template>
+
+        <!-- Terminar antes de llegar y reportar: en su pastilla (móvil) o a la
+             vista (escritorio) -->
+        <ng-template #finishPanel>
+          <!-- Terminar antes de llegar (con su confirmación) -->
+          <ion-card class="driver-live-trip__panel">
+            <ion-card-content>
+              <div class="section-item">
+                <div class="section-item__text">
+                  <h2 class="section-item__title">{{ 'live.terminarViaje3' | transloco }}</h2>
+                  <p class="section-item__subtitle">
+                    {{ 'live.finishWhenAllOff' | transloco }}
+                  </p>
+                </div>
+                <!-- Antes de llegar es secundario: botón de icono con su
+                     texto siempre a la vista, como «No se presentó» -->
+                <button
+                  type="button"
+                  class="icon-btn icon-btn--labeled"
+                  [disabled]="isFinishing()"
+                  (click)="handleFinish()"
+                >
+                  @if (isFinishing()) {
+                    <ion-spinner name="crescent" aria-hidden="true" />
+                  } @else {
+                    <ion-icon [icon]="confirmFinishIcon" aria-hidden="true" />
+                  }
+                  <span class="icon-btn__label">{{
+                    (isFinishing() ? 'live.checking' : 'live.terminarViaje3') | transloco
+                  }}</span>
+                </button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ng-template>
+        <ng-template #reportPanel>
+          <!-- Reportar: abre el formulario de la incidencia en la hoja -->
+          <ion-card class="driver-live-trip__panel">
+            <ion-card-content>
+              <div class="section-item">
+                <div class="section-item__text">
+                  <h2 class="section-item__title">{{ 'live.algoMal' | transloco }}</h2>
+                  <p class="section-item__subtitle">
+                    {{ 'live.puedesSeguirReportaloRevisara' | transloco }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="icon-btn icon-btn--labeled"
+                  [attr.aria-label]="'live.enviarReporteAbreFormulario' | transloco"
+                  (click)="handleReport()"
+                >
+                  <ion-icon [icon]="reportIcon" aria-hidden="true" />
+                  <span class="icon-btn__label" aria-hidden="true">{{
+                    'live.enviarReporte' | transloco
+                  }}</span>
+                </button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ng-template>
+
+        <!-- «Rumbo al campus»: en la hoja (móvil) o arriba de la columna de 4 (escritorio) -->
+        <ng-template #liveHero>
+          <app-live-trip-hero
+            [title]="heroTitle()"
+            [eta]="etaText()"
+            [icon]="nextPickup() ? locationIcon : destinationIcon()"
+            [place]="
+              nextPickup()
+                ? (nextPickup()?.pickupName ?? ('live.theirPickup' | transloco))
+                : (trip.destinationName ?? ('live.yourDestination' | transloco))
+            "
+            [stages]="stages()"
+            [warning]="liveStatus()?.isStale ? ('live.map.staleDriver' | transloco) : null"
+          />
+        </ng-template>
+
+        <div class="driver-live-trip__layout">
+          <!-- Columna de 8 (en el móvil, toda la pantalla): el mapa en vivo y,
+               en escritorio ancho, «Otras acciones» debajo -->
+          <div class="driver-live-trip__column live-column">
+            <ion-card class="driver-live-trip__main">
+              <ion-card-content>
+                <app-live-trip-map
+                  viewer="driver"
+                  [tripId]="trip.id"
+                  [initialCenter]="trip.origin"
+                  [pickupLocation]="nextPickup()?.pickupLocation ?? null"
+                  [pickupName]="nextPickup()?.pickupName ?? ('live.thePickup' | transloco)"
+                  [active]="isPageVisible()"
+                  [destination]="trip.destination"
+                  [bottomInset]="sheet.mapInset()"
+                  (statusChange)="liveStatus.set($event)"
+                />
+              </ion-card-content>
+            </ion-card>
+            @if (hasActionRows()) {
+              <ng-container [ngTemplateOutlet]="otherActions" />
+            } @else if (sheet.isDesktop()) {
+              <ng-container [ngTemplateOutlet]="actionRow" />
+            }
+          </div>
+
+          @if (sheet.isDesktop()) {
+            <aside
+              class="driver-live-trip__side live-column"
+              [attr.aria-label]="'live.viajeAhora' | transloco"
+            >
+              @if (!justFinished()) {
+                <ng-container [ngTemplateOutlet]="liveHero" />
+              }
+              <ng-container [ngTemplateOutlet]="liveDetails" />
+            </aside>
+          }
+        </div>
+
+        <app-live-trip-sheet [sheet]="sheet" [content]="liveDetails" />
+      }
+    }
+  </main>
+</ion-content>

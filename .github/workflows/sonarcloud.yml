@@ -1,0 +1,66 @@
+name: SonarCloud
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+jobs:
+  sonarcloud:
+    name: Analyze
+    runs-on: ubuntu-latest
+
+    # Base de datos para los tests e2e del backend (igual que en Backend CI)
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6
+        env:
+          POSTGRES_USER: carpooling
+          POSTGRES_PASSWORD: carpooling_test
+          POSTGRES_DB: carpooling_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # historial completo: Sonar lo usa para saber qué es código nuevo
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      # Un paso de cobertura por proyecto. Añadir el de los servicios cuando existan
+      - name: Backend coverage
+        if: hashFiles('backend/package.json') != ''
+        working-directory: ./backend
+        run: |
+          npm ci
+          npm run migrate
+          npm run test:cov
+        env:
+          DATABASE_URL: postgresql://carpooling:carpooling_test@localhost:5432/carpooling_test
+          JWT_SECRET: ci-test-only-secret-not-used-anywhere-else
+
+      - name: Frontend coverage
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run test:cov
+
+      - name: SonarCloud scan
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true

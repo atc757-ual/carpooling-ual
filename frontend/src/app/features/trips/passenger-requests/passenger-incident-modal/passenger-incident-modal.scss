@@ -1,0 +1,114 @@
+.incident-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+// Dentro de una tarjeta: sin su propio margen (ya lo da la tarjeta)
+.incident-modal--inline {
+  padding: 0;
+}
+
+.incident-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.incident-modal__textarea {
+  margin-top: 0;
+}
+
+.incident-modal__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-s);
+  border-radius: var(--radius-s);
+  margin-top: var(--space-s);
+
+  ion-icon {
+    font-size: var(--icon-size-base);
+    color: var(--color-danger);
+    flex-shrink: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.incident-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
+
+// Compacto: el aviso en azul claro con su borde y los motivos en pastillas,
+// en una sola línea (si no caben, se desplazan de lado)
+// Aviso compacto: 8px de relleno, texto pequeño y el icono de revisión
+.incident-modal__note {
+  align-items: center;
+  gap: var(--space-s);
+  margin: 0;
+  padding: var(--space-s);
+  border: var(--border-width-s) solid var(--color-primary);
+
+  ion-icon {
+    flex: none;
+    font-size: var(--icon-size-s);
+  }
+}
+
+.incident-modal__chips {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+// El grupo de motivos, sin el marco del fieldset
+.incident-modal__fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-xs);
+    padding: 0;
+  }
+}
+
+.incident-modal__chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  min-height: var(--box-size-s);
+  padding: 0 var(--space-s);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-caption);
+
+  &--selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+    color: var(--color-link);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  // El foco, en la pastilla (el radio está oculto)
+  &:focus-within {
+    outline: var(--border-width-m) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

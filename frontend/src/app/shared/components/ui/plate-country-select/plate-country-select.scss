@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+// El campo: como un ion-select con borde (fill="outline") y del alto de los
+// demás campos del formulario (56px), con esquinas de 8px; la bandera, el
+// nombre y la flecha
+.plate-country__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  min-height: var(--control-height-l);
+  padding: 0 var(--space-base);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-s); // 8px
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--border-width-s));
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.plate-country__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plate-country__caret {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-xs);
+}
+
+// Bandera de 24×18px con las esquinas un poco redondeadas (como el prefijo)
+.plate-country__flag {
+  flex: 0 0 auto;
+  width: var(--icon-size-l);
+  height: var(--icon-size-m);
+  border-radius: var(--radius-xs);
+}

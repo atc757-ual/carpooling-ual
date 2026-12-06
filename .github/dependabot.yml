@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # Dependencias npm de cada proyecto del repositorio
+  - package-ecosystem: npm
+    directories:
+      - /backend
+      - /frontend
+      # - /services/*       (activar al crear matching, gemelo digital y simulación)
+    schedule:
+      interval: weekly
+    target-branch: dev
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Los tipos de Node deben coincidir con la versión de Node en uso (.nvmrc).
+      # Se suben a mano, junto con Node, en el PR que cambie de versión.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # Un salto mayor de TypeScript exige que lo soporten Angular, ts-jest y
+      # typescript-eslint. Se sube a mano, en un PR propio, cuando lo hagan
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  # Acciones usadas en los workflows de GitHub (comunes a todo el repositorio)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    target-branch: dev
+    commit-message:
+      prefix: ci
+      include: scope

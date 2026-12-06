@@ -1,0 +1,123 @@
+@use 'breakpoints' as bp;
+
+.location {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  p,
+  form,
+  ion-button {
+    margin: 0;
+  }
+}
+
+// Antes del mapa, o si falla (app-empty-state y app-loading-state): con aire
+// arriba; la lista de la explicación, a la izquierda
+.location__state {
+  --empty-state-padding: var(--space-xl) 0 var(--space-base);
+}
+
+// Sin ubicación: el icono junto al título, como un aviso
+.location__unavailable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-block: var(--space-base);
+}
+
+.location__unavailable-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+
+  ion-icon {
+    flex: none;
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-l);
+  }
+}
+
+.location__list {
+  align-self: stretch;
+  text-align: start;
+}
+
+// El mapa: cuadrado y a todo el ancho en el móvil; en la ventana de
+// escritorio, a todo el ancho y con el mismo alto (448px), para que quepa con
+// la dirección y el botón. Con el borde y las esquinas de las tarjetas
+.location__map {
+  width: 100%;
+  max-width: 28rem; // 448px
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+@include bp.up(md) {
+  .location__map {
+    max-width: none;
+    height: 28rem; // 448px
+    aspect-ratio: auto;
+  }
+}
+
+// La dirección encontrada: en negrita y, debajo, la localidad
+.location__address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: var(--control-height-s); // 44px: no salta al cambiar de estado
+}
+
+.location__name {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+}
+
+.location__error {
+  color: var(--color-warning-text);
+  font-size: var(--font-size-body-s);
+  line-height: var(--line-height-body-s);
+}
+
+// Dos botones: uno encima del otro en el móvil y uno al lado del otro, del
+// mismo ancho, en escritorio (el azul, el primero: arriba o a la izquierda)
+.location__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  @include bp.up(md) {
+    flex-direction: row;
+
+    form {
+      flex: 1;
+    }
+  }
+}
+
+// «Cómo usamos tu ubicación»: abre el texto completo, dentro de la explicación
+.location__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// «Uso de la ubicación» dentro de la ventana: recibe el foco al abrirse (por
+// código, sin contorno: no es un control) y deja aire antes del botón
+.location__terms {
+  margin-bottom: var(--space-l);
+  outline: none;
+}

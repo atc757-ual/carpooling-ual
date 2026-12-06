@@ -1,0 +1,115 @@
+<!-- La franja del panel (la pinta su cabecera); sin buscador, se desplaza con
+     el contenido -->
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Calibración del gemelo</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Lo que predijo el gemelo frente a lo que pasó en los últimos 30 días.
+    </p>
+  </div>
+  <app-admin-section-tabs label="Pantallas de Gemelo digital" [tabs]="sectionTabs" />
+</ng-template>
+
+<!-- ¿Acierta el gemelo? Lo que predijo frente a lo que pasó (informe de
+     calibración): la puntualidad de las recogidas y los avisos de retraso -->
+<ion-card class="twin__panel" role="region" aria-labelledby="twin-calibration-title">
+  <h2 id="twin-calibration-title" class="twin__card-title">¿Acierta el gemelo?</h2>
+  @if (calibrationError(); as message) {
+    <div class="notice notice--danger" role="alert">
+      <span>
+        <b>No hemos podido cargar el informe.</b>
+        {{ message }}
+      </span>
+      <ion-button fill="outline" size="small" (click)="calibration.reload()">Reintentar</ion-button>
+    </div>
+  } @else if (calibrationSummary(); as summary) {
+    @if (summary.hasSynthetic) {
+      <output class="notice notice--info">
+        <span>
+          <b>Datos sintéticos.</b>
+          Los días sin recogidas reales salen con cifras inventadas para la demostración; no se
+          mezclan con las reales.
+        </span>
+      </output>
+    }
+    <div class="twin__kpis">
+      <div class="twin__kpi">
+        <span class="text-label twin__kpi-label">Recogidas medidas</span>
+        <span class="twin__value">{{ summary.pickups }}</span>
+        <span class="text-body-s admin-page__subtitle twin__kpi-hint">Últimos 30 días</span>
+      </div>
+      <div class="twin__kpi">
+        <span class="text-label twin__kpi-label">Retraso medio</span>
+        <span class="twin__value">{{ summary.avgDelayMin ?? '—' }} min</span>
+        <span class="text-body-s admin-page__subtitle twin__kpi-hint">
+          De la hora prevista a la subida
+        </span>
+      </div>
+      <div class="twin__kpi">
+        <span class="text-label twin__kpi-label">Avisos que aciertan</span>
+        <span class="twin__value">{{ summary.noticePrecisionLabel }}</span>
+        <span class="text-body-s admin-page__subtitle twin__kpi-hint">
+          Con más de {{ summary.thresholdMin }} min de espera
+        </span>
+      </div>
+      <div class="twin__kpi">
+        <span class="text-label twin__kpi-label">Retrasos sin avisar</span>
+        <span class="twin__value">{{ summary.missed }}</span>
+        <span class="text-body-s admin-page__subtitle twin__kpi-hint">Llegó tarde sin aviso</span>
+      </div>
+    </div>
+    <p class="text-body">{{ summary.suggestion }}</p>
+    <!-- En el móvil, la tabla se desplaza de lado dentro de su caja, como la del
+       análisis de sensibilidad (los navegadores ya dejan llegar a ella con Tab) -->
+    <section class="calibration__table-scroll" aria-label="Puntualidad y avisos por día">
+      <table class="admin-table twin__table">
+        <caption class="visually-hidden">
+          Puntualidad de las recogidas y acierto de los avisos, por día
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Día</th>
+            <th scope="col">Recogidas</th>
+            <th scope="col">Retraso medio (min)</th>
+            <th scope="col">Retraso p90 (min)</th>
+            <th scope="col">Aciertos</th>
+            <th scope="col">Falsas alarmas</th>
+            <th scope="col">Sin aviso</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of calibrationRows(); track row.day) {
+            <tr>
+              <td>
+                {{ row.label }}
+                @if (row.isSynthetic) {
+                  <span class="status status--info">Sintético</span>
+                }
+              </td>
+              <td>{{ row.pickups }}</td>
+              <td>{{ row.avgDelayMin ?? '—' }}</td>
+              <td>{{ row.p90DelayMin ?? '—' }}</td>
+              <td>{{ row.notices.hits }}</td>
+              <td>{{ row.notices.falseAlarms }}</td>
+              <td>{{ row.notices.missed }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+    <p class="text-body-s admin-page__subtitle">
+      Más adelante, con más datos: comprobar si los pesos del matching (60 % desvío y 40 % hora)
+      ordenan bien, ajustar estos parámetros desde Ajustes y, con volumen suficiente, que el gemelo
+      los ajuste solo.
+    </p>
+  } @else {
+    <div class="twin__kpis" aria-busy="true" aria-label="Cargando el informe">
+      @for (kpi of skeletonKpis; track kpi) {
+        <div class="twin__kpi">
+          <ion-skeleton-text [animated]="true" class="twin__skeleton-label" />
+          <ion-skeleton-text [animated]="true" class="twin__skeleton-value" />
+        </div>
+      }
+    </div>
+  }
+</ion-card>

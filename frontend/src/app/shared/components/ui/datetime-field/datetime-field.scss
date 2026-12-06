@@ -1,0 +1,78 @@
+// Etiqueta encima a 8px y el botón con el borde de los campos de Ionic
+:host,
+.datetime-field__control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+// El botón que abre el selector, con el aspecto de un campo: su icono y el
+// valor («Hoy», «jue, 30 oct», «07:40») a la izquierda
+.datetime-field__box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  min-height: var(--control-height-l);
+  padding: 0 var(--space-base);
+  border: var(--border-width-s) solid var(--ion-border-color);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body);
+  text-align: start;
+  cursor: pointer;
+
+  ion-icon {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-base);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled {
+    color: var(--color-text-disabled);
+    cursor: default;
+  }
+}
+
+.datetime-field__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// En una ventana: el calendario o las ruedas debajo del campo, con el borde de
+// los campos, en vez de un desplegable o una hoja encima
+.datetime-field__inline {
+  overflow: hidden;
+  border: var(--border-width-s) solid var(--ion-border-color);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+
+  ion-datetime {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+// En una cuadrícula estrecha (los campos de dos en dos del móvil), los campos
+// no se mueven: el selector abierto va en la fila de debajo, a todo el ancho.
+// El campo deja de ser una caja (display: contents) para que la etiqueta con
+// el botón y el selector sean dos celdas; la cuadrícula los coloca con
+// grid-auto-flow: dense (el campo de al lado sube a su sitio)
+@container (max-width: 599px) {
+  :host(.datetime-field--expanded) {
+    display: contents;
+  }
+
+  :host(.datetime-field--expanded) .datetime-field__inline {
+    grid-column: 1 / -1;
+  }
+}

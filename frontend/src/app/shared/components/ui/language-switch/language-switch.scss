@@ -1,0 +1,32 @@
+// La pastilla (borde, partes y la activa en azul) está en el tema
+// (theme/_pill-switch.scss), compartida con el selector del tema; aquí, el
+// texto de cada parte y la bandera
+:host {
+  display: inline-flex;
+}
+
+.language-switch__option {
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+
+  &:hover:not(.language-switch__option--active) {
+    color: var(--color-text);
+  }
+}
+
+.language-switch__option--active {
+  color: var(--color-on-primary);
+}
+
+:host-context(.theme-dark) .language-switch__option--active {
+  color: var(--color-on-selected);
+}
+
+// 20px de ancho para bandera clara y bien definida
+.language-switch__flag {
+  width: var(--icon-size-base);
+  border-radius: var(--radius-xs);
+}

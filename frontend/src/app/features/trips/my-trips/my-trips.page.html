@@ -1,0 +1,103 @@
+<ion-content>
+  <!-- Móvil: el título, dentro del contenido para que se desplace con él -->
+  <app-section-heading />
+  <div class="tab-page my-trips">
+    <!-- La columna de 4: a la derecha en escritorio (fija al hacer scroll) y
+         debajo de la lista en el móvil -->
+    <app-my-trips-aside
+      class="my-trips__aside"
+      [impact]="userImpact()"
+      [rating]="rating()"
+      [canDrive]="canDrive()"
+      [canRide]="canRide()"
+    />
+
+    <div class="my-trips__main">
+      <!-- El viaje en curso: un aviso de la pantalla, fuera de la tarjeta y
+           encima de ella (como en Buscar y Publicar) -->
+      @if (liveBanner(); as live) {
+        <app-live-trip-banner
+          [trip]="live.trip"
+          [detail]="live.detail"
+          [link]="live.link"
+          [tripRole]="live.role"
+        />
+      }
+      <!-- Una sola tarjeta: arriba los estados en pastillas (como los filtros
+           del panel) y debajo la lista de los dos papeles, por días (cada
+           viaje dice el suyo) -->
+      <ion-card class="my-trips__panel">
+        <ion-card-content>
+          <app-filter-chips
+            [legend]="'myTrips.tabsLegend' | transloco"
+            [isLegendHidden]="true"
+            [isSingleLine]="true"
+            [options]="tabs()"
+            [value]="tab()"
+            [allLabel]="null"
+            (valueChange)="handleTabChange($event)"
+          />
+
+          @if (isLoading()) {
+            <app-loading-state
+              class="my-trips__state"
+              [label]="'myTrips.cargandoTusViajes' | transloco"
+              [isCentered]="true"
+            />
+          } @else if (hasError()) {
+            <app-empty-state
+              class="my-trips__state"
+              role="alert"
+              [icon]="errorIcon"
+              [heading]="'myTrips.hemosPodidoCargarTus' | transloco"
+            >
+              <form (submit)="$event.preventDefault(); handleRetry()">
+                <ion-button type="submit" fill="outline">{{
+                  'myTrips.reintentar' | transloco
+                }}</ion-button>
+              </form>
+            </app-empty-state>
+          } @else if (dayGroups().length === 0) {
+            <!-- Sin botones: Buscar y Publicar ya están en «Te puede interesar» -->
+            <app-empty-state
+              class="my-trips__state"
+              [icon]="emptyIcon"
+              [illustration]="isUpcomingView() ? '/images/my-trips-next-destination.svg' : null"
+              [heading]="emptyText() | transloco"
+              [hint]="isUpcomingView() ? emptyHint() : null"
+            />
+          } @else {
+            @for (group of dayGroups(); track group.id) {
+              <h2 class="my-trips__day text-eyebrow text-color-muted">{{ group.day }}</h2>
+              <ion-list class="my-trips__list" lines="full">
+                @for (entry of group.entries; track entry.id) {
+                  @if (entry.role === 'driver') {
+                    <app-driver-trip-summary
+                      [trip]="entry.trip"
+                      [pendingCount]="entry.pendingCount"
+                    />
+                  } @else {
+                    <app-passenger-trip-card [item]="entry.item" [tab]="entryTab(entry)" />
+                  }
+                }
+              </ion-list>
+            }
+          }
+          <!-- De 10 en 10 (los dos papeles juntos): «1–10 de 22» y Anterior /
+               Siguiente, solo si hay más de una página -->
+          @if (total() > pageSize) {
+            <app-pagination
+              class="my-trips__pagination"
+              [ariaLabel]="'myTrips.pagesAria' | transloco"
+              [offset]="offset()"
+              [limit]="pageSize"
+              [total]="total()"
+              [isLoading]="page.isLoading()"
+              (offsetChange)="handlePageChange($event)"
+            />
+          }
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

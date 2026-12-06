@@ -1,0 +1,90 @@
+// Como en la guía (SeatStepper): un campo con − y + dentro, de 44px, y el número
+// en grande entre ellos; desactivado, el botón en gris
+:host {
+  display: block;
+  min-width: 0;
+}
+
+// fieldset sin el borde, el margen ni el ancho mínimo del navegador
+.seat-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.seat-stepper legend {
+  // La leyenda no respeta el gap del fieldset: su separación va aquí
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-s);
+  padding: 0;
+}
+
+.seat-stepper__icon {
+  color: var(--color-link);
+  font-size: var(--icon-size-s);
+}
+
+// Como un campo más (el borde, las esquinas y el alto de los de al lado), a
+// todo el ancho: − a la izquierda, el número en el centro y + a la derecha
+.seat-stepper__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-height-l);
+  padding-inline: var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+
+.seat-stepper__button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-s); // 44px: objetivo táctil mínimo
+  height: var(--control-height-s);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--color-link);
+  font-size: var(--icon-size-l);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-subtle);
+  }
+
+  &:disabled {
+    color: var(--color-text-disabled);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.seat-stepper__value {
+  min-width: var(--icon-size-l);
+  flex: 1;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.seat-stepper__hint {
+  margin: 0;
+}

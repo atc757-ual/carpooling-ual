@@ -1,0 +1,157 @@
+@use 'breakpoints' as bp;
+
+// Una fila de la lista (dentro de la tarjeta de resultados): un ion-item con
+// borde y, a la izquierda, una franja del color de cómo encaja (verde, ámbar o
+// rojo). Al pasar por encima, el fondo; la flecha es la del ion-item (detail)
+.trip-card {
+  --background: var(--color-surface);
+  --background-hover: var(--color-surface-subtle);
+  --background-hover-opacity: 1;
+  --border-radius: var(--radius-s);
+  --padding-start: var(--space-base);
+  --padding-top: var(--space-s);
+  --padding-bottom: var(--space-s);
+  --inner-padding-end: var(--space-s);
+  --detail-icon-color: var(--color-text-muted);
+  --detail-icon-opacity: 1;
+
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-left: var(--border-width-xl) solid var(--color-border-subtle);
+  border-radius: var(--radius-s);
+
+  // El foco del teclado, como en el resto de la app (Ionic lo marca con
+  // ion-focused en el host)
+  &.ion-focused {
+    outline: var(--border-width-l) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.trip-card--good {
+  border-left-color: var(--color-success);
+}
+
+.trip-card--fair {
+  border-left-color: var(--color-warning);
+}
+
+.trip-card--tight {
+  border-left-color: var(--color-danger);
+}
+
+.trip-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.trip-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-height: var(--icon-size-base);
+}
+
+.trip-card__status {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.trip-card__driver {
+  margin: 0;
+  line-height: 1.3;
+}
+
+// Las preferencias del conductor: píldoras como en el detalle, en una fila
+.trip-card__preferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-card__preference {
+  padding: var(--space-xxs) var(--space-s); // 2px arriba y abajo
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+}
+
+.trip-card__preference--desktop-only {
+  display: none;
+
+  @include bp.up(md) {
+    display: inline-block;
+  }
+}
+
+.trip-card__preference--more {
+  color: var(--color-text-muted);
+
+  @include bp.up(md) {
+    display: none;
+  }
+}
+
+.trip-card__times {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  white-space: nowrap;
+}
+
+// Plazas libres en verde; «Última plaza» y «Ya solicitado» usan .status
+.trip-card__seats {
+  color: var(--color-eco-text);
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.trip-card__best {
+  color: var(--color-eco-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Retraso previsto: texto de aviso (su rol de color, también en modo oscuro)
+.trip-card__delay {
+  margin: 0;
+  color: var(--color-warning-text);
+}
+
+.trip-card__pickup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: var(--icon-size-s);
+  }
+}
+
+// Las etiquetas de la izquierda de la fila superior (se parten si no caben)
+.trip-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-s);
+  min-width: 0;
+}
+
+.trip-card__match {
+  color: var(--color-link);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}

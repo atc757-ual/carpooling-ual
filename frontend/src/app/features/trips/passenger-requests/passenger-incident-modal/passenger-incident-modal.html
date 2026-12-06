@@ -1,0 +1,100 @@
+<form
+  class="incident-modal"
+  [class.modal-body]="!isInline"
+  [class.incident-modal--inline]="isInline"
+  (submit)="$event.preventDefault(); handleConfirm()"
+>
+  <!-- Sin título visible (el botón ya lo dice): solo para el lector de pantalla -->
+  <h2 class="visually-hidden">{{ submitLabel }}</h2>
+
+  <!-- Aviso compacto (8px de relleno, texto pequeño) con el icono de revisión -->
+  <output class="notice notice--info incident-modal__note">
+    <ion-icon [icon]="reviewIcon" aria-hidden="true" />
+    <span class="text-caption">
+      @if (isAfterTrip) {
+        {{ 'request.reporteRevisaraAdministradorCambia' | transloco }}
+      } @else if (isDriver) {
+        {{ 'request.cancelaraViajeTusPasajeros' | transloco }}
+      } @else {
+        {{ 'request.incidenciaRevisaraAdministrador' | transloco }}
+      }
+    </span>
+  </output>
+
+  <!-- Pastillas en lugar de una lista: ocupan menos alto. Cada una, un radio
+       nativo oculto (teclado y lector de pantalla de serie) -->
+  <fieldset class="incident-modal__section incident-modal__fieldset">
+    <legend class="text-label text-label--strong">
+      {{ 'request.motivoPrincipal' | transloco }}
+    </legend>
+    <div class="incident-modal__chips">
+      @for (cat of categories; track cat.value) {
+        <label
+          class="incident-modal__chip"
+          [class.incident-modal__chip--selected]="selectedCategory() === cat.value"
+        >
+          <input
+            class="visually-hidden"
+            type="radio"
+            name="incident-category"
+            [value]="cat.value"
+            [checked]="selectedCategory() === cat.value"
+            (change)="selectedCategory.set(cat.value)"
+          />
+          {{ cat.short }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="incident-modal__section">
+    <ion-textarea
+      class="incident-modal__textarea"
+      [label]="'request.queOcurrido' | transloco"
+      labelPlacement="stacked"
+      fill="outline"
+      rows="2"
+      [maxlength]="maxLength"
+      [counter]="true"
+      [value]="description()"
+      [helperText]="'request.incidentHelper' | transloco: { min: minLength }"
+      (ionInput)="handleDescriptionInput($event)"
+    />
+
+    @if (errorMessage(); as error) {
+      <div class="incident-modal__error notice--danger" role="alert">
+        <ion-icon [icon]="alertIcon" aria-hidden="true" />
+        <p class="text-body-s">{{ error }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="incident-modal__actions">
+    <ion-button
+      class="incident-modal__btn-submit"
+      type="submit"
+      expand="block"
+      [disabled]="!isFormValid() || isSubmitting()"
+    >
+      @if (isSubmitting()) {
+        <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+      }
+      {{ submitLabel }}
+    </ion-button>
+
+    <ion-button
+      class="incident-modal__btn-cancel"
+      type="button"
+      fill="outline"
+      expand="block"
+      [attr.aria-busy]="isSubmitting()"
+      (click)="handleCancel()"
+    >
+      @if (isAfterTrip) {
+        {{ 'request.ahora' | transloco }}
+      } @else {
+        {{ (isDriver ? 'request.continueTrip' : 'request.continueInTrip') | transloco }}
+      }
+    </ion-button>
+  </div>
+</form>

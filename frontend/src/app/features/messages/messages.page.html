@@ -1,0 +1,204 @@
+<!-- Con una conversación abierta en el móvil, la página no se desplaza: solo
+     los mensajes (si no, el chat más la cabecera pasaban del alto de la
+     pantalla y el campo de escribir quedaba bajo la barra de pestañas) -->
+<ion-content [scrollY]="!mobileDetail()">
+  <!-- Móvil: el título, dentro del contenido para que se desplace con él (con
+       una conversación abierta va en la franja fija) -->
+  @if (!mobileDetail()) {
+    <app-section-heading />
+  }
+  <div class="tab-page messages" [class.messages--mobile-detail]="mobileDetail()">
+    <div class="messages__layout" [class.messages__layout--mobile-detail]="mobileDetail()">
+      <section class="messages__main" [attr.aria-label]="'messages.listLabel' | transloco">
+        <ion-card class="messages__panel">
+          <ion-card-content class="messages__panel-content">
+            <div class="messages__toolbar">
+              <fieldset class="messages__filters">
+                <legend class="visually-hidden">{{ 'messages.filterLegend' | transloco }}</legend>
+                <ion-chip
+                  appChipButton
+                  [outline]="onlyUnread()"
+                  [class.messages__chip--selected]="!onlyUnread()"
+                  [attr.aria-pressed]="!onlyUnread()"
+                  (click)="handleFilter(false)"
+                >
+                  <span class="messages__chip-label">{{ 'messages.filterAll' | transloco }}</span>
+                  <span class="messages__chip-count">({{ allTotal() }})</span>
+                </ion-chip>
+                <ion-chip
+                  appChipButton
+                  [outline]="!onlyUnread()"
+                  [class.messages__chip--selected]="onlyUnread()"
+                  [attr.aria-pressed]="onlyUnread()"
+                  (click)="handleFilter(true)"
+                >
+                  <span class="messages__chip-label">{{
+                    'messages.filterUnread' | transloco
+                  }}</span>
+                  <span class="messages__chip-count">({{ unreadCount() }})</span>
+                </ion-chip>
+              </fieldset>
+              @if (unreadCount() > 0) {
+                <p class="messages__unread-summary text-caption text-color-muted">
+                  {{
+                    (unreadCount() === 1 ? 'messages.unread.one' : 'messages.unread.other')
+                      | transloco: { count: unreadCount() }
+                  }}
+                </p>
+              }
+            </div>
+
+            @if (isLoading() && all().length === 0) {
+              <app-loading-state
+                class="messages__state"
+                [label]="'messages.loading' | transloco"
+                [isCentered]="true"
+              />
+            } @else if (error() && all().length === 0) {
+              <app-empty-state
+                class="messages__state"
+                role="alert"
+                [icon]="errorIcon"
+                [heading]="'messages.loadError' | transloco"
+              >
+                <ion-button type="button" fill="outline" size="small" (click)="handleRetry()">
+                  {{ 'messages.retry' | transloco }}
+                </ion-button>
+              </app-empty-state>
+            } @else {
+              @if (error()) {
+                <div class="notice notice--danger" role="alert">
+                  {{ 'messages.refreshError' | transloco }}
+                  <ion-button type="button" fill="outline" size="small" (click)="handleRetry()">
+                    {{ 'messages.retry' | transloco }}
+                  </ion-button>
+                </div>
+              }
+
+              @if (all().length === 0) {
+                <app-empty-state
+                  class="messages__state"
+                  [icon]="icon"
+                  illustration="/images/messages-community-illustration.svg"
+                  [heading]="(onlyUnread() ? 'messages.emptyUnread' : 'messages.empty') | transloco"
+                  [hint]="
+                    (onlyUnread() ? 'messages.emptyUnreadHint' : 'messages.emptyHint') | transloco
+                  "
+                />
+              } @else {
+                <!-- ion-list (role="list"): cada conversación, un ion-item que la abre -->
+                <ion-list class="messages__list">
+                  @for (conversation of all(); track conversation.id) {
+                    <ion-item
+                      class="conversation"
+                      [button]="true"
+                      [detail]="false"
+                      lines="none"
+                      [class.conversation--unread]="conversation.unreadCount > 0"
+                      [class.conversation--selected]="isSelected(conversation)"
+                      (click)="handleSelectConversation($event, conversation)"
+                    >
+                      <span class="conversation__body">
+                        <!-- El viaje: a qué hora sale y adónde va y, al conductor,
+                               con qué pasajero (el origen se ve al abrir el chat) -->
+                        <span class="conversation__row">
+                          <span class="conversation__trip">{{ title(conversation) }}</span>
+                          <span class="conversation__date text-caption">{{
+                            elapsed(conversation)
+                          }}</span>
+                        </span>
+                        <span class="conversation__row">
+                          <span class="conversation__preview text-body-s">{{
+                            preview(conversation)
+                          }}</span>
+                          @if (conversation.unreadCount > 0) {
+                            <span class="conversation__unread">
+                              {{ conversation.unreadCount }}
+                              <span class="visually-hidden">{{
+                                'messages.unreadSuffix' | transloco
+                              }}</span>
+                            </span>
+                          } @else {
+                            <!-- El estado del viaje, como en la cabecera del chat -->
+                            <span
+                              class="status"
+                              [class.status--accepted]="conversation.trip.status === 'confirmed'"
+                              [class.status--info]="conversation.trip.status === 'in_progress'"
+                              >{{ statusLabel(conversation) }}</span
+                            >
+                          }
+                        </span>
+                      </span>
+                    </ion-item>
+                  }
+                </ion-list>
+
+                @if (isLoadingMore()) {
+                  <div class="messages__more" aria-live="polite">
+                    <ion-spinner name="crescent" aria-hidden="true" />
+                  </div>
+                }
+                @if (loadMoreError()) {
+                  <div class="notice notice--danger" role="alert">
+                    {{ 'messages.loadMoreError' | transloco }}
+                    <ion-button type="button" fill="outline" size="small" (click)="handleRetry()">
+                      {{ 'messages.retry' | transloco }}
+                    </ion-button>
+                  </div>
+                }
+                <div class="messages__pagination">
+                  <span class="messages__range text-caption text-color-muted" aria-live="polite">
+                    {{ 'messages.range' | transloco: { shown: all().length, total: total() } }}
+                  </span>
+                  @if (hasMore()) {
+                    <ion-button
+                      type="button"
+                      fill="outline"
+                      size="small"
+                      [disabled]="isLoadingMore()"
+                      (click)="handleLoadMore()"
+                    >
+                      {{ 'messages.loadMore' | transloco }}
+                    </ion-button>
+                  }
+                </div>
+              }
+            }
+          </ion-card-content>
+        </ion-card>
+      </section>
+
+      <section class="messages__detail" [attr.aria-label]="'messages.detailLabel' | transloco">
+        @if (activeConversationId(); as conversationId) {
+          <ion-card class="messages__conversation-card">
+            <app-conversation
+              [conversationId]="conversationId"
+              [active]="pageActive()"
+              [inPageHeading]="mobileDetail()"
+            />
+          </ion-card>
+        } @else {
+          <ion-card class="messages__empty-detail">
+            <ion-card-content>
+              <app-empty-state
+                class="messages__state"
+                [icon]="icon"
+                [heading]="'messages.pickTitle' | transloco"
+                [hint]="'messages.pickHint' | transloco"
+              >
+                @if (unreadCount() > 0) {
+                  <span class="text-caption text-color-muted">
+                    {{
+                      (unreadCount() === 1 ? 'messages.unread.one' : 'messages.unread.other')
+                        | transloco: { count: unreadCount() }
+                    }}
+                  </span>
+                }
+              </app-empty-state>
+            </ion-card-content>
+          </ion-card>
+        }
+      </section>
+    </div>
+  </div>
+</ion-content>

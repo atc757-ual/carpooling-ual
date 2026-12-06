@@ -1,0 +1,95 @@
+// «Próximo viaje»: una tarjeta del color de su estado (como su etiqueta:
+// índigo si está publicado, ámbar si espera respuesta, verde si está
+// confirmado), entera clicable (lleva al viaje o a la plaza), con su hover.
+// En curso va la tarjeta de «Viaje en curso» (app-live-trip-banner). El
+// espacio con lo de debajo lo pone el gap de la pantalla; sin viaje, el
+// elemento no ocupa sitio (si no, el gap dejaría un hueco vacío)
+:host {
+  display: contents;
+}
+
+.next-trip {
+  // Los colores del estado, del marco común (status-card-frame)
+  --next-trip-tone: var(--status-card-tone, var(--color-primary));
+  --next-trip-background: var(--status-card-background, var(--color-surface));
+  --next-trip-icon: var(--status-card-text, var(--color-link));
+
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-s); // 8px, como los avisos
+  padding-top: var(--space-base); // 16px: deja sitio a la etiqueta del borde
+  border: var(--border-width-s) solid var(--next-trip-tone);
+  border-radius: var(--radius-s); // 8px, como las tarjetas
+  background: var(--next-trip-background);
+  transition: background-color var(--motion-duration-fast) ease;
+
+  // Al pasar el ratón, el tinte del color del estado algo más fuerte
+  &:has(.next-trip__link:hover) {
+    background: color-mix(in srgb, var(--next-trip-tone) 12%, var(--color-surface));
+  }
+}
+
+// El enlace ocupa toda la tarjeta; el texto, con su color (no el del enlace)
+.next-trip__link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-xs);
+  }
+}
+
+// Lo escrito: la cabecera y, debajo, el recorrido
+.next-trip__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+// El día y la hora, con el papel debajo, a la izquierda; el estado en la
+// esquina derecha
+.next-trip__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.next-trip__when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+// El día y la hora, a 16px en seminegrita: el dato principal sin competir
+// con el título de la pantalla
+.next-trip__time {
+  font-weight: var(--font-weight-semibold);
+}
+
+// El chevron azul: toda la tarjeta lleva al viaje, como los demás avisos que
+// se pulsan
+.next-trip__chevron {
+  flex: none;
+  color: var(--next-trip-icon);
+  font-size: var(--icon-size-s);
+}
+
+// El icono del papel (coche o persona), del color del estado de la tarjeta
+// (verde confirmado, ámbar pendiente) en vez del de su papel: sobre el fondo
+// de color, el azul o el morado no casan. El papel ya se lee en el texto
+.role-tag ion-icon {
+  color: var(--next-trip-icon);
+}

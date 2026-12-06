@@ -1,0 +1,96 @@
+<section class="sweep" aria-labelledby="sweep-title">
+  <h2 id="sweep-title" class="text-title">Análisis de sensibilidad</h2>
+  <p class="text-body-s text-color-muted">
+    Repite {{ scenario() }} con varios valores de un supuesto, con las mismas semillas, para ver a
+    partir de cuál se cumple el criterio.
+  </p>
+
+  <div class="sweep__form">
+    <!-- El supuesto que se varía: pestañas segmentadas del tema -->
+    <fieldset class="segmented-tabs sweep__parameter">
+      <legend class="visually-hidden">
+        Supuesto que se varía: % de usuarios en coche propio, % de adopción o % que se apunta desde
+        otros modos
+      </legend>
+      @for (option of parameters; track option.value) {
+        <button
+          type="button"
+          class="segmented-tabs__option"
+          [class.segmented-tabs__option--selected]="parameter() === option.value"
+          [attr.aria-pressed]="parameter() === option.value"
+          (click)="handleParameter(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </fieldset>
+    <p class="text-body-s text-color-muted sweep__parameter-help">{{ parameterDescription() }}</p>
+    <ion-input
+      class="sweep__values"
+      label="Valores (%)"
+      labelPlacement="stacked"
+      fill="outline"
+      helperText="De 2 a 5 valores entre 5 y 100, separados por comas."
+      [value]="valuesText()"
+      [errorText]="values() ? '' : 'De 2 a 5 valores distintos entre 5 y 100.'"
+      [class.ion-invalid]="!values()"
+      [class.ion-touched]="!values()"
+      (ionInput)="handleValues($event)"
+    />
+    <ion-button [disabled]="!canStart()" (click)="handleStart()">{{ startLabel() }}</ion-button>
+  </div>
+  @if (isBlocked() && !isRunning()) {
+    <p class="text-body-s text-color-muted">
+      Hay una ejecución en marcha: el simulador atiende una a la vez.
+    </p>
+  }
+  @if (startError(); as error) {
+    <p class="notice notice--danger" role="alert">{{ error }}</p>
+  }
+
+  @if (current(); as sweep) {
+    <div class="sweep__result" aria-live="polite">
+      <p class="sweep__status">
+        <span class="text-label">{{ sweep.scenario }} frente a {{ sweep.baselineScenario }}</span>
+        <span class="text-body-s text-color-muted"
+          >{{ sweep.replicas }} réplicas · semilla {{ sweep.seed }} · {{ progressLabel() }}</span
+        >
+      </p>
+      @if (isRunning()) {
+        <ion-progress-bar [value]="progress()" />
+      }
+      <app-sensitivity-chart [variants]="sweep.variants" [parameter]="sweep.parameter" />
+      <!-- En el móvil, la tabla se desplaza de lado dentro de su caja (el
+           navegador ya deja enfocar con el teclado una caja con desplazamiento) -->
+      <section class="sweep__table-scroll" aria-label="Tabla de resultados por valor">
+        <table class="admin-table sweep__table">
+          <caption class="visually-hidden">
+            Resultados por valor del supuesto
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Valor</th>
+              <th scope="col">Vehículos evitados</th>
+              <th scope="col">Solicitudes cubiertas</th>
+              <th scope="col">HE0</th>
+              <th scope="col">Criterio</th>
+              <th scope="col">Frente al primero</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.value) {
+              <tr>
+                <th scope="row">{{ row.value }}</th>
+                <td>{{ row.avoided }}</td>
+                <td>{{ row.covered }}</td>
+                <td>{{ row.test }}</td>
+                <td>{{ row.criterion }}</td>
+                <td>{{ row.verdict }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+  }
+</section>

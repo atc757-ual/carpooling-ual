@@ -1,0 +1,142 @@
+<!-- La franja del panel (la pinta su cabecera), fija porque lleva el
+     buscador: el título, la descripción y el buscador. El total ya lo dice la
+     paginación -->
+<ng-template appHeadingContent [isHeadingFixed]="true">
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Usuarios</h1>
+    <p class="text-body-s admin-heading__subtitle">Consulta las cuentas y gestiona sus perfiles.</p>
+  </div>
+  <ion-searchbar
+    class="admin-heading__search"
+    placeholder="Buscar por nombre o correo"
+    [value]="query().search ?? ''"
+    [debounce]="300"
+    (ionInput)="handleSearch($event)"
+  />
+</ng-template>
+
+<div class="admin-users">
+  <!-- Columna de 4 (arriba en el móvil): perfil y estado. Cambiar un filtro
+       vuelve a la primera página sin tocar los demás -->
+  <aside class="admin-users__aside" aria-label="Filtrar usuarios">
+    <app-filters-card
+      [activeFilters]="activeFilters()"
+      [hasFilters]="hasFilters()"
+      (removeFilter)="handleRemoveFilter($event)"
+      (clearFilters)="handleClearFilters()"
+    >
+      <app-filter-chips
+        legend="Perfil"
+        [options]="profileOptions"
+        [value]="query().profile"
+        (valueChange)="handleFilter('profile', $event)"
+      />
+      <app-filter-chips
+        legend="Estado"
+        [options]="statusOptions"
+        [value]="query().status"
+        (valueChange)="handleFilter('status', $event)"
+      />
+    </app-filters-card>
+  </aside>
+
+  <!-- Columna de 8: la lista con su paginación -->
+  <section class="admin-users__main" aria-label="Lista de usuarios">
+    <ion-card class="admin-list admin-list--padded">
+      <div class="admin-list__head">
+        <h2 class="admin-list__title">Lista de usuarios</h2>
+      </div>
+      @if (errorMessage(); as message) {
+        <!-- Error: reintentar mantiene la página y los filtros -->
+        <div class="notice notice--danger admin-users__state" role="alert">
+          <span>
+            <b>No hemos podido cargar los usuarios.</b>
+            {{ message }}
+          </span>
+          <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
+        </div>
+      } @else if (users.isLoading() && !users.hasValue()) {
+        <!-- Carga: el esqueleto con la forma de las filas -->
+        <div aria-busy="true" aria-label="Cargando usuarios">
+          @for (row of skeletonRows; track row) {
+            <div class="admin-users__skeleton-row">
+              <ion-skeleton-text [animated]="true" class="admin-users__skeleton-avatar" />
+              <ion-skeleton-text [animated]="true" class="admin-users__skeleton-name" />
+              <ion-skeleton-text [animated]="true" class="admin-users__skeleton-cell" />
+            </div>
+          }
+        </div>
+      } @else if (rows().length === 0) {
+        <!-- Vacío: con filtros, la salida es quitarlos -->
+        <output class="admin-empty">
+          <ion-icon [icon]="emptyIcon" aria-hidden="true" />
+          @if (hasFilters()) {
+            <p class="admin-empty__title">Ningún usuario coincide</p>
+            <p class="text-body-s admin-empty__text">
+              Prueba con otra búsqueda o quita los filtros.
+            </p>
+            <ion-button fill="outline" size="small" (click)="handleClearFilters()"
+              >Quitar filtros</ion-button
+            >
+          } @else {
+            <p class="admin-empty__title">Aún no hay usuarios</p>
+          }
+        </output>
+      } @else {
+        <table class="admin-table admin-users__table" [attr.aria-busy]="users.isLoading()">
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of rows(); track item.row.id) {
+              <tr>
+                <td class="admin-users__cell-name">
+                  <span class="admin-users__person">
+                    <span class="admin-users__avatar" aria-hidden="true">{{ item.initials }}</span>
+                    <span class="admin-users__identity">
+                      <span class="admin-users__name">{{ item.row.name }}</span>
+                      <span class="admin-users__email">{{ item.row.email }}</span>
+                    </span>
+                  </span>
+                </td>
+                <td class="admin-users__cell-roles">{{ item.roles }}</td>
+                <td class="admin-users__cell-status">
+                  <span class="admin-users__chips">
+                    @for (chip of item.chips; track chip.label) {
+                      <span [class]="'status admin-users__chip--' + chip.tone">{{
+                        chip.label
+                      }}</span>
+                    }
+                  </span>
+                </td>
+                <td class="admin-users__cell-action">
+                  <a class="admin-table__link admin-table__link--row" [routerLink]="[item.row.id]">
+                    <span class="admin-table__link-text">Ver perfil</span>
+                    <ion-icon
+                      class="admin-table__link-icon"
+                      [icon]="rowLinkIcon"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <app-pagination
+          class="admin-list__pagination"
+          [offset]="query().offset"
+          [limit]="pageSize"
+          [total]="total()"
+          [isLoading]="users.isLoading()"
+          (offsetChange)="handleOffset($event)"
+        />
+      }
+    </ion-card>
+  </section>
+</div>

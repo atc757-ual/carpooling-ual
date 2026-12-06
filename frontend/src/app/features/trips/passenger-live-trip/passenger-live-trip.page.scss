@@ -1,0 +1,336 @@
+@use '../live-desktop-column' as live-column;
+@use 'breakpoints' as bp;
+
+// «En curso» del pasajero. En el móvil, el mapa a toda la pantalla y los
+// detalles en la hoja inferior (live-sheet, en el tema); en escritorio, el
+// mapa a la izquierda (8) y la columna de 4 a la derecha
+.ride {
+  box-sizing: border-box;
+  width: 100%;
+  align-items: stretch;
+
+  ion-card {
+    margin: 0;
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+// No encontrado o aún sin empezar (app-empty-state), a todo el ancho
+.ride__state {
+  --empty-state-min-height: 20rem; // 320px
+
+  width: 100%;
+}
+
+.ride__layout,
+.ride__side,
+.ride__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.ride__panel ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  // Ionic da a los h2 de ion-card-content un peso normal, que gana a
+  // .text-subtitle: los títulos de las tarjetas, en seminegrita
+  h2 {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// «¿Has llegado?»: el aviso de «En curso» (_live-desktop-column.scss)
+ion-card.live-alert.live-alert[class] {
+  @include live-column.alert;
+}
+
+@include live-column.alert-layout;
+
+// El código de recogida: el título, a quién decírselo y, debajo, las cuatro
+// casillas, todo a la izquierda (en el móvil, casillas de 44px)
+.ride__panel ion-card-content.ride__code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  .ride__code-digits {
+    margin-top: var(--space-xs);
+  }
+}
+
+@include bp.down(md) {
+  .ride__panel ion-card-content.ride__code .ride__code-digits {
+    grid-template-columns: repeat(4, var(--control-height-s)); // 44px
+    gap: var(--space-xs);
+
+    span {
+      height: var(--control-height-base); // 48px
+    }
+  }
+}
+
+// Cuatro cifras, una por casilla, fáciles de leer en voz alta
+.ride__code-digits {
+  display: grid;
+  grid-template-columns: repeat(4, 3rem); // 48px por casilla
+  gap: var(--space-s);
+
+  span {
+    display: grid;
+    place-items: center;
+    height: var(--control-height-l);
+    border: var(--border-width-s) solid var(--color-primary);
+    border-radius: var(--radius-s);
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+}
+
+// El conductor: debajo del título, quién conduce y la matrícula (la placa de
+// editar el coche) con el modelo, y chat y llamar a la derecha, a su altura
+.ride__driver-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.ride__driver-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+// Quién conduce: el icono de persona y el nombre
+.ride__driver-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+
+  ion-icon {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+}
+
+.ride__driver-car {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.ride__driver-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// El mapa, grande: es lo que se mira durante el viaje. En el móvil, sin
+// márgenes ni tarjeta y del alto de la pantalla (menos la cabecera y la
+// barra de pestañas); la hoja de detalles se pone encima
+.ride__map-card {
+  // Sin el margen propio del mapa: ya lo da la tarjeta
+  --live-trip-map-padding: 0px; // con unidad: va dentro de calc()
+  --live-trip-map-height: calc(100dvh - var(--tab-bar-height) - 12rem); // 192px de cabecera
+  // 420px: con «Otras acciones» debajo, cabe todo sin desplazarse
+  --live-trip-map-height-desktop: 26.25rem; // 420px
+}
+
+@include bp.down(md) {
+  .ride.tab-page {
+    padding: 0;
+  }
+
+  .ride__map-card {
+    // El mapa, de borde a borde y sin su línea de estado (va en la tarjeta)
+    --live-trip-map-padding: 0px; // con unidad: va dentro de calc()
+    --live-trip-map-radius: 0;
+    --live-trip-map-canvas-radius: 0;
+    --live-trip-map-status-display: none;
+    --live-trip-map-height: calc(
+      100dvh - var(--tab-bar-height) - 3.5rem - var(--ion-safe-area-top, 0px)
+    ); // 56px: la barra del título
+    --border-radius: 0;
+
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    ion-card-content {
+      padding: 0;
+    }
+  }
+}
+
+@include bp.up(md) {
+  .ride__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  // La columna de 4 baja con la página (fija, si era más alta que la
+  // pantalla, su final no se llegaba a ver)
+}
+
+// Tabletas (768 a 1023px): el mapa y la columna de la derecha en 3:2 y con
+// 16px entre ellos, para que la fila de botones quepa desplegada
+@include bp.between(md, lg) {
+  .ride__layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-base);
+  }
+}
+
+// Ha llegado: el ✓ verde con el aviso y, debajo, la valoración del conductor
+// El encabezado, con una línea fina debajo, como los demás de la hoja: 16px
+// entre el texto y la línea y 16px entre la línea y lo siguiente (el gap de
+// 8px de la tarjeta más 8px de margen)
+.ride__done-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-s);
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+
+  // Ya valorado: el icono encima y el texto centrado (la tarjeta ya pone 16px
+  // de gap, sin margen)
+  &--centered {
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 0;
+    padding-top: var(--space-base);
+    text-align: center;
+  }
+}
+
+// Confirmar en la hoja («¿Has llegado?», «¿Dejar de compartir…?»): el icono y
+// la pregunta centrados, con la misma línea debajo que los demás encabezados
+.ride__confirm-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
+  padding-top: var(--space-s);
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+  text-align: center;
+}
+
+.ride__confirm-icon {
+  color: var(--color-link);
+  font-size: var(--icon-size-xl);
+}
+
+// Lo que ha votado, centrado bajo el título: la barra con la nota y, debajo,
+// el comentario entre comillas
+.ride__given {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+
+  h3 {
+    margin: 0;
+    font-weight: var(--font-weight-regular);
+  }
+}
+
+.ride__given-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.ride__given-comment {
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+// Ya valorado: más aire entre el resumen, el aviso y el botón
+.ride__panel:has(.ride__done-head--centered) ion-card-content {
+  gap: var(--space-base);
+  padding-bottom: var(--space-l);
+}
+
+.ride__done-icon {
+  flex: none;
+  color: var(--color-success);
+  font-size: var(--icon-size-xl);
+}
+
+.ride__done-title {
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+}
+
+// Pastillas y lo que muestran, en una sola sección de la hoja (sin la línea
+// entre secciones): arriba las pastillas y el SOS en la esquina, debajo lo
+// elegido. 12px arriba, como las demás secciones de la hoja
+.ride__choice {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: calc(var(--space-s) + var(--space-xs)); // 12px
+}
+
+.ride__choice-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+
+  app-filter-chips {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Escritorio: cada columna, una sola tarjeta (_live-desktop-column.scss)
+@include bp.up(md) {
+  .ride__main,
+  .ride__side {
+    @include live-column.card;
+  }
+
+  // El mapa, con 16px abajo dentro de la tarjeta de la columna
+  .ride__map-card ion-card-content[class] {
+    padding-bottom: var(--space-base);
+  }
+}
+
+// Escritorio: sin el hueco de 12px de las pastillas del móvil
+.ride__choice--desktop {
+  padding-top: 0;
+}

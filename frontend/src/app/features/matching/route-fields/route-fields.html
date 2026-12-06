@@ -1,0 +1,105 @@
+<div class="route-fields">
+  <!-- Está en el campus: lo más seguro es que vuelva a casa -->
+  @if (isAtCampus() && isToCampus()) {
+    <div class="notice notice--info route-fields__go-home">
+      <p>{{ 'search.atCampus' | transloco }}</p>
+      <button type="button" class="route-fields__go-home-button" (click)="handleGoHome()">
+        {{ 'search.swap' | transloco }}
+      </button>
+    </div>
+  }
+
+  <!-- Cada campo lleva el icono de su papel: un círculo el origen y un pin
+       el destino -->
+  <div class="route-fields__field">
+    <div class="route-fields__head">
+      @if (showLabel()) {
+        <span class="text-label text-label--strong">{{ 'search.route' | transloco }}</span>
+      }
+      <!-- En el móvil: enlace pequeño junto a la etiqueta -->
+      <button class="route-fields__swap-link" type="button" (click)="handleSwap()">
+        <ion-icon [icon]="swapIcon" aria-hidden="true" />
+        {{ 'search.swap' | transloco }}
+      </button>
+    </div>
+    <div class="route-fields__route">
+      @if (isToCampus()) {
+        <ng-container
+          [ngTemplateOutlet]="placeField"
+          [ngTemplateOutletContext]="{ role: 'origin' }"
+        />
+      } @else {
+        <ng-container
+          [ngTemplateOutlet]="parkingField"
+          [ngTemplateOutletContext]="{ role: 'origin' }"
+        />
+      }
+      <!-- Con sitio (escritorio): el botón gris entre los dos campos -->
+      <button
+        class="route-fields__swap"
+        type="button"
+        [attr.aria-label]="'search.swapLabel' | transloco"
+        (click)="handleSwap()"
+      >
+        <ion-icon [icon]="swapIcon" aria-hidden="true" />
+      </button>
+      @if (isToCampus()) {
+        <ng-container
+          [ngTemplateOutlet]="parkingField"
+          [ngTemplateOutletContext]="{ role: 'destination' }"
+        />
+      } @else {
+        <ng-container
+          [ngTemplateOutlet]="placeField"
+          [ngTemplateOutletContext]="{ role: 'destination' }"
+        />
+      }
+    </div>
+  </div>
+
+  <!-- La dirección de fuera del campus, elegida de las sugerencias -->
+  <ng-template #placeField let-role="role">
+    <app-place-field
+      [formControl]="controls().place"
+      [label]="'labels.forms.' + role | transloco"
+      [placeholder]="
+        (role === 'origin' ? 'labels.forms.fromWhere' : 'labels.forms.toWhere') | transloco
+      "
+      [icon]="role === 'origin' ? originIcon : destinationIcon"
+      [canLocate]="role === 'origin'"
+      [showError]="isPlaceInvalid()"
+    />
+  </ng-template>
+
+  <!-- El parking del campus (P1–P5, de la API) -->
+  <ng-template #parkingField let-role="role">
+    <div class="route-fields__parking">
+      <ion-select
+        [formControl]="controls().parking"
+        interface="popover"
+        fill="outline"
+        [label]="'labels.forms.' + role | transloco"
+        labelPlacement="floating"
+        [placeholder]="'search.parkingPlaceholder' | transloco"
+      >
+        <ion-icon
+          slot="start"
+          [icon]="role === 'origin' ? originIcon : destinationIcon"
+          aria-hidden="true"
+        />
+        @for (parking of parkings(); track parking.id) {
+          <ion-select-option [value]="parking.id">
+            {{ campusName }} · {{ parking.name }}
+          </ion-select-option>
+        }
+      </ion-select>
+      <!-- Dónde está el parking (dónde te dejan, o de dónde sales al volver),
+         en el mapa y sin poder moverlo -->
+      @if (hasParking()) {
+        <button type="button" class="route-fields__map-link" (click)="handleViewParking()">
+          {{ 'search.viewOnMap' | transloco }}
+        </button>
+      }
+    </div>
+  </ng-template>
+</div>

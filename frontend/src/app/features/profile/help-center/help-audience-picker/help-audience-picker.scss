@@ -1,0 +1,83 @@
+@use 'breakpoints' as bp;
+
+.audience-picker__legend {
+  margin: 0 0 var(--space-s);
+}
+
+// ion-segment con el aspecto de antes: dos pestañas dentro de una caja con
+// borde; la elegida, en azul relleno con el texto en blanco (como el paso
+// actual de los formularios por pasos). Sin la raya de Material. A todo el
+// ancho de la tarjeta, también en escritorio (las dos pestañas, iguales)
+.audience-picker {
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s); // 8px
+  --background: var(--color-surface);
+  // Material limita cada columna a 360px (minmax(auto, 360px)): las dos,
+  // iguales y repartiéndose todo el ancho
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.audience-picker__option {
+  min-height: var(--control-height-s); // 44px
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  --border-radius: var(--radius-s); // 8px
+  --padding-top: var(--space-s);
+  --padding-bottom: var(--space-s);
+  --padding-start: var(--space-base);
+  --padding-end: var(--space-base);
+  --color: var(--color-text-muted);
+  --color-checked: var(--color-on-primary);
+  --background-checked: var(--color-primary);
+  --background-hover: var(--color-surface-subtle);
+  --background-hover-opacity: 1;
+  --indicator-height: 0;
+
+  // Ionic limita cada pestaña a 360px: sin límite, las dos llenan la caja
+  max-width: none;
+
+  // La elegida no cambia al pasar el ratón: la capa del hover (gris) taparía
+  // su azul. Algo más oscura, como los botones principales
+  &.segment-button-checked {
+    --background-hover: var(--color-primary-hover);
+    --color-hover: var(--color-on-primary);
+  }
+
+  @include bp.up(md) {
+    min-width: 11rem; // 176px: las dos iguales
+  }
+}
+
+.audience-picker__icon {
+  flex: none;
+  margin: 0 var(--space-s) 0 0;
+  font-size: var(--icon-size-base);
+}
+
+.audience-picker__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.2;
+  text-align: start; // ion-segment-button lo centra
+  white-space: normal;
+}
+
+.audience-picker__name {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+
+  .segment-button-checked & {
+    color: var(--color-on-primary);
+  }
+}
+
+// En pantallas muy estrechas baja a otra línea en lugar de cortarse
+.audience-picker__hint {
+  font-size: var(--font-size-caption);
+}

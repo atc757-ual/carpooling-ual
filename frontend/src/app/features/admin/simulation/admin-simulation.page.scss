@@ -1,0 +1,239 @@
+@use 'breakpoints' as bp;
+
+.admin-page__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.simulation__export {
+  align-self: flex-end;
+  margin: 0;
+}
+
+// Móvil: la configuración arriba y debajo la ejecución y el historial.
+// Escritorio, como Usuarios: la ejecución y el historial en la columna de 8 y
+// la configuración en la de 4, fija al bajar
+.simulation {
+  display: grid;
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.simulation__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  min-width: 0;
+  grid-area: main;
+}
+
+.simulation__aside {
+  grid-area: aside;
+
+  @include bp.up(md) {
+    position: sticky;
+    top: calc(var(--admin-header-height) + var(--space-l));
+  }
+}
+
+// Tarjeta blanca, como ion-card (tema): borde fino, esquinas de 8px y su sombra
+.simulation__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+  padding: var(--space-base);
+  border: var(--border-width-s) solid var(--color-card-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+
+  // Título de tarjeta: 18px siempre
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-subtitle-s);
+  }
+}
+
+.simulation__scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  // El nombre y, debajo, su línea de qué es
+  ion-radio::part(label) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    white-space: normal;
+  }
+}
+
+.simulation__scenario-summary {
+  color: var(--color-text-muted);
+}
+
+// El escenario elegido, explicado: en un recuadro claro bajo la lista
+.simulation__guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-subtle);
+}
+
+.simulation__guide-title,
+.simulation__guide-text {
+  margin: 0;
+}
+
+.simulation__settings {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-xs) var(--space-base);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.simulation__numbers {
+  display: grid;
+  gap: var(--space-s);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// En curso: «Cancelar» a la derecha del título en escritorio y al final, a
+// todo el ancho, en el móvil
+.simulation__running {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'title' 'bar' 'label' 'cancel';
+  gap: var(--space-s);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title cancel'
+      'bar bar'
+      'label label';
+    align-items: center;
+  }
+}
+
+.simulation__running-title {
+  grid-area: title;
+}
+
+.simulation__running-bar {
+  grid-area: bar;
+}
+
+.simulation__running-label {
+  grid-area: label;
+}
+
+.simulation__running-cancel {
+  grid-area: cancel;
+  margin: 0;
+}
+
+// Historial (.admin-table del tema): la ejecución abierta, marcada
+.simulation__table {
+  font-variant-numeric: tabular-nums;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.simulation__row--open td {
+  background: var(--color-surface-subtle);
+  font-weight: var(--font-weight-semibold);
+}
+
+// «réplicas» y «Semilla»: solo en el móvil, donde no hay cabecera de columna
+.simulation__unit {
+  display: none;
+}
+
+// Móvil: cada ejecución, una tarjeta: la comparación y «Ver resultados»
+// arriba; debajo, la fecha y el estado; y las réplicas, la semilla y el
+// criterio
+@include bp.container-down(admin-list, md) {
+  .simulation__table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'comparison action'
+      'date status'
+      'replicas seed'
+      'criterion criterion';
+    padding-inline: 0;
+  }
+
+  .simulation__row--open {
+    background: var(--color-surface-subtle);
+  }
+
+  .simulation__row--open td {
+    background: none;
+  }
+
+  .simulation__cell-comparison {
+    grid-area: comparison;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .simulation__cell-action {
+    grid-area: action;
+    justify-self: end;
+  }
+
+  .simulation__cell-date {
+    grid-area: date;
+  }
+
+  .simulation__cell-status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .simulation__cell-replicas {
+    grid-area: replicas;
+  }
+
+  .simulation__cell-seed {
+    grid-area: seed;
+    justify-self: end;
+  }
+
+  .simulation__cell-criterion {
+    grid-area: criterion;
+  }
+
+  .simulation__cell-date,
+  .simulation__cell-status,
+  .simulation__cell-replicas,
+  .simulation__cell-seed,
+  .simulation__cell-criterion {
+    color: var(--color-text-muted);
+  }
+
+  .simulation__unit {
+    display: inline;
+  }
+}

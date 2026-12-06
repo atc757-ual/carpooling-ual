@@ -1,0 +1,286 @@
+<!-- Mi perfil, Notificaciones y el panel (administradores), compartidos entre
+     la cabecera móvil (solo iconos) y el menú de escritorio (icono y texto, y
+     además Salir). La sección abierta se queda en azul claro. El nombre accesible es el mismo
+     en los dos -->
+<ng-template #headerActions let-isDesktop>
+  <ion-button
+    class="header-action help-button"
+    fill="clear"
+    routerLink="/tabs/profile/help"
+    routerLinkActive="header-action--active"
+    [attr.aria-label]="'common.nav.help' | transloco"
+  >
+    <span class="header-action__icon">
+      <ion-icon [icon]="helpIcon" aria-hidden="true" />
+    </span>
+    <span class="header-action__label" aria-hidden="true">{{
+      'common.nav.helpShort' | transloco
+    }}</span>
+  </ion-button>
+  <ion-button
+    class="header-action profile-button"
+    fill="clear"
+    routerLink="/tabs/profile"
+    [routerLinkActive]="isOnHelp() ? '' : 'header-action--active'"
+    [attr.aria-label]="'common.nav.profile' | transloco"
+  >
+    <span class="header-action__icon">
+      <ion-icon [icon]="profileIcon" aria-hidden="true" />
+    </span>
+    <span class="header-action__label" aria-hidden="true">{{
+      'common.nav.profile' | transloco
+    }}</span>
+  </ion-button>
+  <ion-button
+    class="header-action bell-button"
+    fill="clear"
+    routerLink="/tabs/notifications"
+    routerLinkActive="header-action--active"
+    [attr.aria-label]="bellLabel()"
+    [class.bell-button--pulse]="bellPulse()"
+  >
+    <span class="header-action__icon">
+      <ion-icon [icon]="bellIcon" aria-hidden="true" />
+      @if (unreadCount() > 0) {
+        <span class="count-badge bell-button__badge" aria-hidden="true">{{
+          unreadCountLabel()
+        }}</span>
+      }
+    </span>
+    <span class="header-action__label" aria-hidden="true">{{
+      'common.nav.notifications' | transloco
+    }}</span>
+  </ion-button>
+  @if (isAdmin()) {
+    <ion-button
+      class="header-action"
+      fill="clear"
+      routerLink="/admin"
+      [attr.aria-label]="'common.nav.admin' | transloco"
+    >
+      <span class="header-action__icon">
+        <ion-icon [icon]="adminIcon" aria-hidden="true" />
+      </span>
+      <span class="header-action__label" aria-hidden="true">{{
+        'common.nav.adminShort' | transloco
+      }}</span>
+    </ion-button>
+  }
+  <!-- Salir, solo en escritorio (en el móvil está en Mi perfil) -->
+  @if (isDesktop) {
+    <ion-button
+      class="header-action logout-button"
+      fill="clear"
+      [attr.aria-label]="'common.nav.logoutShort' | transloco"
+      [title]="'common.nav.logout' | transloco"
+      (click)="handleLogout()"
+    >
+      <span class="header-action__icon">
+        <ion-icon [icon]="logoutIcon" aria-hidden="true" />
+      </span>
+      <!-- El nombre accesible es el texto que se ve («Salir»), como pide
+           WCAG 2.5.3; «Cerrar sesión» queda en el title -->
+      <span class="header-action__label" aria-hidden="true">{{
+        'common.nav.logoutShort' | transloco
+      }}</span>
+    </ion-button>
+  }
+</ng-template>
+
+<!-- Móvil: en las secciones, el logotipo (su título va en el contenido); en
+     las pantallas de detalle, la flecha de volver y su título. En secciones,
+     Mi perfil y la campana quedan a la derecha, solo con sus iconos -->
+<ion-header class="app-header ion-hide-md-up ion-no-border">
+  <ion-toolbar>
+    @if (heading()?.backHref; as backHref) {
+      <ion-buttons slot="start">
+        <!-- En un formulario: el botón lo envía (sin click en ion-button) -->
+        <form (submit)="$event.preventDefault(); handleBack(backHref)">
+          <ion-button
+            class="back-button"
+            type="submit"
+            fill="clear"
+            [attr.aria-label]="'common.back' | transloco"
+          >
+            <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
+          </ion-button>
+        </form>
+      </ion-buttons>
+      <!-- Pantalla interna: solo volver y el título, sin campana ni salir -->
+      <ion-title>{{ heading()?.title ?? '' | transloco }}</ion-title>
+    } @else {
+      <!-- El logotipo y, cada 3 segundos, el saludo con el nombre -->
+      <app-brand-greeting slot="start" class="app-header__brand" [name]="firstName()" />
+      <ion-buttons slot="end">
+        <ng-container [ngTemplateOutlet]="headerActions" />
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<!-- El menú de escritorio y la franja de la pantalla. TabsPage (tabs-chrome.ts)
+     los mete al principio del contenido de la pantalla activa: una sola barra
+     de desplazamiento de arriba abajo, el menú pegado arriba (sticky) y la
+     franja, que baja con el contenido, como en el panel -->
+<div #chrome class="tabs-chrome">
+  <!-- Escritorio: el menú superior (debajo va la franja con el título y el
+     subtítulo de la pantalla) -->
+  <header class="top-nav ion-hide-md-down">
+    <!-- El logotipo y el saludo se turnan, como en el móvil -->
+    <app-brand-greeting class="top-nav__brand" [name]="firstName()" />
+    <nav class="top-nav__links" [attr.aria-label]="'common.nav.mainAria' | transloco">
+      @for (tab of tabs; track tab.path) {
+        <!-- El viaje en curso, entre Publicar y Tus viajes: el coche en su
+           círculo y «En curso», en gris y sin poder pulsarse hasta que empieza -->
+        @if ($index === liveTabIndex) {
+          <button
+            type="button"
+            class="top-nav__link live-tab"
+            [class.live-tab--on]="liveTrip()"
+            [class.live-tab--active]="isOnLiveTrip()"
+            [attr.aria-current]="isOnLiveTrip() ? 'page' : null"
+            [disabled]="!liveTrip()"
+            [attr.aria-label]="liveTabLabel()"
+            (click)="openLiveTrip()"
+          >
+            <span class="live-tab__circle">
+              <ion-icon [icon]="carIcon" aria-hidden="true" />
+            </span>
+            <span aria-hidden="true">{{ 'common.nav.liveTrip' | transloco }}</span>
+          </button>
+        }
+        <a
+          class="top-nav__link"
+          [routerLink]="'/tabs/' + tab.path"
+          [routerLinkActive]="isOnLiveTrip() ? '' : 'top-nav__link--active'"
+          [ariaCurrentWhenActive]="isOnLiveTrip() ? undefined : 'page'"
+          >{{ tab.labelKey | transloco }}
+          @if (tab.path === 'messages' && unreadMessages() > 0) {
+            <span class="count-badge tab-badge" aria-hidden="true">{{
+              unreadMessagesLabel()
+            }}</span>
+            <span class="visually-hidden">{{ 'common.nav.newMessages' | transloco }}</span>
+          }
+        </a>
+      }
+    </nav>
+    <div class="top-nav__actions">
+      <ng-container
+        [ngTemplateOutlet]="headerActions"
+        [ngTemplateOutletContext]="{ $implicit: true }"
+      />
+    </div>
+  </header>
+  <!-- Franja con el título y el subtítulo de la pantalla. En el móvil se ve
+     en las secciones (la cabecera lleva el logotipo); en los detalles no, porque
+     ahí el título ya va en la barra con la flecha de volver, ni en las listas
+     largas, que lo llevan dentro del contenido (SectionHeading) -->
+  @if (heading(); as heading) {
+    <div
+      class="greeting-bar"
+      [class.greeting-bar--fixed]="heading.isHeadingFixed"
+      [class.ion-hide-md-down]="heading.breadcrumbs || heading.scrollsWithContent"
+    >
+      <!-- Lo que la pantalla ponga en lugar de su título y subtítulo -->
+      @if (headingContent.content(); as content) {
+        <div class="greeting-bar__content">
+          <ng-container [ngTemplateOutlet]="content" />
+        </div>
+      } @else {
+        <div class="greeting-bar__content">
+          <h1 class="greeting-bar__title">{{ heading.title | transloco }}</h1>
+          @if (heading.subtitle) {
+            <p class="greeting-bar__subtitle text-body-s text-color-muted">
+              {{ heading.subtitle | transloco }}
+            </p>
+          }
+          @if (heading.breadcrumbs; as breadcrumbs) {
+            <ion-breadcrumbs class="greeting-bar__breadcrumbs">
+              @for (breadcrumb of breadcrumbs; track breadcrumb.href) {
+                <ion-breadcrumb [routerLink]="breadcrumb.href" routerDirection="back">
+                  {{ breadcrumb.label | transloco }}
+                </ion-breadcrumb>
+              }
+              <ion-breadcrumb [active]="true">{{ heading.title | transloco }}</ion-breadcrumb>
+            </ion-breadcrumbs>
+          }
+        </div>
+      }
+    </div>
+    <!-- En el móvil, con migas la franja no se ve: el título de la pantalla
+       sigue siendo su encabezado principal, solo para el lector (WCAG 1.3.1) -->
+    @if (heading.breadcrumbs) {
+      <h1 class="visually-hidden ion-hide-md-up">{{ heading.title | transloco }}</h1>
+    }
+  }
+</div>
+
+<!-- Solo cambia lo de dentro. La barra de pestañas, solo en el móvil (en
+     escritorio está oculta, pero sigue marcando la pestaña activa) -->
+<ion-tabs #tabsEl>
+  <ion-tab-bar slot="bottom" class="tab-bar ion-hide-md-up" [class.tab-bar--live]="isOnLiveTrip()">
+    @for (tab of tabs; track tab.path) {
+      <!-- En medio, el coche del viaje en curso (sin texto) -->
+      @if ($index === liveTabIndex) {
+        <button
+          type="button"
+          role="tab"
+          class="live-tab live-tab--bar"
+          [class.live-tab--on]="liveTrip()"
+          [class.live-tab--active]="isOnLiveTrip()"
+          [attr.aria-selected]="isOnLiveTrip()"
+          [disabled]="!liveTrip()"
+          [attr.aria-label]="liveTabLabel()"
+          (click)="openLiveTrip()"
+        >
+          <span class="live-tab__circle">
+            <ion-icon [icon]="carIcon" aria-hidden="true" />
+          </span>
+        </button>
+      }
+      <ion-tab-button [tab]="tab.path">
+        <ion-icon [icon]="tab.icon" aria-hidden="true" />
+        @if (tab.path === 'messages' && unreadMessages() > 0) {
+          <span class="count-badge tab-badge--icon" aria-hidden="true">{{
+            unreadMessagesLabel()
+          }}</span>
+        }
+        <ion-label>
+          {{ tab.labelKey | transloco }}
+          @if (tab.path === 'messages' && unreadMessages() > 0) {
+            <span class="visually-hidden">{{ 'common.nav.newMessages' | transloco }}</span>
+          }
+        </ion-label>
+      </ion-tab-button>
+    }
+  </ion-tab-bar>
+</ion-tabs>
+
+<!-- Escritorio: pie con el nombre y los derechos a la izquierda y, a la
+     derecha, los perfiles y el nombre del autor. Con el ancho de la página -->
+<footer class="app-footer ion-hide-md-down">
+  <p class="text-caption text-color-muted">
+    {{ 'common.footer.rights' | transloco: { year } }}
+  </p>
+  <div class="app-footer__links">
+    <a
+      class="app-footer__link"
+      href="https://github.com/atc757-ual"
+      target="_blank"
+      rel="noopener"
+      [attr.aria-label]="'common.footer.githubAria' | transloco"
+    >
+      <ion-icon [icon]="githubIcon" aria-hidden="true" />
+    </a>
+    <a
+      class="app-footer__link"
+      href="https://www.linkedin.com/in/alextaquilacamasca/"
+      target="_blank"
+      rel="noopener"
+      [attr.aria-label]="'common.footer.linkedinAria' | transloco"
+    >
+      <ion-icon [icon]="linkedinIcon" aria-hidden="true" />
+    </a>
+    <span class="text-caption text-color-muted">{{ 'common.footer.developedBy' | transloco }}</span>
+  </div>
+</footer>

@@ -1,0 +1,19 @@
+// La fila es un ion-item (estilo en .role-card del tema). Lo siguiente que
+// toca, en el azul de los enlaces
+.passenger-trip__next {
+  color: var(--color-link);
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+}
+
+.passenger-trip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  width: 100%;
+}
+
+.passenger-trip__route {
+  font-weight: var(--font-weight-semibold);
+}

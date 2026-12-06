@@ -1,0 +1,205 @@
+// Se coloca según su propio ancho (container queries), no el de la pantalla:
+// va en la tarjeta ancha de Inicio, en la columna estrecha de Buscar y en
+// Publicar. Desde 600px de ancho, origen y destino en una fila
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.route-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Etiqueta encima del campo, a 8px
+.route-fields__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+// La etiqueta y, debajo, origen y destino. En el móvil (estrecho), uno
+// encima del otro y «Cambiar sentido» como enlace pequeño a la derecha de la
+// etiqueta; con sitio, los tres en una fila con el botón gris en medio
+.route-fields__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.route-fields__route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+  align-items: start;
+}
+
+// Chip del móvil, con los colores del botón de escritorio (fondo azul claro,
+// azul de los enlaces, esquinas de 8px) y el azul más oscuro al pulsarlo (y
+// al pasar el ratón, si lo hay). Se ve de 32px y se toca en 44px (franja
+// invisible arriba y abajo)
+.route-fields__swap-link {
+  position: relative;
+  display: inline-flex;
+  // A la derecha, también cuando no hay etiqueta (Publicar)
+  margin-inline-start: auto;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--box-size-s);
+  padding: 0 var(--space-s);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &::after {
+    position: absolute;
+    inset: calc((var(--box-size-s) - var(--control-height-s)) / 2) 0;
+    content: '';
+  }
+
+  ion-icon {
+    font-size: var(--icon-size-s);
+    transform: rotate(90deg);
+  }
+
+  // Al pulsar o pasar el ratón, subrayado y no otro azul: el azul más claro
+  // se quedaba en 4,38:1 sobre el fondo azul claro (WCAG 1.4.3)
+  &:active {
+    text-decoration: underline;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// El parking y, debajo, «Ver en el mapa»: enlace pequeño como «Ajustar en el
+// mapa» del campo de dirección
+.route-fields__parking {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+
+  // Sin rojo ni verde al elegir: lo pone el tema (_components.scss)
+  ion-select {
+    width: 100%;
+  }
+
+  // El texto ocupa el hueco y la flecha queda a la derecha
+  ion-select::part(container) {
+    flex: 1;
+  }
+
+  // El icono del campo (origen o destino), gris como los de la fecha y la hora
+  ion-select > ion-icon {
+    margin-inline-end: var(--space-s);
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-base);
+  }
+}
+
+.route-fields__map-link {
+  min-height: var(--box-size-s);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// Botón de escritorio: del alto de los campos, con el fondo azul muy claro y el
+// icono en el color de los enlaces (el único toque de color del bloque: los
+// campos van en blanco). 44px de ancho, el mínimo táctil
+.route-fields__swap {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-s); // 44px
+  height: var(--control-height-l); // 56px
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--icon-size-l); // Así el icono se ve más grueso
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+@container (min-width: 600px) {
+  .route-fields__route {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .route-fields__swap {
+    display: flex;
+  }
+
+  .route-fields__swap-link {
+    display: none;
+  }
+}
+
+// «Estás en el campus. ¿Vuelves a casa?»: el texto y, a la derecha, el botón
+.route-fields__go-home {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+
+  p {
+    font-size: var(--font-size-body-s);
+  }
+}
+
+// «Cambiar sentido» del aviso del campus: con aspecto de enlace
+.route-fields__go-home-button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

@@ -1,0 +1,258 @@
+@use 'breakpoints' as bp;
+
+// Campos apilados a 16px, como el formulario de Publicar
+:host {
+  display: block;
+}
+
+.vehicle-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  p {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// Dos campos por fila a partes iguales (marca y modelo, matrícula y asientos),
+// alineados por arriba; en pantallas muy estrechas, apilados
+.vehicle-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-base);
+  align-items: start;
+}
+
+@include bp.down(xs) {
+  .vehicle-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Etiqueta encima del campo, a 8px
+.vehicle-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+// Color y motor: la etiqueta encima a 8px y las opciones debajo, sin el borde
+// ni el relleno del fieldset
+.vehicle-form__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-s);
+    padding: 0;
+  }
+}
+
+// Los colores y los motores: círculos de 36px que bajan de línea
+.vehicle-form__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.vehicle-form__engines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+// Cada motor: un círculo de 36px con su icono y el radio nativo encima
+// (oculto pero accesible); el elegido, en azul claro con un anillo azul
+.vehicle-form__engine {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-m);
+  height: var(--box-size-m);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:has(input:checked) {
+    border-color: var(--color-link);
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    background: var(--color-primary-subtle);
+    color: var(--color-link);
+  }
+
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  ion-icon {
+    font-size: var(--icon-size-m);
+  }
+}
+
+// Cada color: un círculo de 36px con su color y el radio nativo encima
+// (oculto pero accesible); el elegido, con un anillo azul y un ✓
+.vehicle-form__color {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-m);
+  height: var(--box-size-m);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--swatch-color);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:has(input:checked) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// El ✓ del elegido: blanco con una sombra oscura, se ve sobre cualquier color
+.vehicle-form__color-check {
+  display: none;
+  color: var(--color-on-backdrop); // blanco en los dos modos
+  font-size: var(--icon-size-m);
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 80%));
+  pointer-events: none;
+
+  .vehicle-form__color:has(input:checked) & {
+    display: block;
+  }
+}
+
+.vehicle-form__choice-name {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+// Al editar: el nombre y la placa en una fila de solo lectura, con una línea
+// debajo que la separa de lo editable
+.vehicle-form__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.vehicle-form__summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.vehicle-form__summary-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Motor, matrícula y asientos por áreas. Al registrar: el motor en su fila y
+// debajo la matrícula y los asientos (apilados si la pantalla es muy
+// estrecha). Al editar: los asientos debajo del motor. Los asientos ocupan
+// siempre la mitad del ancho
+.vehicle-form__grid {
+  display: grid;
+  grid-template-areas:
+    'engine engine'
+    'plate seats';
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-base);
+  align-items: start;
+}
+
+.vehicle-form__grid--edit {
+  grid-template-areas:
+    'engine engine'
+    'seats .';
+}
+
+.vehicle-form__area-engine {
+  grid-area: engine;
+}
+
+.vehicle-form__area-plate {
+  grid-area: plate;
+}
+
+.vehicle-form__area-seats {
+  grid-area: seats;
+}
+
+@include bp.down(xs) {
+  .vehicle-form__grid:not(.vehicle-form__grid--edit) {
+    grid-template-areas:
+      'engine engine'
+      'plate plate'
+      'seats .';
+  }
+}
+
+// Sin caja propia: los campos siguen siendo hijos del formulario (su flex)
+.vehicle-form__fields {
+  display: contents;
+}
+
+// Leyendo la declaración: el formulario, escondido sin perder lo escrito
+.vehicle-form__fields--hidden {
+  display: none;
+}
+
+// La declaración dentro de la ventana: su título, el texto con «Acepto la
+// declaración» y, debajo, «Volver» al formulario
+.vehicle-form__declaration-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+// Título de 18px, como el de una tarjeta
+.vehicle-form__step-title {
+  margin: 0;
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-title);
+}

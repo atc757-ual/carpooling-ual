@@ -1,0 +1,158 @@
+{
+  "mail": {
+    "greeting": "Hi {{ name }},",
+    "code": {
+      "expires": "It expires in {{ minutes }} minutes.",
+      "verification": {
+        "subject": "Your Carpooling UAL verification code",
+        "intro": "Your code to verify your email in Carpooling UAL is:",
+        "ignore": "If you did not sign up, ignore this email: nobody can use your address without this code."
+      },
+      "passwordReset": {
+        "subject": "Your code to change your Carpooling UAL password",
+        "intro": "Your code to change your password in Carpooling UAL is:",
+        "ignore": "If you did not ask for it, ignore this email: your password will not change without this code."
+      },
+      "accountDeletion": {
+        "subject": "Your code to delete your Carpooling UAL account",
+        "intro": "Your code to confirm the deletion of your Carpooling UAL account is:",
+        "ignore": "If you did not ask for it, ignore this email: your account will not be deleted without this code."
+      },
+      "dataExport": {
+        "subject": "Your code to download your Carpooling UAL data",
+        "intro": "Your code to download a copy of your Carpooling UAL data is:",
+        "ignore": "If you did not ask for it, ignore this email and change your password: nobody can download your data without this code."
+      }
+    },
+    "trip": {
+      "origin": "Origin",
+      "destination": "Destination",
+      "yourDriver": "your driver",
+      "footer": "You get this email because you travel with Carpooling UAL.",
+      "confirmed": {
+        "subject": "You have a seat on {{ driver }}'s trip",
+        "title": "{{ driver }} has confirmed your seat.",
+        "leaves": "It leaves on {{ when }}.",
+        "pickup": "You are picked up at {{ place }} at {{ time }}.",
+        "details": "See the details and your boarding code in the app: {{ url }}",
+        "boardingCode": "The boarding code appears in the app 10 minutes before departure.",
+        "button": "See your seat"
+      },
+      "finished": {
+        "subject": "Your trip with {{ driver }} is over",
+        "title": "Your trip with {{ driver }} is over.",
+        "thanks": "Thanks for sharing a car.",
+        "rate": "Rate {{ driver }}: it helps the community. You have 7 days.",
+        "button": "Rate {{ driver }}"
+      }
+    },
+    "incident": {
+      "categories": {
+        "technical": "a technical problem",
+        "driver": "a problem with the driver",
+        "passenger": "a problem with a passenger",
+        "safety": "a safety problem",
+        "chat_behavior": "behaviour in the chat",
+        "other": "another reason"
+      },
+      "urgent": {
+        "subject": "Urgent incident {{ code }} on a trip in progress",
+        "title": "Incident {{ code }} was reported during a trip in progress.",
+        "what": "It is about {{ category }}, on the trip {{ route }}.",
+        "open": "Open it in the admin panel to handle it:",
+        "button": "Open in the panel",
+        "footer": "You receive this email because you manage Carpooling UAL."
+      },
+      "reviewed": {
+        "subject": "We have resolved your report {{ code }}",
+        "title": "We have resolved your report {{ code }}.",
+        "answer": "Our reply:",
+        "open": "You can also see it in Help and support:",
+        "button": "See my report",
+        "footer": "You receive this email because you reported an incident on Carpooling UAL."
+      }
+    }
+  },
+  "push": {
+    "request_received": {
+      "title": "Someone asked for a seat",
+      "body": "Open it to accept or decline it."
+    },
+    "passenger_joined": {
+      "title": "Someone joined your trip",
+      "body": "You accepted them automatically: see where you pick them up."
+    },
+    "request_cancelled": {
+      "title": "A request was cancelled",
+      "body": "A seat on your trip is free again."
+    },
+    "request_accepted": {
+      "title": "Your request was accepted",
+      "body": "You have a seat: check the time and the pick-up point."
+    },
+    "request_rejected": {
+      "title": "Your request wasn't accepted",
+      "body": "You can look for another trip in the app."
+    },
+    "trip_cancelled": {
+      "title": "The trip was cancelled",
+      "body": "You can look for another trip in the app."
+    },
+    "trip_started": {
+      "title": "Your driver is on the way",
+      "body": "Follow the car on the map."
+    },
+    "trip_completed": {
+      "title": "Your trip is over",
+      "body": "Rate your driver: it helps the community."
+    },
+    "trip_auto_finished": {
+      "title": "We closed your trip",
+      "body": "An hour had passed since arrival: rate your passengers."
+    },
+    "trip_vehicle_changed": {
+      "title": "Your driver is using a different car",
+      "body": "Check the new car so you can spot it at pick-up."
+    },
+    "trip_delayed": {
+      "title": "Your driver will be late",
+      "body": "Follow the trip to see where they are and how long they need."
+    },
+    "pending_requests_reminder": {
+      "title": "You have requests to answer",
+      "body": "Answer them up to 10 min before departure or they will expire."
+    },
+    "trip_expired": {
+      "title": "Your trip ended up with no passengers",
+      "body": "We closed it: you can publish another one whenever you like."
+    },
+    "trip_start_reminder": {
+      "title": "It's time for your trip",
+      "body": "Start it: otherwise it will be cancelled after 10 min."
+    },
+    "incident_reported": {
+      "title": "New incident",
+      "body": "Open it in the admin panel to handle it."
+    },
+    "incident_reminder": {
+      "title": "Incident not taken yet",
+      "body": "It was reported 24 h ago and nobody has taken it."
+    },
+    "incident_received": {
+      "title": "We have received your report",
+      "body": "We will review it as soon as possible."
+    },
+    "incident_in_review": {
+      "title": "We are reviewing your report",
+      "body": "We may email you to help you."
+    },
+    "incident_reviewed": {
+      "title": "We have resolved your report",
+      "body": "See our reply in Help and support."
+    },
+    "chat_message": {
+      "title": "{{ name }} wrote to you",
+      "body": "Open the trip chat to read it."
+    }
+  }
+}

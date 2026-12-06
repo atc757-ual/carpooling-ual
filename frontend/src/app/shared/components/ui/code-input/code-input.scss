@@ -1,0 +1,84 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// Sin el relleno de 16px que Ionic pone arriba y abajo de las casillas: así
+// quedan a 8px de su etiqueta, como el resto de campos.
+// Casillas de 60px de alto con la cifra a 28px, como un código fácil de leer.
+// Con la clase del tamaño de Ionic en el selector: su regla
+// :host(.input-otp-size-medium) fija el alto y tiene más prioridad que solo
+// ion-input-otp
+ion-input-otp.input-otp-size-medium {
+  // Al escribir, siempre el azul del foco: el código no se valida aquí y
+  // Ionic pondría el verde de «válido» (el error, con .code-input--wrong)
+  --highlight-color-valid: var(--color-link);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --height: 3.75rem; // 60px
+  --border-radius: var(--radius-s);
+
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Móvil: las casillas, repartidas a todo el ancho (la primera, alineada con la
+// etiqueta, como el resto de campos). Escritorio: centradas en el formulario
+:host ::ng-deep ion-input-otp .input-otp-group {
+  width: 100%;
+  justify-content: space-between;
+
+  @include bp.up(md) {
+    justify-content: center;
+  }
+}
+
+// Cada casilla: borde gris de 1px; solo la que tiene el foco, azul y de 2px
+// (Ionic pintaría todas con el color del estado del campo). Su input es HTML
+// interno del componente: ::ng-deep, limitado a este componente
+:host ::ng-deep ion-input-otp .native-input {
+  border-width: var(--border-width-s);
+  border-color: var(--color-border-strong);
+
+  &:focus {
+    border-width: var(--border-width-m);
+    border-color: var(--color-link);
+  }
+}
+
+// Código incorrecto: borde rojo de 2px hasta que se pincha en una casilla
+// para escribir (entonces vuelve el azul del foco) y, además, un tintineo
+// corto de lado a lado. Sin movimiento para quien lo ha pedido en el sistema
+:host ::ng-deep ion-input-otp.code-input--wrong .native-input {
+  border-width: var(--border-width-m);
+  border-color: var(--color-danger);
+}
+
+.code-input--shake {
+  animation: code-input-shake 0.4s ease-in-out;
+}
+
+@keyframes code-input-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-0.5rem); // 8px
+  }
+
+  40%,
+  80% {
+    transform: translateX(0.5rem); // 8px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-input--shake {
+    animation: none;
+  }
+}

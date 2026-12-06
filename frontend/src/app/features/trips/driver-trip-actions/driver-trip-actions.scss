@@ -1,0 +1,40 @@
+// El aviso de cancelado o terminado y la tarjeta, apilados con 16px entre
+// ellos (el hueco de la columna)
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.driver-actions {
+  margin: 0;
+}
+
+// Más aire entre las acciones (16px) que dentro de cada una (4px)
+ion-card.driver-actions ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  ion-button,
+  form {
+    margin: 0;
+  }
+}
+
+.driver-actions__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  // 16px entre el aviso y los botones
+  > .notice {
+    margin-bottom: var(--space-s);
+  }
+}
+
+// Gris y centrada bajo su botón (≥ 4,5:1 sobre la tarjeta: --color-text-muted)
+.driver-actions__hint {
+  margin: 0;
+  text-align: center;
+}

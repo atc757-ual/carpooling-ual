@@ -1,0 +1,17 @@
+// El resumen (app-rating-summary) y debajo la lista (app-review-list). Todo
+// se desplaza dentro de la hoja (list-dialog)
+.profile-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.profile-reviews__empty {
+  margin: 0;
+}
+
+.profile-reviews__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-base) 0;
+}

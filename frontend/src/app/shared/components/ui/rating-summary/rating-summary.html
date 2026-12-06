@@ -1,0 +1,34 @@
+@if (average(); as average) {
+  <!-- Media (con la medalla) y reparto por nota -->
+  <section class="rating-summary" [attr.aria-label]="'driverReviews.summary' | transloco">
+    <div class="rating-summary__average">
+      <!-- «5,0 🏅» en una línea y debajo cuántas valoraciones -->
+      <span class="rating-summary__score">
+        <span class="rating-summary__value">{{ average }}</span>
+        <ion-icon class="rating-summary__medal" [icon]="medalIcon" aria-hidden="true" />
+      </span>
+      <span class="text-caption text-color-muted">{{ countText() }}</span>
+    </div>
+    <ul class="rating-summary__bars">
+      @for (bar of bars(); track bar.rating) {
+        <li class="rating-summary__bar">
+          <!-- Lo que lee el lector (un li no admite aria-label): «5 de 5: 3» -->
+          <span class="visually-hidden">{{
+            ('tripReview.ofFive' | transloco: { rating: bar.rating }) + ': ' + bar.count
+          }}</span>
+          <span class="rating-summary__bar-label text-caption" aria-hidden="true">{{
+            bar.label
+          }}</span>
+          <span class="rating-summary__track" aria-hidden="true">
+            <span
+              class="rating-summary__fill"
+              [class]="'rating-summary__fill--' + bar.rating"
+              [style.width.%]="bar.percent"
+            ></span>
+          </span>
+          <span class="text-caption text-color-muted" aria-hidden="true">{{ bar.count }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

@@ -1,0 +1,16 @@
+<span class="brand-greeting">
+  <!-- La insignia del coche no se mueve: solo cambia el texto de su lado -->
+  <app-brand-logo variant="compact" [showText]="false" />
+  <span class="brand-greeting__words">
+    <span
+      class="brand-greeting__word brand-greeting__word--brand"
+      [class.brand-greeting__word--out]="isGreeting()"
+      >Carpooling UAL</span
+    >
+    <span
+      class="brand-greeting__word brand-greeting__word--hello"
+      [class.brand-greeting__word--out]="!isGreeting()"
+      >{{ 'common.greeting' | transloco: { name: name() } }}</span
+    >
+  </span>
+</span>

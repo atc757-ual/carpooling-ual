@@ -1,0 +1,65 @@
+<app-modal-header
+  [title]="'profile.deleteModal.title' | transloco"
+  [closeLabel]="'common.close' | transloco"
+  (closed)="close()"
+/>
+
+<div class="modal-body profile-delete-modal">
+  @if (errorMessage()) {
+    <div class="notice notice--danger profile-delete-modal__notice" role="alert">
+      <ion-icon [icon]="alertIcon" aria-hidden="true" />
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (verifiedCode() === null) {
+    <app-identity-check
+      requirementsTitleKey="profile.deleteModal.requirementsTitle"
+      [requirementKeys]="requirementKeys"
+      [requestCode]="requestCode"
+      [verifyCode]="verifyCode"
+      (verified)="handleVerified($event)"
+    />
+  } @else {
+    <!-- Último paso: lo que supone (en rojo), la despedida y la decisión -->
+    <div class="notice notice--danger profile-delete-modal__notice">
+      <ion-icon [icon]="warningIcon" aria-hidden="true" />
+      <span>
+        <b>{{ 'profile.deleteModal.confirmTitle' | transloco }}</b>
+        {{ 'profile.deleteModal.confirmDesc' | transloco }}
+      </span>
+    </div>
+    <div class="profile-delete-modal__farewell">
+      <span class="profile-delete-modal__farewell-icon" aria-hidden="true">
+        <ion-icon [icon]="heartIcon" />
+      </span>
+      <h2 class="text-subtitle">{{ 'profile.deleteModal.farewellTitle' | transloco }}</h2>
+      <p class="text-body-s text-color-muted">
+        {{ 'profile.deleteModal.farewellDesc' | transloco }}
+      </p>
+    </div>
+    <div class="profile-delete-modal__actions">
+      <form (submit)="$event.preventDefault(); handleDelete()">
+        <!-- Blanco con borde: eliminar -->
+        <ion-button
+          type="submit"
+          class="profile-delete-modal__delete"
+          fill="outline"
+          expand="block"
+          [attr.aria-busy]="isDeleting()"
+        >
+          @if (isDeleting()) {
+            <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+          }
+          {{ 'profile.deleteModal.delete' | transloco }}
+        </ion-button>
+      </form>
+      <!-- Azul: quedarse -->
+      <form (submit)="$event.preventDefault(); handleKeep()">
+        <ion-button type="submit" expand="block" [attr.aria-busy]="isDeleting()">
+          {{ 'profile.deleteModal.keepAccount' | transloco }}
+        </ion-button>
+      </form>
+    </div>
+  }
+</div>

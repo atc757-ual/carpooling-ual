@@ -1,0 +1,136 @@
+@use 'breakpoints' as bp;
+
+// Móvil: los filtros y la lista en una columna. Escritorio: la lista en la
+// columna de 8 y los filtros en la de 4, fijos al bajar (como en Usuarios)
+.incidents {
+  display: grid;
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.incidents__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.incidents__aside {
+  grid-area: aside;
+  min-width: 0;
+
+  @include bp.up(md) {
+    position: sticky;
+    top: calc(var(--admin-header-height) + var(--space-l));
+  }
+}
+
+// --- Lista (la tabla y su tarjeta, .admin-table y .admin-list del tema) ---
+
+.incidents__nowrap {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.incidents__cell-category {
+  font-weight: var(--font-weight-semibold);
+}
+
+// «Más de 24 h» junto al estado (debajo si no cabe)
+.incidents__overdue {
+  margin-inline-start: var(--space-xs);
+  white-space: nowrap;
+}
+
+// La gravedad, en el borde izquierdo de la fila con el color de su rol (la
+// categoría la dice en texto: el color solo acompaña)
+.incidents__row td:first-child {
+  box-shadow: inset var(--border-width-xl) 0 0 var(--color-border);
+}
+
+.incidents__row--danger td:first-child {
+  box-shadow: inset var(--border-width-xl) 0 0 var(--color-danger);
+}
+
+.incidents__row--warning td:first-child {
+  box-shadow: inset var(--border-width-xl) 0 0 var(--color-warning);
+}
+
+// Lista estrecha (el móvil o la columna de 8 en anchos intermedios): cada
+// incidencia, una tarjeta de dos líneas: la categoría con su
+// estado y, debajo, el código y la fecha. El viaje, en el detalle
+@include bp.container-down(admin-list, md) {
+  .incidents__table tbody tr {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'category category status action'
+      'code date date action';
+    padding-inline: var(--space-s) 0;
+  }
+
+  // En la tarjeta, la gravedad va en el borde de la fila entera
+  .incidents__row td:first-child,
+  .incidents__row--danger td:first-child,
+  .incidents__row--warning td:first-child {
+    box-shadow: none;
+  }
+
+  .incidents__row {
+    border-left: var(--border-width-xl) solid var(--color-border);
+  }
+
+  .incidents__row--danger {
+    border-left-color: var(--color-danger);
+  }
+
+  .incidents__row--warning {
+    border-left-color: var(--color-warning);
+  }
+
+  .incidents__cell-route {
+    display: none;
+  }
+
+  .incidents__cell-category {
+    grid-area: category;
+  }
+
+  .incidents__cell-status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .incidents__cell-action {
+    grid-area: action;
+    align-self: center;
+  }
+
+  .incidents__cell-code {
+    grid-area: code;
+    color: var(--color-text-muted);
+  }
+
+  .incidents__cell-date {
+    grid-area: date;
+    color: var(--color-text-muted);
+
+    &::before {
+      content: '· ';
+    }
+  }
+}
+
+// --- Estados de la lista ---
+
+.incidents__skeleton-row {
+  height: var(--icon-size-l);
+  margin: var(--space-base);
+}
+
+.incidents__state {
+  margin: var(--space-base);
+}

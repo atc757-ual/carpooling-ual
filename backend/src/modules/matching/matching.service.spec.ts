@@ -1,0 +1,217 @@
+import type { DriverAvailabilityService } from '../digital-twin/driver-availability.service';
+import type { CampusParkingsService } from '../places/campus-parkings.service';
+import type { UsersService } from '../users/users.service';
+import type { VehiclesService } from '../users/vehicles.service';
+import type { CandidateQuery, TripCandidate } from './candidate-source';
+import { SearchTripsDto } from './dto/search-trips.dto';
+import { MatchingService, withExpectedDelays } from './matching.service';
+
+const PARKING_LOCATION = {
+  type: 'Point' as const,
+  coordinates: [-2.4045, 36.8322],
+};
+const SEARCH: SearchTripsDto = {
+  place: { type: 'Point', coordinates: [-2.6, 36.76] },
+  parkingId: 'p1',
+  direction: 'to-campus',
+  desiredAt: new Date('2026-10-28T08:10:00Z'),
+};
+// Llega a las 08:10 (07:40 + 25 min + 5 de desvío)
+const CANDIDATE: TripCandidate = {
+  tripId: 't1',
+  driverId: 'd1',
+  vehicleId: 'v1',
+  departureAt: new Date('2026-10-28T07:40:00Z'),
+  durationMin: 25,
+  detourMin: 5,
+  maxDetourMin: 10,
+  offeredSeats: 3,
+  availableSeats: 2,
+  driverTripCount: 12,
+  origin: { type: 'Point', coordinates: [-2.61, 36.75] },
+  destination: PARKING_LOCATION,
+  distanceKm: 0.4,
+  pickupAt: null,
+  stop: null,
+};
+
+describe('MatchingService', () => {
+  const findCandidates = jest.fn();
+  const getActive = jest.fn();
+  const getPublicProfiles = jest.fn();
+  const getRecognitionDetails = jest.fn();
+  const busyUntil = jest.fn();
+  const service = new MatchingService(
+    { findCandidates },
+    { getActive } as unknown as CampusParkingsService,
+    { getPublicProfiles } as unknown as UsersService,
+    { getRecognitionDetails } as unknown as VehiclesService,
+    { busyUntil } as unknown as DriverAvailabilityService,
+  );
+
+  // La víspera de las búsquedas: el corte de solicitudes no recorta la ventana
+  beforeAll(() => {
+    jest.useFakeTimers({ now: new Date('2026-10-27T12:00:00Z') });
+  });
+
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    getActive.mockResolvedValue({ id: 'p1', location: PARKING_LOCATION });
+    busyUntil.mockReturnValue(new Map());
+    getPublicProfiles.mockResolvedValue(
+      new Map([
+        [
+          'd1',
+          {
+            id: 'd1',
+            name: 'Lucía Cortés',
+            avatarKey: 'sun',
+            preferences: {
+              conversation: 'chatty',
+              music: 'soft',
+              smoking: 'no',
+              pets: null,
+            },
+            driverRating: 4.8,
+          },
+        ],
+      ]),
+    );
+    getRecognitionDetails.mockResolvedValue(
+      new Map([['v1', { brand: 'Seat', model: 'Ibiza', color: 'blue' }]]),
+    );
+  });
+
+  it('asks for departures up to 2 h before the arrival when going to campus', async () => {
+    findCandidates.mockResolvedValue([CANDIDATE]);
+
+    const [result] = await service.search('passenger-1', SEARCH);
+
+    expect(findCandidates).toHaveBeenCalledWith({
+      passengerId: 'passenger-1',
+      place: SEARCH.place,
+      campus: PARKING_LOCATION,
+      direction: 'to-campus',
+      departureFrom: new Date('2026-10-28T05:50:00Z'),
+      departureTo: new Date('2026-10-28T08:30:00Z'),
+      seats: 1,
+    });
+    expect(result.driverName).toBe('Lucía Cortés');
+    expect(result.driverAvatarKey).toBe('sun');
+    expect(result.driverPreferences).toEqual({
+      conversation: 'chatty',
+      music: 'soft',
+      smoking: 'no',
+      pets: null,
+    });
+    expect(result.driverRating).toBe(4.8);
+    expect(result.vehicle).toEqual({
+      brand: 'Seat',
+      model: 'Ibiza',
+      color: 'blue',
+    });
+    expect(result.match).toMatchObject({ score: 0.7, timeDifferenceMin: 0 });
+  });
+
+  it('compares the departure when leaving the campus', async () => {
+    findCandidates.mockResolvedValue([CANDIDATE]);
+
+    const results = await service.search('passenger-1', {
+      ...SEARCH,
+      direction: 'from-campus',
+      desiredAt: new Date('2026-10-28T07:40:00Z'),
+      marginMin: 10,
+      seats: 2,
+    });
+
+    const [query] = findCandidates.mock.calls[0] as [CandidateQuery];
+    expect(query).toMatchObject({
+      departureFrom: new Date('2026-10-28T07:30:00Z'),
+      departureTo: new Date('2026-10-28T07:50:00Z'),
+      seats: 2,
+    });
+    expect(results).toHaveLength(1);
+  });
+
+  it('leaves out the trips past the request cutoff (10 min before departure)', async () => {
+    jest.setSystemTime(new Date('2026-10-28T07:25:00Z'));
+    findCandidates.mockResolvedValue([]);
+
+    await service.search('passenger-1', {
+      ...SEARCH,
+      direction: 'from-campus',
+      desiredAt: new Date('2026-10-28T07:40:00Z'),
+      marginMin: 10,
+    });
+
+    const [query] = findCandidates.mock.calls[0] as [CandidateQuery];
+    expect(query.departureFrom).toEqual(new Date('2026-10-28T07:35:00Z'));
+    jest.setSystemTime(new Date('2026-10-27T12:00:00Z'));
+  });
+
+  it('lowers a trip whose driver is still on another trip, with its expected delay', async () => {
+    // El conductor termina el otro viaje 12 min después de esta salida
+    busyUntil.mockReturnValue(
+      new Map([
+        ['d1', new Date(CANDIDATE.departureAt.getTime() + 12 * 60_000)],
+      ]),
+    );
+    findCandidates.mockResolvedValue([CANDIDATE]);
+
+    const [result] = await service.search('passenger-1', SEARCH);
+
+    expect(busyUntil).toHaveBeenCalledWith(['d1']);
+    expect(result.match.candidate.expectedDelayMin).toBe(12);
+    expect(result.match.score).toBeLessThan(0.7);
+  });
+
+  // El vehículo de un viaje puede desaparecer entre leer los candidatos y
+  // leer los vehículos (p. ej., se borra la cuenta de su conductor): se
+  // descarta ese viaje, no la búsqueda entera
+  it('skips a trip whose vehicle is gone and keeps the rest', async () => {
+    findCandidates.mockResolvedValue([
+      CANDIDATE,
+      { ...CANDIDATE, tripId: 't2', vehicleId: 'v-gone' },
+    ]);
+
+    const results = await service.search('passenger-1', SEARCH);
+
+    expect(results.map(({ match }) => match.candidate.tripId)).toEqual(['t1']);
+    expect(results[0].vehicle).toMatchObject({ brand: 'Seat' });
+  });
+
+  it('drops the candidates that do not fit', async () => {
+    findCandidates.mockResolvedValue([{ ...CANDIDATE, detourMin: 15 }]);
+
+    expect(await service.search('passenger-1', SEARCH)).toEqual([]);
+    expect(getPublicProfiles).toHaveBeenCalledWith([]);
+    expect(getRecognitionDetails).toHaveBeenCalledWith([]);
+  });
+});
+
+describe('withExpectedDelays', () => {
+  const at = (minutes: number) =>
+    new Date(CANDIDATE.departureAt.getTime() + minutes * 60_000);
+
+  it('rounds the delay up and leaves alone the drivers free in time', () => {
+    const [late, onTime, unknown] = withExpectedDelays(
+      [
+        CANDIDATE,
+        { ...CANDIDATE, driverId: 'd2' },
+        { ...CANDIDATE, driverId: 'd3' },
+      ],
+      new Map([
+        ['d1', at(4.2)],
+        ['d2', at(-1)],
+      ]),
+    );
+
+    expect(late.expectedDelayMin).toBe(5);
+    expect(onTime.expectedDelayMin).toBeUndefined();
+    expect(unknown.expectedDelayMin).toBeUndefined();
+  });
+});

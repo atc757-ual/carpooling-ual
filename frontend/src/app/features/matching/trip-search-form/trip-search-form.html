@@ -1,0 +1,97 @@
+<form class="search-form" [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+  <!-- Lo que se ahorra en este trayecto dejando el coche en casa (estimación
+       de ejemplo, solo cuando la dirección y el parking ya están elegidos) -->
+  @if (impact(); as impact) {
+    <div class="notice notice--success notice--impact search-form__impact" aria-live="polite">
+      <ion-icon [icon]="impactIcon" aria-hidden="true" />
+      <p
+        [innerHTML]="
+          'search.impact' | transloco: { km: impact.km, co2: formatDecimal(impact.co2Kg) }
+        "
+      ></p>
+      <app-co2-source onBorder />
+    </div>
+  }
+
+  <div class="search-form__content" [class.search-form__content--plain]="!showIllustration()">
+    <!-- Ilustración a la izquierda solo en escritorio y fuera de una ventana -->
+    @if (showIllustration()) {
+      <img
+        class="search-form__illustration"
+        src="/images/search-route-illustration.svg"
+        alt=""
+        aria-hidden="true"
+        width="447"
+        height="318"
+      />
+    }
+
+    <div class="search-form__fields">
+      <!-- Trayecto: una dirección y un parking del campus (RouteFields) -->
+      <app-route-fields [controls]="form.controls" [showLabel]="false" />
+
+      <!-- Fecha, hora, margen y plazas: en una cuadrícula de dos columnas -->
+      <div class="search-form__details">
+        <app-datetime-field
+          formControlName="date"
+          [label]="'search.date' | transloco"
+          [min]="minDate"
+          [max]="maxDate"
+        />
+
+        <!-- Hora de llegada al campus o, al volver, de salida -->
+        <app-datetime-field
+          formControlName="time"
+          presentation="time"
+          [min]="minTime()"
+          [label]="
+            (timeType() === 'arrival' ? 'search.arrivalTime' : 'search.departureTime') | transloco
+          "
+        />
+
+        <div class="search-form__field">
+          <span class="text-label text-label--strong" aria-hidden="true">{{
+            'search.margin' | transloco
+          }}</span>
+          <ion-select
+            class="search-form__select"
+            formControlName="margin"
+            interface="popover"
+            fill="outline"
+            [attr.aria-label]="'search.margin' | transloco"
+          >
+            @for (margin of margins; track margin) {
+              <ion-select-option [value]="margin">± {{ margin }} min</ion-select-option>
+            }
+          </ion-select>
+        </div>
+
+        <!-- Plazas que se necesitan (SeatStepper de la guía). Solo si el panel
+             permite pedir más de una: con 1, cada persona pide la suya -->
+        @if (canChooseSeats()) {
+          <app-seat-stepper
+            formControlName="seats"
+            [label]="'search.seats' | transloco"
+            [min]="minSeats"
+            [max]="maxSeats()"
+          />
+        }
+      </div>
+
+      <!-- «Nueva búsqueda» (solo en Buscar y con algo que borrar) a la izquierda
+           y «Buscar viaje» a la derecha; en móvil, uno debajo del otro -->
+      <div class="search-form__actions">
+        @if (canStartOver()) {
+          <button class="search-form__new" type="button" (click)="clear()">
+            {{ 'search.newSearch' | transloco }}
+          </button>
+        }
+        <!-- Se activa al elegir la dirección y el parking -->
+        <ion-button type="submit" [disabled]="!isRouteComplete()">
+          <ion-icon slot="start" [icon]="searchIcon" aria-hidden="true" />
+          {{ 'search.submit' | transloco }}
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</form>

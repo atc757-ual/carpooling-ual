@@ -1,0 +1,125 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.trip-live-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  // Quien lo usa puede quitar el margen y las esquinas (el móvil de En curso)
+  padding: var(--live-trip-map-padding, var(--space-base));
+  border-radius: var(--live-trip-map-radius, var(--radius-l));
+  background: var(--color-surface);
+}
+
+// «Centrar», flotando arriba a la izquierda del mapa, a 16px de sus bordes.
+// Dentro del marco del mapa (no de la sección): queda en su esquina aunque
+// encima haya un aviso
+.trip-live-map__heading {
+  position: absolute;
+  top: var(--space-base);
+  left: var(--space-base);
+  z-index: var(--z-map-control); // por encima de las capas de Leaflet
+}
+
+.trip-live-map__center {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-s); // 44px: lo mínimo para el dedo
+  height: var(--control-height-s);
+  padding: 0;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-base);
+  color: var(--color-link);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: var(--icon-size-l);
+  }
+
+  @media (any-hover: hover) {
+    &:hover {
+      background: var(--color-surface-subtle);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-m) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// El mapa y, encima, abajo a la derecha, «Actualizado hace…»
+.trip-live-map__frame {
+  position: relative;
+}
+
+// Justo encima de la atribución de OpenStreetMap (que debe verse), en una
+// pastilla blanca. Oculto donde se oculta el estado (la hoja del móvil)
+.trip-live-map__updated {
+  position: absolute;
+  right: var(--space-s);
+  bottom: 1.5rem; // 24px: sobre la atribución
+  z-index: var(--z-map-control); // por encima de las capas de Leaflet
+  display: var(--live-trip-map-status-display, block);
+  margin: 0;
+  padding: var(--space-xxs) var(--space-s); // 2px 8px
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-s);
+}
+
+.trip-live-map__canvas {
+  width: 100%;
+  // Quien lo usa puede darle más alto (p. ej. la pantalla En curso)
+  height: var(--live-trip-map-height, 14rem); // 224px
+  overflow: hidden;
+  border-radius: var(--live-trip-map-canvas-radius, var(--radius-s));
+  background: var(--color-surface-subtle);
+}
+
+// Quien pinta el estado fuera del mapa (statusChange) puede ocultarlo aquí
+.trip-live-map__status {
+  display: var(--live-trip-map-status-display, flex);
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  p {
+    margin: 0;
+  }
+}
+
+.trip-live-map__status .notice {
+  margin: 0;
+}
+
+@include bp.up(md) {
+  // El mapa y, encima, abajo a la derecha, «Actualizado hace…»
+  .trip-live-map__frame {
+    position: relative;
+  }
+
+  // Justo encima de la atribución de OpenStreetMap (que debe verse), en una
+  // pastilla blanca. Oculto donde se oculta el estado (la hoja del móvil)
+  .trip-live-map__updated {
+    position: absolute;
+    right: var(--space-s);
+    bottom: 1.5rem; // 24px: sobre la atribución
+    z-index: var(--z-map-control); // por encima de las capas de Leaflet
+    display: var(--live-trip-map-status-display, block);
+    margin: 0;
+    padding: var(--space-xxs) var(--space-s); // 2px 8px
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-s);
+  }
+
+  .trip-live-map__canvas {
+    height: var(--live-trip-map-height-desktop, 18rem); // 288px
+  }
+}

@@ -1,0 +1,66 @@
+// «Ubicación» del Perfil integrada en la tarjeta de Privacidad
+:host {
+  display: block;
+}
+
+.profile-location {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  text-align: left;
+}
+
+// Texto a la izquierda y el interruptor a la derecha
+.profile-location__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-base);
+}
+
+.profile-location__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+// Fecha y código del registro, debajo del interruptor
+.profile-location__stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.profile-location__granted,
+.profile-location__hash {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.profile-location__granted {
+  color: var(--color-success);
+}
+
+.profile-location__hash {
+  font-family: monospace;
+}
+
+// «Cómo usamos tu ubicación»: abre el texto que se acepta
+.profile-location__link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

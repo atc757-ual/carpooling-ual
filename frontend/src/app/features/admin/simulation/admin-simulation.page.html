@@ -1,0 +1,213 @@
+<!-- La franja del panel (la pinta su cabecera); sin buscador, se desplaza con
+     el contenido -->
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Simulación de escenarios</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Prepara un escenario, lánzalo y compara sus resultados con la situación base.
+      @if (snapshotLabel(); as snapshot) {
+        Parte de una copia del estado del gemelo digital tomada el {{ snapshot }}.
+      }
+    </p>
+  </div>
+  <app-admin-section-tabs label="Pantallas de Gemelo digital" [tabs]="sectionTabs" />
+</ng-template>
+
+<div class="simulation">
+  <!-- Columna de 4 (arriba en el móvil): configurar la ejecución, fija al bajar -->
+  <section class="simulation__card simulation__aside" aria-labelledby="simulation-config">
+    <h2 id="simulation-config" class="text-title">Configurar ejecución</h2>
+    <ion-radio-group
+      class="simulation__scenarios"
+      [value]="scenario()"
+      (ionChange)="handleScenario($event.detail.value)"
+    >
+      <!-- Cada escenario con una línea de qué es, para elegir sin abrirlos -->
+      @for (option of scenarios.value() ?? []; track option.code) {
+        <ion-radio [value]="option.code" labelPlacement="end" justify="start">
+          <span class="simulation__scenario-name">{{ option.code }} · {{ option.name }}</span>
+          @if (summaryOf(option.code); as summary) {
+            <span class="text-caption simulation__scenario-summary">{{ summary }}</span>
+          }
+        </ion-radio>
+      }
+    </ion-radio-group>
+    <!-- El elegido: qué representa, qué pregunta contesta y con qué cifras -->
+    @if (selectedGuide(); as selected) {
+      <section class="simulation__guide" aria-labelledby="simulation-guide">
+        <h3 id="simulation-guide" class="text-label simulation__guide-title">
+          {{ scenario() }}: qué simula
+        </h3>
+        @if (selected.guide; as guide) {
+          <p class="text-body-s simulation__guide-text">{{ guide.description }}</p>
+          <p class="text-body-s simulation__guide-text">
+            <strong>Responde a:</strong> {{ guide.question }}
+          </p>
+        }
+        <dl class="text-body-s simulation__settings">
+          @for (setting of selected.settings; track setting.label) {
+            <dt>{{ setting.label }}</dt>
+            <dd>{{ setting.value }}</dd>
+          }
+        </dl>
+      </section>
+    }
+    <div class="simulation__numbers">
+      <ion-input
+        label="Réplicas"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="100"
+        [value]="replicas()"
+        [errorText]="isReplicasValid() ? '' : 'Entre 1 y 100.'"
+        [class.ion-invalid]="!isReplicasValid()"
+        [class.ion-touched]="!isReplicasValid()"
+        (ionInput)="handleNumber('replicas', $event)"
+      />
+      <ion-input
+        label="Semilla inicial"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        [value]="seed()"
+        [errorText]="isSeedValid() ? '' : 'Un número entero positivo.'"
+        [class.ion-invalid]="!isSeedValid()"
+        [class.ion-touched]="!isSeedValid()"
+        (ionInput)="handleNumber('seed', $event)"
+      />
+    </div>
+    @if (startError(); as error) {
+      <p class="notice notice--danger" role="alert">{{ error }}</p>
+    }
+    <ion-button
+      expand="block"
+      [disabled]="
+        isRunning() || isStarting() || !isReplicasValid() || !isSeedValid() || !scenario()
+      "
+      (click)="handleStart()"
+    >
+      {{ startLabel() }}
+    </ion-button>
+  </section>
+
+  <!-- Columna de 8: la ejecución abierta (progreso o resultados) y el historial -->
+  <div class="simulation__main">
+    <section class="simulation__card" aria-live="polite">
+      @if (current(); as run) {
+        @if (isRunning()) {
+          <!-- Escritorio: «Cancelar» a la derecha del título; móvil: debajo -->
+          <div class="simulation__running">
+            <h2 class="text-title simulation__running-title">
+              En curso · {{ run.scenario }} frente a {{ run.baselineScenario }}
+            </h2>
+            <ion-progress-bar
+              class="simulation__running-bar"
+              [value]="run.progress / run.replicas"
+            />
+            <p class="text-body-s admin-page__subtitle simulation__running-label">
+              {{ progressLabel() }}
+            </p>
+            <ion-button
+              class="simulation__running-cancel"
+              fill="outline"
+              size="small"
+              (click)="handleCancel()"
+              >Cancelar ejecución</ion-button
+            >
+          </div>
+        } @else if (results.value(); as result) {
+          <!-- Exportar, junto a los resultados que exporta -->
+          <ion-button
+            class="simulation__export"
+            fill="outline"
+            size="small"
+            (click)="handleExport()"
+          >
+            Exportar CSV
+          </ion-button>
+          <app-simulation-results [run]="run" [results]="result" />
+        } @else if (run.status === 'finished') {
+          <p class="text-body-s admin-page__subtitle">Cargando los resultados…</p>
+        } @else {
+          <h2 class="text-title">{{ run.scenario }} frente a {{ run.baselineScenario }}</h2>
+          <p class="text-body admin-page__subtitle">
+            {{
+              run.status === 'cancelled'
+                ? 'Se canceló antes de terminar: no tiene resultados.'
+                : 'Falló antes de terminar: no tiene resultados.'
+            }}
+          </p>
+        }
+      } @else {
+        <h2 class="text-title">Resultados</h2>
+        <p class="text-body admin-page__subtitle">
+          Aún no hay ejecuciones. Configura un escenario y ejecútalo.
+        </p>
+      }
+    </section>
+
+    <!-- Análisis de sensibilidad del escenario elegido (capítulo 11) -->
+    <app-sensitivity-sweep
+      class="simulation__card"
+      [scenario]="scenario()"
+      [replicas]="replicas()"
+      [seed]="seed()"
+      [isBlocked]="isRunning()"
+      (started)="history.reload()"
+    />
+
+    <!-- Historial: abre los resultados de cada ejecución -->
+    @if (historyRows().length > 0) {
+      <section aria-labelledby="simulation-history">
+        <ion-card class="admin-list admin-list--padded">
+          <div class="admin-list__head">
+            <h2 id="simulation-history" class="admin-list__title">Historial</h2>
+          </div>
+          <table class="admin-table simulation__table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Escenario</th>
+                <th scope="col">Réplicas</th>
+                <th scope="col">Semilla</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Criterio</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of historyRows(); track row.run.id) {
+                <tr [class.simulation__row--open]="row.run.id === current()?.id">
+                  <td class="simulation__cell-date">{{ row.date }}</td>
+                  <td class="simulation__cell-comparison">{{ row.comparison }}</td>
+                  <td class="simulation__cell-replicas">
+                    {{ row.run.progress }}/{{ row.run.replicas
+                    }}<span class="simulation__unit"> réplicas</span>
+                  </td>
+                  <td class="simulation__cell-seed">
+                    <span class="simulation__unit">Semilla </span>{{ row.run.seed }}
+                  </td>
+                  <td class="simulation__cell-status">{{ row.status }}</td>
+                  <td class="simulation__cell-criterion">{{ row.criterion }}</td>
+                  <td class="simulation__cell-action">
+                    <!-- Solo hay resultados cuando la ejecución ha terminado -->
+                    @if (row.run.status === 'finished') {
+                      <ion-button size="small" fill="clear" (click)="openRun(row.run.id)">
+                        Ver resultados
+                      </ion-button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </ion-card>
+      </section>
+    }
+  </div>
+</div>

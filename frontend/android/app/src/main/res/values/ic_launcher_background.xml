@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El azul de la marca (color primario del tema, #1235ff): fondo del icono y del splash -->
+    <color name="ic_launcher_background">#1235FF</color>
+    <color name="splash_background">#1235FF</color>
+</resources>

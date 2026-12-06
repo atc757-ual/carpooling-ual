@@ -1,0 +1,205 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.legal-editor__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  margin: 0;
+  padding: var(--space-base);
+}
+
+// El título de la tarjeta y, a la derecha, su control
+.legal-editor__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-base);
+}
+
+// El documento y el idioma: en el móvil, uno debajo del otro; en escritorio,
+// en la misma línea, el desplegable en la mitad y las pestañas en el resto.
+// Las pestañas, siempre a todo su ancho y a partes iguales
+.legal-editor__pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  .segmented-tabs {
+    display: flex;
+  }
+
+  .segmented-tabs__option {
+    flex: 1;
+  }
+
+  @include bp.up(md) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-base);
+
+    .segmented-tabs {
+      flex: 1;
+    }
+  }
+}
+
+.legal-editor__select {
+  width: 100%;
+
+  @include bp.up(md) {
+    width: 50%;
+  }
+
+  // Sin etiqueta, Ionic deja el texto a su ancho y la flecha pegada a él
+  &::part(container) {
+    flex: 1;
+    width: 100%;
+  }
+
+  &::part(icon) {
+    margin-inline-start: auto;
+  }
+}
+
+.legal-editor__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.legal-editor__fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+// Tarjetas de opción (base en el tema, `.option-card`): dos columnas si caben
+.legal-editor__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); // 224px
+  gap: var(--space-s);
+}
+
+// El título a la izquierda y la versión a la derecha, a todo el ancho
+.legal-editor__option-head {
+  display: flex;
+  align-self: stretch;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.legal-editor__option-title {
+  font-weight: var(--font-weight-semibold);
+}
+
+// El idioma y Editar / Vista previa / Comparar: pestañas del tema
+// (`.segmented-tabs`)
+
+// Vigente y nueva, lado a lado en escritorio y una sobre otra en el móvil
+.legal-editor__compare {
+  display: grid;
+  gap: var(--space-s);
+
+  @include bp.up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.legal-editor__compare-title {
+  margin: 0 0 var(--space-s);
+  color: var(--color-text-muted);
+}
+
+.legal-editor__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.legal-editor__preview {
+  padding: var(--space-base);
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+
+// Lo que falta para publicar a la izquierda y los botones a la derecha
+.legal-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-s) var(--space-base);
+}
+
+.legal-editor__hint {
+  flex: 1 1 12rem; // 192px
+}
+
+.legal-editor__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.legal-editor__history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-editor__entry {
+  padding-block: var(--space-s);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+
+  &:first-child {
+    padding-block-start: 0;
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+    border-bottom: 0;
+  }
+}
+
+.legal-editor__entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.legal-editor__entry-version {
+  font-weight: var(--font-weight-semibold);
+}
+
+.legal-editor__entry-date {
+  margin-inline-start: auto;
+}
+
+.legal-editor__entry-summary {
+  margin-block-start: var(--space-xs);
+}
+
+.legal-editor__entry-text {
+  margin-block-start: var(--space-xs);
+
+  summary {
+    color: var(--color-link);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+
+  .legal {
+    margin-block-start: var(--space-s);
+  }
+}

@@ -1,0 +1,243 @@
+@use 'breakpoints' as bp;
+
+// En el móvil, una columna; en escritorio, 8 + 4 (las dos columnas se desplazan juntas)
+.passenger-detail {
+  box-sizing: border-box;
+  width: 100%;
+  align-items: stretch;
+
+  ion-card {
+    margin: 0;
+  }
+}
+
+.passenger-detail__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.passenger-detail__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.passenger-detail__role-icon {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.passenger-detail__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+.passenger-detail__breadcrumbs {
+  margin: 0;
+  padding: var(--space-s) 0 0;
+
+  ion-breadcrumb {
+    --color: var(--color-text-muted);
+    --color-active: var(--color-text);
+    --color-hover: var(--color-link);
+
+    font-size: var(--font-size-caption);
+  }
+
+  ion-breadcrumb:first-child::part(native) {
+    padding-inline-start: 0;
+  }
+}
+
+// Las tarjetas de cada columna, a 16px
+.passenger-detail__main,
+.passenger-detail__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+// En el móvil, sin caja propia: sus tarjetas, como el resto de la columna
+.passenger-detail__aside-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+// Estado: el aviso y el progreso debajo
+.passenger-detail__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+// El icono, del color del borde de su aviso (--notice-tone, del tema)
+.passenger-detail__notice-icon {
+  flex: 0 0 auto;
+  color: var(--notice-tone);
+  font-size: var(--icon-size-base);
+}
+
+.passenger-detail__missing {
+  width: 100%;
+}
+
+// No encontrado o error (app-empty-state), del alto de la tarjeta: 375px
+.passenger-detail__state {
+  --empty-state-min-height: var(--state-min-height-l);
+}
+
+// «Viaje y seguridad»: una lista con el título de cada fila (14px), su
+// explicación debajo y el botón de icono (.icon-btn, del tema) a la derecha
+.passenger-detail__safety {
+  margin: 0;
+
+  ion-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+}
+
+.passenger-detail__items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Como las tarjetas de una acción (.section-item): el botón, con su texto, a
+// la derecha; debajo si al texto le quedarían menos de 192px y, en
+// escritorio, siempre debajo y a todo el ancho
+.passenger-detail__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-base);
+  padding-block: var(--space-s);
+
+  & + & {
+    border-top: var(--border-width-s) solid var(--color-border-subtle);
+  }
+}
+
+.passenger-detail__item-text {
+  display: flex;
+  flex: 1 1 12rem; // 192px
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+.passenger-detail__item-title {
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+}
+
+// En curso, la tarjeta de acciones se queda sin nada que mostrar: oculta
+.passenger-detail__hidden {
+  display: none;
+}
+
+// Dentro de «Tu recorrido», encima del mapa
+// Lo de arriba de «Tu recorrido»: el estado y el código de recogida, cada
+// parte separada por una línea fina, y otra antes del título del recorrido
+.passenger-detail__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.passenger-detail__board-code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding-top: var(--space-base);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+// Título de una sección dentro de la tarjeta: 16px en seminegrita
+.passenger-detail__section-title {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+}
+
+.passenger-detail__code-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-subtle);
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  text-align: center;
+}
+
+.passenger-detail__code-digits {
+  padding: var(--space-xs) var(--space-base);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-link);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.375rem; // 6px
+}
+
+.passenger-detail__boarded-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+@include bp.up(md) {
+  .passenger-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  // La columna de 4: una tarjeta por objetivo, 16px entre ellas
+  .passenger-detail__aside {
+    gap: var(--space-base);
+  }
+}
+
+// En escritorio, como .section-item: el botón debajo y a todo el ancho
+@include bp.up(md) {
+  .passenger-detail__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .passenger-detail__item-text {
+    flex: none;
+  }
+
+  .passenger-detail__item > .icon-btn {
+    width: 100%;
+    min-height: var(--control-height-s);
+  }
+}

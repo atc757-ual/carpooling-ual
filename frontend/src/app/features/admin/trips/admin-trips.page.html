@@ -1,0 +1,142 @@
+<!-- La franja del panel (la pinta su cabecera), fija porque lleva el buscador
+     del conductor. El total ya lo dice la paginación -->
+<ng-template appHeadingContent [isHeadingFixed]="true">
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Viajes</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Consulta los viajes publicados, su estado y sus solicitudes.
+    </p>
+  </div>
+  <ion-searchbar
+    class="admin-heading__search"
+    placeholder="Buscar por conductor (nombre o correo) o código (VJ-0042)"
+    [value]="query().driver ?? ''"
+    [debounce]="300"
+    (ionInput)="handleFilter('driver', $event.detail.value)"
+  />
+</ng-template>
+
+<div class="admin-trips">
+  <!-- Columna de 4 (arriba en el móvil): estado y días de salida. Cambiar un
+       filtro vuelve a la primera página sin tocar los demás -->
+  <aside class="admin-trips__aside" aria-label="Filtrar viajes">
+    <app-filters-card
+      [activeFilters]="activeFilters()"
+      [hasFilters]="hasFilters()"
+      (removeFilter)="handleRemoveFilter($event)"
+      (clearFilters)="handleClearFilters()"
+    >
+      <app-filter-chips
+        legend="Estado"
+        [options]="statusOptions"
+        [value]="query().status"
+        (valueChange)="handleFilter('status', $event)"
+      />
+      <fieldset class="admin-trips__dates">
+        <legend class="text-label admin-trips__legend">Días de salida</legend>
+        <ion-input
+          type="date"
+          label="Desde"
+          labelPlacement="stacked"
+          fill="outline"
+          [value]="query().from ?? ''"
+          [max]="query().to"
+          (ionChange)="handleFilter('from', $event.detail.value)"
+        />
+        <ion-input
+          type="date"
+          label="Hasta"
+          labelPlacement="stacked"
+          fill="outline"
+          [value]="query().to ?? ''"
+          [min]="query().from"
+          (ionChange)="handleFilter('to', $event.detail.value)"
+        />
+      </fieldset>
+    </app-filters-card>
+  </aside>
+
+  <!-- Columna de 8: la lista con su paginación -->
+  <section class="admin-trips__main" aria-label="Lista de viajes">
+    <ion-card class="admin-list admin-list--padded">
+      <div class="admin-list__head">
+        <h2 class="admin-list__title">Lista de viajes</h2>
+      </div>
+      @if (errorMessage(); as message) {
+        <div class="notice notice--danger admin-trips__state" role="alert">
+          <span>
+            <b>No hemos podido cargar los viajes.</b>
+            {{ message }}
+          </span>
+          <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
+        </div>
+      } @else if (trips.isLoading() && !trips.hasValue()) {
+        <div aria-busy="true" aria-label="Cargando viajes">
+          @for (row of skeletonRows; track row) {
+            <ion-skeleton-text [animated]="true" class="admin-trips__skeleton-row" />
+          }
+        </div>
+      } @else if (rows().length === 0) {
+        <output class="admin-empty">
+          <ion-icon [icon]="emptyIcon" aria-hidden="true" />
+          @if (hasFilters()) {
+            <p class="admin-empty__title">No hay viajes con estos filtros</p>
+            <p class="text-body-s admin-empty__text">Prueba con otros días o quita los filtros.</p>
+            <ion-button fill="outline" size="small" (click)="handleClearFilters()"
+              >Quitar filtros</ion-button
+            >
+          } @else {
+            <p class="admin-empty__title">Aún no hay viajes</p>
+          }
+        </output>
+      } @else {
+        <table class="admin-table admin-trips__table" [attr.aria-busy]="trips.isLoading()">
+          <thead>
+            <tr>
+              <th scope="col">Salida</th>
+              <th scope="col">Trayecto</th>
+              <th scope="col">Conductor</th>
+              <th scope="col">Plazas</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td class="admin-trips__nowrap admin-trips__cell-departure">{{ row.departure }}</td>
+                <td class="admin-trips__cell-route">
+                  {{ row.route }}
+                  <span class="admin-trips__code text-caption">{{ row.code }}</span>
+                </td>
+                <td class="admin-trips__cell-driver">{{ row.driver }}</td>
+                <td class="admin-trips__nowrap admin-trips__cell-seats">{{ row.seats }}</td>
+                <td class="admin-trips__cell-status">
+                  <span [class]="row.statusClass">{{ row.status }}</span>
+                </td>
+                <td class="admin-trips__cell-action">
+                  <a class="admin-table__link admin-table__link--row" [routerLink]="[row.id]">
+                    <span class="admin-table__link-text">Ver detalle</span>
+                    <ion-icon
+                      class="admin-table__link-icon"
+                      [icon]="rowLinkIcon"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <app-pagination
+          class="admin-list__pagination"
+          [offset]="query().offset"
+          [limit]="pageSize"
+          [total]="total()"
+          [isLoading]="trips.isLoading()"
+          (offsetChange)="handleOffset($event)"
+        />
+      }
+    </ion-card>
+  </section>
+</div>

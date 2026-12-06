@@ -1,0 +1,165 @@
+@use 'breakpoints' as bp;
+
+// En el móvil, una columna; en escritorio, 8 + 4 a todo el ancho
+.trip-detail {
+  box-sizing: border-box;
+  width: 100%;
+  align-items: stretch;
+
+  ion-card {
+    margin: 0;
+  }
+}
+
+.trip-detail__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.trip-detail__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.trip-detail__title {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+.trip-detail__breadcrumbs {
+  margin: 0;
+  padding: var(--space-s) 0 0;
+
+  ion-breadcrumb {
+    --color: var(--color-text-muted);
+    --color-active: var(--color-text);
+    --color-hover: var(--color-link);
+
+    font-size: var(--font-size-caption);
+  }
+
+  ion-breadcrumb:first-child::part(native) {
+    padding-inline-start: 0;
+  }
+}
+
+.trip-detail__main,
+.trip-detail__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+
+  ion-card,
+  ion-button,
+  form,
+  p {
+    margin: 0;
+  }
+}
+
+ion-card.trip-detail__actions ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.trip-detail__action-block {
+  display: flex;
+  flex-direction: column;
+  // Entre el aviso y el botón
+  gap: var(--space-base);
+}
+
+.trip-detail__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.trip-detail__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-s);
+  margin: 0;
+  padding-top: var(--space-s);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.trip-detail__vehicle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  padding-top: var(--space-s);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+
+  ion-icon {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-base);
+  }
+}
+
+.trip-detail__swatch {
+  display: inline-block;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin-inline-end: var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--swatch-color);
+  vertical-align: -0.05rem; // -0.8px
+}
+
+.trip-detail__preferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.trip-detail__preference {
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+}
+
+.trip-detail__missing {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+// No encontrado o error (app-empty-state), del alto de la tarjeta: 375px
+.trip-detail__state {
+  --empty-state-min-height: var(--state-min-height-l);
+}
+
+@include bp.up(md) {
+  .trip-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+}

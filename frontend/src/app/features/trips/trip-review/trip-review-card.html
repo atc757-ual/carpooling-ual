@@ -1,0 +1,180 @@
+<!-- Mientras carga o si falla -->
+<ng-template #status>
+  @if (isLoading()) {
+    <app-loading-state [label]="'tripReview.cargandoTusValoraciones' | transloco" />
+  } @else if (hasError()) {
+    <p class="text-caption text-color-muted">
+      {{ 'tripReview.pudimosCargarTusValoraciones' | transloco }}
+    </p>
+  }
+</ng-template>
+
+<!-- De uno en uno: el que toca y, al acabar, el resumen -->
+<ng-template #steppedContent>
+  <div class="trip-review-card__stepped">
+    @if (sections().length > 0) {
+      @if (currentStep(); as step) {
+        <section class="trip-review-card__section" [attr.aria-label]="step.target.name">
+          <!-- Un formulario nuevo por persona (track por su id): sin la nota
+             de la anterior -->
+          @for (current of [step]; track current.target.id) {
+            <app-trip-review-form
+              [tripId]="tripId()"
+              [targetId]="current.target.id"
+              [targetName]="current.target.name"
+              [canSkip]="true"
+              (sent)="handleSent(current.target.id, $event)"
+              (skipped)="handleSkip(current.target.id)"
+            />
+          }
+        </section>
+      } @else {
+        <!-- Al acabar: una fila por persona (a lo ancho de la tarjeta) y, si valoró a
+           alguien aquí, el agradecimiento. «Tus valoraciones» es el título de
+           la tarjeta; sin tarjeta propia (en el panel de viaje terminado), va
+           aquí como etiqueta -->
+        <section
+          class="trip-review-card__done"
+          [attr.aria-labelledby]="isCarded() ? 'trip-review-card-title' : 'trip-review-done-title'"
+        >
+          @if (!isCarded()) {
+            <h3 id="trip-review-done-title" class="text-label text-label--strong">
+              {{ 'tripReview.tusValoraciones' | transloco }}
+            </h3>
+          }
+          <ul class="trip-review-card__summary">
+            @for (section of sections(); track section.target.id) {
+              <li class="trip-review-card__summary-row">
+                <span class="text-body-s text-body--strong">{{ section.target.name }}</span>
+                @if (section.view.kind === 'given' && section.view.review; as review) {
+                  <span class="trip-review-card__summary-verdict">
+                    <app-rating-medals [rating]="review.rating" />
+                    <span class="text-caption text-color-muted">{{
+                      ratingName(review.rating)
+                    }}</span>
+                  </span>
+                } @else if (skipped().has(section.target.id)) {
+                  <span class="text-caption text-color-muted">{{
+                    'tripReview.masTardeViaje' | transloco
+                  }}</span>
+                } @else if (section.view.kind === 'given') {
+                  <span class="text-caption text-color-muted">{{
+                    'tripReview.valorado' | transloco
+                  }}</span>
+                } @else {
+                  <span class="text-caption text-color-muted">{{
+                    'tripReview.fueraPlazo' | transloco
+                  }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+        @if (hasSentHere()) {
+          <output class="notice notice--success">
+            <span>
+              <b>{{ 'tripReview.graciasPorValorar' | transloco }}</b>
+              {{ 'tripReview.publicaranCuandoTambienValoren' | transloco }}
+            </span>
+          </output>
+        }
+      }
+    } @else {
+      <ng-container [ngTemplateOutlet]="status" />
+    }
+  </div>
+</ng-template>
+
+@if (isStepped() && isCarded()) {
+  <!-- En su tarjeta (detalle del viaje): el título y «1 de 2» a la derecha;
+       al acabar, «Tus valoraciones» -->
+  <ion-card class="trip-review-card">
+    <ion-card-header>
+      <div class="trip-review-card__head">
+        <ion-card-title id="trip-review-card-title">{{
+          isDone() ? ('tripReview.tusValoraciones' | transloco) : title()
+        }}</ion-card-title>
+        @if (currentStep(); as step) {
+          @if (step.total > 1) {
+            <span class="text-caption text-color-muted">{{
+              'tripReview.step' | transloco: { number: step.number, total: step.total }
+            }}</span>
+          }
+        }
+      </div>
+    </ion-card-header>
+    <ion-card-content>
+      <ng-container [ngTemplateOutlet]="steppedContent" />
+    </ion-card-content>
+  </ion-card>
+} @else if (isStepped()) {
+  <!-- Sin tarjeta ni título propios (dentro del panel de viaje terminado,
+       que lleva el título y «1 de 2») -->
+  <ng-container [ngTemplateOutlet]="steppedContent" />
+} @else {
+  <ion-card class="trip-review-card">
+    <ion-card-header>
+      <ion-card-title>{{ title() }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (sections().length > 0) {
+        @for (section of sections(); track section.target.id) {
+          <section class="trip-review-card__section" [attr.aria-label]="section.target.name">
+            @switch (section.view.kind) {
+              @case ('given') {
+                @if (section.view.kind === 'given' && section.view.review; as review) {
+                  <!-- Arriba, en texto: publicada o a la espera del doble ciego -->
+                  <p class="text-caption text-color-muted">
+                    @if (review.isPublished) {
+                      {{ 'tripReview.published' | transloco: { name: section.target.name } }}
+                    } @else {
+                      {{ 'tripReview.willPublish' | transloco: { name: section.target.name } }}
+                    }
+                  </p>
+                  <!-- Debajo, solo para leer: el comentario a la izquierda y la
+                       medallas con su texto a la derecha -->
+                  <div class="trip-review-card__given">
+                    <p class="trip-review-card__comment text-body-s">
+                      @if (review.comment) {
+                        {{ 'common.quoted' | transloco: { text: review.comment } }}
+                      } @else {
+                        <span class="text-color-muted">{{
+                          'tripReview.sinComentario' | transloco
+                        }}</span>
+                      }
+                    </p>
+                    <span class="trip-review-card__verdict">
+                      <app-rating-medals [rating]="review.rating" />
+                      <span class="text-caption text-color-muted">{{
+                        ratingName(review.rating)
+                      }}</span>
+                    </span>
+                  </div>
+                } @else {
+                  <p class="text-body-s text-color-muted">
+                    {{ 'tripReview.alreadyRated' | transloco: { name: section.target.name } }}
+                  </p>
+                }
+              }
+              @case ('pending') {
+                <app-trip-review-form
+                  [tripId]="tripId()"
+                  [targetId]="section.target.id"
+                  [targetName]="section.target.name"
+                  (sent)="handleSent(section.target.id, $event)"
+                />
+              }
+              @case ('expired') {
+                <p class="text-body-s text-color-muted">
+                  {{ 'tripReview.expired' | transloco: { name: section.target.name } }}
+                </p>
+              }
+            }
+          </section>
+        }
+      } @else {
+        <ng-container [ngTemplateOutlet]="status" />
+      }
+    </ion-card-content>
+  </ion-card>
+}

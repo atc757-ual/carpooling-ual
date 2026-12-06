@@ -1,0 +1,50 @@
+<button
+  type="button"
+  class="plate-country__trigger"
+  [id]="triggerId"
+  aria-haspopup="true"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-label]="label() + ': ' + selected().name"
+  [disabled]="isDisabled()"
+>
+  <span [class]="'plate-country__flag ' + flagOf(selected().code)" aria-hidden="true"></span>
+  <span class="plate-country__name">{{ selected().name }}</span>
+  <ion-icon class="plate-country__caret" [icon]="caretIcon" aria-hidden="true" />
+</button>
+
+<!-- Pegada debajo del campo y de su mismo ancho (size="cover"); se cierra al elegir -->
+<ion-popover
+  cssClass="plate-country-popover"
+  side="bottom"
+  alignment="start"
+  size="cover"
+  [showBackdrop]="false"
+  [trigger]="triggerId"
+  [dismissOnSelect]="true"
+  (willPresent)="isOpen.set(true)"
+  (didDismiss)="isOpen.set(false)"
+>
+  <ng-template>
+    <ion-content>
+      <!-- ion-list da role="list"; cada país, un ion-item que se pulsa -->
+      <ion-list lines="none" [attr.aria-label]="label()">
+        @for (country of countries; track country.code) {
+          <ion-item
+            button
+            [detail]="false"
+            [class.select-option--selected]="country.code === value()"
+            [attr.aria-current]="country.code === value()"
+            (click)="handleChoose(country.code)"
+          >
+            <span
+              slot="start"
+              [class]="'plate-country__flag ' + flagOf(country.code)"
+              aria-hidden="true"
+            ></span>
+            <ion-label>{{ country.name }}</ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-popover>

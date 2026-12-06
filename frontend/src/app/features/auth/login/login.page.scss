@@ -1,0 +1,40 @@
+// Lo común a los formularios de acceso está en ../auth-form.scss
+
+// «¿Has olvidado tu contraseña?», debajo de la acción principal
+.login__forgot {
+  align-self: center;
+  min-height: var(--control-height-s);
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-s);
+}
+
+.login__register {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  margin-top: calc(-1 * var(--space-s));
+  padding-top: var(--space-s);
+  border-top: var(--border-width-s) solid var(--color-border);
+
+  p {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// «Entrar con huella» (app Android) y la cuenta con la que entra, debajo
+.login__biometric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  text-align: center;
+
+  ion-button,
+  p {
+    margin: 0;
+  }
+}

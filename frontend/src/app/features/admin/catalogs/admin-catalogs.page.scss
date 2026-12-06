@@ -1,0 +1,154 @@
+@use 'breakpoints' as bp;
+
+.admin-page__subtitle {
+  color: var(--color-text-muted);
+}
+
+// Móvil: la elección del catálogo arriba y debajo el catálogo. Escritorio,
+// como Usuarios: el catálogo en la columna de 8 y la elección en la de 4, fija
+// al bajar
+.catalogs {
+  display: grid;
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.catalogs__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.catalogs__aside {
+  grid-area: aside;
+  min-width: 0;
+
+  @include bp.up(md) {
+    position: sticky;
+    top: calc(var(--admin-header-height) + var(--space-l));
+  }
+}
+
+.catalogs__picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-base);
+}
+
+// Título de tarjeta: 18px siempre
+.catalogs__card-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-title);
+}
+
+.catalogs__note {
+  margin: 0;
+}
+
+.catalogs__create {
+  margin: 0;
+}
+
+.catalogs__main .notice {
+  margin: var(--space-base);
+}
+
+.catalogs__skeleton-row {
+  height: var(--icon-size-l);
+  margin-block: var(--space-base);
+}
+
+// Filas compactas: la altura la dan los botones de iconos. El encabezado
+// conserva su padding y el horizontal alinea cada columna con él
+.catalogs__table td {
+  padding-block: 0;
+}
+
+// Desactivado: se sigue viendo, en gris
+.catalogs__row--inactive .catalogs__cell {
+  opacity: 0.6;
+}
+
+.catalogs__cell-text {
+  vertical-align: middle;
+}
+
+.catalogs__cell--name .catalogs__cell-text {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.catalogs__cell-actions {
+  width: 1%; // Solo lo que ocupan sus iconos
+}
+
+// Móvil: cada elemento en una línea, con sus acciones a la derecha. «Activo»
+// es lo normal y no se muestra; «Desactivado» sí
+@include bp.container-down(admin-list, md) {
+  .catalogs__table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-block: var(--space-xs);
+    padding-inline: 0;
+  }
+
+  .catalogs__cell-status--active {
+    display: none;
+  }
+
+  .catalogs__cell--name {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .catalogs__cell--secondary {
+    display: none;
+  }
+
+  // Del color basta la muestra: el código, en el formulario
+  .catalogs__swatch + .catalogs__cell-text {
+    display: none;
+  }
+
+  .catalogs__cell-actions {
+    width: auto;
+    margin-inline-start: auto;
+  }
+}
+
+.catalogs__image,
+.catalogs__swatch {
+  display: inline-block;
+  width: var(--box-size-m);
+  height: var(--box-size-m);
+  border-radius: var(--radius-full);
+  vertical-align: middle;
+}
+
+.catalogs__image {
+  object-fit: cover;
+}
+
+.catalogs__swatch {
+  width: var(--icon-size-base);
+  height: var(--icon-size-base);
+  margin-inline-end: var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border-strong);
+}
+
+.catalogs__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}

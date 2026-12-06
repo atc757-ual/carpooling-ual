@@ -1,0 +1,130 @@
+name: Release
+
+# Entrega continua (RNF-05): compila el backend, la web y la app Android y
+# deja los tres ficheros listos para instalar, con su SHA-256.
+# - Al subir una etiqueta v* (p. ej. v0.9.0 sobre main): crea la release de
+#   GitHub con los ficheros y, como notas, el resumen de esa versión del
+#   CHANGELOG y el enlace al completo.
+# - A mano (Actions → Release → Run workflow), en cualquier rama: los mismos
+#   ficheros, para descargarlos de la ejecución, sin crear release.
+# Los tests no se repiten: los pasan backend-ci y frontend-ci antes de cada
+# merge. La APK es la de depuración (sin firma ni secretos) y apunta a la API
+# indicada; por defecto, la del túnel de ngrok al ordenador del autor
+# (docs/despliegue.md, «Releases automáticas»).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Dirección de la API para la APK (vacío: la del túnel de ngrok)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  DEFAULT_API_URL: https://skydiver-splashed-snugness.ngrok-free.dev/api
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      # El proyecto Android pide Java 21 (capacitor.build.gradle)
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      # La versión: la etiqueta (v0.9.0 → 0.9.0) o, a mano, la rama y el commit
+      - name: Resolve version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+          mkdir -p dist-release
+
+      - name: Build backend
+        working-directory: backend
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          npm ci
+          npm run build
+          # Con src/ y tsconfig: npm run migrate y create-admin usan ts-node
+          tar -czf "../dist-release/carpooling-backend-$VERSION.tar.gz" dist src package.json package-lock.json tsconfig*.json nest-cli.json
+
+      - name: Build web
+        working-directory: frontend
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          npm ci
+          npm run build
+          (cd www && zip -qr "../../dist-release/carpooling-web-$VERSION.zip" .)
+
+      # La API de la APK, solo en la copia del CI: el fichero del repositorio
+      # no cambia (en local sigue siendo localhost con adb reverse)
+      - name: Build Android app
+        working-directory: frontend
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          API_URL: ${{ inputs.api_url || env.DEFAULT_API_URL }}
+        run: |
+          sed -i "s#apiUrl: 'http://localhost:3000/api'#apiUrl: '$API_URL'#" src/environments/environment.android.ts
+          grep -q "apiUrl: '$API_URL'" src/environments/environment.android.ts
+          npm run build:android
+          (cd android && bash gradlew assembleDebug --no-daemon)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "../dist-release/carpooling-$VERSION-debug.apk"
+
+      - name: Checksums
+        working-directory: dist-release
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v5
+        with:
+          name: carpooling-${{ steps.version.outputs.value }}
+          path: dist-release/
+          retention-days: 30
+
+      # Las notas: el resumen de la versión (lo que hay entre «## [x.y.z]» y
+      # su primer «###») y el enlace al CHANGELOG completo de esa etiqueta. La
+      # sección entera no cabe: GitHub admite como mucho 125 000 caracteres y
+      # la de la 0.9.0, con todo lo hecho desde la 0.1.0, pasa de 240 000
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && (index($0, "## [") == 1 || index($0, "### ") == 1) { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -n "$(tr -d '[:space:]' < release-notes.md)" || echo "Versión $VERSION." > release-notes.md
+          printf '\nTodos los cambios: [CHANGELOG.md](%s/%s/blob/%s/CHANGELOG.md)\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> release-notes.md
+          gh release create "$GITHUB_REF_NAME" dist-release/* \
+            --title "v$VERSION" --notes-file release-notes.md

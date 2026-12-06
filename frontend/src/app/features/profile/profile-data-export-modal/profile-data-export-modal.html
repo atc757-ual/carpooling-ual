@@ -1,0 +1,57 @@
+<app-modal-header
+  [title]="'profile.dataExportModal.title' | transloco"
+  [closeLabel]="'common.close' | transloco"
+  (closed)="close()"
+/>
+
+<div class="modal-body profile-data-export-modal">
+  @if (errorMessage()) {
+    <div class="notice notice--danger profile-data-export-modal__notice" role="alert">
+      <ion-icon [icon]="alertIcon" aria-hidden="true" />
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (dataExport() === null) {
+    <app-identity-check
+      requirementsTitleKey="profile.dataExportModal.contentsTitle"
+      [requirementKeys]="contentKeys"
+      [requestCode]="requestCode"
+      [verifyCode]="verifyCode"
+    />
+  } @else {
+    <!-- Último paso: los datos ya están en la app, falta guardarlos -->
+    <output #readyNotice class="notice notice--success profile-data-export-modal__notice">
+      <ion-icon [icon]="readyIcon" aria-hidden="true" />
+      <span>
+        <b>{{ 'profile.dataExportModal.readyTitle' | transloco }}</b>
+        {{ 'profile.dataExportModal.readyDesc' | transloco }}
+      </span>
+    </output>
+    <p class="profile-data-export-modal__file text-body-s">
+      <span class="text-color-muted">{{ 'profile.dataExportModal.fileLabel' | transloco }}</span>
+      <span class="profile-data-export-modal__file-name text-body--strong">{{ fileName() }}</span>
+    </p>
+    <form (submit)="$event.preventDefault(); handleSave()">
+      <ion-button
+        type="submit"
+        class="profile-data-export-modal__save"
+        expand="block"
+        [attr.aria-busy]="isSaving()"
+      >
+        @if (isSaving()) {
+          <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+        } @else {
+          <ion-icon slot="start" [icon]="downloadIcon" aria-hidden="true" />
+        }
+        {{
+          (isNative ? 'profile.dataExportModal.share' : 'profile.dataExportModal.download')
+            | transloco
+        }}
+      </ion-button>
+    </form>
+    <p class="profile-data-export-modal__hint text-caption text-color-muted">
+      {{ 'profile.dataExportModal.formatHint' | transloco }}
+    </p>
+  }
+</div>

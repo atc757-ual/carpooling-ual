@@ -1,0 +1,575 @@
+@use 'breakpoints' as bp;
+
+// Cabeceras arriba e ion-tabs ocupa el resto
+ion-tabs {
+  position: relative;
+  flex: 1;
+  height: auto;
+}
+
+// Solo agrupa el menú y la franja para moverlos (tabs-chrome.ts): sin caja
+// propia, para que el menú pueda quedarse pegado arriba todo el recorrido
+.tabs-chrome {
+  display: contents;
+}
+
+// Texto grande del sistema: en iOS, Ionic hace que 1rem siga el tamaño de letra
+// que elige el usuario, y con el más grande la cabecera y la barra de abajo se
+// salían por los lados (las cinco pestañas no cabían en el ancho). Como en las
+// apps de Apple, aquí crecen hasta un tope; el resto de la app sigue creciendo.
+// Los px también crecen con el zoom del navegador (WCAG 1.4.4 no cambia).
+// Se redefinen los tokens: los heredan también los componentes de dentro
+// En tamaño normal ya ocupan todo el ancho de un móvil (las cinco pestañas
+// abajo; el logotipo y tres botones arriba), así que no crecen: se quedan en
+// su tamaño normal (min() con el mismo valor en px), y la barra de abajo solo
+// deja crecer un poco sus iconos
+.app-header,
+.tab-bar {
+  --control-height-s: min(2.75rem, 44px);
+  --box-size-m: min(2.25rem, 36px);
+  --icon-size-l: min(1.5rem, 24px);
+  --font-size-subtitle: min(clamp(1.25rem, 1.196rem + 0.238vw, 1.375rem), 22px);
+  --font-size-caption: min(0.75rem, 12px);
+  --space-xs: min(0.25rem, 4px);
+  --space-base: min(1rem, 16px);
+}
+
+.tab-bar {
+  --tab-icon-size: min(1.625rem, 30px); // 26px
+}
+
+// Cabecera móvil
+.app-header {
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.app-header ion-toolbar {
+  --padding-top: var(--space-xs);
+  --padding-bottom: var(--space-xs);
+  --padding-start: var(--space-base);
+  --padding-end: var(--space-base);
+}
+
+.app-header ion-toolbar ion-buttons ion-button.back-button.button-has-icon-only.button-clear {
+  margin-block: calc(-1 * var(--space-xxs));
+}
+
+// Barra inferior móvil
+.tab-bar {
+  --color: var(--color-text-muted);
+  --color-selected: var(--color-link);
+
+  height: var(--tab-bar-height);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+ion-tab-button {
+  --background: transparent;
+  --background-focused: var(--color-primary-subtle);
+  --ripple-color: transparent;
+
+  font-size: var(--font-size-caption);
+  height: auto;
+  margin: var(--space-xs);
+  border-radius: var(--radius-s);
+
+  ion-icon {
+    font-size: var(--tab-icon-size);
+  }
+
+  @media (any-hover: hover) {
+    &:hover {
+      background: var(--color-primary-subtle);
+    }
+  }
+
+  &.tab-selected {
+    background: var(--color-primary-subtle);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// Escritorio: cabecera superior y enlaces centrados
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-header);
+
+  // Pantallas bajas: baja con el contenido (--top-nav-height pasa a 0)
+  @media (max-height: 31.25rem) {
+    position: static;
+  }
+  display: grid;
+  grid-template-areas:
+    'brand actions'
+    'links links';
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 4.75rem auto; // 76px
+  align-items: center;
+  padding-inline: var(--page-gutter);
+  // 16px bajo los destinos, para que no queden pegados al borde
+  padding-bottom: var(--space-base);
+  background: var(--color-surface);
+
+  .top-nav__brand {
+    grid-area: brand;
+  }
+}
+
+.top-nav__links {
+  display: flex;
+  grid-area: links;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.top-nav__link {
+  display: flex;
+  align-items: center;
+  // 48px de alto, como los botones
+  min-height: var(--control-height-base);
+  padding-inline: var(--space-base);
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-duration-fast),
+    color var(--motion-duration-fast);
+  // Los 4px del borde inferior van transparentes en todas y solo los pinta la
+  // activa: así todas miden lo mismo y el menú no se mueve al cambiar de una a
+  // otra
+  border-bottom: var(--border-width-xl) solid transparent;
+
+  // El fondo suave distingue el hover de la pestaña activa, que lleva la raya
+  // azul. El botón deshabilitado no muestra este estado.
+  @media (any-hover: hover) {
+    &:hover:not(.top-nav__link--active, .live-tab:disabled) {
+      border-radius: var(--radius-s);
+      background-color: var(--color-primary-subtle);
+      color: var(--color-link);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// El destino activo: en el color de los enlaces, en negrita y con la raya de
+// marca de 4px abajo (sin fondo ni esquinas, a diferencia de la pestaña del
+// móvil)
+.top-nav__link--active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+}
+
+.top-nav__actions {
+  display: flex;
+  align-items: center;
+  grid-area: actions;
+  justify-self: end;
+  gap: var(--space-base);
+}
+
+// Franja con título y subtítulo
+.greeting-bar {
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+  background: var(--color-surface);
+}
+
+// Baja con el contenido, salvo en Ayuda (isHeadingFixed): pegada arriba (en
+// escritorio, bajo el menú), para tener siempre el buscador
+.greeting-bar--fixed {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-header);
+
+  @media (max-height: 31.25rem) {
+    position: static;
+  }
+
+  @include bp.up(md) {
+    top: var(--top-nav-height);
+  }
+}
+
+.greeting-bar__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-base) var(--page-gutter);
+
+  @include bp.up(md) {
+    padding: 0 var(--space-base) var(--space-base) var(--page-gutter);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+// El título de la pantalla: 20px en el móvil y en escritorio
+// (--font-size-page-title), por encima de los de tarjeta (18px)
+.greeting-bar__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+// El subtítulo no se estira de lado a lado en pantallas anchas
+.greeting-bar__subtitle {
+  max-width: 70ch;
+}
+
+// Rastro de migas debajo del título y el subtítulo: pequeño y gris, la
+// pantalla actual en el color del texto, Inicio como la casa, y el primer paso
+// alineado con el título (sin el relleno de Ionic)
+.greeting-bar__breadcrumbs {
+  margin-top: 0;
+  // 16px bajo el subtítulo
+  padding-top: var(--space-base);
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+
+  ion-icon {
+    font-size: var(--icon-size-s);
+  }
+
+  ion-breadcrumb {
+    --color: var(--color-text-muted);
+    --color-active: var(--color-text);
+    --color-hover: var(--color-link);
+
+    font-size: var(--font-size-caption);
+  }
+
+  ion-breadcrumb:first-child::part(native) {
+    padding-inline-start: 0;
+  }
+}
+
+// Campana, panel y salir. En el móvil, solo el icono en un círculo de 44px;
+// en escritorio, el icono y su texto en azul, en una pastilla de 40px. Al
+// pasar el ratón (solo donde hay ratón) y al pulsar, el fondo azul muy claro
+// de las pestañas
+.header-action {
+  overflow: visible;
+  width: var(--control-height-s);
+  height: var(--control-height-s);
+  min-height: var(--control-height-s);
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --border-radius: 50%;
+  --ripple-color: transparent;
+  --color: var(--color-link);
+  --background: transparent;
+
+  ion-icon {
+    width: var(--icon-size-l);
+    height: var(--icon-size-l);
+    margin: 0;
+    font-size: var(--icon-size-l);
+  }
+
+  &.help-button ion-icon {
+    width: var(--tab-icon-size); // para igualar el peso óptico con perfil y campana
+    height: var(--tab-icon-size);
+    font-size: var(--tab-icon-size);
+  }
+
+  &::part(native) {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--border-radius);
+    color: var(--color);
+  }
+
+  @media (any-hover: hover) {
+    &:hover::part(native) {
+      background: var(--color-primary-subtle);
+    }
+  }
+
+  &.ion-activated::part(native),
+  &.header-action--active::part(native) {
+    background: var(--color-primary-subtle);
+  }
+}
+
+// ion-buttons pone a sus botones esquinas de 2px con más prioridad: el círculo
+// se repite aquí con un selector más específico
+.app-header ion-buttons ion-button.header-action {
+  --border-radius: 50%;
+}
+
+// Móvil: el último botón (la campana, o el panel en los administradores),
+// con su icono alineado con el margen de la página (sobresale lo que el
+// círculo de 44px rodea al icono de 24px)
+.app-header ion-buttons .header-action:last-child {
+  margin-inline-end: -0.625rem; // -10px: (44 − 24) / 2
+}
+
+// El icono, con el contador encima en la campana
+.header-action__icon {
+  display: flex;
+  position: relative;
+}
+
+// El texto, solo en escritorio
+.header-action__label {
+  display: none;
+}
+
+.top-nav .header-action {
+  width: auto;
+  height: var(--box-size-l);
+  min-height: var(--box-size-l);
+  --padding-start: var(--space-s);
+  --padding-end: var(--space-base);
+  --border-radius: var(--radius-full);
+
+  .header-action__label {
+    display: inline;
+    margin-inline-start: var(--space-s);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+// Lo sin leer: contador compacto (la campana y la pestaña Mensajes)
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--icon-size-base); // La cifra de 12px, con aire dentro del borde
+  height: var(--icon-size-base);
+  padding-inline: var(--space-xxs);
+  border: var(--border-width-s) solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  // Blanco sobre rojo en claro (5:1); en oscuro, oscuro sobre rojo claro
+  color: var(--color-on-danger);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  pointer-events: none;
+}
+
+// En la esquina de la campana
+.bell-button .bell-button__badge {
+  position: absolute;
+  top: -0.3125rem; // -5px
+  right: -0.3125rem;
+}
+
+.bell-button--pulse ion-icon {
+  animation: notification-bell-pulse 850ms ease-out;
+}
+
+@keyframes notification-bell-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+  }
+  65% {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-button--pulse ion-icon {
+    animation: none;
+  }
+}
+
+// El coche del viaje en curso: un círculo con borde. Apagado (gris) hasta
+// que empieza el viaje; entonces, en azul y con un pulso suave
+.live-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: default;
+  font: inherit;
+}
+
+.live-tab__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-s);
+  height: var(--control-height-s);
+  border: var(--border-width-m) solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+
+  ion-icon {
+    font-size: var(--icon-size-l);
+  }
+}
+
+.live-tab--on {
+  color: var(--color-link);
+  cursor: pointer;
+
+  .live-tab__circle {
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+    color: var(--color-link);
+    animation: live-tab-pulse 2s ease-out infinite;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// En la barra de abajo, el círculo algo mayor y en medio
+.live-tab--bar {
+  flex: 1;
+  padding: 0;
+
+  .live-tab__circle {
+    width: min(3.25rem, 60px); // 52px, con tope (texto grande del sistema)
+    height: min(3.25rem, 60px);
+  }
+}
+
+// En escritorio, entre los destinos: el círculo pequeño y el texto
+.top-nav .live-tab {
+  // La línea de abajo, transparente como en las demás (.live-tab la quita)
+  border-bottom: var(--border-width-xl) solid transparent;
+  color: var(--color-text-muted);
+
+  &:disabled {
+    border-bottom-color: transparent;
+    color: var(--color-text-disabled);
+    cursor: default;
+  }
+
+  .live-tab__circle {
+    width: var(--box-size-s);
+    height: var(--box-size-s);
+
+    ion-icon {
+      font-size: var(--icon-size-m);
+    }
+  }
+}
+
+// En una pantalla En curso: el coche seleccionado, en blanco sobre el círculo
+// azul, y el texto como el de la pestaña activa
+.live-tab--active {
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+
+  .live-tab__circle {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+// En escritorio, la línea azul de abajo, como la pestaña activa (con
+// .top-nav delante, para ganar a la línea transparente de .top-nav .live-tab)
+.top-nav .live-tab--active {
+  border-bottom-color: var(--color-primary);
+}
+
+// …y Tus viajes, de la que cuelga, sin marcar en la barra de abajo
+.tab-bar--live {
+  --color-selected: var(--color-text-muted);
+
+  ion-tab-button.tab-selected {
+    background: transparent;
+    font-weight: inherit;
+  }
+}
+
+@keyframes live-tab-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0.625rem transparent; // 10px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-tab--on .live-tab__circle {
+    animation: none;
+  }
+}
+
+// Pie de escritorio: una franja gris de 56px con la línea arriba; el contenido,
+// con el mismo ancho y margen que la cabecera y la página
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-base);
+  min-height: var(--control-height-l);
+  padding: var(--space-base) var(--page-gutter);
+  border-top: var(--border-width-s) solid var(--color-border);
+  background: var(--color-border-subtle);
+
+  p {
+    margin: 0;
+  }
+
+  // Pantallas bajas (el móvil en horizontal): sin el pie, que solo lleva los
+  // derechos y los perfiles y quitaría alto al contenido
+  @media (max-height: 31.25rem) {
+    display: none;
+  }
+}
+
+.app-footer__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+}
+
+.app-footer__link {
+  display: flex;
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-base);
+
+  &:hover {
+    color: var(--color-link);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// Mensajes sin leer: en escritorio, junto al nombre de la pestaña
+.tab-badge {
+  margin-inline-start: var(--space-xs);
+}
+
+// En el móvil, en la esquina del icono (8px a la derecha de su centro)
+.tab-badge--icon {
+  position: absolute;
+  top: var(--space-xs);
+  left: calc(50% + 0.5rem);
+}

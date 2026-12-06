@@ -1,0 +1,137 @@
+// La valoración: los 5 botones entre las dos medallas, el comentario
+// (al pedirlo) y los dos botones, uno debajo del otro
+.trip-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+// El grupo ocupa solo su ancho y va centrado en la tarjeta: la pregunta queda
+// alineada a la izquierda de los botones, como la etiqueta de un campo
+.trip-review__fieldset {
+  display: flex;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0; // el aire con lo de arriba lo pone quien lo contiene
+  border: 0;
+
+  // «¿Qué tal con Sara?», la etiqueta del grupo: alineada a la izquierda de
+  // los botones y pegada a ellos
+  legend {
+    margin-bottom: var(--space-xs);
+    padding: 0;
+  }
+}
+
+// La medalla vacía, los 5 botones y la rellena en una fila. Sin sitio
+// (p. ej. la columna de 4 estrecha), los botones encogen con la tarjeta, no
+// con la ventana: nada de vw
+.trip-review__scale {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.trip-review__end {
+  flex: none;
+  font-size: var(--icon-size-l);
+}
+
+// De la medalla vacía (gris) a la rellena (dorada)
+.trip-review__end--empty {
+  color: var(--color-text-muted);
+}
+
+.trip-review__end--full {
+  color: var(--color-rating);
+}
+
+// Los 5 botones juntos y centrados; encogen si no caben
+.trip-review__steps {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  gap: var(--space-xs);
+}
+
+// Cada punto, el botón cuadrado con su número: 48 × 48px si cabe (más que el
+// objetivo táctil de 44px); si no, encoge a la vez que los demás
+.trip-review__step {
+  display: flex;
+  width: var(--control-height-base); // 48px: el ancho que pide al grupo
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+
+  // El anillo de foco solo con teclado (al tocar con el dedo, no)
+  &:has(:focus-visible) {
+    outline: var(--border-width-m) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// El botón: cuadrado (radio de 8px) del ancho de su punto, con borde y el
+// número en gris; en dorado claro hasta el elegido y el elegido en dorado
+.trip-review__button {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s); // 8px
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  place-items: center;
+  transition: background-color var(--motion-duration-fast) ease;
+}
+
+.trip-review__step--on .trip-review__button {
+  border-color: var(--color-rating);
+  background: var(--color-rating-subtle);
+  color: var(--color-rating);
+}
+
+.trip-review__step--current .trip-review__button {
+  background: var(--color-rating);
+  color: var(--color-on-rating);
+}
+
+// Debajo, a 12px y centrado
+.trip-review__chosen {
+  margin: 0;
+  font-size: var(--font-size-caption); // 12px
+  text-align: center;
+}
+
+// «Añadir comentario», un enlace con icono pegado a la izquierda
+.trip-review__add-comment {
+  --padding-start: 0;
+
+  align-self: flex-start;
+  margin: 0;
+}
+
+.trip-review__error {
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+.trip-review__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  ion-button {
+    margin: 0;
+  }
+}

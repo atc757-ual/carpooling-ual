@@ -1,0 +1,39 @@
+// Como «Próximo viaje»: el fondo con un tinte suave, y el borde y el icono
+// del color del estado (en curso, el azul de la marca); al pasar el ratón, el
+// tinte, algo más fuerte.
+// El aviso entero es el enlace: el texto a la izquierda y la flecha a la derecha
+.live-trip-banner {
+  overflow: hidden;
+  border: var(--border-width-s) solid var(--color-primary);
+  border-radius: var(--radius-s); // 8px, como las tarjetas
+  --background: var(--status-card-background);
+  --background-hover: var(--color-primary);
+  --background-hover-opacity: 0.06;
+  --color: var(--color-text);
+  --min-height: var(--control-height-l); // 56px
+  --padding-start: var(--space-s); // 8px, como los avisos
+  --inner-padding-end: var(--space-s);
+  --padding-top: var(--space-base); // 16px: deja sitio a la etiqueta del borde
+  --padding-bottom: var(--space-s);
+}
+
+// El chevron: todo el aviso lleva al viaje en curso
+.live-trip-banner__chevron {
+  flex: none;
+  margin-inline-start: var(--space-s);
+  color: var(--color-link);
+  font-size: var(--icon-size-s);
+}
+
+.live-trip-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+  margin: 0;
+}
+
+.live-trip-banner__detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}

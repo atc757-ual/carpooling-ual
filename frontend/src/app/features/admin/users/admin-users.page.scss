@@ -1,0 +1,176 @@
+@use 'breakpoints' as bp;
+
+.admin-page__subtitle {
+  color: var(--color-text-muted);
+}
+
+// Móvil: los filtros y la lista en una columna. Escritorio: la lista en la
+// columna de 8 y los filtros en la de 4, fijos al bajar
+.admin-users {
+  display: grid;
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.admin-users__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.admin-users__aside {
+  grid-area: aside;
+  min-width: 0;
+
+  @include bp.up(md) {
+    position: sticky;
+    top: calc(var(--admin-header-height) + var(--space-l));
+  }
+}
+
+// --- Lista ---
+
+// El flex va dentro: en la celda rompería la línea entre filas
+.admin-users__person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+// Avatar con las iniciales: ayuda a recorrer la lista con la vista
+.admin-users__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-size-l);
+  height: var(--box-size-l);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
+}
+
+.admin-users__identity {
+  min-width: 0;
+}
+
+.admin-users__name {
+  display: block;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-users__email {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+.admin-users__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+// Tonos de los chips (el texto siempre dice el estado; el color acompaña)
+.admin-users__chip--success {
+  border-color: transparent;
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.admin-users__chip--info {
+  border-color: transparent;
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+}
+
+.admin-users__chip--warning {
+  border-color: transparent;
+  background: var(--color-warning-subtle);
+  color: var(--color-warning-text);
+}
+
+.admin-users__chip--danger {
+  border-color: transparent;
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text);
+}
+
+// Móvil: cada usuario en una línea: avatar y nombre (recortado si no cabe), sus
+// estados y la flecha. El correo y el rol, en el detalle
+@include bp.container-down(admin-list, md) {
+  .admin-users__table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name status action';
+    align-items: center;
+    padding-block: var(--space-s);
+    padding-inline: 0;
+  }
+
+  .admin-users__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-users__email,
+  .admin-users__cell-roles {
+    display: none;
+  }
+
+  .admin-users__cell-name {
+    grid-area: name;
+  }
+
+  .admin-users__cell-action {
+    grid-area: action;
+    align-self: center;
+  }
+
+  .admin-users__cell-status {
+    grid-area: status;
+
+    .admin-users__chips {
+      justify-content: flex-end;
+    }
+  }
+}
+
+// --- Estados de la lista ---
+
+.admin-users__skeleton-row {
+  display: grid;
+  grid-template-columns: 2.5rem 2fr 1fr; // 40px
+  align-items: center;
+  gap: var(--space-base);
+  padding: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+}
+
+.admin-users__skeleton-avatar {
+  width: var(--box-size-l);
+  height: var(--box-size-l);
+  border-radius: var(--radius-full);
+}
+
+.admin-users__skeleton-name {
+  height: var(--icon-size-s);
+}
+
+.admin-users__skeleton-cell {
+  height: 0.75rem; // 12px
+}
+
+.admin-users__state {
+  margin: var(--space-base);
+}

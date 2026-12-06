@@ -1,0 +1,131 @@
+@use 'breakpoints' as bp;
+
+.profile-public-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-base);
+}
+
+// En el móvil, una fila que se desliza con el dedo, sin barra de
+// desplazamiento a la vista; en escritorio (sin deslizar con el ratón), todos
+// a la vista en varias filas
+.profile-public-modal__carousel {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-s);
+  // Sitio para el anillo azul de la elegida (3px), también al desplazarse
+  padding: var(--space-s);
+  scroll-padding-inline: var(--space-s);
+  margin-inline: calc(var(--space-s) * -1); // alineado con la etiqueta «Avatar»
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include bp.up(md) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+// Solo el dibujo, sin borde: la elegida, con un anillo azul (el nombre va
+// junto a la etiqueta «Avatar»)
+.avatar-option {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: box-shadow var(--motion-duration-fast);
+
+  &:hover {
+    box-shadow: 0 0 0 var(--border-width-m) var(--color-border-strong);
+  }
+
+  &--selected,
+  &--selected:hover {
+    box-shadow: 0 0 0 var(--border-width-l) var(--color-primary);
+  }
+
+  &:focus-visible,
+  &:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-xs);
+  }
+}
+
+.avatar-option__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-l);
+  height: var(--control-height-l);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body);
+}
+
+.avatar-option--initials .avatar-option__preview {
+  background: var(--color-warning-subtle);
+  color: var(--color-text);
+}
+
+.avatar-option__svg {
+  width: var(--box-size-s);
+  height: var(--box-size-s);
+}
+
+.profile-public-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-base);
+}
+
+.profile-public-modal__field-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.profile-public-modal__actions {
+  margin-top: var(--space-l);
+}
+
+// Mientras escribe, el borde azul del foco aunque aún no llegue a 20
+// caracteres: el rojo, solo al salir del campo (con su texto de error)
+ion-textarea.has-focus {
+  --highlight-color-invalid: var(--color-link);
+}
+
+// El check de la elegida: una insignia azul abajo a la derecha, sobre el
+// anillo (con un borde del color del fondo para separarla de él)
+.avatar-option__check {
+  position: absolute;
+  right: -0.125rem;
+  bottom: -0.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-base);
+  height: var(--icon-size-base);
+  border: var(--border-width-m) solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+
+  ion-icon {
+    font-size: var(--icon-size-xs);
+  }
+}

@@ -1,0 +1,70 @@
+<ion-card class="my-trips-aside">
+  <!-- La cifra ya dice que es estimada: junto al título, solo la fuente -->
+  <ion-card-header class="card-header--row">
+    <ion-card-title>{{ 'myTrips.impacto' | transloco }}</ion-card-title>
+    <app-co2-source />
+  </ion-card-header>
+  <ion-card-content>
+    <!-- Las cifras en una fila: el valor arriba y su nombre debajo (en el
+         HTML el nombre va primero, como pide <dl>; el CSS los invierte) -->
+    <dl class="my-trips-aside__stats">
+      <div>
+        <dt class="text-caption">{{ 'myTrips.ahorrado' | transloco }}</dt>
+        <dd class="text-subtitle my-trips-aside__value">
+          <ion-icon class="my-trips-aside__leaf" [icon]="co2Icon" aria-hidden="true" />
+          {{ co2Text() }}
+        </dd>
+      </div>
+    </dl>
+    <!-- Los km compartidos, separados por papel: uno junto al otro -->
+    @if (kmStats().length > 0) {
+      <dl class="my-trips-aside__stats my-trips-aside__stats--km">
+        @for (stat of kmStats(); track stat.label) {
+          <div>
+            <dt class="text-caption">{{ stat.label }}</dt>
+            <dd class="text-body text-body--strong my-trips-aside__value my-trips-aside__value--km">
+              <ion-icon [icon]="stat.icon" aria-hidden="true" />{{ stat.value }}
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+  </ion-card-content>
+</ion-card>
+
+@if (suggestions().length > 0) {
+  <ion-card class="my-trips-aside">
+    <ion-card-header>
+      <ion-card-title id="my-trips-suggestions-title">{{
+        'myTrips.puedeInteresar' | transloco
+      }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <nav aria-labelledby="my-trips-suggestions-title">
+        <!-- Cada fila, un ion-item que lleva a su pantalla (la flecha es la suya,
+             detail); toda la fila se pinta de azul claro al pasar o pulsar -->
+        <ion-list class="my-trips-aside__list">
+          @for (item of suggestions(); track item.link; let isLast = $last) {
+            <ion-item
+              class="my-trips-aside__item"
+              [routerLink]="item.link"
+              [detail]="true"
+              [lines]="isLast ? 'none' : 'full'"
+            >
+              <ion-icon
+                slot="start"
+                class="my-trips-aside__item-icon"
+                [icon]="item.icon"
+                aria-hidden="true"
+              />
+              <ion-label class="my-trips-aside__item-text">
+                <span class="text-body text-body--strong">{{ item.title }}</span>
+                <span class="text-body-s text-color-muted">{{ item.detail }}</span>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      </nav>
+    </ion-card-content>
+  </ion-card>
+}

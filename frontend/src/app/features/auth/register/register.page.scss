@@ -1,0 +1,49 @@
+// Lo común a los formularios de acceso está en ../auth-form.scss
+
+// Casilla de las normas, con su aviso debajo
+.register__terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+// Casilla y texto en una fila, centrados verticalmente
+.register__terms-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+
+  ion-checkbox {
+    flex-shrink: 0;
+    margin-top: var(--space-xxs);
+  }
+}
+
+// Enlaces del texto de la casilla: botones con aspecto de enlace (abren el
+// modal del texto legal sin marcar la casilla)
+.register__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// «Crear cuenta y verificar correo» y «Ya tengo cuenta», a 16px
+.register__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.register__login {
+  align-self: center;
+}

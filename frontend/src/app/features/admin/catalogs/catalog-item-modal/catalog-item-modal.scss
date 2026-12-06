@@ -1,0 +1,94 @@
+// El campo y, en los colores, la muestra del tono a su derecha
+.catalog-item__field {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-s);
+  width: 100%;
+
+  ion-input {
+    flex: 1;
+  }
+}
+
+.catalog-item__swatch {
+  flex: none;
+  width: var(--box-size-m);
+  height: var(--box-size-m);
+  margin-block-end: var(--space-xs);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+// Elegir la imagen: la vista previa (redonda, como se verá) y lo que se pide
+.catalog-item__upload {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+  width: 100%;
+  padding: var(--space-base);
+  border: var(--border-width-s) dashed var(--color-border-strong);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) ease;
+
+  &:hover {
+    background: var(--color-surface-subtle);
+  }
+
+  &:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.catalog-item__preview,
+.catalog-item__placeholder {
+  flex: none;
+  width: 4rem; // 64px
+  height: 4rem; // 64px
+  border-radius: var(--radius-full);
+}
+
+.catalog-item__preview {
+  object-fit: cover;
+}
+
+.catalog-item__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+  font-size: var(--icon-size-l);
+}
+
+.catalog-item__upload-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalog-item__upload-title {
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.catalog-item__upload-hint {
+  color: var(--color-text-muted);
+}
+
+.catalog-item__error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+// El punto elegido y el botón para elegirlo en el mapa
+.catalog-item__point {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  width: 100%;
+}

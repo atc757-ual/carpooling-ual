@@ -1,0 +1,21 @@
+<!-- Un solo texto con el enlace dentro (como las condiciones del registro): el
+     texto va fuera de la etiqueta de la casilla para que pulsar el enlace no
+     la marque -->
+<div class="declaration-field">
+  <ion-checkbox [formControl]="control()" [attr.aria-labelledby]="labelId()" />
+  <span [id]="labelId()" class="text-body-s">
+    @if (document() === 'vehicle_declaration') {
+      {{ 'publish.declaroHaberLeido' | transloco }}
+      <button type="button" class="declaration-field__link" (click)="handleRead()">
+        {{ 'publish.vehicleDeclaration' | transloco }}</button>{{
+        'publish.vehicleDeclarationTail' | transloco
+      }}
+    } @else {
+      {{ 'publish.declaroHaberLeido' | transloco }}
+      <button type="button" class="declaration-field__link" (click)="handleRead()">
+        {{ 'publish.declaracionCompleta' | transloco }}
+      </button>
+      {{ 'publish.queTengoPermisoConducir' | transloco }}
+    }
+  </span>
+</div>

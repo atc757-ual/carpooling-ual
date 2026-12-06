@@ -1,0 +1,82 @@
+<app-modal-header
+  [title]="'profile.supportModal.title' | transloco"
+  [closeLabel]="'common.close' | transloco"
+  (closed)="close()"
+/>
+
+<form
+  class="modal-body profile-support-modal"
+  [formGroup]="form"
+  (ngSubmit)="handleSubmit()"
+  novalidate
+>
+  @if (errorMessage()) {
+    <div class="notice notice--danger profile-support-modal__notice" role="alert">
+      <ion-icon [icon]="alertIcon" aria-hidden="true" />
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Motivo: pastillas de un toque (botones de opción nativos, con teclado) -->
+  <fieldset class="profile-support-modal__topics">
+    <legend class="text-label text-label--strong">
+      {{ 'profile.supportModal.topicLabel' | transloco }}
+    </legend>
+    <div class="profile-support-modal__options">
+      @for (topic of topics; track topic) {
+        <label class="profile-support-modal__option">
+          <input type="radio" formControlName="topic" [value]="topic" />
+          {{ 'profile.supportModal.topics.' + topic | transloco }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <!-- Con «Un viaje»: de cuál, entre sus viajes recientes (opcional: también
+       llegan dudas generales sobre los viajes) -->
+  @if (topic() === 'trip') {
+    <ion-select
+      formControlName="tripId"
+      fill="outline"
+      interface="popover"
+      labelPlacement="stacked"
+      [label]="'profile.supportModal.tripLabel' | transloco"
+      [disabled]="tripOptions.isLoading()"
+    >
+      <ion-select-option value="">{{
+        'profile.supportModal.noTrip' | transloco
+      }}</ion-select-option>
+      @for (option of tripOptions.value() ?? []; track option.id) {
+        <ion-select-option [value]="option.id">{{ option.label }}</ion-select-option>
+      }
+    </ion-select>
+    @if (tripOptions.error()) {
+      <p class="text-body-s text-color-muted profile-support-modal__hint">
+        {{ 'profile.supportModal.tripsError' | transloco }}
+      </p>
+    }
+  }
+
+  <div class="profile-support-modal__field">
+    <span id="support-message-label" class="text-label text-label--strong">
+      {{ 'profile.supportModal.messageLabel' | transloco }}
+    </span>
+    <ion-textarea
+      formControlName="message"
+      fill="outline"
+      rows="5"
+      [maxlength]="maxLength"
+      [counter]="true"
+      aria-labelledby="support-message-label"
+      [placeholder]="'profile.supportModal.messagePlaceholder' | transloco"
+      [errorText]="'profile.supportModal.messageError' | transloco"
+    />
+  </div>
+
+  <ion-button type="submit" expand="block" [disabled]="form.invalid || isSending()">
+    @if (isSending()) {
+      <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+    }
+    {{ 'profile.supportModal.send' | transloco }}
+  </ion-button>
+</form>

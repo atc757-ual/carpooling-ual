@@ -1,0 +1,202 @@
+// Tokens de diseño que no dependen del modo claro/oscuro (los colores y las
+// sombras están en _roles.scss). Tamaños en rem, con su equivalente en px.
+
+@use 'breakpoints' as bp;
+
+:root {
+  // Espaciado: padding, margin y gap
+  --space-xxs: 0.125rem; // 2px
+  --space-xs: 0.25rem; // 4px
+  --space-s: 0.5rem; // 8px
+  --space-base: 1rem; // 16px
+  --space-l: 1.5rem; // 24px
+  --space-xl: 2rem; // 32px
+  --space-xxl: 2.5rem; // 40px
+  --space-xxxl: 3rem; // 48px
+
+  // Esquinas (por defecto --radius-s)
+  --radius-xs: 0.25rem; // 4px
+  --radius-s: 0.5rem; // 8px
+  --radius-base: 1rem; // 16px
+  --radius-l: 1.5rem; // 24px
+  --radius-xl: 2rem; // 32px
+  --radius-full: 9999px;
+
+  // Grosor de borde
+  --border-width-s: 1px;
+  --border-width-m: 2px;
+  --border-width-l: 3px; // foco
+  --border-width-xl: 4px; // acento: el borde de color a un lado (avisos, tarjetas, pestañas)
+
+  // Anillo del foco con el teclado (:focus-visible): 2px del color de foco,
+  // 2px por fuera del control o, en filas y campos que llegan al borde, por
+  // dentro (inset)
+  --focus-ring: var(--border-width-m) solid var(--color-focus);
+  --focus-ring-offset: var(--space-xxs);
+  --focus-ring-offset-inset: calc(-1 * var(--border-width-m));
+
+  // Capas (z-index): lo que se apila dentro de un componente o una pantalla
+  --z-raised: 1; // encima de su vecino (una línea, un marcador)
+  --z-dropdown: 10; // la lista de sugerencias de un campo
+  --z-dropdown-anchor: 11; // el campo, por encima de su propia lista
+  --z-sticky-header: 20; // el menú pegado arriba: por encima de lo que pasa debajo
+  --z-drawer-backdrop: 30; // el fondo del menú del panel en el móvil
+  --z-drawer: 40; // el menú del panel en el móvil
+  --z-map-control: 1000; // botones sobre el mapa (por encima de las capas de Leaflet)
+
+  // Altura de botones y campos (mínimo táctil recomendado: 44-48px)
+  --control-height-s: 2.75rem; // 44px
+  --control-height-base: 3rem; // 48px
+  --control-height-l: 3.5rem; // 56px
+
+  // El menú de escritorio de la app (marca de 76px, destinos de 48px y 16px
+  // debajo): lo que queda tapado arriba al desplazarse, porque va pegado. Las
+  // columnas pegadas (sticky) de cada pantalla empiezan debajo
+  --top-nav-height: 8.75rem; // 140px
+  // La del panel en escritorio (4px arriba, marca de 76px, 8px y el menú de
+  // 48px), también pegada arriba
+  --admin-header-height: 8.5rem; // 136px
+
+  // Cajas cuadradas más pequeñas que un control: números de los pasos,
+  // botones de icono, avatares y círculos con un icono dentro
+  --box-size-xs: 1.75rem; // 28px
+  --box-size-s: 2rem; // 32px
+  --box-size-m: 2.25rem; // 36px
+  --box-size-l: 2.5rem; // 40px
+
+  // Iconos (font-size de ion-icon, o el ancho y alto de un SVG)
+  --icon-size-xs: 0.875rem; // 14px
+  --icon-size-s: 1rem; // 16px
+  --icon-size-m: 1.125rem; // 18px
+  --icon-size-base: 1.25rem; // 20px
+  --icon-size-l: 1.5rem; // 24px
+  --icon-size-xl: 2rem; // 32px
+
+  // Puntos de estado, de la leyenda y muestras de color
+  --dot-size-s: 0.5rem; // 8px
+  --dot-size: 0.625rem; // 10px
+
+  // Barra de pestañas (guía, «Ritmo y tamaños»)
+  // Con tope: con el texto grande del sistema (iOS), no crece sin fin
+  --tab-bar-height: min(4.75rem, 88px); // 76px
+  --tab-icon-size: 1.625rem; // 26px
+
+  // La flecha de volver de la cabecera (y el hueco que deja al otro lado)
+  --back-button-size: 3.25rem; // 52px
+
+  // Alto mínimo de la carga, el vacío y el error de una lista, para que la
+  // tarjeta no salte al terminar de cargar: s en una tarjeta (Avisos, Tus
+  // viajes) y l en una columna de pantalla (Resultados, detalles, En curso)
+  --state-min-height-s: 15rem; // 240px
+  --state-min-height-l: 23.4375rem; // 375px
+
+  // Área con sesión: ancho máximo de la cabecera, la franja del saludo y el
+  // contenido, y su margen lateral común: 16px en el móvil (como las pantallas
+  // de acceso) y 24px en escritorio; en pantallas más anchas que el máximo, lo
+  // que sobra se reparte a los lados y todo queda centrado y alineado con el
+  // logotipo. El % es del ancho de quien lo usa
+  --page-max-width: 85rem; // 1360px: 1312px de contenido + 24px a cada lado
+  --page-gutter-min: var(--space-base);
+  --page-gutter: max(
+    var(--page-gutter-min),
+    calc((100% - var(--page-max-width)) / 2 + var(--page-gutter-min))
+  );
+
+  // Tipografía: familias
+  // Una sola fuente (Inter) para todo: con la misma letra, la jerarquía de
+  // los títulos se ve por su tamaño (20/18/16px) y no depende de que una
+  // fuente sea más estrecha que otra. Barlow queda solo para el logotipo
+  --font-family-body: 'Inter', system-ui, sans-serif; // texto corrido
+  --font-family-heading: var(--font-family-body); // títulos y botones
+  --font-family-brand: 'Barlow', system-ui, sans-serif; // solo el logotipo (700)
+  --font-family-card-title: var(--font-family-body); // títulos de tarjeta y de sección (18px)
+  --font-weight-card-title: var(--font-weight-medium); // 500, algo menos grueso
+
+  // Tipografía: pesos
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  // Tipografía: tamaños. Los títulos son fluidos con clamp(): crecen de
+  // forma continua entre 360px y 1200px de ancho. La parte en rem hace que
+  // también respeten el zoom del navegador (WCAG 1.4.4).
+  --font-size-display: clamp(2.25rem, 1.929rem + 1.429vw, 3rem); // 36 → 48px
+  // Título principal de una pantalla: 28 → 40px
+  --font-size-heading: clamp(1.75rem, 1.429rem + 1.429vw, 2.5rem);
+  --font-size-title: clamp(1.5rem, 1.393rem + 0.476vw, 1.75rem); // 24 → 28px
+  --font-size-subtitle: clamp(1.25rem, 1.196rem + 0.238vw, 1.375rem); // 20 → 22px
+  // Títulos de tarjeta y de sección: entre el subtítulo y el texto (18px en
+  // el móvil y 20px en escritorio), y el del panel en escritorio (24px). Fijos,
+  // no fluidos: no crecen con el ancho de la pantalla
+  --font-size-subtitle-s: 1.125rem; // 18px
+  --font-size-subtitle-m: 1.25rem; // 20px
+  --font-size-title-s: 1.5rem; // 24px
+  // Título de las cabeceras (la franja fija de cada pantalla, Ayuda, el de
+  // Buscar o Tus viajes, la barra del móvil y las ventanas): 18px en el móvil
+  // y 20px en escritorio (abajo), como un título de tarjeta: más grande se
+  // come la cabecera
+  --font-size-header-title: var(--font-size-subtitle-s);
+  // Escala de títulos de las pantallas, la misma en el móvil y en escritorio:
+  // el de la franja de la pantalla (Buscar, Ayuda, los detalles), 20px; el de
+  // una tarjeta, 18px (--font-size-subtitle-s); el de una tarjeta dentro de
+  // otra, 16px
+  --font-size-page-title: var(--font-size-subtitle-m); // 20px
+  --font-size-card-title-nested: var(--font-size-body); // 16px
+  --font-size-body: 1rem; // 16px
+  --font-size-body-s: 0.875rem; // 14px
+  --font-size-label: 0.875rem; // 14px
+  --font-size-caption: 0.75rem; // 12px
+  --font-size-eyebrow: 0.75rem; // 12px
+
+  // Tipografía: interlineado. Sin unidad en los tamaños fluidos; en rem
+  // (múltiplos de 4px) en los fijos, para encajar en la rejilla de espaciado.
+  --line-height-display: 1.2;
+  --line-height-heading: 1.1;
+  --line-height-title: 1.3;
+  --line-height-subtitle: 1.4;
+  --line-height-body: 1.5rem; // 24px
+  --line-height-body-s: 1.25rem; // 20px
+  --line-height-label: 1.25rem; // 20px
+  --line-height-caption: 1rem; // 16px
+  --line-height-eyebrow: 1rem; // 16px
+
+  // Tipografía: espaciado entre letras
+  --letter-spacing-tight: -0.01em; // títulos grandes
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.06em; // textos en mayúsculas
+
+  // Movimiento
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 250ms;
+  --motion-easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+// En escritorio, más margen lateral en el área con sesión y el título de las
+// cabeceras a 20px
+@include bp.up(md) {
+  :root {
+    --page-gutter-min: var(--space-l);
+    --font-size-header-title: var(--font-size-subtitle-m);
+  }
+}
+
+// Sin animaciones para quien lo pide en su sistema (WCAG 2.3.3)
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+  }
+}
+
+// Pantallas bajas (un móvil en horizontal, el zoom al 200 %): el menú y la
+// cabecera dejan de estar fijos y bajan con el contenido, para no comerse el
+// alto (WCAG 1.4.10). Sin ellos fijos, nada se desplaza bajo su alto
+@media (max-height: 31.25rem) {
+  // 500px
+  :root {
+    --top-nav-height: 0rem;
+    --admin-header-height: 0rem;
+  }
+}

@@ -1,0 +1,45 @@
+<section class="profile-location" aria-labelledby="profile-location-title">
+  <!-- El consentimiento de la app: el interruptor y su registro -->
+  <div class="profile-location__row">
+    <span class="profile-location__text">
+      <span id="profile-location-title" class="text-body text-body--strong">{{
+        'profile.location.shareLocation' | transloco
+      }}</span>
+      @if (isOutdated()) {
+        <span class="text-body-s">{{ 'profile.location.outdated' | transloco }}</span>
+      }
+      <button type="button" class="profile-location__link text-body-s" (click)="handleReadTerms()">
+        {{ 'profile.location.readTerms' | transloco }}
+      </button>
+    </span>
+    <ion-toggle
+      mode="ios"
+      [checked]="isGranted()"
+      (ionChange)="handleToggle($event)"
+      [attr.aria-label]="'profile.location.shareLocation' | transloco"
+    />
+  </div>
+  @if (stamp(); as stamp) {
+    <div class="profile-location__stamp text-body-s">
+      <!-- Desactualizada: se autorizó, aunque ya no cuente -->
+      @if (isGranted() || isOutdated()) {
+        <span class="profile-location__granted">
+          <ion-icon [icon]="checkIcon" aria-hidden="true" />
+          {{ 'profile.location.authorizedOn' | transloco: { date: stamp.date } }}
+        </span>
+      } @else {
+        <span class="text-color-muted">{{
+          'profile.location.withdrawnOn' | transloco: { date: stamp.date }
+        }}</span>
+      }
+      <span
+        class="profile-location__hash text-color-muted"
+        [title]="'profile.location.hashTitle' | transloco"
+      >
+        <ion-icon [icon]="lockIcon" aria-hidden="true" />
+        <span class="visually-hidden">{{ 'profile.location.hashHidden' | transloco }}</span>
+        {{ stamp.fingerprint }}
+      </span>
+    </div>
+  }
+</section>

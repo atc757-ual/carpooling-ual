@@ -1,0 +1,51 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IonButton, IonContent, IonIcon, NavController } from '@ionic/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { checkmarkCircleOutline } from 'ionicons/icons';
+import { WELCOME_PATH } from '../../../core/guards/redirect-paths';
+import { AuthService } from '../../../core/services/auth/auth.service';
+import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-layout';
+
+// Final del registro: el correo ya está verificado y la sesión abierta (la abre
+// la verificación). Desde aquí se entra en la app, siempre por Publicar, o se
+// cierra la sesión y se vuelve a la bienvenida.
+// Si el código venía de un login de una cuenta sin verificar, el mensaje habla
+// de correo verificado y no de cuenta creada
+@Component({
+  selector: 'app-account-created',
+  imports: [RouterLink, IonButton, IonContent, IonIcon, AuthLayout, TranslocoPipe],
+  templateUrl: './account-created.page.html',
+  styleUrls: ['../auth-form.scss', './account-created.page.scss'],
+})
+export class AccountCreatedPage {
+  private readonly auth = inject(AuthService);
+  private readonly navController = inject(NavController);
+
+  private readonly isNewAccount = this.auth.isNewAccount();
+  readonly isLeaving = signal(false);
+
+  readonly titleKey = computed(() =>
+    this.isNewAccount ? 'auth.accountCreated.title' : 'auth.accountCreated.verifiedTitle',
+  );
+  readonly descriptionKey = computed(() =>
+    this.isNewAccount ? 'auth.accountCreated.subtitle' : 'auth.accountCreated.verifiedSubtitle',
+  );
+
+  protected readonly checkIcon = checkmarkCircleOutline;
+
+  // «Entrar más tarde»: se cierra la sesión del todo (también en el servidor) y
+  // se vuelve a la bienvenida, para no dejar una sesión abierta en el móvil
+  async handleLater(): Promise<void> {
+    if (this.isLeaving()) {
+      return;
+    }
+    this.isLeaving.set(true);
+    try {
+      await this.auth.logout();
+      await this.navController.navigateRoot(WELCOME_PATH);
+    } finally {
+      this.isLeaving.set(false);
+    }
+  }
+}

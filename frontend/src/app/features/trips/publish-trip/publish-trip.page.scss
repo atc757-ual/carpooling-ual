@@ -1,0 +1,285 @@
+@use 'breakpoints' as bp;
+
+// Publicar viaje: tarjetas blancas sobre el fondo gris de la pestaña, con los
+// campos apilados a 16px. La confirmación mide como mucho 36rem (576px); los
+// pasos, en escritorio, van en la columna de 8 con la de 4 al lado (como
+// Buscar)
+.publish {
+  align-items: stretch;
+
+  p {
+    margin: 0;
+  }
+
+  > .publish__card {
+    max-width: 36rem; // 576px
+  }
+}
+
+.publish__layout {
+  display: grid;
+  gap: var(--space-base);
+  align-items: start;
+}
+
+// La columna de 8: los avisos y, debajo, los pasos
+.publish__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+// Los pasos se colocan según su propio ancho
+.publish__form {
+  // 375px, como las tarjetas de Buscar y de los resultados
+  min-height: 23.4375rem; // 375px
+  container-type: inline-size;
+}
+
+// Dentro de la tarjeta: los pasos y sus campos apilados a 16px
+.publish__suspended-notice {
+  ion-icon {
+    flex: none;
+    font-size: var(--icon-size-base);
+    color: var(--color-danger);
+  }
+
+  p {
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-danger-text);
+  }
+}
+
+.publish__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// En escritorio, la ayuda (preguntas o qué pasa después) a la derecha, fija
+// al bajar
+@include bp.up(md) {
+  .publish__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+    > app-faq-card,
+    > app-publish-next-steps {
+      position: sticky;
+      top: calc(var(--top-nav-height) + var(--space-l));
+    }
+  }
+}
+
+// El botón de seguir y, a su izquierda, «Volver a…»; en el móvil estrecho,
+// los dos a todo el ancho, el de volver debajo
+.publish__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-s);
+
+  .publish__next {
+    min-width: 10rem; // 160px
+  }
+}
+
+@container (max-width: 419px) {
+  .publish__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+// Botón secundario («Volver a Trayecto», «Publicar otro viaje»): borde azul, como
+// los de Ionic en contorno (mismo
+// alto, radio y letra que el de seguir). Nativo: dentro del formulario no
+// debe enviarlo
+.publish__secondary {
+  min-height: var(--control-height-base);
+  padding: 0 var(--space-base);
+  border: var(--border-width-s) solid var(--color-primary);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-link);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-body-s);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// Mientras carga: el spinner y el texto, centrados
+.publish__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xl) 0;
+}
+
+.publish__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-l) var(--space-base);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+
+  // El espacio entre bloques lo da el gap: sin los márgenes del navegador
+  h2,
+  p {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.publish__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+// Las etiquetas de cada pareja, a la misma altura
+.publish__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-base);
+  align-items: start;
+}
+
+// Ahorro aproximado: aviso verde claro con la hoja y las cifras en negrita
+.publish__impact {
+  align-items: flex-start;
+
+  ion-icon {
+    flex: none;
+    margin-top: var(--space-xxs); // 2px: a la altura de la primera línea
+    color: var(--color-success);
+    font-size: var(--icon-size-base);
+  }
+
+  p,
+  > span {
+    font-size: var(--font-size-body-s);
+    line-height: var(--line-height-body-s);
+  }
+}
+
+// Resumen del último paso: como «Tu viaje», dentro de la tarjeta
+.publish__summary-body {
+  --trip-route-map-height: 14rem; // 224px
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+.publish__meta {
+  font-weight: var(--font-weight-semibold);
+}
+
+// Las paradas ya publicadas, una por línea con su hora
+.publish__stops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: var(--space-l);
+}
+
+.publish__vehicle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  ion-icon {
+    font-size: var(--icon-size-s);
+  }
+}
+
+// Tus preferencias: etiqueta, píldoras como en Buscar y el enlace al Perfil
+.publish__preferences {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.publish__preference-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.publish__preference {
+  padding: var(--space-xxs) var(--space-xs);
+  border-radius: var(--radius-s);
+  background: var(--color-primary-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+.publish__preferences-link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// La declaración ya aceptada: el check verde a la altura del título
+.publish__declared {
+  align-items: flex-start;
+
+  ion-icon {
+    flex: none;
+    margin-top: var(--space-xxs);
+    color: var(--color-success);
+    font-size: var(--icon-size-base);
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+  }
+}
+
+// El próximo viaje dentro de la tarjeta: 16px hasta los pasos, solo si hay
+// Sin próximo viaje (aún cargando o sin viajes), no ocupa su hueco
+.publish__next-trip:not(:has(.next-trip, app-live-trip-banner)) {
+  display: none;
+}

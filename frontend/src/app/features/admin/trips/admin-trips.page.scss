@@ -1,0 +1,118 @@
+@use 'breakpoints' as bp;
+
+.admin-page__subtitle {
+  color: var(--color-text-muted);
+}
+
+// Móvil: los filtros y la lista en una columna. Escritorio: la lista en la
+// columna de 8 y los filtros en la de 4, fijos al bajar (como en Usuarios)
+.admin-trips {
+  display: grid;
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.admin-trips__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.admin-trips__aside {
+  grid-area: aside;
+  min-width: 0;
+
+  @include bp.up(md) {
+    position: sticky;
+    top: calc(var(--admin-header-height) + var(--space-l));
+  }
+}
+
+// Días de salida: «Desde» y «Hasta», uno al lado del otro
+.admin-trips__dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-trips__legend {
+  grid-column: 1 / -1;
+  margin-block-end: var(--space-xs);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+// --- Lista (la tabla y su tarjeta, .admin-table y .admin-list del tema) ---
+
+.admin-trips__nowrap {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-trips__cell-route {
+  font-weight: var(--font-weight-semibold);
+}
+
+// El código, debajo del trayecto y en gris (también en la tarjeta del móvil)
+.admin-trips__code {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+// Móvil: cada viaje, una tarjeta con lo justo: el trayecto y la flecha arriba
+// y debajo la salida y el estado. El conductor y las plazas, en el detalle
+@include bp.container-down(admin-list, md) {
+  .admin-trips__table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'route action'
+      'departure status';
+    padding-inline: 0;
+  }
+
+  .admin-trips__cell-driver,
+  .admin-trips__cell-seats {
+    display: none;
+  }
+
+  .admin-trips__cell-route {
+    grid-area: route;
+  }
+
+  .admin-trips__cell-action {
+    grid-area: action;
+    justify-self: end;
+  }
+
+  .admin-trips__cell-departure {
+    grid-area: departure;
+    color: var(--color-text-muted);
+  }
+
+  .admin-trips__cell-status {
+    grid-area: status;
+    justify-self: end;
+  }
+}
+
+// --- Estados de la lista ---
+
+.admin-trips__skeleton-row {
+  height: var(--icon-size-l);
+  margin: var(--space-base);
+}
+
+.admin-trips__state {
+  margin: var(--space-base);
+}
