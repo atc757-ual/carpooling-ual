@@ -78,8 +78,8 @@ describe('FAQs (e2e)', () => {
       .expect(200);
     const faqs = response.body as FaqBody[];
 
-    expect(response.headers['x-total-count']).toBe('17');
-    expect(response.headers['x-result-count']).toBe('17');
+    expect(response.headers['x-total-count']).toBe('18');
+    expect(response.headers['x-result-count']).toBe('18');
     expect(faqs.some((faq) => faq.question === DRAFT_MARK)).toBe(false);
     expect(faqs[0]).toMatchObject({
       '@type': 'Faq',
@@ -98,8 +98,8 @@ describe('FAQs (e2e)', () => {
       .query({ offset: '15', limit: '5' })
       .expect(200);
 
-    expect(response.headers['x-total-count']).toBe('17');
-    expect(response.body).toHaveLength(2);
+    expect(response.headers['x-total-count']).toBe('18');
+    expect(response.body).toHaveLength(3);
   });
 
   it('gives the quick questions of a screen', async () => {
@@ -117,7 +117,17 @@ describe('FAQs (e2e)', () => {
     );
 
     expect(new Set(audiences)).toEqual(new Set(['driver', 'both']));
-    expect(audiences).toHaveLength(11);
+    expect(audiences).toHaveLength(12);
+  });
+
+  it('explains fingerprint sign-in under privacy, for everyone', async () => {
+    const faqs = await list({ topic: 'privacy' });
+    const fingerprint = faqs.find(
+      (faq) => faq.question === '¿Qué hace la app con mi huella?',
+    );
+
+    expect(fingerprint).toMatchObject({ audience: 'both' });
+    expect(faqs.at(-1)).toBe(fingerprint);
   });
 
   it('filters by topic', async () => {
