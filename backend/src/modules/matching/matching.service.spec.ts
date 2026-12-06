@@ -169,6 +169,21 @@ describe('MatchingService', () => {
     expect(result.match.score).toBeLessThan(0.7);
   });
 
+  // El vehículo de un viaje puede desaparecer entre leer los candidatos y
+  // leer los vehículos (p. ej., se borra la cuenta de su conductor): se
+  // descarta ese viaje, no la búsqueda entera
+  it('skips a trip whose vehicle is gone and keeps the rest', async () => {
+    findCandidates.mockResolvedValue([
+      CANDIDATE,
+      { ...CANDIDATE, tripId: 't2', vehicleId: 'v-gone' },
+    ]);
+
+    const results = await service.search('passenger-1', SEARCH);
+
+    expect(results.map(({ match }) => match.candidate.tripId)).toEqual(['t1']);
+    expect(results[0].vehicle).toMatchObject({ brand: 'Seat' });
+  });
+
   it('drops the candidates that do not fit', async () => {
     findCandidates.mockResolvedValue([{ ...CANDIDATE, detourMin: 15 }]);
 

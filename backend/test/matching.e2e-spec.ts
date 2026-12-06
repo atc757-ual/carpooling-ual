@@ -28,9 +28,10 @@ const ON_THE_WAY = { type: 'Point', coordinates: [-2.435, 36.834] };
 const FAR_AWAY = { type: 'Point', coordinates: [-2.6, 36.76] };
 const MINUTES = 60_000;
 // Los viajes salen dentro de 5 días, una franja que no usa ningún otro test
-// e2e: corren en paralelo sobre la misma base de datos, y si la búsqueda
-// encontrara el viaje de otro test justo cuando su limpieza lo borra (con su
-// vehículo), fallaría con VEHICLE_NOT_FOUND
+// e2e: corren en paralelo sobre la misma base de datos, y así la búsqueda no
+// encuentra viajes de otros tests que cambien lo que se comprueba. (Si
+// encontrara uno justo cuando su limpieza lo borra con su vehículo, la
+// búsqueda ya lo descarta en lugar de fallar)
 const DAYS_AHEAD = 5;
 
 interface TripMatchBody {
