@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Point } from 'typeorm';
 import { DriverAvailabilityService } from '../digital-twin/driver-availability.service';
 import { CampusParkingsService } from '../places/campus-parkings.service';
@@ -9,7 +9,6 @@ import {
 import { UsersService } from '../users/users.service';
 import { VehiclesService } from '../users/vehicles.service';
 import type { VehicleRecognitionDetails } from '../users/vehicles.service';
-import { VehicleNotFoundError } from '../users/errors/vehicle-not-found.error';
 import {
   CANDIDATE_SOURCE,
   type CandidateSource,
@@ -56,6 +55,8 @@ export interface TripMatch {
 // del más compatible al menos, con el nombre de cada conductor
 @Injectable()
 export class MatchingService {
+  private readonly logger = new Logger(MatchingService.name);
+
   constructor(
     @Inject(CANDIDATE_SOURCE)
     private readonly candidateSource: CandidateSource,
@@ -126,20 +127,28 @@ export class MatchingService {
         matches.map(({ candidate }) => candidate.vehicleId),
       ),
     ]);
-    return matches.map((match) => {
+    return matches.flatMap((match) => {
       const vehicle = vehicles.get(match.candidate.vehicleId);
+      // El viaje desapareció entre las dos lecturas (p. ej., se borró la cuenta
+      // de su conductor con su vehículo): se descarta ese viaje, no la
+      // búsqueda entera, y queda en el registro
       if (vehicle === undefined) {
-        throw new VehicleNotFoundError(match.candidate.vehicleId);
+        this.logger.warn(
+          `Search skipped trip ${match.candidate.tripId}: vehicle ${match.candidate.vehicleId} is gone`,
+        );
+        return [];
       }
       const driver = drivers.get(match.candidate.driverId);
-      return {
-        match,
-        driverName: driver?.name ?? '',
-        driverAvatarKey: driver?.avatarKey ?? null,
-        driverPreferences: driver?.preferences ?? EMPTY_TRAVEL_PREFERENCES,
-        driverRating: driver?.driverRating ?? null,
-        vehicle,
-      };
+      return [
+        {
+          match,
+          driverName: driver?.name ?? '',
+          driverAvatarKey: driver?.avatarKey ?? null,
+          driverPreferences: driver?.preferences ?? EMPTY_TRAVEL_PREFERENCES,
+          driverRating: driver?.driverRating ?? null,
+          vehicle,
+        },
+      ];
     });
   }
 }
