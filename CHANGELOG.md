@@ -7,6 +7,15 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Simulación calibrada con datos de la UAL (DP-06):** cada supuesto del generador tiene ahora su fuente.
+  - **Llegada y vuelta:** se sortean juntas de la tabla de llegada × salida del wifi de un día lectivo (04/11/2026; solo recuentos, sin las estancias de menos de una hora). Sustituye a los cinco horarios de movilidad puestos a mano (#537): quien viene a una o dos clases, quien alarga en la biblioteca o el máster de tarde salen solos de los datos.
+  - **Origen:** la procedencia de los usuarios de la encuesta del Observatorio de Movilidad de la UAL (2010), por núcleos (Almería, Roquetas, La Cañada, Aguadulce, El Ejido…), con las coordenadas de CartoCiudad y, en los de costa, sin puntos en el mar. Antes, una dirección al azar a 2-20 km.
+  - **Conductores y pasajeros:** 40/60 (encuesta del campus de la Ohio State University, 2018); antes, 35/65.
+  - **Personas por coche sin la app:** 1,97 (alumnos, encuesta de la UAL); antes, 1,2.
+  - **Escenarios S0-S5:** 15 825 estudiantes (S2, 23 738) y 36,35 % en coche (encuesta de la UAL); antes, 200 (S2, 1 000) y 30 %.
+
 ### Fixed
 
 - **SonarCloud en `main`:** el análisis se lanzaba también en cada push a `main` y fallaba con «Organization is not allowed to access data from non main branches»: la rama principal del proyecto en SonarCloud es `dev` y el plan gratuito no analiza otras ramas largas. Ahora el push se analiza solo en `dev`; los PR (a `dev` y a `main`) siguen pasando el Quality Gate.
