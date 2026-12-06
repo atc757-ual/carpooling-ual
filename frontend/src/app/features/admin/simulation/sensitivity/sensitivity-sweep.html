@@ -72,6 +72,9 @@
               <th scope="col">Valor</th>
               <th scope="col">Vehículos evitados</th>
               <th scope="col">Solicitudes cubiertas</th>
+              @if (sweep.parameter === 'nonCarAdoptionRate') {
+                <th scope="col">Desde el bus</th>
+              }
               <th scope="col">HE0</th>
               <th scope="col">Criterio</th>
               <th scope="col">Frente al primero</th>
@@ -83,6 +86,9 @@
                 <th scope="row">{{ row.value }}</th>
                 <td>{{ row.avoided }}</td>
                 <td>{{ row.covered }}</td>
+                @if (sweep.parameter === 'nonCarAdoptionRate') {
+                  <td>{{ row.fromBus }}</td>
+                }
                 <td>{{ row.test }}</td>
                 <td>{{ row.criterion }}</td>
                 <td>{{ row.verdict }}</td>

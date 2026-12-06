@@ -1,4 +1,5 @@
 import {
+  fromBusLabel,
   parseValues,
   sweepProgress,
   sweepProgressLabel,
@@ -39,12 +40,23 @@ describe('sweep labels', () => {
       value: '50 %',
       avoided: '20 % (IC 19–21)',
       covered: '60 %',
+      fromBus: '—',
       test: 'Se rechaza',
       criterion: 'Cumplido',
       verdict: '—',
     });
     expect(sweepRow(variant(0.2, { rejectsNull: false })).test).toBe('No se rechaza');
     expect(sweepRow(variant(0.2)).criterion).toBe('No cumplido');
+  });
+
+  it('says how many of those who came by bus got a seat and how long they save', () => {
+    expect(
+      fromBusLabel(variant(0.2, { otherModeCoveredPct: 64.3, minutesSavedPerTrip: 18.5 })),
+    ).toBe('64,3 % con plaza, 18,5 min menos que en bus');
+    expect(
+      fromBusLabel(variant(0.2, { otherModeCoveredPct: 64.3, minutesSavedPerTrip: null })),
+    ).toBe('64,3 % con plaza');
+    expect(fromBusLabel(variant(0.2, { otherModeCoveredPct: 0 }))).toBe('—');
   });
 
   it('marks the variants without results as pending or running', () => {

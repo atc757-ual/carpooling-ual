@@ -83,6 +83,9 @@ export interface SimulationResults {
       coveredTrips: MetricStat;
       coveredPct: MetricStat;
       addedVehicles: MetricStat;
+      // Minutos que gana cada tramo frente al bus de su núcleo; null en las
+      // de antes de medirlo
+      minutesSavedPerTrip?: MetricStat | null;
     } | null;
   };
   series: SlotSeries[];
@@ -123,6 +126,10 @@ export interface SweepVariant {
   vehiclesAvoidedCiLow: number | null;
   vehiclesAvoidedCiHigh: number | null;
   requestsCoveredPct: number | null;
+  // Quienes iban en bus u otro modo: % de sus tramos con plaza y minutos que
+  // ganan frente al bus (null mientras no ha terminado o en las de antes)
+  otherModeCoveredPct?: number | null;
+  minutesSavedPerTrip?: number | null;
   rejectsNull: boolean | null;
   criterionMet: boolean | null;
   // Frente al primer valor; null en el primero y mientras no han terminado
