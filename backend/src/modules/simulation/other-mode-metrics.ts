@@ -14,12 +14,18 @@ export interface OtherModeMetrics {
   // Coches que salen de más: los de quien iba en otro modo y conduce porque
   // ha conseguido pasajeros
   addedVehicles: number;
+  // Colaboración: minutos que gana de media cada tramo con plaza frente al
+  // bus de su núcleo (engine/bus-times.ts). Sin el dato en las réplicas de
+  // antes de medirlo
+  minutesSavedPerTrip?: number;
 }
 
 export interface OtherModeStats {
   coveredTrips: MetricStat;
   coveredPct: MetricStat;
   addedVehicles: MetricStat;
+  // null si alguna réplica es de antes de medirlo
+  minutesSavedPerTrip: MetricStat | null;
 }
 
 // La media de cada métrica entre réplicas, o null si alguna réplica es de
@@ -37,7 +43,18 @@ export function describeOtherMode(
     coveredTrips: describe(known.map((value) => value.coveredTrips)),
     coveredPct: describe(known.map((value) => value.coveredPct)),
     addedVehicles: describe(known.map((value) => value.addedVehicles)),
+    minutesSavedPerTrip: describeMinutesSaved(known, describe),
   };
+}
+
+function describeMinutesSaved(
+  values: readonly OtherModeMetrics[],
+  describe: (values: number[]) => MetricStat,
+): MetricStat | null {
+  const minutes = values.map((value) => value.minutesSavedPerTrip);
+  return minutes.includes(undefined)
+    ? null
+    : describe(minutes.filter((value) => value !== undefined));
 }
 
 // Sus columnas al final de cada fila del CSV
@@ -46,4 +63,5 @@ export const OTHER_MODE_COLUMNS: readonly (keyof OtherModeMetrics)[] = [
   'coveredTrips',
   'coveredPct',
   'addedVehicles',
+  'minutesSavedPerTrip',
 ];

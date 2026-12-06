@@ -59,9 +59,13 @@ export function toPlane(lat: number, lng: number): PlanePoint {
 const TOTAL_WEIGHT = ORIGIN_TOWNS.reduce((sum, { weight }) => sum + weight, 0);
 const CENTRES = ORIGIN_TOWNS.map(({ lat, lng }) => toPlane(lat, lng));
 
-// Un origen al azar: un núcleo por su peso y un punto uniforme en su círculo.
-// Consume siempre tres números: las semillas emparejadas no se desalinean
-export function sampleOrigin(random: Random): PlanePoint {
+// Un origen al azar: un núcleo por su peso y un punto uniforme en su círculo
+// (con el nombre del núcleo, para los tiempos del bus). Consume siempre tres
+// números: las semillas emparejadas no se desalinean
+export function sampleOrigin(random: Random): {
+  point: PlanePoint;
+  town: string;
+} {
   let target = random() * TOTAL_WEIGHT;
   let index = ORIGIN_TOWNS.length - 1;
   for (let i = 0; i < ORIGIN_TOWNS.length; i += 1) {
@@ -75,7 +79,10 @@ export function sampleOrigin(random: Random): PlanePoint {
   const radius = town.spreadKm * Math.sqrt(random());
   const angle = random() * (town.isCoastal ? Math.PI : 2 * Math.PI);
   return {
-    x: CENTRES[index].x + radius * Math.cos(angle),
-    y: CENTRES[index].y + radius * Math.sin(angle),
+    point: {
+      x: CENTRES[index].x + radius * Math.cos(angle),
+      y: CENTRES[index].y + radius * Math.sin(angle),
+    },
+    town: town.name,
   };
 }

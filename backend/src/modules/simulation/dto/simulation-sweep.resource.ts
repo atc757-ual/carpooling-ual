@@ -81,6 +81,22 @@ class SweepVariantResource {
   @ApiProperty({ example: 72.5, nullable: true, description: 'Mean %' })
   requestsCoveredPct: number | null;
 
+  @ApiProperty({
+    example: 64.3,
+    nullable: true,
+    description:
+      'People who came by public transport or another mode: mean % of their requested trips that got a seat',
+  })
+  otherModeCoveredPct: number | null;
+
+  @ApiProperty({
+    example: 18.5,
+    nullable: true,
+    description:
+      'Mean minutes each of those trips saves against the bus from its town (null for runs from before it was measured)',
+  })
+  minutesSavedPerTrip: number | null;
+
   @ApiProperty({ nullable: true, description: 'HE0 rejected (paired test)' })
   rejectsNull: boolean | null;
 
@@ -178,6 +194,8 @@ function summaryFields(summary: SimulationRun['summary']) {
       vehiclesAvoidedCiLow: null,
       vehiclesAvoidedCiHigh: null,
       requestsCoveredPct: null,
+      otherModeCoveredPct: null,
+      minutesSavedPerTrip: null,
       rejectsNull: null,
     };
   }
@@ -186,6 +204,8 @@ function summaryFields(summary: SimulationRun['summary']) {
     vehiclesAvoidedCiLow: summary.vehiclesAvoidedPct.ciLow,
     vehiclesAvoidedCiHigh: summary.vehiclesAvoidedPct.ciHigh,
     requestsCoveredPct: summary.requestsCoveredPct.mean,
+    otherModeCoveredPct: summary.otherMode?.coveredPct.mean ?? null,
+    minutesSavedPerTrip: summary.otherMode?.minutesSavedPerTrip?.mean ?? null,
     rejectsNull: summary.vehiclesReduction?.rejectsNull ?? null,
   };
 }
