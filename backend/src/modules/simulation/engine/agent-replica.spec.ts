@@ -25,7 +25,8 @@ const BASELINE: ScenarioConfig = {
   adoptionRate: 0,
   modalSplit: { own_car: 0.3, public_transport: 0.5, other: 0.2 },
   timeWindowMin: 15,
-  parameters: {},
+  // Solo alumnos: el personal (staff.ts) se prueba aparte
+  parameters: { staffUsers: 0 },
 };
 
 function job(scenario: Partial<ScenarioConfig> = {}): SimulationJob {
@@ -34,7 +35,13 @@ function job(scenario: Partial<ScenarioConfig> = {}): SimulationJob {
     replicas: 3,
     seed: 11,
     baseline: BASELINE,
-    scenario: { ...BASELINE, code: 'S1', adoptionRate: 0.5, ...scenario },
+    scenario: {
+      ...BASELINE,
+      code: 'S1',
+      adoptionRate: 0.5,
+      ...scenario,
+      parameters: { ...BASELINE.parameters, ...scenario.parameters },
+    },
   };
 }
 
@@ -101,7 +108,10 @@ describe('simulateDay', () => {
     expect(drivers % 2).toBe(0);
 
     const s5 = simulateDay(
-      { ...config, parameters: { cancellationRate: 0.5 } },
+      {
+        ...config,
+        parameters: { ...config.parameters, cancellationRate: 0.5 },
+      },
       createRandom(2),
     );
     expect(s5.trips.cancelled).toBeGreaterThan(0);

@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **El personal de la UAL en la simulación:** 1 479 personas (PDI 964 y PTGAS 515, Plan de Igualdad de la UAL), en todos los escenarios y en S0, con sus propios valores de la encuesta de la UAL: 81,82 % en coche y 1,32 personas por coche sin la app (los alumnos, 1,97). Turno de mañana (8:42-14:30) o de tarde (16:55-20:18), con media hora arriba o abajo; el 80 % de mañana es un supuesto declarado. Se cambian con `staffUsers` y `staffMorningShare` del escenario, para la sensibilidad.
+
 ### Changed
 
 - **Simulación calibrada con datos de la UAL (DP-06):** cada supuesto del generador tiene ahora su fuente.

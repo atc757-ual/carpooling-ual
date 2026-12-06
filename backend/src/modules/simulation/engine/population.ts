@@ -1,6 +1,7 @@
 import type { ScenarioConfig } from '../scenario-config';
 import { sampleStay } from './campus-schedule';
 import { sampleOrigin } from './origins';
+import { sampleStaffStay, STAFF_OCCUPANCY, staffCarUsersOf } from './staff';
 
 export {
   ARRIVAL_FROM_MIN,
@@ -40,6 +41,9 @@ export interface Commuter {
   // Iba en transporte público o de otra forma (no en su coche): si se queda
   // sin compartir, sigue en su modo y no suma ningún coche
   isOtherMode?: boolean;
+  // Personas por coche de su grupo si va solo en su coche, como hoy (sin el
+  // dato, las de los alumnos: BASELINE_OCCUPANCY)
+  occupancy?: number;
 }
 
 export interface Driver extends Commuter {
@@ -114,6 +118,24 @@ interface Role {
   isOtherMode: boolean;
 }
 
+// Alumnos o personal: cuándo viene y a cuántas personas por coche va hoy
+interface Group {
+  sampleStay: (random: Random) => { arrivalMin: number; departureMin: number };
+  occupancy: number;
+}
+
+const STUDENTS: Group = {
+  sampleStay,
+  occupancy: BASELINE_OCCUPANCY,
+};
+
+function staffOf(config: ScenarioConfig): Group {
+  return {
+    sampleStay: (random) => sampleStaffStay(random, config),
+    occupancy: STAFF_OCCUPANCY,
+  };
+}
+
 // Un usuario y su papel. Consume siempre los mismos números aleatorios en el
 // mismo orden: con la misma semilla, el escenario y S0 tienen la misma
 // población (semillas emparejadas)
@@ -124,18 +146,20 @@ function addCommuter(
     config: ScenarioConfig;
     random: Random;
     role: Role;
+    group: Group;
   },
 ): void {
-  const { config, random, role } = context;
+  const { config, random, role, group } = context;
   // Todo se sortea siempre, adopte o no: el escenario y S0 consumen los
   // mismos números (semillas emparejadas)
-  const stay = sampleStay(random);
+  const stay = group.sampleStay(random);
   const commuter: Commuter = {
     id,
     origin: sampleOrigin(random),
     desiredArrivalMin: stay.arrivalMin,
     desiredDepartureMin: stay.departureMin,
     windowMin: windowOf(config, random),
+    occupancy: group.occupancy,
   };
   const capacity = capacityOf(config, random);
   const isAdopter = random() < role.adoptionRate;
@@ -155,9 +179,10 @@ function addCommuter(
   }
 }
 
-// Los usuarios que van en coche propio y su papel y, después (para no cambiar
-// los números de los primeros), los de otros modos que se apuntan. Sin esos
-// supuestos, ni se generan: la población es la de siempre
+// Los alumnos que van en coche propio y su papel; después, el personal que va
+// en coche (staff.ts); y al final (para no cambiar los números de los
+// primeros), los alumnos de otros modos que se apuntan. Sin esos supuestos,
+// ni se generan
 export function generatePopulation(
   config: ScenarioConfig,
   random: Random,
@@ -179,6 +204,17 @@ export function generatePopulation(
       config,
       random,
       role: carRole,
+      group: STUDENTS,
+    });
+  }
+  const staff = staffOf(config);
+  const staffCarUsers = staffCarUsersOf(config);
+  for (let index = 0; index < staffCarUsers; index += 1) {
+    addCommuter(population, `s-${index}`, {
+      config,
+      random,
+      role: carRole,
+      group: staff,
     });
   }
   const otherMode = otherModeSharesOf(config);
@@ -192,6 +228,7 @@ export function generatePopulation(
       config,
       random,
       role: otherRole,
+      group: STUDENTS,
     });
   }
   return population;

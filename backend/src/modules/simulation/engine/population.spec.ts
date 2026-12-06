@@ -18,8 +18,9 @@ function config(overrides: Partial<ScenarioConfig> = {}): ScenarioConfig {
     adoptionRate: 0.3,
     modalSplit: { own_car: 0.3, public_transport: 0.7 },
     timeWindowMin: 15,
-    parameters: {},
+    // Solo alumnos: el personal (staff.ts) se prueba aparte
     ...overrides,
+    parameters: { staffUsers: 0, ...overrides.parameters },
   };
 }
 
