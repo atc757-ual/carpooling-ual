@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
+Primera versión estable en `main`: la plataforma completa (27/27 RF con test, verificación de requisitos del 05/12/2026), con el Gemelo Digital vivo y su ciclo de vuelta, la simulación calibrada con los datos de la UAL y la release automática con la APK de Android. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5, la evaluación de Nielsen (E2 y E3) y lo que se acuerde con el director.
+
 ### Fixed
 
 - **Buscar, un viaje que desaparece a mitad de la búsqueda:** si el vehículo de un viaje candidato se borraba entre leer los candidatos y leer los vehículos (p. ej., al eliminarse la cuenta de su conductor), toda la búsqueda respondía 404 (`VEHICLE_NOT_FOUND`). Ahora se descarta solo ese viaje y queda en el registro. Era también la causa de un fallo intermitente de los tests e2e en paralelo (`pickup-stops`).
