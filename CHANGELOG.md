@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **SonarCloud en `main`:** el análisis se lanzaba también en cada push a `main` y fallaba con «Organization is not allowed to access data from non main branches»: la rama principal del proyecto en SonarCloud es `dev` y el plan gratuito no analiza otras ramas largas. Ahora el push se analiza solo en `dev`; los PR (a `dev` y a `main`) siguen pasando el Quality Gate.
+
 ## [0.9.0] - 2026-12-06
 
 Primera versión estable en `main`: la plataforma completa (27/27 RF con test, verificación de requisitos del 05/12/2026), con el Gemelo Digital vivo y su ciclo de vuelta, la simulación calibrada con los datos de la UAL y la release automática con la APK de Android. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5, la evaluación de Nielsen (E2 y E3) y lo que se acuerde con el director.
