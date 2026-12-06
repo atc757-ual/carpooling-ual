@@ -1,5 +1,6 @@
 import type { ScenarioConfig } from '../scenario-config';
 import { sampleStay } from './campus-schedule';
+import { sampleOrigin } from './origins';
 
 export {
   ARRIVAL_FROM_MIN,
@@ -9,14 +10,11 @@ export {
 } from './campus-schedule';
 
 // Supuestos por defecto de la demanda sintética (DP-06; la llegada y la
-// vuelta salen del wifi de la UAL, campus-schedule.ts)
+// vuelta salen del wifi de la UAL, campus-schedule.ts, y el origen, de la
+// procedencia de la encuesta de la UAL, origins.ts)
 const DRIVER_SHARE = 0.35;
 export const BASELINE_OCCUPANCY = 1.2;
 const DEFAULT_CAPACITY = 4;
-// 60 % en la capital (2-8 km del campus) y el resto en municipios cercanos
-const CITY_SHARE = 0.6;
-const CITY_KM: [number, number] = [2, 8];
-const TOWNS_KM: [number, number] = [8, 20];
 
 export type Random = () => number;
 
@@ -65,12 +63,6 @@ export function createRandom(seed: number): Random {
 
 function between(random: Random, [min, max]: [number, number]): number {
   return min + random() * (max - min);
-}
-
-function randomOrigin(random: Random): PlanePoint {
-  const km = between(random, random() < CITY_SHARE ? CITY_KM : TOWNS_KM);
-  const angle = random() * 2 * Math.PI;
-  return { x: km * Math.cos(angle), y: km * Math.sin(angle) };
 }
 
 // S3: la tolerancia de cada usuario, al azar dentro del rango del escenario
@@ -135,7 +127,7 @@ function addCommuter(
   const stay = sampleStay(random);
   const commuter: Commuter = {
     id,
-    origin: randomOrigin(random),
+    origin: sampleOrigin(random),
     desiredArrivalMin: stay.arrivalMin,
     desiredDepartureMin: stay.departureMin,
     windowMin: windowOf(config, random),

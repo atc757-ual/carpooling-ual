@@ -6,6 +6,10 @@ import {
   generatePopulation,
 } from './population';
 
+// El núcleo más lejano de la encuesta (Carboneras) está a unos 49 km en línea
+// recta, más su radio
+const MAX_ORIGIN_KM = 52;
+
 function config(overrides: Partial<ScenarioConfig> = {}): ScenarioConfig {
   return {
     code: 'S1',
@@ -34,7 +38,7 @@ describe('generatePopulation', () => {
     expect(drivers.every((driver) => driver.seats === 3)).toBe(true);
   });
 
-  it('keeps arrivals in the morning band and origins within 20 km', () => {
+  it('keeps arrivals in the day and origins in the towns of the survey', () => {
     const { soloCommuters } = generatePopulation(config(), createRandom(2));
 
     for (const commuter of soloCommuters) {
@@ -44,7 +48,7 @@ describe('generatePopulation', () => {
       expect(commuter.desiredArrivalMin).toBeLessThan(ARRIVAL_TO_MIN);
       expect(
         Math.hypot(commuter.origin.x, commuter.origin.y),
-      ).toBeLessThanOrEqual(20);
+      ).toBeLessThanOrEqual(MAX_ORIGIN_KM);
       expect(commuter.windowMin).toBe(15);
     }
   });
