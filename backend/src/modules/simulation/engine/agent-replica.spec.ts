@@ -4,7 +4,7 @@ import type { SimulationJob } from '../runner/simulation-runner';
 import type { ScenarioConfig } from '../scenario-config';
 import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
-import { createRandom } from './population';
+import { BASELINE_OCCUPANCY, createRandom } from './population';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 import {
   CAMPUS_PARKING,
@@ -66,12 +66,15 @@ describe('simulateDay', () => {
     const day = simulateDay(BASELINE, createRandom(1));
 
     expect(day.people).toBe(180);
-    // 150 coches a la ida y 150 a la vuelta
-    expect(day.vehicles).toBeCloseTo(300);
-    expect(day.returnVehicles).toBeCloseTo(150);
+    // 180 personas a 1,97 por coche, a la ida y a la vuelta
+    const perLeg = 180 / BASELINE_OCCUPANCY;
+    expect(day.vehicles).toBeCloseTo(2 * perLeg);
+    expect(day.returnVehicles).toBeCloseTo(perLeg);
     expect(day.passengers).toBe(0);
     expect(day.vehiclesBySlot).toHaveLength(SLOT_COUNT);
-    expect(day.vehiclesBySlot.reduce((sum, v) => sum + v, 0)).toBeCloseTo(300);
+    expect(day.vehiclesBySlot.reduce((sum, v) => sum + v, 0)).toBeCloseTo(
+      2 * perLeg,
+    );
     expect(day.trips).toEqual({ finished: 0, expired: 0, cancelled: 0 });
   });
 
@@ -204,12 +207,13 @@ describe('agentReplica', () => {
   it('compares with the baseline of the same people', () => {
     const metrics = agentReplica(job(), 0);
 
-    expect(metrics.baselineVehiclesUsed).toBe(300);
-    expect(metrics.returnBaselineVehiclesUsed).toBe(150);
-    expect(metrics.returnVehiclesUsed).toBeLessThanOrEqual(150);
-    expect(metrics.baselineAverageOccupancy).toBe(1.2);
+    const perLeg = 180 / BASELINE_OCCUPANCY;
+    expect(metrics.baselineVehiclesUsed).toBe(Math.round(2 * perLeg));
+    expect(metrics.returnBaselineVehiclesUsed).toBe(Math.round(perLeg));
+    expect(metrics.returnVehiclesUsed).toBeLessThanOrEqual(Math.round(perLeg));
+    expect(metrics.baselineAverageOccupancy).toBe(BASELINE_OCCUPANCY);
     expect(metrics.vehiclesAvoidedPct).toBeGreaterThan(0);
-    expect(metrics.averageOccupancy).toBeGreaterThan(1.2);
+    expect(metrics.averageOccupancy).toBeGreaterThan(BASELINE_OCCUPANCY);
     expect(metrics.recoveryPct).toBeNull();
     expect(metrics.vehiclesBySlot).toHaveLength(SLOT_COUNT);
     expect(metrics.trips?.finished).toBeGreaterThanOrEqual(0);
