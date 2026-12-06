@@ -3,8 +3,12 @@ name: SonarCloud
 on:
   pull_request:
     branches: [main, dev]
+  # El push, solo a dev: es la rama principal del proyecto en SonarCloud, y el
+  # plan gratuito no analiza otras ramas largas («Organization is not allowed
+  # to access data from non main branches»). Lo que llega a main viene de un
+  # PR de release, que ya pasa el Quality Gate como PR
   push:
-    branches: [main, dev]
+    branches: [dev]
 
 jobs:
   sonarcloud:
