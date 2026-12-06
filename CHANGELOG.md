@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Release automática, notas:** el workflow copiaba como notas la sección entera de la versión del CHANGELOG, y la de la 0.9.0 (con todo lo hecho desde la 0.1.0) pasa de 240 000 caracteres, por encima del máximo de GitHub (125 000): la release habría fallado. Ahora las notas son el resumen de la versión y el enlace al CHANGELOG completo de la etiqueta.
 - **Buscar, un viaje que desaparece a mitad de la búsqueda:** si el vehículo de un viaje candidato se borraba entre leer los candidatos y leer los vehículos (p. ej., al eliminarse la cuenta de su conductor), toda la búsqueda respondía 404 (`VEHICLE_NOT_FOUND`). Ahora se descarta solo ese viaje y queda en el registro. Era también la causa de un fallo intermitente de los tests e2e en paralelo (`pickup-stops`).
 - **App Android, compilación:** un comentario de `res/values/ic_launcher_background.xml` llevaba `--` (no se permite en un comentario XML) y la APK no compilaba; lo detectó el primer lanzamiento del workflow de release.
 - **App Android, permisos:** la entrada con huella no declaraba `USE_BIOMETRIC` (ningún plugin lo hacía), y la ubicación y las notificaciones solo llegaban porque las traía el plugin de la ubicación en segundo plano. El manifiesto declara ahora todos los permisos que usa la app, cada uno con su motivo.

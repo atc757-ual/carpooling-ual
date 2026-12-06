@@ -154,7 +154,7 @@ El workflow `.github/workflows/release.yml` compila el backend, la web y la app 
 
 **Cuándo se lanza:**
 
-- **Al subir una etiqueta `v*`** sobre `main` (p. ej. `git tag v0.9.0 && git push origin v0.9.0`, tras el PR `dev → main`): crea la release de GitHub con los tres ficheros y, como notas, la sección `## [0.9.0]` del CHANGELOG (pasar antes `[Unreleased]` a esa versión).
+- **Al subir una etiqueta `v*`** sobre `main` (p. ej. `git tag v0.9.0 && git push origin v0.9.0`, tras el PR `dev → main`): crea la release de GitHub con los tres ficheros y, como notas, el resumen de la versión (el párrafo entre `## [0.9.0]` y su primer `###` en el CHANGELOG) más el enlace al CHANGELOG completo de esa etiqueta; la sección entera no cabe en una release de GitHub (máximo 125 000 caracteres). Antes, pasar `[Unreleased]` a esa versión y escribir su resumen.
 - **A mano**, en cualquier rama: *Actions → Release → Run workflow*. Los ficheros se descargan de la ejecución (*Artifacts*, 30 días), sin crear release. El campo «Dirección de la API» cambia la de la APK; vacío, la del túnel de ngrok.
 
 **La APK y la API.** La APK lleva grabada la dirección de la API. El workflow la cambia solo en su copia (el `environment.android.ts` del repositorio sigue con `localhost` para `adb reverse`, sección 7). Por defecto apunta al túnel de ngrok del autor (`https://skydiver-splashed-snugness.ngrok-free.dev/api`), que reenvía al `ng serve` del ordenador y este, `/api`, al backend. Para usarla:

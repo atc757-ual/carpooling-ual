@@ -3,8 +3,8 @@ name: Release
 # Entrega continua (RNF-05): compila el backend, la web y la app Android y
 # deja los tres ficheros listos para instalar, con su SHA-256.
 # - Al subir una etiqueta v* (p. ej. v0.9.0 sobre main): crea la release de
-#   GitHub con los ficheros y, como notas, la sección de esa versión del
-#   CHANGELOG.
+#   GitHub con los ficheros y, como notas, el resumen de esa versión del
+#   CHANGELOG y el enlace al completo.
 # - A mano (Actions → Release → Run workflow), en cualquier rama: los mismos
 #   ficheros, para descargarlos de la ejecución, sin crear release.
 # Los tests no se repiten: los pasan backend-ci y frontend-ci antes de cada
@@ -108,7 +108,10 @@ jobs:
           path: dist-release/
           retention-days: 30
 
-      # Las notas: la sección «## [x.y.z]» del CHANGELOG hasta la siguiente
+      # Las notas: el resumen de la versión (lo que hay entre «## [x.y.z]» y
+      # su primer «###») y el enlace al CHANGELOG completo de esa etiqueta. La
+      # sección entera no cabe: GitHub admite como mucho 125 000 caracteres y
+      # la de la 0.9.0, con todo lo hecho desde la 0.1.0, pasa de 240 000
       - name: Create GitHub release
         if: github.ref_type == 'tag'
         env:
@@ -117,9 +120,11 @@ jobs:
         run: |
           awk -v heading="## [$VERSION]" '
             index($0, heading) == 1 { found = 1; next }
-            found && index($0, "## [") == 1 { exit }
+            found && (index($0, "## [") == 1 || index($0, "### ") == 1) { exit }
             found { print }
           ' CHANGELOG.md > release-notes.md
-          test -s release-notes.md || echo "Ver CHANGELOG.md" > release-notes.md
+          test -n "$(tr -d '[:space:]' < release-notes.md)" || echo "Versión $VERSION." > release-notes.md
+          printf '\nTodos los cambios: [CHANGELOG.md](%s/%s/blob/%s/CHANGELOG.md)\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> release-notes.md
           gh release create "$GITHUB_REF_NAME" dist-release/* \
             --title "v$VERSION" --notes-file release-notes.md
