@@ -42,8 +42,6 @@ export class RoutingMailSender extends MailSender {
   async deliveryFor(to: string): Promise<MailDelivery> {
     const { isOn, recipients } = await this.getPolicy();
     const address = to.trim().toLowerCase();
-    return isOn && recipients.some((recipient) => recipient === address)
-      ? 'external'
-      : 'local';
+    return isOn && recipients.includes(address) ? 'external' : 'local';
   }
 }
