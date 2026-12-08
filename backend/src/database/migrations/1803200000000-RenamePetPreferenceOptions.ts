@@ -23,16 +23,21 @@ type Names = { es: string; en: string };
 export class RenamePetPreferenceOptions1803200000000 implements MigrationInterface {
   name = 'RenamePetPreferenceOptions1803200000000';
 
+  // Cada opción es una fila distinta: no dependen unas de otras
   public async up(queryRunner: QueryRunner): Promise<void> {
-    for (const option of RENAMES) {
-      await this.rename(queryRunner, option.key, option.old, option.new);
-    }
+    await Promise.all(
+      RENAMES.map((option) =>
+        this.rename(queryRunner, option.key, option.old, option.new),
+      ),
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    for (const option of RENAMES) {
-      await this.rename(queryRunner, option.key, option.new, option.old);
-    }
+    await Promise.all(
+      RENAMES.map((option) =>
+        this.rename(queryRunner, option.key, option.new, option.old),
+      ),
+    );
   }
 
   // Cada idioma por separado: si solo se cambió uno desde el panel, el otro sí
