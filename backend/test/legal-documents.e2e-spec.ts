@@ -397,6 +397,24 @@ describe('Legal documents (e2e)', () => {
       }
     }));
 
+  // La 1.6 espera a que la revise el director: su migración la deja en borrador
+  it('drafts the privacy policy 1.6: passengers see only their own leg', () =>
+    withLegalVersionsLock(dataSource, 'shared', async () => {
+      const [draft] = await dataSource.query<
+        { version: string; content: string; content_en: string }[]
+      >(
+        `SELECT version, content, content_en FROM legal_documents
+          WHERE type = 'privacy' AND status = 'draft'`,
+      );
+
+      expect(draft.version).toBe('1.6');
+      expect(draft.content).toContain('pasajero con plaza ve solo su trayecto');
+      expect(draft.content).toContain('ve la población y un punto aproximado');
+      expect(draft.content).not.toContain('sus pasajeros aceptados y la');
+      expect(draft.content_en).toContain('sees only their own leg');
+      expect(draft.content_en).toContain('where each passenger gets off');
+    }));
+
   it('lists every version and fails without a draft to publish', async () => {
     const list = await admin('get', '?type=privacy').expect(200);
     expect((list.body as Document[]).map(({ version }) => version)).toContain(
