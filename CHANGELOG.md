@@ -16,6 +16,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Ajustes del panel por secciones, como Catálogos:** una pastilla por tarjeta en la columna de 4 («Viajes recurrentes», «Avisos del viaje», «Plazas máximas» y la nueva «Correos») y solo la elegida en la de 8 (`?section=`). Dentro, el texto en 8 columnas y el control en 4, con la flecha de los desplegables pegada a la derecha. En «Correos», el interruptor de los correos reales y la lista de quién los recibe, con su papelera y «Añadir».
 - **Simulación calibrada con datos de la UAL (DP-06):** cada supuesto del generador tiene ahora su fuente.
   - **Llegada y vuelta:** se sortean juntas de la tabla de llegada × salida del wifi de un día lectivo (04/11/2026; solo recuentos, sin las estancias de menos de una hora). Sustituye a los cinco horarios de movilidad puestos a mano (#537): quien viene a una o dos clases, quien alarga en la biblioteca o el máster de tarde salen solos de los datos.
   - **Origen:** la procedencia de los usuarios de la encuesta del Observatorio de Movilidad de la UAL (2010), por núcleos (Almería, Roquetas, La Cañada, Aguadulce, El Ejido…), con las coordenadas de CartoCiudad y, en los de costa, sin puntos en el mar. Antes, una dirección al azar a 2-20 km.

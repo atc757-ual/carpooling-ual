@@ -1,9 +1,33 @@
-// Una tarjeta por grupo de ajustes, a lo ancho de la columna de lectura
+@use 'breakpoints' as bp;
+
+// Como Catálogos. Móvil: la elección del ajuste arriba y debajo su tarjeta.
+// Escritorio: la tarjeta en la columna de 8 y la elección en la de 4, fija al
+// bajar
 .settings {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-areas: 'aside' 'main';
   gap: var(--space-base);
-  max-width: 45rem; // 720px
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.settings__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.settings__aside {
+  grid-area: aside;
+  min-width: 0;
+
+  @include bp.up(md) {
+    position: sticky;
+    top: calc(var(--admin-header-height) + var(--space-l));
+  }
 }
 
 .settings__card {
@@ -14,6 +38,7 @@
   padding: var(--space-base);
 }
 
+// Título de tarjeta: 18px siempre
 .settings__card-title {
   margin: 0;
   color: var(--color-text);
@@ -23,26 +48,36 @@
   line-height: var(--line-height-title);
 }
 
-// El texto y el interruptor en la misma fila, como en Mi perfil
+// Dentro de la tarjeta, cada fila en dos columnas: el texto en 8 y el control
+// en 4, así los desplegables, los interruptores y los botones quedan en la
+// misma columna
 .settings__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-s);
 }
 
 .settings__text {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-xxs);
   min-width: 0;
 }
 
-// Lo justo para «20 min» y la flecha
+// Los desplegables ocupan su columna entera, con la flecha pegada a la
+// derecha (justify="space-between")
 .settings__select {
-  flex: none;
-  width: 7rem; // 112px
+  width: 100%;
+}
+
+// Los interruptores, a la derecha de su columna, como en Mi perfil
+.settings__row ion-toggle {
+  justify-self: end;
+}
+
+.settings__main .notice {
+  margin: 0;
 }
 
 .settings__change {
