@@ -2292,6 +2292,7 @@
     "CAMPUS_PARKING_NOT_FOUND": "This car park doesn't exist or is currently closed.",
     "PARKING_OUTSIDE_SERVICE_AREA": "This location is outside the service area.",
     "PARKING_IN_USE": "This car park has active or scheduled trips and cannot be modified until they finish.",
+    "EXTERNAL_MAIL_NOT_CONFIGURED": "The server has no external SMTP server set up: emails still go to Mailpit.",
     "LEGAL_DOCUMENT_NOT_FOUND": "No published version found for this document.",
     "LEGAL_DRAFT_NOT_FOUND": "There is no draft available to publish.",
     "VEHICLE_DECLARATION_REQUIRED": "Before using this vehicle, please accept its declaration again (insurance and inspection).",

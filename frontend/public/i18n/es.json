@@ -2292,6 +2292,7 @@
     "CAMPUS_PARKING_NOT_FOUND": "Ese parking no existe o está cerrado.",
     "PARKING_OUTSIDE_SERVICE_AREA": "El punto queda fuera de la zona de servicio.",
     "PARKING_IN_USE": "Tiene viajes publicados o en curso: no se puede cerrar ni mover hasta que terminen.",
+    "EXTERNAL_MAIL_NOT_CONFIGURED": "El servidor no tiene un servidor SMTP real configurado: los correos siguen yendo a Mailpit.",
     "LEGAL_DOCUMENT_NOT_FOUND": "No hay ninguna versión publicada de ese documento.",
     "LEGAL_DRAFT_NOT_FOUND": "No hay ningún borrador que publicar.",
     "VEHICLE_DECLARATION_REQUIRED": "Antes de seguir con este vehículo, acepta de nuevo su declaración (seguro e ITV).",
