@@ -24,6 +24,7 @@ export interface AdminSection {
 
 export const DIGITAL_TWIN_TABS: readonly AdminTab[] = [
   { path: 'digital-twin', label: 'En vivo' },
+  { path: 'digital-twin/diagram', label: 'Esquema' },
   { path: 'simulation', label: 'Simulación' },
   { path: 'digital-twin/calibration', label: 'Calibración' },
 ];
