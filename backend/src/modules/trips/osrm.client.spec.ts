@@ -100,6 +100,45 @@ describe('OsrmClient', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('gives the minutes between every pair of points in one request', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        code: 'Ok',
+        durations: [
+          [0, 600],
+          [630, 0],
+        ],
+      }),
+    );
+
+    const matrix = await client.durationMatrixMin([ALMERIA_CENTRE, UAL_CAMPUS]);
+
+    expect(matrix).toEqual([
+      [0, 10],
+      [10.5, 0],
+    ]);
+    const [url] = fetchMock.mock.calls[0];
+    expect((url as URL).href).toBe(
+      'http://osrm:5000/table/v1/driving/-2.459700,36.838100;-2.404800,36.829500?annotations=duration',
+    );
+  });
+
+  it('fails when two points of the matrix have no route between them', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        code: 'Ok',
+        durations: [
+          [0, null],
+          [630, 0],
+        ],
+      }),
+    );
+
+    await expect(
+      client.durationMatrixMin([ALMERIA_CENTRE, UAL_CAMPUS]),
+    ).rejects.toThrow(new OsrmUnavailableError('no table (Ok)'));
+  });
+
   it('fails when OSRM finds no route (400 with its own code)', async () => {
     fetchMock.mockResolvedValue(jsonResponse(400, { code: 'NoRoute' }));
 

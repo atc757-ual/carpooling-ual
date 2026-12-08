@@ -43,6 +43,11 @@ describe('TripPickupsService', () => {
   const saveRoute = jest.fn();
   const findStops = jest.fn();
   const getForTrip = jest.fn();
+  // Por defecto deja el orden a lo largo de la ruta
+  const fastestPickupOrder = jest.fn(
+    (_origin: unknown, pickups: readonly unknown[]) =>
+      Promise.resolve([...pickups]),
+  );
   const service = new TripPickupsService(
     { find: findPickups } as unknown as Repository<TripPickup>,
     { findOneBy: findRoute } as unknown as Repository<TripRoute>,
@@ -52,6 +57,7 @@ describe('TripPickupsService', () => {
       plan,
       save: saveRoute,
       getForTrip,
+      fastestPickupOrder,
     } as unknown as TripRoutesService,
   );
 
@@ -67,6 +73,10 @@ describe('TripPickupsService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    fastestPickupOrder.mockImplementation(
+      (_origin: unknown, pickups: readonly unknown[]) =>
+        Promise.resolve([...pickups]),
+    );
     findRoute.mockResolvedValue({
       tripId: 't1',
       durationMin: 11,
@@ -123,6 +133,37 @@ describe('TripPickupsService', () => {
       3, 11,
     ]);
     expect(planned.previousRequestIds).toEqual(['r1']);
+  });
+
+  it('picks up in the fastest order when it beats the one along the route', async () => {
+    findPickups.mockResolvedValue([
+      { requestId: 'r1', location: FAR, position: 0, etaOffsetMin: 9 },
+    ]);
+    planVia.mockResolvedValue({ route: routePlan(16), legsMin: [8, 4, 5] });
+    fastestPickupOrder.mockImplementationOnce(
+      (_origin: unknown, pickups: readonly unknown[]) =>
+        Promise.resolve([...pickups].reverse()),
+    );
+
+    const planned = await service.planWith(
+      TRIP,
+      { id: 'r2', location: NEAR },
+      null,
+    );
+
+    expect(fastestPickupOrder).toHaveBeenCalledWith(
+      ORIGIN,
+      [
+        expect.objectContaining({ id: 'r2' }),
+        expect.objectContaining({ id: 'r1' }),
+      ],
+      CAMPUS,
+    );
+    expect(planVia).toHaveBeenCalledWith(ORIGIN, [FAR, NEAR], CAMPUS);
+    expect(planned.pickups.map(({ requestId }) => requestId)).toEqual([
+      'r1',
+      'r2',
+    ]);
   });
 
   it('goes back to the direct route without pickups', async () => {
