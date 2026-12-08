@@ -1459,7 +1459,7 @@
     <ul class="rules">
       <li>Las secciones con varias pantallas las enseñan como enlaces en la franja del título, bajo el subtítulo, en el color de la franja; la elegida, subrayada con el borde de acento de 4&nbsp;px y en seminegrita.</li>
       <li>Son enlaces con <code>aria-current="page"</code> dentro de un <code>nav</code> con su nombre («Pantallas de Gemelo digital»), no un <code>ion-segment</code>: cada pestaña es una pantalla con su ruta, y las rutas de antes siguen valiendo.</li>
-      <li><b>Gemelo digital:</b> En vivo (<code>/admin/digital-twin</code>), Simulación (<code>/admin/simulation</code>, la de entrada al panel) y Calibración (<code>/admin/digital-twin/calibration</code>: «¿Acierta el gemelo?» a todo el ancho, con las cifras en fila y la tabla por días en una caja que se desplaza de lado si no cabe).</li>
+      <li><b>Gemelo digital:</b> En vivo (<code>/admin/digital-twin</code>), Esquema (<code>/admin/digital-twin/diagram</code>), Simulación (<code>/admin/simulation</code>, la de entrada al panel) y Calibración (<code>/admin/digital-twin/calibration</code>: «¿Acierta el gemelo?» a todo el ancho, con las cifras en fila y la tabla por días en una caja que se desplaza de lado si no cabe).</li>
       <li><b>Configuración:</b> Ajustes y Catálogos (con sus listas, las preguntas frecuentes y los documentos legales).</li>
       <li><b>Ajustes, como Catálogos:</b> en la columna de 4 (fija al bajar; arriba en el móvil), la tarjeta «Ajuste» con una pastilla por tarjeta (<code>app-filter-chips</code>: Viajes recurrentes, Avisos del viaje, Plazas máximas y Correos) y el último cambio; en la de 8, solo la tarjeta elegida (en la URL, <code>?section=</code>; sin ella, la primera).</li>
       <li><b>Dentro de cada tarjeta de Ajustes:</b> cada fila con el nombre y su explicación gris en 8 columnas y el control en 4. Los desplegables (<code>ion-select</code> sin etiqueta encima) ocupan sus 4 columnas con <code>justify="space-between"</code>, para que la flecha quede pegada a la derecha; los interruptores, a la derecha de su columna.</li>
@@ -1611,6 +1611,19 @@
           <li>Solo una abierta a la vez; cambiar de filtro o de página la cierra.</li>
         </ul>
       </li>
+    </ul>
+    <h4>Esquema del gemelo (pestaña de Gemelo digital)</h4>
+    <ul class="rules">
+      <li><b>Columna de 8:</b> «El bucle del gemelo» y, debajo, «Actividad reciente». <b>Columna de 4:</b> «Viajes en curso» y «Retraso de la sincronización». En el móvil, una sola columna en ese orden.</li>
+      <li><b>El bucle</b> (<code>app-twin-loop</code>): cuatro cajas con su título, una línea de qué son y sus cifras en negrita dentro de una frase (nunca la cifra sola): Plataforma → Sincronización → Gemelo del sistema (con sus tres gemelos: Vehículos, Viajes y Usuarios) → Ciclo de vuelta → Plataforma. Entre ellas, una flecha con su verbo: «Eventos», «Aplica», «Estima» y «Avisa y reubica». En el escritorio, en cuadro (dos arriba y dos abajo, en el sentido de las agujas del reloj); en el móvil, una debajo de otra.</li>
+      <li><b>Sin librerías:</b> rejilla de CSS con los tokens del tema; las flechas son líneas con su punta y van con <code>aria-hidden</code>, porque el orden de lectura ya cuenta el recorrido.</li>
+      <li><b>Pulso:</b> al llegar un evento se encienden «Eventos» y «Aplica» y el borde de los gemelos que ha cambiado; con una acción del gemelo, «Estima» y «Avisa y reubica». Dura 1,5&nbsp;s, en <code>--color-link</code>. Con <code>prefers-reduced-motion</code> no hay animación: solo el cambio de color.</li>
+      <li><b>En vivo sin WebSockets:</b> la pantalla consulta cada 2&nbsp;s. Encima del bucle, un <code>output</code> con el estado de la sincronización.</li>
+      <li><b>Actividad reciente:</b> lista ordenada con las últimas 20, la más reciente arriba: la hora, qué pasó y su detalle. Las acciones del gemelo (aviso de retraso, plaza soltada) llevan un borde de 4&nbsp;px a la izquierda en <code>--color-link</code>. La última se anuncia en un <code>aria-live="polite"</code> oculto a la vista.</li>
+      <li><b>Viajes en curso:</b> <code>ion-list</code> de filas pulsables con el código del viaje y su trayecto; la elegida, con <code>aria-current</code>. Al pulsar una, el bucle deja su sitio a la vista de ese viaje (en la URL, <code>?trip=</code>), con un botón de icono «Volver al esquema».</li>
+      <li><b>Vista de un viaje</b> (<code>app-twin-trip-view</code>): el mapa del viaje (<code>app-trip-route-map</code>) y «Recogidas que faltan». Cada recogida, en texto: «Prevista 8:10 · estimada 8:17: 7 min tarde · El gemelo avisa al pasajero» (o «Sin aviso»), con el retraso en verde, ámbar o rojo. Debajo, una <b>franja</b> que lo repite: una marca para la hora prevista, otra para el umbral del aviso y un punto para la llegada estimada. La franja y su leyenda van con <code>aria-hidden</code>: el texto ya lo dice todo, y el color nunca es el único aviso.</li>
+      <li><b>Retraso de la sincronización</b> (<code>app-twin-lag-chart</code>): una frase con el p95 y si cumple el objetivo (1&nbsp;s, RNF-07) y, debajo, una línea en SVG con las últimas 60 muestras (<code>--color-link</code>) y el objetivo en discontinua (<code>--color-danger</code>), con <code>role="img"</code> y un <code>aria-label</code> con los datos.</li>
+      <li><b>Vacíos:</b> cada tarjeta dice qué falta y cómo aparecerá («Nada desde que arrancó el servidor…», «Ninguno ahora…»). Un viaje ya cerrado enseña un aviso en vez del mapa: el gemelo ha olvidado su recorrido.</li>
     </ul>
     <h4>Catálogos</h4>
     <ul class="rules">
