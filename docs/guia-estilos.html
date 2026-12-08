@@ -2162,7 +2162,7 @@
       <li>Recuadros informativos por pantalla: «Una cuenta, varios perfiles» (registro), «Qué significa UAL verificado» (verificar), «Empezarás en modo pasajero» (modos), «Tu acceso, protegido» (login).</li>
       <li>Reenviar el código: botón desactivado con cuenta atrás («Reenviar código en 00:42»); después de enviar, «Si existe una cuenta asociada…», sin confirmar si el correo está registrado.</li>
       <li><b>Ojo de la contraseña:</b> botón nativo dentro del campo, con <code>aria-label</code> en español («Mostrar contraseña» / «Ocultar contraseña») y <code>aria-pressed</code>. Va fuera del orden de tabulación (<code>tabindex="-1"</code>): al tabular se pasa del campo de la contraseña al control siguiente. Es una excepción consciente a WCAG 2.1.1: el ojo es un atajo (ratón o tacto) y el campo sigue siendo operable con el teclado.</li>
-      <li><b>Final del registro:</b> tras verificar el correo, «¡Cuenta creada!» con el check en la caja verde (<code>--color-success-subtle</code>), «Entrar a la app» (siempre a Buscar) y «Entrar más tarde», que cierra la sesión y vuelve a la bienvenida. Si el código venía de un login de una cuenta sin verificar, el título es «¡Correo verificado!», porque la cuenta ya existía. Sin flecha atrás: la cuenta ya está creada.</li>
+      <li><b>Final del registro:</b> tras verificar el correo, «¡Cuenta creada!» sin icono (el título ya lo dice, como en la contraseña cambiada), «Entrar a la app» (siempre a Buscar) y «Entrar más tarde», que cierra la sesión y vuelve a la bienvenida. Si el código venía de un login de una cuenta sin verificar, el título es «¡Correo verificado!», porque la cuenta ya existía. Sin flecha atrás: la cuenta ya está creada.</li>
     </ul>
   </section>
 
