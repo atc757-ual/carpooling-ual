@@ -11,6 +11,7 @@ const MAIL_CONFIG: MailConfig = {
   supportTo: 'soporte@carpooling-ual.local',
   publicWebUrl: 'http://localhost:4200',
   smtp: { host: 'localhost', port: 1025, secure: false, auth: null },
+  external: null,
 };
 
 const SMS_CONFIG: SmsConfig = {

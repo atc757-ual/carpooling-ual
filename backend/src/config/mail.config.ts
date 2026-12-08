@@ -1,20 +1,18 @@
+import {
+  ExternalMailConfig,
+  ExternalMailEnvironment,
+  parseExternalMailConfig,
+} from './external-mail.config';
+import { parseSmtpSettings, type SmtpSettings } from './smtp.config';
+
+export type { SmtpSettings } from './smtp.config';
+
 // Configuración del envío de correos (códigos de verificación y, más adelante,
 // de recuperación de contraseña). Se valida al arrancar, como el resto.
 
 // smtp: envío real (en desarrollo, a Mailpit: http://localhost:8025).
 // memory: se guardan en memoria y no salen de la aplicación (tests)
 type MailTransport = 'smtp' | 'memory';
-
-export interface SmtpSettings {
-  host: string;
-  port: number;
-  // true: conexión cifrada desde el principio (puerto 465). false: se cifra
-  // después si el servidor lo permite (STARTTLS, puerto 587) o, con Mailpit,
-  // sin cifrar (solo en local)
-  secure: boolean;
-  // Usuario y contraseña del servidor SMTP; Mailpit no los necesita
-  auth: { user: string; pass: string } | null;
-}
 
 export interface MailConfig {
   transport: MailTransport;
@@ -26,11 +24,14 @@ export interface MailConfig {
   // correos (p. ej. «Valorar el viaje»); sin barra final
   publicWebUrl: string;
   smtp: SmtpSettings;
+  // El servidor SMTP real de las pruebas (p. ej. Gmail): solo se usa si el
+  // administrador lo enciende en el panel; null si el .env no lo tiene
+  external: ExternalMailConfig | null;
 }
 
 // Variables de entorno que se leen (para poder probar la función sin tocar
 // process.env)
-interface MailEnvironment {
+interface MailEnvironment extends ExternalMailEnvironment {
   NODE_ENV?: string;
   MAIL_TRANSPORT?: string;
   MAIL_FROM?: string;
@@ -46,7 +47,6 @@ interface MailEnvironment {
 // Por defecto, el Mailpit de Docker Compose
 const DEFAULT_SMTP_HOST = 'localhost';
 const DEFAULT_SMTP_PORT = 1025;
-const MAX_PORT = 65535;
 const DEFAULT_FROM = 'Carpooling UAL <no-reply@carpooling-ual.local>';
 // En desarrollo llega a Mailpit como cualquier otro correo
 const DEFAULT_SUPPORT_TO = 'soporte@carpooling-ual.local';
@@ -64,12 +64,17 @@ export function parseMailConfig(env: MailEnvironment): MailConfig {
     publicWebUrl: withoutTrailingSlash(
       env.PUBLIC_WEB_URL || DEFAULT_PUBLIC_WEB_URL,
     ),
-    smtp: {
-      host: env.SMTP_HOST || DEFAULT_SMTP_HOST,
-      port: parseSmtpPort(env.SMTP_PORT),
-      secure: parseSecure(env.SMTP_SECURE),
-      auth: parseAuth(env.SMTP_USER, env.SMTP_PASSWORD),
-    },
+    smtp: parseSmtpSettings(
+      {
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_SECURE,
+        user: env.SMTP_USER,
+        password: env.SMTP_PASSWORD,
+      },
+      { prefix: 'SMTP_', host: DEFAULT_SMTP_HOST, port: DEFAULT_SMTP_PORT },
+    ),
+    external: parseExternalMailConfig(env),
   };
 }
 
@@ -86,44 +91,6 @@ function parseTransport(
     );
   }
   return rawTransport;
-}
-
-function parseSmtpPort(rawPort: string | undefined): number {
-  if (rawPort === undefined || rawPort === '') {
-    return DEFAULT_SMTP_PORT;
-  }
-  const port = Number(rawPort);
-  if (!Number.isInteger(port) || port < 1 || port > MAX_PORT) {
-    throw new Error(`Invalid SMTP_PORT "${rawPort}": expected 1-${MAX_PORT}`);
-  }
-  return port;
-}
-
-function parseSecure(rawValue: string | undefined): boolean {
-  if (rawValue === undefined || rawValue === '') {
-    return false;
-  }
-  if (rawValue !== 'true' && rawValue !== 'false') {
-    throw new Error(
-      `Invalid SMTP_SECURE "${rawValue}": expected true or false`,
-    );
-  }
-  return rawValue === 'true';
-}
-
-// Los dos o ninguno: con solo uno, el servidor rechazaría todos los envíos y
-// es mejor saberlo al arrancar
-function parseAuth(
-  user: string | undefined,
-  password: string | undefined,
-): SmtpSettings['auth'] {
-  if (!user && !password) {
-    return null;
-  }
-  if (!user || !password) {
-    throw new Error('SMTP_USER and SMTP_PASSWORD must be set together');
-  }
-  return { user, pass: password };
 }
 
 function withoutTrailingSlash(url: string): string {
