@@ -114,14 +114,23 @@ describe('publish-trip utils', () => {
       maxDetourM: 300,
       originName: 'Roquetas de Mar',
       destinationName: 'Campus UAL · Parking P1',
+      originLocality: 'Roquetas',
     });
-    expect(toPublishTripRequest(ROQUETAS, P1, { ...offer, isToCampus: false })).toEqual(
+    const fromCampus = toPublishTripRequest(ROQUETAS, P1, { ...offer, isToCampus: false });
+    expect(fromCampus).toEqual(
       expect.objectContaining({
         origin: P1.location,
         departureAt: toIsoDateTime('2099-01-15', '07:40'),
         originName: 'Campus UAL · Parking P1',
         destinationName: 'Roquetas de Mar',
+        destinationLocality: 'Roquetas',
       }),
+    );
+    expect(fromCampus).not.toHaveProperty('originLocality');
+
+    // Un borrador antiguo sin población: no se manda
+    expect(toPublishTripRequest({ ...ROQUETAS, locality: '' }, P1, offer)).not.toHaveProperty(
+      'originLocality',
     );
 
     // En paradas, solo hacia el campus: las paradas y sin metros; desde el

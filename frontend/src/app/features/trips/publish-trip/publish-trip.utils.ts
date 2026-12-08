@@ -139,7 +139,20 @@ export function toPublishTripRequest(
     ...toPickupRequest(offer),
     originName: isToCampus ? place.name : campusName,
     destinationName: isToCampus ? campusName : place.name,
+    ...toLocalityRequest(place, isToCampus),
   };
+}
+
+// La población de la dirección, en su extremo. Un borrador antiguo puede no
+// tenerla: entonces no se manda y quien no tiene plaza no ve nombre
+function toLocalityRequest(
+  place: SearchPlace,
+  isToCampus: boolean,
+): Pick<PublishTripRequest, 'originLocality' | 'destinationLocality'> {
+  if (!place.locality) {
+    return {};
+  }
+  return isToCampus ? { originLocality: place.locality } : { destinationLocality: place.locality };
 }
 
 // Cómo recoge: las paradas solo hacia el campus; desde él (todos suben en el
