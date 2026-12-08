@@ -135,24 +135,28 @@
 }
 
 @container (min-width: 600px) {
-  // En escritorio, los campos ocupan la columna izquierda y la ilustración
-  // acompaña a la derecha; se conserva la disposición actual en móvil.
+  // En escritorio, la ilustración acompaña a la izquierda, en una franja
+  // estrecha, y los campos ocupan el resto; en el móvil no sale.
   .search-form__content {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: center;
-    gap: var(--space-base);
+    grid-template-columns: 7.5rem minmax(0, 1fr); // 120px
+    align-items: start;
+    gap: var(--space-l);
   }
 
+  // La franja mide de alto lo que los campos: con height 0 no decide el alto
+  // de la fila y con min-height la llena. El dibujo va arriba, entero
   .search-form__illustration {
     display: block;
     grid-column: 1;
     grid-row: 1;
     width: 100%;
-    height: auto;
-    max-height: 18rem;
+    height: 0;
+    min-height: 100%;
     object-fit: contain;
-    object-position: center;
+    object-position: center top;
+    border-radius: var(--radius-base);
+    background: var(--color-primary-subtle);
   }
 
   .search-form__fields {

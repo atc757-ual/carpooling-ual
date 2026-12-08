@@ -24,6 +24,7 @@ import { SearchPlace, TripSearch } from '../../../core/models/trip-search.model'
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { PlacesService } from '../../../core/services/places/places.service';
 import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
+import { ThemeService } from '../../../core/services/ui/theme.service';
 import { DatetimeField } from '../../../shared/components/ui/datetime-field/datetime-field';
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { toIsoDate } from '../../../shared/utils/date.util';
@@ -114,7 +115,12 @@ export class TripSearchForm {
   readonly showNewSearch = input(false);
   // La ilustración junto a los campos (escritorio); en la ventana de «Editar
   // búsqueda» sobra: los campos usan todo el ancho
+  private readonly theme = inject(ThemeService);
   readonly showIllustration = input(true);
+  // El dibujo tiene su versión para el modo oscuro
+  protected readonly illustration = computed(
+    () => `/images/search-route-illustration${this.theme.isDark() ? '-dark' : ''}.svg`,
+  );
   readonly canStartOver = computed(
     () => this.showNewSearch() && this.searchState.search() !== null,
   );
