@@ -6,6 +6,7 @@ import { RequestsService } from '../requests/requests.service';
 import { UsersService } from '../users/users.service';
 import type { Trip } from '../trips/entities/trip.entity';
 import type { TripStatus } from '../trips/trip-status';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
 import { TripsService } from '../trips/trips.service';
 import {
   CHAT_RETENTION_MS,
@@ -62,6 +63,7 @@ export class ConversationsService {
     private readonly readsRepository: Repository<ChatRead>,
     private readonly chat: ChatService,
     private readonly tripsService: TripsService,
+    private readonly viewerAccess: TripViewerAccessService,
     private readonly requestsService: RequestsService,
     private readonly usersService: UsersService,
   ) {}
@@ -174,8 +176,11 @@ export class ConversationsService {
     { trip, passengerId, lastMessage, unreadCount, isOpen }: ConversationRow,
     profiles: Profiles,
   ): Promise<ConversationView> {
+    // La cabecera, con el trayecto del pasajero de la conversación (para los
+    // dos): nunca la casa del conductor
+    const names = await this.viewerAccess.namesFor(trip, passengerId);
     return {
-      trip,
+      trip: { ...trip, ...names },
       driver: {
         name: profiles.get(trip.driverId)?.name ?? '',
         avatarKey: profiles.get(trip.driverId)?.avatarKey ?? null,

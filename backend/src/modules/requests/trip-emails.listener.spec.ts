@@ -9,6 +9,7 @@ import type {
   RequestChangesRecorder,
 } from './request-changes';
 import { TripEmailsListener } from './trip-emails.listener';
+import { namesAsIs } from '../trips/trip-viewer-access.testing';
 
 const REQUEST = {
   id: 'r1',
@@ -56,6 +57,7 @@ describe('TripEmailsListener', () => {
             },
           }),
       } as unknown as TripsService,
+      namesAsIs,
       {
         getOrThrow: () => ({ publicWebUrl: 'https://carpooling.test' }),
       } as unknown as ConfigService,

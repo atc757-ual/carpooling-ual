@@ -16,7 +16,11 @@ import { publishableDeparture, setDepartureIn } from './support/trips';
 
 const EMAIL_PREFIX = 'chat-e2e-';
 const PASSWORD = 'secret-password';
-const UAL_CAMPUS = { type: 'Point' as const, coordinates: [-2.4058, 36.8297] };
+// El P1 del campus (un parking real: los dos ven el campus tal cual)
+const UAL_CAMPUS = {
+  type: 'Point' as const,
+  coordinates: [-2.401719, 36.828856],
+};
 const ALMERIA_CENTRE = {
   type: 'Point' as const,
   coordinates: [-2.4637, 36.8381],
@@ -120,7 +124,13 @@ describe('Chat API (e2e)', () => {
       offeredSeats: 3,
     });
     const requests = app.get(RequestsService);
-    const { request: accepted } = await requests.request(pia.id, trip.id);
+    const { request: accepted } = await requests.request(pia.id, trip.id, {
+      pickupContext: {
+        direction: 'to-campus',
+        pickupLocation: { type: 'Point', coordinates: [-2.44, 36.835] },
+        pickupName: 'Rambla de Belén',
+      },
+    });
     await requests.accept(dan.id, accepted.id);
     const { request: pending } = await requests.request(leo.id, trip.id);
     return { tripId: trip.id, dan, pia, leo, leoRequestId: pending.id };
@@ -216,8 +226,11 @@ describe('Chat API (e2e)', () => {
         lastMessage: expect.objectContaining({
           text: '¿A qué hora?',
         }) as unknown,
+        // La cabecera, con el trayecto de Pía: su recogida, nunca la casa
+        // del conductor
         trip: expect.objectContaining({
-          originName: 'Almería centro',
+          originName: 'Rambla de Belén',
+          destinationName: 'Campus UAL',
           status: 'confirmed',
           driverName: 'dan',
           driverAvatarKey: null,

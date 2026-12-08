@@ -17,6 +17,8 @@ import { ShareNotAllowedError } from './errors/share-not-allowed.error';
 import { ShareNotFoundError } from './errors/share-not-found.error';
 import { hashShareToken } from './trip-share-rules';
 import { TripSharesService } from './trip-shares.service';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
+import { namesAsIs } from '../trips/trip-viewer-access.testing';
 
 const NOW = new Date('2026-11-14T08:00:00Z');
 const TOKEN = 'a'.repeat(43);
@@ -100,6 +102,7 @@ describe('TripSharesService', () => {
         { provide: RequestsService, useValue: requestsService },
         { provide: VehiclesService, useValue: vehiclesService },
         { provide: VehicleColorsService, useValue: vehicleColors },
+        { provide: TripViewerAccessService, useValue: namesAsIs },
         { provide: EventsService, useValue: eventsService },
       ],
     }).compile();

@@ -6,6 +6,7 @@ import { Page, PageRequest } from '../../shared/pagination/page';
 import { RequestsService } from '../requests/requests.service';
 import { Trip } from '../trips/entities/trip.entity';
 import { TripStatsService } from '../trips/trip-stats.service';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
 import { TripsService } from '../trips/trips.service';
 import { UsersService } from '../users/users.service';
 import { AFTER_TRIP_REPORT_MS, Incident } from './entities/incident.entity';
@@ -78,6 +79,7 @@ export class IncidentsService {
     private readonly usersService: UsersService,
     private readonly eventsService: EventsService,
     private readonly notices: IncidentNoticesService,
+    private readonly viewerAccess: TripViewerAccessService,
   ) {}
 
   // --- Registrar (RF-23)
@@ -290,6 +292,27 @@ export class IncidentsService {
     return request.id;
   }
 
+  // Para un usuario, el trayecto de cada viaje tal como lo ve él (si fue
+  // pasajero, el suyo, no la casa del conductor); para el panel (sin
+  // usuario), vacío: los nombres exactos
+  private async tripNamesFor(
+    trips: Trip[],
+    viewerId: string | undefined,
+  ): Promise<
+    Map<string, { originName: string | null; destinationName: string | null }>
+  > {
+    if (viewerId === undefined) {
+      return new Map();
+    }
+    const entries = await Promise.all(
+      trips.map(
+        async (trip) =>
+          [trip.id, await this.viewerAccess.namesFor(trip, viewerId)] as const,
+      ),
+    );
+    return new Map(entries);
+  }
+
   // Los viajes y los nombres en una consulta cada uno (no una por fila)
   private async toViews(
     incidents: Incident[],
@@ -307,6 +330,7 @@ export class IncidentsService {
       ),
       ...[...trips.values()].map(({ driverId }) => driverId),
     ]);
+    const tripNames = await this.tripNamesFor([...trips.values()], viewerId);
     return incidents.map((incident) => {
       const trip = trips.get(incident.tripId);
       return {
@@ -327,8 +351,10 @@ export class IncidentsService {
         trip: trip
           ? {
               number: trip.number,
-              originName: trip.originName,
-              destinationName: trip.destinationName,
+              ...(tripNames.get(trip.id) ?? {
+                originName: trip.originName,
+                destinationName: trip.destinationName,
+              }),
               departureAt: trip.departureAt,
               driverId: trip.driverId,
               driverName: names.get(trip.driverId) ?? '',

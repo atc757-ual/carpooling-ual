@@ -11,6 +11,7 @@ import {
 import type { MailConfig } from '../../config/mail.config';
 import { AfterCommitQueue } from '../../shared/database/after-commit-queue';
 import { MailSender } from '../../shared/mail/mail-sender';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
 import { TripsService } from '../trips/trips.service';
 import { UsersService } from '../users/users.service';
 import {
@@ -52,6 +53,7 @@ export class TripEmailsListener
     private readonly mailSender: MailSender,
     private readonly usersService: UsersService,
     private readonly tripsService: TripsService,
+    private readonly viewerAccess: TripViewerAccessService,
     private readonly configService: ConfigService,
   ) {
     dataSource.subscribers.push(this);
@@ -114,7 +116,11 @@ export class TripEmailsListener
     if (passenger?.deactivatedAt !== null) {
       return null;
     }
-    const driverNames = await this.usersService.getNames([trip.driverId]);
+    // Su trayecto, no la casa del conductor (la misma regla que el viaje)
+    const [driverNames, names] = await Promise.all([
+      this.usersService.getNames([trip.driverId]),
+      this.viewerAccess.namesFor(trip, passenger.id),
+    ]);
     const { publicWebUrl } = this.configService.getOrThrow<MailConfig>('mail');
     return {
       to: passenger.email,
@@ -125,8 +131,8 @@ export class TripEmailsListener
         passenger.language,
       ),
       departureAt: trip.departureAt,
-      originName: trip.originName,
-      destinationName: trip.destinationName,
+      originName: names.originName,
+      destinationName: names.destinationName,
       pickupName: email.pickupName,
       pickupAt: email.pickupAt,
       requestUrl: `${publicWebUrl}/tabs/trips/requests/${email.requestId}`,
