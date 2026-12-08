@@ -9,6 +9,7 @@ import type { Trip } from '../trips/entities/trip.entity';
 import type { PickupPlan } from '../trips/trip-pickups.service';
 import { TripLookupService } from '../trips/trip-lookup.service';
 import type { TripEntryKey } from '../trips/trip-lookup.service';
+import type { PassengerLeg } from '../trips/trip-viewer-access.service';
 import { NotTripDriverError } from '../trips/errors/not-trip-driver.error';
 import { TripAlreadyStartedError } from '../trips/errors/trip-already-started.error';
 import { DetourBudgetExceededError } from '../trips/errors/detour-budget-exceeded.error';
@@ -648,6 +649,31 @@ export class RequestsService {
       passengerId,
       status: In([...PARTICIPANT_REQUEST_STATUSES]),
     });
+  }
+
+  // El trayecto del pasajero aceptado en el viaje (dónde sube y, a la vuelta,
+  // dónde se baja), o null si no tiene plaza: lo que ve del viaje en vez de
+  // la casa del conductor (TripViewerAccessService)
+  async acceptedPassengerLeg(
+    tripId: string,
+    passengerId: string,
+  ): Promise<PassengerLeg | null> {
+    const request = await this.requestsRepository.findOneBy({
+      tripId,
+      passengerId,
+      status: In([...PARTICIPANT_REQUEST_STATUSES]),
+    });
+    if (!request) {
+      return null;
+    }
+    return {
+      pickup: request.pickupLocation
+        ? { point: request.pickupLocation, name: request.pickupName }
+        : null,
+      dropoff: request.dropoffLocation
+        ? { point: request.dropoffLocation, name: request.dropoffName }
+        : null,
+    };
   }
 
   // La última solicitud de un pasajero en un viaje, en cualquier estado (o

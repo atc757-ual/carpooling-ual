@@ -158,12 +158,13 @@ export class TripDetailPage {
 
     if (isToCampus) {
       const destDiffers = !destinationName.includes(searchedParking);
+      // Con plaza, la API ya no da la salida del conductor (da su recogida):
+      // solo su recogida y la llegada
+      const driverStart: RouteStop[] = data.trip.isLocationApproximate
+        ? [{ name: originName, detail: originDetail, time: formatTime(data.trip.departureAt) }]
+        : [];
       return [
-        {
-          name: originName,
-          detail: originDetail,
-          time: formatTime(data.trip.departureAt),
-        },
+        ...driverStart,
         {
           name: search.place.name,
           detail: translate('screens.tripDetail.puntoRecogida'),

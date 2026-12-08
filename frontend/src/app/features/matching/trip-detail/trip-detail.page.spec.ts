@@ -91,6 +91,7 @@ describe('TripDetailPage', () => {
         destination: { type: 'Point', coordinates: [-2.4, 36.83] },
         originName: 'Roquetas de Mar',
         destinationName: 'Campus UAL · Parking P1',
+        isLocationApproximate: true,
         vehicleId: 'v1',
         vehicle: { brand: 'Seat', model: 'Ibiza', color: 'white' },
         driver: {
@@ -163,6 +164,16 @@ describe('TripDetailPage', () => {
     expect(root.querySelector('app-trip-route-map')).not.toBeNull();
     expect(trips['getRoute']).toHaveBeenCalledWith('t1');
     expect(root.querySelector('.trip-detail__facts')?.textContent).toContain('Plazas libres');
+
+    // Con plaza, la API da su recogida en vez de la salida del conductor:
+    // solo su recogida y la llegada
+    const page = fixture.componentInstance;
+    const loaded = page.tripData.value()!;
+    page.tripData.set({ ...loaded, trip: { ...loaded.trip, isLocationApproximate: false } });
+    expect(page.stops().map((stop) => stop.detail)).toEqual([
+      'Tu punto de recogida',
+      'Destino del viaje',
+    ]);
   });
 
   it('shows who drives, who decides, and the vehicle for recognition', async () => {
