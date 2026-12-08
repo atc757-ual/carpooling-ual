@@ -270,11 +270,11 @@ export class ConversationPage {
   }
 
   originName(): string {
-    return this.conversation()?.trip.originName ?? 'Origen';
+    return this.conversation()?.trip.originName ?? translate('labels.forms.origin');
   }
 
   destinationName(): string {
-    return this.conversation()?.trip.destinationName ?? 'Destino';
+    return this.conversation()?.trip.destinationName ?? translate('labels.forms.destination');
   }
 
   departureTime(): string {

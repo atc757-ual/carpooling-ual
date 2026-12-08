@@ -58,7 +58,7 @@ export class DriverTripSummary {
   readonly isAutoFinished = computed(
     () => this.trip().status === 'finished' && this.trip().finishedBy === 'system',
   );
-  readonly route = computed(() => routeEnds(this.trip()));
+  readonly route = localizedComputed(() => routeEnds(this.trip()));
   readonly statusLabel = localizedComputed(() => {
     if (this.isAutoFinished()) {
       return translate('myTrips.finalizadoAutomatico');

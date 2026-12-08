@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { DriverTrip } from '../../../core/models/driver.model';
 
 export type TripEnds = Pick<DriverTrip, 'originName' | 'destinationName'>;
@@ -8,7 +9,10 @@ export function routeEnds({ originName, destinationName }: TripEnds): {
   origin: string;
   destination: string;
 } {
-  return { origin: originName ?? 'Origen', destination: destinationName ?? 'Destino' };
+  return {
+    origin: originName ?? translate('labels.forms.origin'),
+    destination: destinationName ?? translate('labels.forms.destination'),
+  };
 }
 
 // Las plazas ocupadas de un viaje del conductor
