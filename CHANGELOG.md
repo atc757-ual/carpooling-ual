@@ -12,6 +12,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Minutos ganados frente al bus (indicador de colaboración):** para quien iba en bus y consigue plaza en un coche compartido, los minutos del bus de su núcleo a la UAL (mediana de las expediciones de la mañana en los horarios oficiales del Consorcio de Transportes, Área de Almería, y de Surbus) menos los del coche; los núcleos sin línea directa suman el trasbordo de la Estación Intermodal con la L19. En los resultados, la tarjeta «Minutos ganados frente al bus»; en el análisis de sensibilidad de `nonCarAdoptionRate`, la columna «Desde el bus» (% con plaza y minutos ganados).
 - **El personal de la UAL en la simulación:** 1 479 personas (PDI 964 y PTGAS 515, Plan de Igualdad de la UAL), en todos los escenarios y en S0, con sus propios valores de la encuesta de la UAL: 81,82 % en coche y 1,32 personas por coche sin la app (los alumnos, 1,97). Turno de mañana (8:42-14:30) o de tarde (16:55-20:18), con media hora arriba o abajo; el 80 % de mañana es un supuesto declarado. Se cambian con `staffUsers` y `staffMorningShare` del escenario, para la sensibilidad.
 
+- **Correos reales para las pruebas:** con un servidor SMTP real en el `.env` (`EXTERNAL_SMTP_*`, p. ej. Gmail), dos ajustes del panel deciden si los correos salen por él en vez de por Mailpit (`externalMailDelivery`, empieza apagado) y a qué direcciones (`externalMailRecipients`, empieza vacía), sin reiniciar el servidor: el resto sigue yendo a Mailpit, así un aviso a una cuenta del seed no llega a nadie real. El log dice por qué servidor sale cada correo (#547).
+
 ### Changed
 
 - **Simulación calibrada con datos de la UAL (DP-06):** cada supuesto del generador tiene ahora su fuente.
