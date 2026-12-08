@@ -1,15 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
+import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { ExternalMailRecipients, MAX_RECIPIENTS, recipientError } from './external-mail-recipients';
 
 describe('ExternalMailRecipients', () => {
   let fixture: ComponentFixture<ExternalMailRecipients>;
   let emitted: string[][];
+  const ask = vi.fn();
 
   async function render(recipients: string[]): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [ExternalMailRecipients],
-      providers: [provideIonicAngular()],
+      providers: [provideIonicAngular(), { provide: ConfirmService, useValue: { ask } }],
     });
     fixture = TestBed.createComponent(ExternalMailRecipients);
     fixture.componentRef.setInput('recipients', recipients);
@@ -78,11 +80,28 @@ describe('ExternalMailRecipients', () => {
     expect(emitted).toEqual([]);
   });
 
-  it('removes an address', async () => {
+  it('removes an address once confirmed', async () => {
     await render(['ana@gmail.com', 'bob@ual.es']);
+    ask.mockResolvedValue(true);
 
-    fixture.componentInstance.handleRemove('ana@gmail.com');
+    await fixture.componentInstance.handleRemove('ana@gmail.com');
 
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        header: '¿Quitar esta dirección?',
+        message: expect.stringContaining('ana@gmail.com') as unknown,
+        confirmText: 'Quitar',
+      }),
+    );
     expect(emitted).toEqual([['bob@ual.es']]);
+  });
+
+  it('keeps the address when the removal is not confirmed', async () => {
+    await render(['ana@gmail.com', 'bob@ual.es']);
+    ask.mockResolvedValue(false);
+
+    await fixture.componentInstance.handleRemove('ana@gmail.com');
+
+    expect(emitted).toEqual([]);
   });
 });
