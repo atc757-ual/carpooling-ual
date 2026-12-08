@@ -87,6 +87,15 @@ export interface SimulationResults {
       // de antes de medirlo
       minutesSavedPerTrip?: MetricStat | null;
     } | null;
+    // Lo que aportan los viajes reales de la copia del gemelo (paso 2b): los
+    // que se ofrecen, los que llevan a alguien, los tramos que cubren y su
+    // parte de los cubiertos; null en las ejecuciones de antes
+    realTrips?: {
+      offeredTrips: MetricStat;
+      usedTrips: MetricStat;
+      coveredTrips: MetricStat;
+      coveredSharePct: MetricStat;
+    } | null;
   };
   series: SlotSeries[];
 }
