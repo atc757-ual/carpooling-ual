@@ -23572,6 +23572,49 @@
           "minutesSavedPerTrip"
         ]
       },
+      "RealTripStatsResource": {
+        "type": "object",
+        "properties": {
+          "offeredTrips": {
+            "description": "Real trips of the copy of the live twin offered to the simulated passengers (both legs), per replica",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "usedTrips": {
+            "description": "Real trips that carry at least one passenger, per replica",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "coveredTrips": {
+            "description": "Passenger trips covered by real trips, per replica",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "coveredSharePct": {
+            "description": "Share of all covered passenger trips carried by real trips, in %",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "offeredTrips",
+          "usedTrips",
+          "coveredTrips",
+          "coveredSharePct"
+        ]
+      },
       "WilcoxonResource": {
         "type": "object",
         "properties": {
@@ -23721,6 +23764,16 @@
               }
             ]
           },
+          "realTrips": {
+            "nullable": true,
+            "description": "What the real trips of the copy of the live twin bring to the simulated passengers (twinOffers of the scenario); null in runs saved before it was measured",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RealTripStatsResource"
+              }
+            ]
+          },
           "vehiclesReduction": {
             "nullable": true,
             "description": "Hypothesis test; null in runs saved before it existed",
@@ -23742,6 +23795,7 @@
           "legs",
           "tripStates",
           "otherMode",
+          "realTrips",
           "vehiclesReduction"
         ]
       },

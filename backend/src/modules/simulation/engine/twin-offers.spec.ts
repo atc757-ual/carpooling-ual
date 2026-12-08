@@ -132,6 +132,9 @@ describe('twin offers', () => {
       desiredDepartureMin: drivers[1].desiredDepartureMin,
     });
     expect(result[2]).toMatchObject({ seats: 2, origin: trips[1].origin });
+    // Marcados con su viaje real, para contar a quién llevan
+    expect(result[1].twinTripId).toBe(trips[0].tripId);
+    expect(result[0].twinTripId).toBeUndefined();
   });
 
   it('leaves the other leg and runs out of drivers without failing', () => {
@@ -156,7 +159,12 @@ describe('twin offers', () => {
 
     const [added] = twinDrivers(trips, { leg: 'to-campus', windowMin: 20 });
 
-    expect(added).toMatchObject({ id: 'viaje-1', windowMin: 20, seats: 3 });
+    expect(added).toMatchObject({
+      id: 'viaje-1',
+      windowMin: 20,
+      seats: 3,
+      twinTripId: 'viaje-1',
+    });
     expect(twinDrivers(trips, { leg: 'from-campus', windowMin: 20 })).toEqual(
       [],
     );
