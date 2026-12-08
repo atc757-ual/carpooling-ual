@@ -150,8 +150,8 @@ export class TripDetailPage {
       data.trip.originName ?? translate<string>('screens.tripDetail.salidaConductor');
     const destinationName = data.trip.destinationName ?? trip.destination;
     const searchedParking = search.parking.name;
-    // Sin plaza, la calle del conductor sin el portal (lo quita el backend) y
-    // el punto, redondeado: se dice que es una zona, no su casa
+    // Sin plaza, la población del conductor en vez de la calle (lo decide el
+    // backend) y el punto, redondeado: se dice que es una zona, no su casa
     const originDetail = data.trip.isLocationApproximate
       ? translate('screens.tripDetail.salidaConductorZonaAproximada')
       : translate('screens.tripDetail.puntoSalidaConductor');
