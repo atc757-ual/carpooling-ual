@@ -55,7 +55,8 @@ function activityTitle(entry: TwinActivityEntry): string {
 function activityDetail(entry: TwinActivityEntry, trip: string): string {
   if (entry.action === 'delay_notice') {
     const count = entry.count ?? 0;
-    return `Viaje${trip}: avisado ${count === 1 ? '1 pasajero' : `${count} pasajeros`}`;
+    const passengers = count === 1 ? '1 pasajero' : `${count} pasajeros`;
+    return `Viaje${trip}: avisado ${passengers}`;
   }
   if (entry.action === 'seat_released') {
     return `Viaje${trip}: un pasajero suelta su plaza por el retraso`;
