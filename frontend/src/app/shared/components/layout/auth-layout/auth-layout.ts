@@ -1,11 +1,15 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { shieldCheckmarkOutline } from 'ionicons/icons';
+import { ThemeService } from '../../../../core/services/ui/theme.service';
 import { BrandLogo } from '../../ui/brand-logo/brand-logo';
 import { LanguageSwitch } from '../../ui/language-switch/language-switch';
 
 export type AuthLayoutVariant = 'welcome' | 'form';
+
+const ILLUSTRATION_LIGHT = 'images/welcome-illustration.svg';
+const ILLUSTRATION_DARK = 'images/welcome-illustration-dark.svg';
 
 // Layout de las pantallas sin sesión (bienvenida, login, registro, recuperar
 // la contraseña). Cada pantalla lo pone dentro de su ion-content con su
@@ -22,9 +26,15 @@ export type AuthLayoutVariant = 'welcome' | 'form';
   styleUrl: './auth-layout.scss',
 })
 export class AuthLayout {
+  private readonly theme = inject(ThemeService);
+
   readonly variant = input<AuthLayoutVariant>('form');
   readonly showLanguageSwitch = input(false);
 
   protected readonly shieldIcon = shieldCheckmarkOutline;
   protected readonly isWelcome = computed(() => this.variant() === 'welcome');
+  // El dibujo tiene su versión de noche para el modo oscuro
+  protected readonly illustration = computed(() =>
+    this.theme.isDark() ? ILLUSTRATION_DARK : ILLUSTRATION_LIGHT,
+  );
 }
