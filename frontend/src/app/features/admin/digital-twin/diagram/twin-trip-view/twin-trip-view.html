@@ -1,0 +1,65 @@
+@if (map(); as map) {
+  <app-trip-route-map
+    class="trip-view__map"
+    [route]="map.route"
+    [origin]="map.origin"
+    [destination]="map.destination"
+    [pickups]="map.pickups"
+    [car]="map.car"
+  />
+} @else {
+  <p class="notice text-body-s">
+    El viaje está cerrado: el gemelo ya ha olvidado su recorrido y los puntos de recogida.
+  </p>
+}
+
+<section class="trip-view__pickups" aria-labelledby="trip-view-pickups">
+  <h3 id="trip-view-pickups" class="trip-view__title">Recogidas que faltan</h3>
+  <p class="text-caption trip-view__hint">
+    Con la última posición del conductor, el gemelo estima cuándo llegará a cada recogida. Avisa al
+    pasajero si va a esperar más de {{ trip().delayThresholdMin }} min (Ajustes → «Avisos del
+    viaje»). {{ boarded() }} ya a bordo.
+  </p>
+
+  @if (estimates().length === 0) {
+    <p class="text-body-s trip-view__empty">
+      @if (trip().status === 'in_progress') {
+        No falta ninguna recogida o aún no ha llegado la posición del conductor.
+      } @else {
+        Solo estima con el viaje en curso.
+      }
+    </p>
+  } @else {
+    <ul class="trip-view__list">
+      @for (estimate of estimates(); track estimate.requestId) {
+        <li class="trip-view__pickup">
+          <div class="trip-view__pickup-text">
+            <span class="text-label trip-view__pickup-title">{{ estimate.label }}</span>
+            <span class="text-body-s">
+              Prevista {{ estimate.planned }} · estimada {{ estimate.estimated }}:
+              <b [class]="'trip-view__delay trip-view__delay--' + estimate.tone">{{
+                estimate.delay
+              }}</b>
+              · {{ estimate.verdict }}
+            </span>
+          </div>
+          <!-- La franja repite lo que dice el texto de arriba -->
+          <div class="trip-view__band" aria-hidden="true">
+            <span class="trip-view__planned" [style.left.%]="plannedOffset"></span>
+            <span class="trip-view__threshold" [style.left.%]="thresholdOffset()"></span>
+            <span
+              [class]="'trip-view__estimate trip-view__estimate--' + estimate.tone"
+              [style.left.%]="estimate.offset"
+            ></span>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="text-caption trip-view__legend" aria-hidden="true">
+      <span class="trip-view__key trip-view__key--planned"></span> hora prevista
+      <span class="trip-view__key trip-view__key--threshold"></span> umbral del aviso
+      <span class="trip-view__key trip-view__key--estimate"></span> llegada estimada (de
+      {{ scale.fromMin }} a +{{ scale.toMin }} min)
+    </p>
+  }
+</section>

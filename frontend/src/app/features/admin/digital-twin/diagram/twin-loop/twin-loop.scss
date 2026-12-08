@@ -1,0 +1,297 @@
+@use 'breakpoints' as bp;
+
+// Móvil: las cajas una debajo de otra, unidas por flechas hacia abajo, y la
+// última flecha («Avisa y reubica») cierra el bucle de vuelta a la plataforma.
+// Escritorio: el bucle en un cuadrado, en el sentido de las agujas del reloj
+.loop {
+  --loop-line: var(--color-border-strong);
+  --loop-pulse: var(--color-link);
+  --loop-arrow-size: 0.375rem; // 6px
+
+  display: grid;
+  grid-template-areas: 'platform' 'out' 'sync' 'in' 'twin' 'estimate' 'actions' 'back';
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr); // 96px
+    grid-template-rows: auto 4rem auto; // 64px
+    grid-template-areas:
+      'platform out sync'
+      'back . in'
+      'actions estimate twin';
+  }
+}
+
+.loop__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+  padding: var(--space-base);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-base);
+  background: var(--color-surface);
+  transition: border-color 0.3s ease;
+}
+
+.loop__box--platform {
+  grid-area: platform;
+}
+
+.loop__box--sync {
+  grid-area: sync;
+}
+
+.loop__box--twin {
+  grid-area: twin;
+}
+
+.loop__box--actions {
+  grid-area: actions;
+}
+
+// Las cajas del tramo que se mueve se marcan también con el borde
+.loop--event :is(.loop__box--platform, .loop__box--sync, .loop__box--twin),
+.loop--action :is(.loop__box--twin, .loop__box--actions, .loop__box--platform) {
+  border-color: var(--loop-pulse);
+}
+
+.loop__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.loop__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.loop__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text);
+}
+
+.loop__twins {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin-block-start: var(--space-xs);
+}
+
+.loop__twin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+  padding: var(--space-xs);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  transition: background-color 0.3s ease;
+}
+
+.loop__twin--active {
+  background: var(--color-primary-subtle);
+  box-shadow: inset 0 0 0 var(--border-width-m) var(--loop-pulse);
+}
+
+.loop__twin-title {
+  font-weight: var(--font-weight-semibold);
+}
+
+// Una flecha: la línea (con la punta) y su texto al lado
+.loop__arrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem; // 48px
+}
+
+.loop__arrow--out {
+  grid-area: out;
+}
+
+.loop__arrow--in {
+  grid-area: in;
+}
+
+.loop__arrow--estimate {
+  grid-area: estimate;
+}
+
+.loop__arrow--back {
+  grid-area: back;
+}
+
+.loop__label {
+  position: relative;
+  padding: 0 var(--space-xxs);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+// Vertical, hacia abajo (todas en el móvil; «Aplica» también en escritorio)
+.loop__line {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: var(--border-width-m);
+  background: var(--loop-line);
+  transition: background-color 0.3s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    border-inline: var(--loop-arrow-size) solid transparent;
+    border-block-start: var(--loop-arrow-size) solid var(--loop-line);
+    transform: translateX(-50%);
+  }
+
+  // El pulso que recorre la flecha cuando se mueve su tramo
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    width: 0.5rem; // 8px
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--loop-pulse);
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@include bp.up(md) {
+  // Horizontales: «Eventos» hacia la derecha y «Estima» hacia la izquierda
+  .loop__arrow--out .loop__line,
+  .loop__arrow--estimate .loop__line {
+    inset-block: auto;
+    inset-inline: 0;
+    top: 50%;
+    width: auto;
+    height: var(--border-width-m);
+
+    &::after {
+      inset-block: auto;
+      top: 50%;
+      border-inline: 0;
+      border-block: var(--loop-arrow-size) solid transparent;
+      transform: translateY(-50%);
+    }
+
+    &::before {
+      top: 50%;
+    }
+  }
+
+  .loop__arrow--out .loop__line::after {
+    inset-inline: auto 0;
+    border-inline-start: var(--loop-arrow-size) solid var(--loop-line);
+  }
+
+  .loop__arrow--estimate .loop__line::after {
+    inset-inline: 0 auto;
+    border-inline-end: var(--loop-arrow-size) solid var(--loop-line);
+  }
+
+  // «Avisa y reubica» sube hacia la plataforma
+  .loop__arrow--back .loop__line::after {
+    inset-block: 0 auto;
+    border-block: 0;
+    border-block-end: var(--loop-arrow-size) solid var(--loop-line);
+  }
+}
+
+.loop--event :is(.loop__arrow--out, .loop__arrow--in) .loop__line,
+.loop--action :is(.loop__arrow--estimate, .loop__arrow--back) .loop__line {
+  background: var(--loop-pulse);
+
+  &::before {
+    animation: loop-down 1.2s ease-in-out;
+  }
+}
+
+@include bp.up(md) {
+  .loop--event .loop__arrow--out .loop__line::before {
+    animation-name: loop-right;
+  }
+
+  .loop--action .loop__arrow--estimate .loop__line::before {
+    animation-name: loop-left;
+  }
+
+  .loop--action .loop__arrow--back .loop__line::before {
+    animation-name: loop-up;
+  }
+}
+
+// Sin animaciones si el sistema las pide reducidas: queda el color de la
+// flecha y el borde de las cajas
+@media (prefers-reduced-motion: reduce) {
+  .loop .loop__line::before {
+    animation: none;
+  }
+
+  .loop__box,
+  .loop__twin,
+  .loop__line {
+    transition: none;
+  }
+}
+
+@keyframes loop-down {
+  from {
+    top: 0;
+    opacity: 1;
+  }
+
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes loop-up {
+  from {
+    top: 100%;
+    opacity: 1;
+  }
+
+  to {
+    top: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes loop-right {
+  from {
+    left: 0;
+    opacity: 1;
+  }
+
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes loop-left {
+  from {
+    left: 100%;
+    opacity: 1;
+  }
+
+  to {
+    left: 0;
+    opacity: 0;
+  }
+}

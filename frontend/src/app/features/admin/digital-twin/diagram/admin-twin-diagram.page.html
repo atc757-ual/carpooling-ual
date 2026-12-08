@@ -1,0 +1,110 @@
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Gemelo digital</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Cómo trabaja el gemelo: lo que le llega de la plataforma, lo que sabe y lo que hace con ello.
+    </p>
+  </div>
+  <app-admin-section-tabs label="Pantallas de Gemelo digital" [tabs]="sectionTabs" />
+</ng-template>
+
+<div class="diagram">
+  <div class="diagram__main">
+    @if (trip()) {
+      <ion-card class="twin__panel diagram__card">
+        <div class="diagram__card-head">
+          <ion-button
+            fill="clear"
+            size="small"
+            class="diagram__back"
+            aria-label="Volver al esquema"
+            title="Volver al esquema"
+            (click)="handleTrip(null)"
+          >
+            <ion-icon slot="icon-only" [icon]="backIcon" aria-hidden="true" />
+          </ion-button>
+          <h2 class="twin__card-title">{{ selectedTrip() }}</h2>
+        </div>
+        @if (tripTwin.hasValue()) {
+          <app-twin-trip-view [trip]="tripTwin.value()" />
+        } @else if (tripError(); as error) {
+          <p class="notice notice--danger text-body-s">{{ error }}</p>
+        } @else {
+          <ion-skeleton-text class="diagram__skeleton" animated />
+        }
+      </ion-card>
+    } @else {
+      <ion-card class="twin__panel diagram__card">
+        <h2 class="twin__card-title">El bucle del gemelo</h2>
+        <output class="text-body-s diagram__sync">{{ syncText() }}</output>
+        @if (state(); as state) {
+          <app-twin-loop [state]="state" [pulse]="pulse()" [activeTwins]="activeTwins()" />
+        } @else if (twinError(); as error) {
+          <p class="notice notice--danger text-body-s">{{ error }}</p>
+        } @else {
+          <ion-skeleton-text class="diagram__skeleton" animated />
+        }
+      </ion-card>
+    }
+
+    <ion-card class="twin__panel diagram__card">
+      <h2 class="twin__card-title">Actividad reciente</h2>
+      <p class="visually-hidden" aria-live="polite">{{ latest() }}</p>
+      @if (activity().length === 0) {
+        <p class="text-body-s diagram__empty">
+          Nada desde que arrancó el servidor. Aparecerá aquí en cuanto llegue un evento (p. ej. al
+          publicar un viaje o al moverse un conductor con el viaje en curso).
+        </p>
+      } @else {
+        <ol class="diagram__activity">
+          @for (line of activity(); track line.key) {
+            <li class="diagram__line" [class.diagram__line--action]="line.isAction">
+              <time class="text-caption diagram__time">{{ line.time }}</time>
+              <span class="text-body-s diagram__line-title">{{ line.title }}</span>
+              <span class="text-caption diagram__line-detail">{{ line.detail }}</span>
+            </li>
+          }
+        </ol>
+      }
+    </ion-card>
+  </div>
+
+  <aside class="diagram__aside">
+    <ion-card class="twin__panel diagram__card">
+      <h2 class="twin__card-title">Viajes en curso</h2>
+      @if (tripRows().length === 0) {
+        <p class="text-body-s diagram__empty">
+          Ninguno ahora. Cuando un conductor inicie un viaje, podrás ver aquí lo que el gemelo
+          estima de él.
+        </p>
+      } @else {
+        <ion-list lines="full" class="diagram__trips">
+          @for (row of tripRows(); track row.id) {
+            <ion-item
+              button
+              detail
+              class="diagram__trip"
+              [class.diagram__trip--selected]="row.id === trip()"
+              [attr.aria-current]="row.id === trip() ? 'true' : null"
+              (click)="handleTrip(row.id)"
+            >
+              <ion-label>
+                <span class="text-label">{{ row.code }}</span>
+                <p class="text-caption">{{ row.route }}</p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </ion-card>
+
+    <ion-card class="twin__panel diagram__card">
+      <h2 class="twin__card-title">Retraso de la sincronización</h2>
+      @if (state(); as state) {
+        <app-twin-lag-chart [samples]="state.lag.recentMs" [p95Ms]="state.lag.p95Ms" />
+      } @else {
+        <ion-skeleton-text class="diagram__skeleton-s" animated />
+      }
+    </ion-card>
+  </aside>
+</div>

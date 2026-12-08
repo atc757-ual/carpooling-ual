@@ -1,0 +1,114 @@
+@use 'breakpoints' as bp;
+
+// Como En vivo: el esquema (o el viaje elegido) y la actividad en la columna
+// de 8; los viajes en curso y el retraso en la de 4
+.diagram {
+  display: grid;
+  grid-template-areas: 'main' 'aside';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.diagram__main,
+.diagram__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.diagram__main {
+  grid-area: main;
+}
+
+.diagram__aside {
+  grid-area: aside;
+}
+
+.diagram__card {
+  margin: 0;
+}
+
+.diagram__card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.diagram__back {
+  margin: 0;
+}
+
+.diagram__sync,
+.diagram__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.diagram__activity {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Cada línea: la hora a la izquierda; el qué y el detalle a su lado
+.diagram__line {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr); // 72px
+  grid-template-areas:
+    'time title'
+    'time detail';
+  column-gap: var(--space-s);
+  padding-block: var(--space-xs);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+  color: var(--color-text);
+}
+
+// Las acciones del ciclo de vuelta, con una marca a la izquierda
+.diagram__line--action {
+  padding-inline-start: var(--space-xs);
+  border-inline-start: var(--border-width-l) solid var(--color-link);
+}
+
+.diagram__time {
+  grid-area: time;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.diagram__line-title {
+  grid-area: title;
+  font-weight: var(--font-weight-semibold);
+}
+
+.diagram__line-detail {
+  grid-area: detail;
+  color: var(--color-text-muted);
+}
+
+.diagram__trips {
+  padding: 0;
+}
+
+.diagram__trip {
+  --padding-start: 0;
+}
+
+.diagram__trip--selected {
+  --background: var(--color-primary-subtle);
+}
+
+.diagram__skeleton {
+  height: 16rem; // 256px
+}
+
+.diagram__skeleton-s {
+  height: 4rem; // 64px
+}
