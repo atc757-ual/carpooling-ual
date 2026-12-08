@@ -1,8 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonIcon, NavController } from '@ionic/angular';
+import { IonButton, IonContent, NavController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { checkmarkCircleOutline } from 'ionicons/icons';
 import { WELCOME_PATH } from '../../../core/guards/redirect-paths';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-layout';
@@ -14,7 +13,7 @@ import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-l
 // de correo verificado y no de cuenta creada
 @Component({
   selector: 'app-account-created',
-  imports: [RouterLink, IonButton, IonContent, IonIcon, AuthLayout, TranslocoPipe],
+  imports: [RouterLink, IonButton, IonContent, AuthLayout, TranslocoPipe],
   templateUrl: './account-created.page.html',
   styleUrls: ['../auth-form.scss', './account-created.page.scss'],
 })
@@ -31,8 +30,6 @@ export class AccountCreatedPage {
   readonly descriptionKey = computed(() =>
     this.isNewAccount ? 'auth.accountCreated.subtitle' : 'auth.accountCreated.verifiedSubtitle',
   );
-
-  protected readonly checkIcon = checkmarkCircleOutline;
 
   // «Entrar más tarde»: se cierra la sesión del todo (también en el servidor) y
   // se vuelve a la bienvenida, para no dejar una sesión abierta en el móvil

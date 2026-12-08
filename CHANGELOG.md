@@ -26,6 +26,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **«¡Cuenta creada!» sin icono:** el check verde sobre el título hacía que la pantalla se viera rara; como la de la contraseña cambiada, el título ya lo dice (#549).
 - **SonarCloud en `main`:** el análisis se lanzaba también en cada push a `main` y fallaba con «Organization is not allowed to access data from non main branches»: la rama principal del proyecto en SonarCloud es `dev` y el plan gratuito no analiza otras ramas largas. Ahora el push se analiza solo en `dev`; los PR (a `dev` y a `main`) siguen pasando el Quality Gate.
 
 ## [0.9.0] - 2026-12-06
