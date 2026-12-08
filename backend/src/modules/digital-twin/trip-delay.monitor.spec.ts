@@ -7,6 +7,7 @@ import type {
   DigitalTwinSyncService,
   LiveEventListener,
 } from './sync/digital-twin-sync.service';
+import { TwinActivity } from './sync/twin-activity';
 import { MAX_POSITION_AGE_MS, TripDelayMonitor } from './trip-delay.monitor';
 
 const NOW = new Date('2026-11-30T07:30:00Z');
@@ -52,6 +53,7 @@ describe('TripDelayMonitor', () => {
   let notifications: { hasNotified: jest.Mock; notify: jest.Mock };
   let monitor: TripDelayMonitor;
   let settings: { get: jest.Mock };
+  let activity: TwinActivity;
   const manager = {} as EntityManager;
 
   beforeEach(() => {
@@ -60,8 +62,10 @@ describe('TripDelayMonitor', () => {
       hasNotified: jest.fn().mockResolvedValue(false),
       notify: jest.fn().mockResolvedValue(undefined),
     };
+    activity = new TwinActivity();
     const sync = {
       twin: { trips },
+      activity,
       onLiveEvent: (registered: LiveEventListener) => {
         listener = registered;
       },
@@ -87,6 +91,11 @@ describe('TripDelayMonitor', () => {
       type: 'trip_delayed',
       tripId: 't-1',
       requestId: 'r-1',
+    });
+    // Queda en la actividad del gemelo (esquema del panel)
+    expect(activity.summary()).toMatchObject({
+      delayNotices: 1,
+      recent: [{ action: 'delay_notice', tripId: 't-1', count: 1 }],
     });
   });
 

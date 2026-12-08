@@ -22535,13 +22535,118 @@
             "type": "number",
             "example": 620,
             "nullable": true
+          },
+          "recentMs": {
+            "example": [
+              120,
+              140,
+              95
+            ],
+            "description": "Last 60 samples, the oldest first",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
           "samples",
           "lastMs",
           "p95Ms",
-          "maxMs"
+          "maxMs",
+          "recentMs"
+        ]
+      },
+      "TwinActivityEntryResource": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "number",
+            "example": 1834,
+            "nullable": true,
+            "description": "Null for an action, which is not an event"
+          },
+          "type": {
+            "type": "string",
+            "example": "trip.position_updated",
+            "description": "Event type, or trip_delayed for a delay notice"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "twins": {
+            "type": "array",
+            "description": "Entity twins changed by the event",
+            "items": {
+              "type": "string",
+              "enum": [
+                "trip",
+                "vehicle",
+                "user"
+              ]
+            }
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "delay_notice",
+              "seat_released"
+            ],
+            "nullable": true
+          },
+          "count": {
+            "type": "number",
+            "example": 1,
+            "nullable": true,
+            "description": "Passengers notified (delay_notice only)"
+          }
+        },
+        "required": [
+          "at",
+          "sequence",
+          "type",
+          "tripId",
+          "twins",
+          "action",
+          "count"
+        ]
+      },
+      "TwinActivityResource": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delayNotices": {
+            "type": "number",
+            "example": 2,
+            "description": "Passengers notified of a delay"
+          },
+          "seatsReleased": {
+            "type": "number",
+            "example": 0,
+            "description": "Seats released without penalty after a delay"
+          },
+          "recent": {
+            "description": "Last 20 actions of the live twin, the newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TwinActivityEntryResource"
+            }
+          }
+        },
+        "required": [
+          "startedAt",
+          "delayNotices",
+          "seatsReleased",
+          "recent"
         ]
       },
       "DigitalTwinResource": {
@@ -22603,6 +22708,9 @@
           },
           "lag": {
             "$ref": "#/components/schemas/SyncLagResource"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/TwinActivityResource"
           }
         },
         "required": [
@@ -22618,7 +22726,8 @@
           "unsupportedEvents",
           "lastEventAt",
           "syncedAt",
-          "lag"
+          "lag",
+          "activity"
         ]
       },
       "RouteStopTwinResource": {
@@ -22767,6 +22876,36 @@
           "travelledKm"
         ]
       },
+      "PickupEstimateResource": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Planned pickup time"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the twin estimates the driver will get there"
+          },
+          "delayMin": {
+            "type": "number",
+            "example": 7,
+            "description": "Minutes after the planned time (negative: early)"
+          }
+        },
+        "required": [
+          "requestId",
+          "pickupAt",
+          "estimatedAt",
+          "delayMin"
+        ]
+      },
       "TripTwinResource": {
         "type": "object",
         "properties": {
@@ -22830,6 +22969,18 @@
           "route": {
             "$ref": "#/components/schemas/TripRouteTwinResource"
           },
+          "pickupEstimates": {
+            "description": "While the trip is in progress, the estimated arrival at each pickup not yet boarded, from the last position of the driver",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickupEstimateResource"
+            }
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "example": 5,
+            "description": "Minutes of delay from which the passenger is notified (platform settings)"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -22848,6 +22999,8 @@
           "position",
           "positionAt",
           "route",
+          "pickupEstimates",
+          "delayThresholdMin",
           "updatedAt"
         ]
       },
