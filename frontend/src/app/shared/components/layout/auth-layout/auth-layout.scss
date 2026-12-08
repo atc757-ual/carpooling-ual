@@ -119,6 +119,11 @@
   p {
     margin: 0;
   }
+
+  // El lema reparte sus líneas: no deja una palabra suelta al final
+  .text-display {
+    text-wrap: balance;
+  }
 }
 
 // Epígrafe del panel más grande que el del tema: 14px en lugar de 12px

@@ -57,7 +57,7 @@ describe('AuthLayout', () => {
 
       expect(visual?.querySelector('img')).not.toBeNull();
       expect(visual?.querySelector('.auth-layout__message')?.textContent).toContain(
-        'Comparte coche con la comunidad UAL.',
+        'El campus nos une. El camino, también.',
       );
     },
   );
