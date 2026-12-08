@@ -1,16 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
 import { provideAppTransloco } from '../../../core/i18n/testing-transloco';
 import { AdminPlatformSettings } from '../../../core/models/admin-settings.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
-import { AdminSettingsPage, delayThresholdOptions, lastChangeText } from './admin-settings.page';
+import {
+  AdminSettingsPage,
+  delayThresholdOptions,
+  externalMailHint,
+  lastChangeText,
+  toSettingsSection,
+} from './admin-settings.page';
 
 const NEVER_CHANGED: AdminPlatformSettings = {
   multiDayPublishing: false,
   delayThresholdMin: 5,
   maxSeatsPerRequest: 1,
+  externalMailDelivery: false,
+  externalMailAvailable: true,
+  externalMailRecipients: [],
   updatedAt: null,
   updatedBy: null,
 };
@@ -22,10 +32,12 @@ describe('AdminSettingsPage', () => {
   const showSuccess = vi.fn().mockResolvedValue(undefined);
   const showError = vi.fn().mockResolvedValue(undefined);
 
-  async function render(): Promise<HTMLElement> {
+  // La tarjeta elegida en la URL (?section=); sin ella, la primera
+  async function render(section?: string): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [AdminSettingsPage],
       providers: [
+        provideRouter([]),
         provideAppTransloco(),
         provideIonicAngular(),
         { provide: AdminSettingsService, useValue: { get, update } },
@@ -33,6 +45,9 @@ describe('AdminSettingsPage', () => {
       ],
     });
     fixture = TestBed.createComponent(AdminSettingsPage);
+    if (section !== undefined) {
+      fixture.componentRef.setInput('section', section);
+    }
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -161,5 +176,80 @@ describe('AdminSettingsPage', () => {
     await fixture.componentInstance.handleMaxSeats(3);
     expect(showError).toHaveBeenCalled();
     expect(fixture.componentInstance.maxSeatsPerRequest()).toBe(1);
+  });
+
+  it('shows one card at a time, the first without a section in the URL', async () => {
+    expect(toSettingsSection(undefined)).toBe('recurring');
+    expect(toSettingsSection('unknown')).toBe('recurring');
+    expect(toSettingsSection('mail')).toBe('mail');
+
+    const root = await render('seats');
+    const titles = [...root.querySelectorAll('.settings__main h2')].map((h) => h.textContent);
+    expect(titles).toEqual(['Plazas máximas']);
+    expect(root.querySelectorAll('app-filter-chips ion-chip')).toHaveLength(4);
+  });
+
+  it('puts the chosen card in the URL', async () => {
+    await render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    await fixture.componentInstance.handleSection('mail');
+
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { section: 'mail' } }),
+    );
+  });
+
+  it('explains the real emails: no server, no recipients or who receives them', () => {
+    expect(externalMailHint(undefined)).toContain('EXTERNAL_SMTP_*');
+    expect(externalMailHint({ ...NEVER_CHANGED, externalMailAvailable: false })).toContain(
+      'todos los correos van a Mailpit',
+    );
+    expect(externalMailHint(NEVER_CHANGED)).toContain('sin ninguna dirección');
+    expect(
+      externalMailHint({ ...NEVER_CHANGED, externalMailRecipients: ['ana@gmail.com'] }),
+    ).toContain('las direcciones de abajo');
+  });
+
+  it('cannot turn on the real emails without the external server', async () => {
+    get.mockResolvedValue({ ...NEVER_CHANGED, externalMailAvailable: false });
+    const root = await render('mail');
+
+    const toggle = root.querySelector('ion-toggle') as HTMLIonToggleElement;
+    expect(toggle.disabled).toBe(true);
+  });
+
+  it('saves the real emails switch and puts it back when it fails', async () => {
+    await render('mail');
+    update.mockResolvedValue({ ...NEVER_CHANGED, externalMailDelivery: true });
+
+    await fixture.componentInstance.handleExternalMail(true);
+    expect(update).toHaveBeenCalledWith({ externalMailDelivery: true });
+    expect(fixture.componentInstance.isExternalMailChecked()).toBe(true);
+    await fixture.componentInstance.handleExternalMail(true);
+    expect(update).toHaveBeenCalledTimes(1);
+
+    update.mockRejectedValue(new Error('down'));
+    await fixture.componentInstance.handleExternalMail(false);
+    expect(showError).toHaveBeenCalled();
+    expect(fixture.componentInstance.isExternalMailChecked()).toBe(true);
+  });
+
+  it('lists the recipients and saves the new list at once', async () => {
+    get.mockResolvedValue({ ...NEVER_CHANGED, externalMailRecipients: ['ana@gmail.com'] });
+    const root = await render('mail');
+    expect(root.querySelector('ion-item')?.textContent).toContain('ana@gmail.com');
+    update.mockResolvedValue({
+      ...NEVER_CHANGED,
+      externalMailRecipients: ['ana@gmail.com', 'bob@ual.es'],
+    });
+
+    await fixture.componentInstance.handleRecipients(['ana@gmail.com', 'bob@ual.es']);
+
+    expect(update).toHaveBeenCalledWith({
+      externalMailRecipients: ['ana@gmail.com', 'bob@ual.es'],
+    });
+    expect(showSuccess).toHaveBeenCalledWith('Lista de direcciones guardada.');
   });
 });

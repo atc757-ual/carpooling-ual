@@ -1,4 +1,5 @@
-import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
   IonCard,
@@ -16,6 +17,11 @@ import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
+import { ExternalMailRecipients } from './external-mail-recipients/external-mail-recipients';
+import {
+  FilterChipOption,
+  FilterChips,
+} from '../../../shared/components/ui/filter-chips/filter-chips';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { CONFIGURATION_TABS } from '../admin-sections';
@@ -39,6 +45,36 @@ export function lastChangeText(settings: AdminPlatformSettings): string {
   return `Último cambio: ${when} · ${who}.`;
 }
 
+// Las tarjetas de Ajustes, como los catálogos: una pastilla por tarjeta y se
+// ve solo la elegida (en la URL, ?section=)
+export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'mail';
+export const SETTINGS_SECTIONS: FilterChipOption[] = [
+  { value: 'recurring', label: 'Viajes recurrentes' },
+  { value: 'delay', label: 'Avisos del viaje' },
+  { value: 'seats', label: 'Plazas máximas' },
+  { value: 'mail', label: 'Correos' },
+];
+const SECTION_VALUES: ReadonlySet<string> = new Set(SETTINGS_SECTIONS.map(({ value }) => value));
+
+// La tarjeta de la URL; sin ella o con una que no existe, la primera
+export function toSettingsSection(value: string | undefined): SettingsSection {
+  return value !== undefined && SECTION_VALUES.has(value)
+    ? (value as SettingsSection)
+    : 'recurring';
+}
+
+// Lo que explica el interruptor de los correos reales: a quién llegan por el
+// servidor real o por qué no se puede encender
+export function externalMailHint(settings: AdminPlatformSettings | undefined): string {
+  if (settings === undefined || !settings.externalMailAvailable) {
+    return 'El servidor no tiene un servidor SMTP real (EXTERNAL_SMTP_* en su .env): todos los correos van a Mailpit.';
+  }
+  if (settings.externalMailRecipients.length === 0) {
+    return 'Añade abajo quién los recibe: sin ninguna dirección, todos siguen yendo a Mailpit.';
+  }
+  return 'Encendido, los correos a las direcciones de abajo salen por el servidor SMTP real; el resto sigue yendo a Mailpit.';
+}
+
 // El umbral del retraso: el de la instalación y las cifras que se ofrecen
 // (la API admite de 1 a 30 min)
 export const DEFAULT_DELAY_THRESHOLD_MIN = 5;
@@ -56,6 +92,8 @@ export function delayThresholdOptions(saved: number | undefined): number[] {
   selector: 'app-admin-settings-page',
   imports: [
     AdminSectionTabs,
+    ExternalMailRecipients,
+    FilterChips,
     HeadingContent,
     IonButton,
     IonCard,
@@ -71,6 +109,13 @@ export class AdminSettingsPage {
   protected readonly sectionTabs = CONFIGURATION_TABS;
   private readonly settingsService = inject(AdminSettingsService);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  // Parámetro de la URL (withComponentInputBinding)
+  readonly section = input<string>();
+  readonly selectedSection = computed(() => toSettingsSection(this.section()));
+  protected readonly sectionOptions = SETTINGS_SECTIONS;
 
   readonly settings = resource({ loader: () => this.settingsService.get() });
   readonly errorMessage = computed(() => {
@@ -82,10 +127,11 @@ export class AdminSettingsPage {
   readonly isMultiDayChecked = linkedSignal(
     () => this.settings.value()?.multiDayPublishing ?? false,
   );
-  readonly lastChange = computed(() => {
-    const settings = this.settings.value();
-    return settings ? lastChangeText(settings) : '';
-  });
+  // En la columna de 4, que se ve siempre: sin ajustes cargados (o con error
+  // al cargarlos), vacío
+  readonly lastChange = computed(() =>
+    this.settings.hasValue() ? lastChangeText(this.settings.value()) : '',
+  );
   readonly isSaving = signal(false);
 
   // El umbral elegido; si falla al guardar, vuelve al guardado
@@ -101,6 +147,12 @@ export class AdminSettingsPage {
   readonly maxSeatsPerRequest = linkedSignal(() => this.settings.value()?.maxSeatsPerRequest ?? 1);
   protected readonly maxSeatsOptions = [1, 2, 3, 4];
 
+  // Los correos reales: como el resto de interruptores, vuelve a como estaba
+  // si falla al guardar
+  readonly isExternalMailChecked = linkedSignal(
+    () => this.settings.value()?.externalMailDelivery ?? false,
+  );
+  readonly externalMailHint = computed(() => externalMailHint(this.settings.value()));
   async handleMultiDay(isChecked: boolean): Promise<void> {
     if (isChecked === this.settings.value()?.multiDayPublishing || this.isSaving()) {
       return;
@@ -149,6 +201,29 @@ export class AdminSettingsPage {
     }
   }
 
+  async handleExternalMail(isChecked: boolean): Promise<void> {
+    if (isChecked === this.settings.value()?.externalMailDelivery || this.isSaving()) {
+      return;
+    }
+    this.isExternalMailChecked.set(isChecked);
+    const isSaved = await this.save(
+      { externalMailDelivery: isChecked },
+      isChecked
+        ? 'Correos reales, activados: salen por el servidor SMTP real.'
+        : 'Correos reales, desactivados: todos van a Mailpit.',
+    );
+    if (!isSaved) {
+      this.isExternalMailChecked.set(!isChecked);
+    }
+  }
+
+  async handleRecipients(recipients: string[]): Promise<void> {
+    if (this.isSaving()) {
+      return;
+    }
+    await this.save({ externalMailRecipients: recipients }, 'Lista de direcciones guardada.');
+  }
+
   // Guarda un cambio y avisa; devuelve si se ha guardado
   private async save(change: PlatformSettingsChange, successMessage: string): Promise<boolean> {
     this.isSaving.set(true);
@@ -162,6 +237,14 @@ export class AdminSettingsPage {
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  async handleSection(value: string | null): Promise<void> {
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { section: value },
+      queryParamsHandling: 'merge',
+    });
   }
 
   handleRetry(): void {
