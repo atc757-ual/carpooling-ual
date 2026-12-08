@@ -65,6 +65,55 @@ export function orderPickups<T extends PickupPoint>(
     .map(({ pickup }) => pickup);
 }
 
+// Con más recogidas, probar todos los órdenes ya no es instantáneo (7! = 5040)
+// y se deja el orden a lo largo de la ruta. Un coche tiene como mucho 8 plazas
+export const MAX_ORDERED_PICKUPS = 6;
+
+// Todas las permutaciones de 0..n-1, empezando por el orden dado (0, 1, 2…)
+function permutationsOf(count: number): number[][] {
+  if (count <= 1) {
+    return [Array.from({ length: count }, (_, index) => index)];
+  }
+  return permutationsOf(count - 1).flatMap((rest) =>
+    Array.from({ length: count }, (_, at) => [
+      ...rest.slice(0, at),
+      count - 1,
+      ...rest.slice(at),
+    ]),
+  );
+}
+
+// El orden de recogida con menos minutos de conducción. La matriz va en
+// minutos entre los puntos [salida, recogida 1…n, destino], con las recogidas
+// en el orden de hoy (a lo largo de la ruta): si otro orden no ahorra nada, se
+// queda ese. Devuelve los índices de las recogidas y los minutos que ahorra
+export function bestPickupOrder(matrixMin: readonly number[][]): {
+  order: number[];
+  savedMin: number;
+} {
+  const count = matrixMin.length - 2;
+  const identity = Array.from({ length: count }, (_, index) => index);
+  if (count < 2 || count > MAX_ORDERED_PICKUPS) {
+    return { order: identity, savedMin: 0 };
+  }
+  const destination = count + 1;
+  const durationOf = (order: readonly number[]): number => {
+    const points = [0, ...order.map((index) => index + 1), destination];
+    return points
+      .slice(1)
+      .reduce((total, point, at) => total + matrixMin[points[at]][point], 0);
+  };
+  const current = durationOf(identity);
+  let best = { order: identity, durationMin: current };
+  for (const order of permutationsOf(count)) {
+    const durationMin = durationOf(order);
+    if (durationMin < best.durationMin) {
+      best = { order, durationMin };
+    }
+  }
+  return { order: best.order, savedMin: current - best.durationMin };
+}
+
 // Las recogidas que son una parada de verdad (no en la salida del conductor)
 export function stopCount(
   origin: Point,

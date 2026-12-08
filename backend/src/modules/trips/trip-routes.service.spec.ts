@@ -56,6 +56,67 @@ describe('TripRoutesService.planVia', () => {
   });
 });
 
+describe('TripRoutesService.fastestPickupOrder', () => {
+  const durationMatrixMin = jest.fn();
+  const service = new TripRoutesService(
+    {} as Repository<TripRoute>,
+    { durationMatrixMin } as unknown as OsrmClient,
+  );
+  const NEAR = { id: 'near', location: STOP };
+  const FAR = {
+    id: 'far',
+    location: { type: 'Point', coordinates: [-2.5, 36.8] } as Point,
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('asks OSRM once and picks up in the order with fewer minutes', async () => {
+    // [salida, near, far, campus]: ir primero a far y volver a near ahorra
+    durationMatrixMin.mockResolvedValue([
+      [0, 10, 4, 20],
+      [10, 0, 5, 9],
+      [4, 5, 0, 18],
+      [20, 9, 18, 0],
+    ]);
+
+    const ordered = await service.fastestPickupOrder(
+      ORIGIN,
+      [NEAR, FAR],
+      CAMPUS,
+    );
+
+    expect(durationMatrixMin).toHaveBeenCalledWith([
+      ORIGIN,
+      STOP,
+      FAR.location,
+      CAMPUS,
+    ]);
+    expect(ordered).toEqual([FAR, NEAR]);
+  });
+
+  it('keeps the order along the route when OSRM is down or there is one pickup', async () => {
+    durationMatrixMin.mockRejectedValue(new OsrmUnavailableError('timeout'));
+
+    expect(
+      await service.fastestPickupOrder(ORIGIN, [NEAR, FAR], CAMPUS),
+    ).toEqual([NEAR, FAR]);
+    expect(await service.fastestPickupOrder(ORIGIN, [NEAR], CAMPUS)).toEqual([
+      NEAR,
+    ]);
+    expect(durationMatrixMin).toHaveBeenCalledTimes(1);
+  });
+
+  // Un cliente sin la matriz (p. ej. el OSRM falso de los e2e) tampoco rompe
+  // aceptar la plaza
+  it('keeps the order along the route on any other failure', async () => {
+    durationMatrixMin.mockRejectedValue(new TypeError('no table'));
+
+    expect(
+      await service.fastestPickupOrder(ORIGIN, [NEAR, FAR], CAMPUS),
+    ).toEqual([NEAR, FAR]);
+  });
+});
+
 describe('TripRoutesService.getForTrip', () => {
   const NOW = new Date('2026-11-08T10:00:00.000Z');
   const TRIP = { id: 't1', origin: ORIGIN, destination: CAMPUS };

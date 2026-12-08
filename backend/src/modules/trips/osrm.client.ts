@@ -19,6 +19,13 @@ interface OsrmRouteResponse {
   }[];
 }
 
+// Lo que interesa de la respuesta de /table/v1: los segundos entre cada par
+// de puntos (null si no hay ruta entre ellos)
+interface OsrmTableResponse {
+  code: string;
+  durations?: (number | null)[][];
+}
+
 // Una coordenada para la URL de OSRM: SOLO un número finito, escrito con 6
 // decimales (~10 cm). Las coordenadas ya llegan validadas (GeoPointDto), pero
 // se comprueba aquí también: en la URL de la petición nunca puede acabar otra
@@ -91,6 +98,30 @@ export class OsrmClient {
       },
       legsMin: (best.legs ?? []).map(({ duration }) => duration / 60),
     };
+  }
+
+  // Minutos en coche entre cada par de puntos (servicio /table/v1): una sola
+  // petición para comparar órdenes de recogida
+  async durationMatrixMin(points: readonly Point[]): Promise<number[][]> {
+    const coordinates = points
+      .map(
+        ({ coordinates: [lon, lat] }) =>
+          `${toCoordinate(lon)},${toCoordinate(lat)}`,
+      )
+      .join(';');
+    const url = new URL(`/table/v1/driving/${coordinates}`, this.baseUrl);
+    url.searchParams.set('annotations', 'duration');
+
+    const body = (await this.fetchJson(url)) as OsrmTableResponse;
+    const durations = body.durations;
+    if (
+      body.code !== 'Ok' ||
+      durations === undefined ||
+      durations.some((row) => row.includes(null))
+    ) {
+      throw new OsrmUnavailableError(`no table (${body.code})`);
+    }
+    return durations.map((row) => row.map((seconds) => (seconds ?? 0) / 60));
   }
 
   private async fetchJson(url: URL): Promise<OsrmRouteResponse> {
