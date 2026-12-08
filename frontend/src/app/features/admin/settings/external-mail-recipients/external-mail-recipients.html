@@ -1,0 +1,54 @@
+<div class="recipients">
+  <span id="recipients-title" class="text-body">Quién los recibe</span>
+  <span class="text-body-s text-color-muted">
+    Solo estas direcciones reciben por el servidor real; el resto sigue yendo a Mailpit. Cada cambio
+    se guarda al momento.
+  </span>
+  @if (recipients().length > 0) {
+    <!-- Una fila por dirección, con el botón de quitar a la derecha (como las
+         filas de Catálogos) -->
+    <ion-list class="recipients__list" lines="full" aria-labelledby="recipients-title">
+      @for (recipient of recipients(); track recipient) {
+        <ion-item class="recipients__item">
+          <ion-label class="recipients__address">{{ recipient }}</ion-label>
+          <ion-button
+            slot="end"
+            fill="clear"
+            size="small"
+            color="danger"
+            title="Quitar"
+            [attr.aria-label]="'Quitar ' + recipient"
+            [disabled]="isDisabled()"
+            (click)="handleRemove(recipient)"
+          >
+            <ion-icon slot="icon-only" [icon]="removeIcon" aria-hidden="true" />
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  } @else {
+    <p class="text-body-s text-color-muted recipients__empty">Ninguna todavía.</p>
+  }
+  <!-- El campo en la columna de 8 y «Añadir» en la de 4, como las filas de la
+       tarjeta; Enter en el campo también añade -->
+  <form class="recipients__add" (submit)="$event.preventDefault(); handleAdd()">
+    <ion-input
+      class="recipients__input"
+      type="email"
+      fill="outline"
+      inputmode="email"
+      autocomplete="off"
+      placeholder="nombre@gmail.com"
+      aria-label="Correo que se añade"
+      [formControl]="address"
+      [disabled]="isDisabled()"
+      [errorText]="errorText() ?? ''"
+      [class.ion-invalid]="errorText() !== null"
+      [class.ion-touched]="errorText() !== null"
+      (ionInput)="errorText.set(null)"
+    />
+    <ion-button class="recipients__submit" type="submit" [disabled]="isDisabled()">
+      Añadir
+    </ion-button>
+  </form>
+</div>

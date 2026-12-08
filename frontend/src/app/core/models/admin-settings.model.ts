@@ -8,11 +8,25 @@ export interface AdminPlatformSettings {
   delayThresholdMin: number;
   // Plazas que puede pedir un pasajero en una solicitud (1: solo la suya)
   maxSeatsPerRequest: number;
+  // Los correos salen por el servidor SMTP real de las pruebas (solo a las
+  // direcciones permitidas); si no, todos van a Mailpit
+  externalMailDelivery: boolean;
+  // Si el servidor tiene el SMTP real en su .env: sin él no se puede encender
+  externalMailAvailable: boolean;
+  // Las únicas direcciones que reciben por el servidor real (se cambian aquí)
+  externalMailRecipients: string[];
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
 
 // Los ajustes que cambian; los que no van siguen igual
 export type PlatformSettingsChange = Partial<
-  Pick<AdminPlatformSettings, 'multiDayPublishing' | 'delayThresholdMin' | 'maxSeatsPerRequest'>
+  Pick<
+    AdminPlatformSettings,
+    | 'multiDayPublishing'
+    | 'delayThresholdMin'
+    | 'maxSeatsPerRequest'
+    | 'externalMailDelivery'
+    | 'externalMailRecipients'
+  >
 >;

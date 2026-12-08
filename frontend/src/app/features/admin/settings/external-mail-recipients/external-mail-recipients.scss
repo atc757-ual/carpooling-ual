@@ -1,0 +1,50 @@
+// El título, la lista y el campo para añadir, a lo ancho de la tarjeta
+.recipients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+// Sin el relleno lateral del ion-item: ya lo pone la tarjeta
+.recipients__list {
+  margin-block-start: var(--space-xs);
+  padding: 0;
+}
+
+.recipients__item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: var(--box-size-m);
+}
+
+// Un correo largo se corta con puntos suspensivos
+.recipients__address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipients__empty {
+  margin: var(--space-xs) 0 0;
+}
+
+// Como las filas de la tarjeta: el campo en 8 columnas y «Añadir» en 4
+.recipients__add {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  align-items: start;
+  gap: var(--space-s);
+  margin-block-start: var(--space-s);
+}
+
+.recipients__input {
+  width: 100%;
+}
+
+// El botón principal (azul) a la altura del campo
+.recipients__submit {
+  width: 100%;
+  height: var(--control-height-l);
+  margin: 0;
+}
