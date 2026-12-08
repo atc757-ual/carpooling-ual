@@ -168,6 +168,7 @@ function asTwinDriver(base: Driver, trip: TwinTrip): Driver {
     desiredArrivalMin: isToCampus ? trip.legMin : base.desiredArrivalMin,
     desiredDepartureMin: isToCampus ? base.desiredDepartureMin : trip.legMin,
     seats: trip.freeSeats,
+    twinTripId: trip.tripId,
   };
 }
 

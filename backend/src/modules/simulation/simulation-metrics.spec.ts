@@ -29,6 +29,12 @@ function replica(overrides: Partial<ReplicaMetrics> = {}): ReplicaMetrics {
       coveredPct: 60,
       addedVehicles: 2,
     },
+    realTrips: {
+      offeredTrips: 6,
+      usedTrips: 4,
+      coveredTrips: 9,
+      coveredSharePct: 12.5,
+    },
     ...overrides,
   };
 }
@@ -135,16 +141,17 @@ describe('simulation metrics', () => {
         returnBaselineVehiclesUsed: null,
         trips: null,
         otherMode: null,
+        realTrips: null,
       }),
     ]);
     const lines = csv.trimEnd().split('\n');
     expect(lines[0]).toBe(
-      'replica,seed,vehiclesUsed,baselineVehiclesUsed,vehiclesAvoidedPct,returnVehiclesUsed,returnBaselineVehiclesUsed,requestsCoveredPct,averageOccupancy,baselineAverageOccupancy,matchingP95Ms,recoveryPct,trips_finished,trips_expired,trips_cancelled,otherMode_passengerTrips,otherMode_coveredTrips,otherMode_coveredPct,otherMode_addedVehicles,otherMode_minutesSavedPerTrip',
+      'replica,seed,vehiclesUsed,baselineVehiclesUsed,vehiclesAvoidedPct,returnVehiclesUsed,returnBaselineVehiclesUsed,requestsCoveredPct,averageOccupancy,baselineAverageOccupancy,matchingP95Ms,recoveryPct,trips_finished,trips_expired,trips_cancelled,otherMode_passengerTrips,otherMode_coveredTrips,otherMode_coveredPct,otherMode_addedVehicles,otherMode_minutesSavedPerTrip,realTrips_offeredTrips,realTrips_usedTrips,realTrips_coveredTrips,realTrips_coveredSharePct',
     );
     expect(lines[1]).toBe(
-      '1,7,85,100,15,40,50,70,1.4,1.2,250,,10,4,0,20,12,60,2,',
+      '1,7,85,100,15,40,50,70,1.4,1.2,250,,10,4,0,20,12,60,2,,6,4,9,12.5',
     );
-    expect(lines[2]).toBe('2,7,85,100,15,,,70,1.4,1.2,250,75,,,,,,,,');
+    expect(lines[2]).toBe('2,7,85,100,15,,,70,1.4,1.2,250,75,,,,,,,,,,,,');
   });
 
   it('gives the vehicles avoided on each leg, how the trips end and the other modes', () => {
@@ -172,6 +179,13 @@ describe('simulation metrics', () => {
       // Réplicas de antes de medir los minutos frente al bus
       minutesSavedPerTrip: null,
     });
+    // Los viajes reales de la copia del gemelo: la media de las réplicas
+    expect(summary.realTrips).toMatchObject({
+      offeredTrips: { mean: 6 },
+      usedTrips: { mean: 4 },
+      coveredTrips: { mean: 9 },
+      coveredSharePct: { mean: 12.5 },
+    });
   });
 
   it('gives the minutes saved against the bus when every replica has them', () => {
@@ -193,7 +207,7 @@ describe('simulation metrics', () => {
     expect(summary.otherMode?.minutesSavedPerTrip?.mean).toBe(25);
   });
 
-  it('leaves the legs, the trip states and the other modes out of runs saved before them', () => {
+  it('leaves the legs, the trip states, the other modes and the real trips out of runs saved before them', () => {
     const { summary } = aggregate({
       slots: ['08:00', '08:30'],
       replicas: [
@@ -203,11 +217,13 @@ describe('simulation metrics', () => {
           returnBaselineVehiclesUsed: null,
           trips: null,
           otherMode: null,
+          realTrips: null,
         }),
       ],
     });
     expect(summary.legs).toBeNull();
     expect(summary.tripStates).toBeNull();
     expect(summary.otherMode).toBeNull();
+    expect(summary.realTrips).toBeNull();
   });
 });

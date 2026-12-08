@@ -22,6 +22,11 @@ import {
   stopsOf,
 } from './ride-matcher';
 import { LegTally, tallyLeg } from './leg-tally';
+import {
+  RealTripTally,
+  realTripMetricsOf,
+  realTripTallyOf,
+} from './real-trip-tally';
 import { TwinFeed } from './twin-feed';
 import { legDriversOf, TwinTrip, twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
@@ -39,7 +44,7 @@ interface ReplicaContext {
   detourWeight: number;
 }
 
-interface LegResult extends LegTally {
+interface LegResult extends LegTally, RealTripTally {
   passengers: number;
   coveredPassengers: number;
   affectedPassengers: number;
@@ -47,7 +52,7 @@ interface LegResult extends LegTally {
   trips: TripStates;
 }
 
-interface DayResult {
+interface DayResult extends RealTripTally {
   // Quienes iban en coche (los de otros modos van aparte)
   people: number;
   // Vehículos de los dos tramos (ida y vuelta)
@@ -341,6 +346,7 @@ function simulateLeg(
     affectedPassengers: affected.length,
     recoveredPassengers: affected.length - stillUnmatched.length,
     trips: states,
+    ...realTripTallyOf(offers),
   };
 }
 
@@ -396,6 +402,9 @@ export function simulateDay(
     addedVehicles: sum((leg) => leg.addedVehicles),
     timedTrips: sum((leg) => leg.timedTrips),
     minutesSaved: sum((leg) => leg.minutesSaved),
+    realOffered: sum((leg) => leg.realOffered),
+    realUsed: sum((leg) => leg.realUsed),
+    realCovered: sum((leg) => leg.realCovered),
   };
 }
 
@@ -448,6 +457,7 @@ export function agentReplica(
     trips: day.trips,
     vehiclesBySlot: day.vehiclesBySlot.map(Math.round),
     baselineVehiclesBySlot: base.vehiclesBySlot.map(Math.round),
+    realTrips: realTripMetricsOf(day, day.coveredPassengers),
     otherMode: {
       passengerTrips: day.otherModePassengers,
       coveredTrips: day.otherModeCovered,

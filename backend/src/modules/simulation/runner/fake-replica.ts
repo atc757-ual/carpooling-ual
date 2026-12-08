@@ -130,5 +130,12 @@ export function fakeReplica(job: SimulationJob, index: number): ReplicaMetrics {
       coveredPct: 0,
       addedVehicles: 0,
     },
+    // Ni la copia del gemelo
+    realTrips: {
+      offeredTrips: 0,
+      usedTrips: 0,
+      coveredTrips: 0,
+      coveredSharePct: 0,
+    },
   };
 }
