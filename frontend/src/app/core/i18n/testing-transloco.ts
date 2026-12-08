@@ -115,10 +115,10 @@ const DEFAULT_TEST_TRANSLATIONS: Record<string, Record<string, unknown>> = {
         trustNoticeWelcome: 'Verificamos tu correo UAL para conectar con tu comunidad.',
         trustNoticeForm:
           'Verificamos tu correo institucional para que este sea un espacio seguro para la comunidad universitaria.',
-        eyebrow: 'Ida y vuelta al campus',
-        visualTitle: 'Comparte coche con la comunidad UAL.',
+        eyebrow: 'Movilidad compartida',
+        visualTitle: 'El campus nos une. El camino, también.',
         visualDescription:
-          'Ofrece las plazas libres de tu coche o encuentra a quien va por tu mismo camino.',
+          'Viaja con personas de tu universidad y haz del trayecto algo más que un desplazamiento.',
         back: 'Volver',
         language: 'Idioma',
       },
