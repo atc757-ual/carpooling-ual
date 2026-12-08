@@ -36,6 +36,12 @@ const METRICS: ReplicaMetrics = {
     coveredPct: 60,
     addedVehicles: 2,
   },
+  realTrips: {
+    offeredTrips: 6,
+    usedTrips: 4,
+    coveredTrips: 9,
+    coveredSharePct: 12.5,
+  },
 };
 
 describe('simulation result rows', () => {
@@ -81,13 +87,14 @@ describe('simulation result rows', () => {
     expect(toReplicaMetrics(row)).toEqual({ ...METRICS, matchingP95Ms: 1 });
   });
 
-  it('reads the replicas saved before the return trip or the other modes with those fields empty', () => {
+  it('reads the replicas saved before the return trip, the other modes or the real trips with those fields empty', () => {
     const row = {
       ...toResultRow('run-1', 'scenario-1', METRICS),
       returnVehicleCount: null,
       returnBaselineVehicleCount: null,
       tripStates: null,
       otherMode: null,
+      realTrips: null,
     } as SimulationResult;
 
     expect(toReplicaMetrics(row)).toMatchObject({
@@ -95,6 +102,7 @@ describe('simulation result rows', () => {
       returnBaselineVehiclesUsed: null,
       trips: null,
       otherMode: null,
+      realTrips: null,
     });
   });
 });

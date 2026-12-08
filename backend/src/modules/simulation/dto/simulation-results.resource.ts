@@ -145,6 +145,34 @@ class OtherModeStatsResource {
   minutesSavedPerTrip: MetricStatResource | null;
 }
 
+class RealTripStatsResource {
+  @ApiProperty({
+    type: MetricStatResource,
+    description:
+      'Real trips of the copy of the live twin offered to the simulated passengers (both legs), per replica',
+  })
+  offeredTrips: MetricStatResource;
+
+  @ApiProperty({
+    type: MetricStatResource,
+    description: 'Real trips that carry at least one passenger, per replica',
+  })
+  usedTrips: MetricStatResource;
+
+  @ApiProperty({
+    type: MetricStatResource,
+    description: 'Passenger trips covered by real trips, per replica',
+  })
+  coveredTrips: MetricStatResource;
+
+  @ApiProperty({
+    type: MetricStatResource,
+    description:
+      'Share of all covered passenger trips carried by real trips, in %',
+  })
+  coveredSharePct: MetricStatResource;
+}
+
 class SimulationSummaryResource {
   @ApiProperty({
     type: ComparedStatResource,
@@ -197,6 +225,14 @@ class SimulationSummaryResource {
       'People who came by public transport or another mode and joined carpooling (nonCarAdoptionRate and nonCarDriverShare of the scenario); null in runs saved before it was measured',
   })
   otherMode: OtherModeStatsResource | null;
+
+  @ApiProperty({
+    type: RealTripStatsResource,
+    nullable: true,
+    description:
+      'What the real trips of the copy of the live twin bring to the simulated passengers (twinOffers of the scenario); null in runs saved before it was measured',
+  })
+  realTrips: RealTripStatsResource | null;
 
   @ApiProperty({
     type: PairedTestResource,
@@ -255,6 +291,7 @@ function withOptionalStats(
     legs: summary.legs ?? null,
     tripStates: summary.tripStates ?? null,
     otherMode: summary.otherMode ?? null,
+    realTrips: summary.realTrips ?? null,
     vehiclesReduction: summary.vehiclesReduction ?? null,
   };
 }

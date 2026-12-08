@@ -5,6 +5,7 @@ import type { ScenarioConfig } from '../scenario-config';
 import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
 import { BASELINE_OCCUPANCY, createRandom } from './population';
+import { twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 import {
   CAMPUS_PARKING,
@@ -189,6 +190,19 @@ describe('agentReplica', () => {
     // cuándo salen los conductores sustituidos
     expect(replaced.baselineVehiclesUsed).toBe(without.baselineVehiclesUsed);
     expect(withoutTiming(replaced)).not.toEqual(withoutTiming(without));
+    // Lo que aportan los viajes reales: sin copia, nada
+    expect(without.realTrips).toEqual({
+      offeredTrips: 0,
+      usedTrips: 0,
+      coveredTrips: 0,
+      coveredSharePct: 0,
+    });
+    const real = replaced.realTrips;
+    expect(real?.offeredTrips).toBeGreaterThan(0);
+    expect(real?.offeredTrips).toBeLessThanOrEqual(30);
+    expect(real?.usedTrips).toBeLessThanOrEqual(real?.offeredTrips ?? 0);
+    expect(real?.coveredTrips).toBeGreaterThanOrEqual(real?.usedTrips ?? 0);
+    expect(real?.coveredSharePct).toBeLessThanOrEqual(100);
     expect(withoutTiming(agentReplica({ ...job(), twinSnapshot }, 0))).toEqual(
       withoutTiming(replaced),
     );
@@ -205,6 +219,12 @@ describe('agentReplica', () => {
       without.requestsCoveredPct,
     );
     expect(added.vehiclesUsed).toBeLessThan(without.vehiclesUsed);
+    // Uno por viaje real que sale en las 24 h siguientes a la copia, y alguno
+    // lleva pasajeros
+    expect(added.realTrips?.offeredTrips).toBe(
+      twinTripsOf(twinSnapshot).length,
+    );
+    expect(added.realTrips?.coveredTrips).toBeGreaterThan(0);
   });
 
   it('is reproducible with the same seed', () => {

@@ -51,6 +51,9 @@ export interface Commuter {
 export interface Driver extends Commuter {
   // Plazas para pasajeros (la capacidad menos el conductor)
   seats: number;
+  // Si sale como un viaje real de la copia del gemelo (paso 2b), su id: para
+  // contar los pasajeros que cubren los viajes reales
+  twinTripId?: string;
 }
 
 export interface Population {

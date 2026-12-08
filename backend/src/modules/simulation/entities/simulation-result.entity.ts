@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import type { ReplicaMetrics, TripStates } from '../simulation-metrics';
 import type { OtherModeMetrics } from '../other-mode-metrics';
+import type { RealTripMetrics } from '../real-trip-metrics';
 import { numericTransformer } from '../../../shared/database/numeric.transformer';
 
 // Resultado de una réplica (RESULTADO del modelo de datos): el escenario con
@@ -95,6 +96,11 @@ export class SimulationResult {
   @Column({ name: 'other_mode', type: 'jsonb', nullable: true })
   otherMode: OtherModeMetrics | null;
 
+  // Lo que aportan los viajes reales de la copia del gemelo; NULL en las de
+  // antes
+  @Column({ name: 'real_trips', type: 'jsonb', nullable: true })
+  realTrips: RealTripMetrics | null;
+
   @Column({ name: 'vehicles_by_slot', type: 'jsonb' })
   vehiclesBySlot: number[];
 
@@ -132,6 +138,7 @@ export function toResultRow(
     returnBaselineVehicleCount: metrics.returnBaselineVehiclesUsed,
     tripStates: metrics.trips,
     otherMode: metrics.otherMode,
+    realTrips: metrics.realTrips,
     averageOccupancy: metrics.averageOccupancy,
     baselineAverageOccupancy: metrics.baselineAverageOccupancy,
     coveredRequestsRate: toRate(metrics.requestsCoveredPct),
@@ -169,6 +176,7 @@ export function toReplicaMetrics(row: SimulationResult): ReplicaMetrics {
     recoveryPct: row.recoveryRate === null ? null : toPct(row.recoveryRate),
     trips: row.tripStates,
     otherMode: row.otherMode,
+    realTrips: row.realTrips,
     vehiclesBySlot: row.vehiclesBySlot,
     baselineVehiclesBySlot: row.baselineVehiclesBySlot,
   };
