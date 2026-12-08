@@ -214,33 +214,32 @@
 .loop--event :is(.loop__arrow--out, .loop__arrow--in) .loop__line,
 .loop--action :is(.loop__arrow--estimate, .loop__arrow--back) .loop__line {
   background: var(--loop-pulse);
+}
 
-  &::before {
+// El pulso solo se mueve si el sistema no pide reducir el movimiento: si lo
+// pide, queda el color de la flecha y el borde de las cajas
+@media (prefers-reduced-motion: no-preference) {
+  .loop--event :is(.loop__arrow--out, .loop__arrow--in) .loop__line::before,
+  .loop--action :is(.loop__arrow--estimate, .loop__arrow--back) .loop__line::before {
     animation: loop-down 1.2s ease-in-out;
   }
+
+  @include bp.up(md) {
+    .loop--event .loop__arrow--out .loop__line::before {
+      animation-name: loop-right;
+    }
+
+    .loop--action .loop__arrow--estimate .loop__line::before {
+      animation-name: loop-left;
+    }
+
+    .loop--action .loop__arrow--back .loop__line::before {
+      animation-name: loop-up;
+    }
+  }
 }
 
-@include bp.up(md) {
-  .loop--event .loop__arrow--out .loop__line::before {
-    animation-name: loop-right;
-  }
-
-  .loop--action .loop__arrow--estimate .loop__line::before {
-    animation-name: loop-left;
-  }
-
-  .loop--action .loop__arrow--back .loop__line::before {
-    animation-name: loop-up;
-  }
-}
-
-// Sin animaciones si el sistema las pide reducidas: queda el color de la
-// flecha y el borde de las cajas
 @media (prefers-reduced-motion: reduce) {
-  .loop .loop__line::before {
-    animation: none;
-  }
-
   .loop__box,
   .loop__twin,
   .loop__line {
