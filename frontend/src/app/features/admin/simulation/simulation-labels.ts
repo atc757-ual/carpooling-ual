@@ -121,7 +121,7 @@ export function resultKpis(results: SimulationResults, baselineCode: string): Kp
       interval: interval(summary.recoveryPct, ' %'),
     });
   }
-  return [...kpis, ...otherModeKpis(results)];
+  return [...kpis, ...realTripKpis(results), ...otherModeKpis(results)];
 }
 
 // Quienes iban en bus o de otra forma (accesibilidad): solo si el escenario
@@ -159,6 +159,23 @@ function minutesSavedKpi(minutes: MetricStat | null): Kpi[] {
       value: `${formatNumber(minutes.mean)} min`,
       hint: 'Por tramo con plaza, frente al bus de su núcleo (horarios del Consorcio)',
       interval: interval(minutes),
+    },
+  ];
+}
+
+// Paso 2b del gemelo: lo que aportan los viajes reales de la copia del gemelo
+// vivo. Solo si la réplica partió de una copia con viajes que ofrecer
+function realTripKpis({ summary }: SimulationResults): Kpi[] {
+  const realTrips = summary.realTrips;
+  if (!realTrips || realTrips.offeredTrips.mean === 0) {
+    return [];
+  }
+  return [
+    {
+      label: 'Cubiertos por viajes reales',
+      value: `${formatNumber(realTrips.coveredTrips.mean, 0)} tramos`,
+      hint: `${formatNumber(realTrips.coveredSharePct.mean)} % de los cubiertos · ${formatNumber(realTrips.usedTrips.mean, 0)} de ${formatNumber(realTrips.offeredTrips.mean, 0)} viajes de la plataforma con pasajeros`,
+      interval: interval(realTrips.coveredTrips),
     },
   ];
 }
