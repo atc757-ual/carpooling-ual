@@ -10,6 +10,6 @@ import { AuthLayout } from '../../../shared/components/layout/auth-layout/auth-l
   selector: 'app-welcome',
   imports: [IonContent, IonButton, IonRouterLink, RouterLink, AuthLayout, TranslocoPipe],
   templateUrl: './welcome.page.html',
-  styleUrl: './welcome.page.scss',
+  styleUrls: ['../auth-form.scss', './welcome.page.scss'],
 })
 export class WelcomePage {}
