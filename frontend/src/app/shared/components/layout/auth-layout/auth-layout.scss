@@ -49,11 +49,11 @@
 // (el mismo color que el fondo de la ilustración)
 .auth-layout__illustration {
   width: 100%;
-  max-height: 36vh;
-  aspect-ratio: 342 / 232; // proporción de la caja en el diseño móvil
-  object-fit: contain;
+  max-width: calc(36vh * 696 / 363); // como mucho el 36 % del alto, sin deformarse
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: 696 / 363; // la proporción del dibujo: la caja no deja bandas
   border-radius: var(--radius-base);
-  background: var(--color-primary-subtle);
 }
 
 .auth-layout__footer {
@@ -107,7 +107,7 @@
 .auth-layout__visual-image {
   display: block;
   width: 100%;
-  max-width: calc(60vh * 384 / 260); // proporción de la ilustración (384 × 260)
+  max-width: calc(60vh * 696 / 363); // proporción de la ilustración (696 × 363)
   height: auto;
 }
 
@@ -153,7 +153,7 @@
 
     // Sin el lema, la ilustración puede usar el 80 % del alto
     .auth-layout__visual-image {
-      max-width: calc(80vh * 384 / 260);
+      max-width: calc(80vh * 696 / 363);
     }
   }
 
