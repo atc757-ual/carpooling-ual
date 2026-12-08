@@ -5872,6 +5872,196 @@
         ]
       }
     },
+    "/api/settings": {
+      "get": {
+        "operationId": "SettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformSettingsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the platform settings the app needs",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/admin/settings": {
+      "get": {
+        "operationId": "AdminSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the platform settings and their last change",
+        "tags": [
+          "admin settings"
+        ]
+      },
+      "patch": {
+        "description": "Only the settings sent change. Each real change is recorded in the admin audit log.",
+        "operationId": "AdminSettingsController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlatformSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: EXTERNAL_MAIL_NOT_CONFIGURED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change some platform settings",
+        "tags": [
+          "admin settings"
+        ]
+      }
+    },
     "/api/trips": {
       "post": {
         "description": "RF-04. The driver must be ready (RF-21): responsible declaration accepted and at least one active vehicle. The departure must be at least one hour away, and publishing is suspended for 7 days after 3 late cancellations in 30 days. The trip cannot overlap another active trip of the driver (departure to arrival plus the maximum detour), and a driver can have at most 4 trips that are not cancelled on the same day. With returnTrip, the return trip is published in the same transaction, with the same rules (it cannot overlap the outbound trip either): both or none. With repeatDates (only when multi-day publishing is on), the same trip and its return are also published on those days, at the same local time, with the rules of each day: all or none.",
@@ -7477,186 +7667,6 @@
         "summary": "Get an address",
         "tags": [
           "places"
-        ]
-      }
-    },
-    "/api/settings": {
-      "get": {
-        "operationId": "SettingsController_get",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlatformSettingsResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "TMF630 error: INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Read the platform settings the app needs",
-        "tags": [
-          "settings"
-        ]
-      }
-    },
-    "/api/admin/settings": {
-      "get": {
-        "operationId": "AdminSettingsController_get",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "TMF630 error: PROFILE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "TMF630 error: INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Read the platform settings and their last change",
-        "tags": [
-          "admin settings"
-        ]
-      },
-      "patch": {
-        "description": "Only the settings sent change. Each real change is recorded in the admin audit log.",
-        "operationId": "AdminSettingsController_update",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePlatformSettingsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "TMF630 error: VALIDATION_FAILED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfValidationError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "TMF630 error: PROFILE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "TMF630 error: INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Change some platform settings",
-        "tags": [
-          "admin settings"
         ]
       }
     },
@@ -18584,6 +18594,174 @@
           "platform"
         ]
       },
+      "PlatformSettingsResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "example": "PlatformSettings"
+          },
+          "href": {
+            "type": "string",
+            "example": "/api/settings"
+          },
+          "multiDayPublishing": {
+            "type": "boolean",
+            "description": "Drivers can publish the same trip on several days at once",
+            "example": false
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": [
+          "@type",
+          "href",
+          "multiDayPublishing",
+          "maxSeatsPerRequest"
+        ]
+      },
+      "SettingsEditorResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ana García"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminPlatformSettingsResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "example": "PlatformSettings"
+          },
+          "href": {
+            "type": "string",
+            "example": "/api/settings"
+          },
+          "multiDayPublishing": {
+            "type": "boolean",
+            "description": "Drivers can publish the same trip on several days at once",
+            "example": false
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "description": "Minutes of waiting from which the passenger is told the driver is late",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "externalMailDelivery": {
+            "type": "boolean",
+            "description": "The emails go by the external SMTP server of the tests (only to its allowed recipients); otherwise, by the usual one (Mailpit in development)",
+            "example": false
+          },
+          "externalMailAvailable": {
+            "type": "boolean",
+            "description": "The server has an external SMTP server: without it, externalMailDelivery cannot be turned on",
+            "example": true
+          },
+          "externalMailRecipients": {
+            "description": "The only addresses that receive by the external SMTP server, changed from the panel",
+            "example": [
+              "ana@gmail.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last change; null if never changed since installation"
+          },
+          "updatedBy": {
+            "nullable": true,
+            "description": "Who made the last change; null if unknown or deleted",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SettingsEditorResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "@type",
+          "href",
+          "multiDayPublishing",
+          "maxSeatsPerRequest",
+          "delayThresholdMin",
+          "externalMailDelivery",
+          "externalMailAvailable",
+          "externalMailRecipients",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "UpdatePlatformSettingsDto": {
+        "type": "object",
+        "properties": {
+          "multiDayPublishing": {
+            "type": "boolean",
+            "description": "Drivers can publish the same trip on several days at once",
+            "example": true
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "description": "Minutes of waiting from which the passenger is told the driver is late",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          },
+          "externalMailDelivery": {
+            "type": "boolean",
+            "description": "Send the emails by the external SMTP server of the tests, only to its allowed recipients (409 EXTERNAL_MAIL_NOT_CONFIGURED if the server has none)",
+            "example": false
+          },
+          "externalMailRecipients": {
+            "description": "The whole list of addresses that receive by the external SMTP server (it replaces the previous one; stored in lowercase, without repeats)",
+            "example": [
+              "ana@gmail.com"
+            ],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "GeoPointDto": {
         "type": "object",
         "properties": {
@@ -19778,135 +19956,6 @@
           "location",
           "isCovered"
         ]
-      },
-      "PlatformSettingsResource": {
-        "type": "object",
-        "properties": {
-          "@type": {
-            "type": "string",
-            "example": "PlatformSettings"
-          },
-          "href": {
-            "type": "string",
-            "example": "/api/settings"
-          },
-          "multiDayPublishing": {
-            "type": "boolean",
-            "description": "Drivers can publish the same trip on several days at once",
-            "example": false
-          },
-          "maxSeatsPerRequest": {
-            "type": "number",
-            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
-            "example": 1,
-            "minimum": 1,
-            "maximum": 4
-          }
-        },
-        "required": [
-          "@type",
-          "href",
-          "multiDayPublishing",
-          "maxSeatsPerRequest"
-        ]
-      },
-      "SettingsEditorResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Ana García"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "AdminPlatformSettingsResource": {
-        "type": "object",
-        "properties": {
-          "@type": {
-            "type": "string",
-            "example": "PlatformSettings"
-          },
-          "href": {
-            "type": "string",
-            "example": "/api/settings"
-          },
-          "multiDayPublishing": {
-            "type": "boolean",
-            "description": "Drivers can publish the same trip on several days at once",
-            "example": false
-          },
-          "maxSeatsPerRequest": {
-            "type": "number",
-            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
-            "example": 1,
-            "minimum": 1,
-            "maximum": 4
-          },
-          "delayThresholdMin": {
-            "type": "number",
-            "description": "Minutes of waiting from which the passenger is told the driver is late",
-            "example": 5,
-            "minimum": 1,
-            "maximum": 30
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "Last change; null if never changed since installation"
-          },
-          "updatedBy": {
-            "nullable": true,
-            "description": "Who made the last change; null if unknown or deleted",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SettingsEditorResource"
-              }
-            ]
-          }
-        },
-        "required": [
-          "@type",
-          "href",
-          "multiDayPublishing",
-          "maxSeatsPerRequest",
-          "delayThresholdMin",
-          "updatedAt",
-          "updatedBy"
-        ]
-      },
-      "UpdatePlatformSettingsDto": {
-        "type": "object",
-        "properties": {
-          "multiDayPublishing": {
-            "type": "boolean",
-            "description": "Drivers can publish the same trip on several days at once",
-            "example": true
-          },
-          "delayThresholdMin": {
-            "type": "number",
-            "description": "Minutes of waiting from which the passenger is told the driver is late",
-            "example": 5,
-            "minimum": 1,
-            "maximum": 30
-          },
-          "maxSeatsPerRequest": {
-            "type": "number",
-            "description": "Seats a passenger can ask for in one request (1: only their own)",
-            "example": 1,
-            "minimum": 1,
-            "maximum": 4
-          }
-        }
       },
       "ReportPositionDto": {
         "type": "object",

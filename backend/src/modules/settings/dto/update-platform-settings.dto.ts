@@ -1,7 +1,17 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsEmail,
+  IsInt,
+  IsOptional,
+  Max,
+  Min,
+} from 'class-validator';
 import {
   MAX_DELAY_THRESHOLD_MIN,
+  MAX_EXTERNAL_MAIL_RECIPIENTS,
   MAX_SEATS_PER_REQUEST,
   MIN_DELAY_THRESHOLD_MIN,
   MIN_SEATS_PER_REQUEST,
@@ -42,4 +52,26 @@ export class UpdatePlatformSettingsDto {
   @Min(MIN_SEATS_PER_REQUEST)
   @Max(MAX_SEATS_PER_REQUEST)
   maxSeatsPerRequest?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Send the emails by the external SMTP server of the tests, only to its allowed recipients (409 EXTERNAL_MAIL_NOT_CONFIGURED if the server has none)',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  externalMailDelivery?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'The whole list of addresses that receive by the external SMTP server (it replaces the previous one; stored in lowercase, without repeats)',
+    example: ['ana@gmail.com'],
+    maxItems: MAX_EXTERNAL_MAIL_RECIPIENTS,
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_EXTERNAL_MAIL_RECIPIENTS)
+  @IsEmail({}, { each: true })
+  externalMailRecipients?: string[];
 }

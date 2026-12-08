@@ -102,9 +102,34 @@ describe('Platform settings (e2e)', () => {
       multiDayPublishing: false,
       maxSeatsPerRequest: 1,
       delayThresholdMin: 5,
+      externalMailDelivery: false,
+      // Depende del .env de quien ejecuta los tests (EXTERNAL_SMTP_*)
+      externalMailAvailable: expect.any(Boolean) as unknown,
+      externalMailRecipients: [],
       updatedAt: null,
       updatedBy: null,
     });
+  });
+
+  it('keeps the real emails off and changes their recipients', async () => {
+    const admin = await login('ana', true);
+
+    const off = await api('patch', '/admin/settings', admin.token)
+      .send({ externalMailDelivery: false })
+      .expect(200);
+    expect(off.body).toMatchObject({ externalMailDelivery: false });
+    await api('patch', '/admin/settings', admin.token)
+      .send({ externalMailDelivery: 'yes' })
+      .expect(400);
+    const listed = await api('patch', '/admin/settings', admin.token)
+      .send({ externalMailRecipients: ['Ana@Gmail.com', 'ana@gmail.com'] })
+      .expect(200);
+    expect(listed.body).toMatchObject({
+      externalMailRecipients: ['ana@gmail.com'],
+    });
+    await api('patch', '/admin/settings', admin.token)
+      .send({ externalMailRecipients: ['ana'] })
+      .expect(400);
   });
 
   it('lets the admin change the delay threshold within its limits', async () => {
