@@ -15,6 +15,7 @@ import { Page, PageRequest } from '../../shared/pagination/page';
 import { RequestsService } from '../requests/requests.service';
 import type { Trip } from '../trips/entities/trip.entity';
 import { TripStatusService } from '../trips/trip-status.service';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
 import { TripsService } from '../trips/trips.service';
 import { UsersService } from '../users/users.service';
 import {
@@ -78,6 +79,7 @@ export class ReputationService implements OnModuleInit {
     private readonly requestsService: RequestsService,
     private readonly usersService: UsersService,
     private readonly eventsService: EventsService,
+    private readonly viewerAccess: TripViewerAccessService,
   ) {}
 
   onModuleInit(): void {
@@ -160,7 +162,10 @@ export class ReputationService implements OnModuleInit {
       },
     );
 
-    const [view] = await this.toViews([review], new Map([[trip.id, trip]]));
+    const [view] = await this.toViews(
+      [review],
+      await this.tripsAsSeenBy(new Map([[trip.id, trip]]), authorId),
+    );
     return view;
   }
 
@@ -194,7 +199,13 @@ export class ReputationService implements OnModuleInit {
     const trips = await this.tripsService.getByIds(
       reviews.map(({ tripId }) => tripId),
     );
-    return { items: await this.toViews(reviews, trips), total };
+    return {
+      items: await this.toViews(
+        reviews,
+        await this.tripsAsSeenBy(trips, userId),
+      ),
+      total,
+    };
   }
 
   // Viajes terminados dentro del plazo de 7 días en los que aún le queda
@@ -212,7 +223,19 @@ export class ReputationService implements OnModuleInit {
       ),
       this.inProgressTripsDroppedOff(userId),
     ]);
-    const candidateTrips = [...droppedOffTrips, ...finishedTrips];
+    const candidateTrips = [
+      ...(
+        await this.tripsAsSeenBy(
+          new Map(
+            [...droppedOffTrips, ...finishedTrips].map((trip) => [
+              trip.id,
+              trip,
+            ]),
+          ),
+          userId,
+        )
+      ).values(),
+    ];
     if (candidateTrips.length === 0) {
       return [];
     }
@@ -446,6 +469,24 @@ export class ReputationService implements OnModuleInit {
         rating: review.rating,
       },
     });
+  }
+
+  // Los viajes con la salida y la llegada como las ve este usuario: si fue
+  // pasajero, su trayecto, nunca la casa del conductor
+  private async tripsAsSeenBy(
+    trips: Map<string, Trip>,
+    userId: string,
+  ): Promise<Map<string, Trip>> {
+    const entries = await Promise.all(
+      [...trips.values()].map(
+        async (trip) =>
+          [
+            trip.id,
+            { ...trip, ...(await this.viewerAccess.namesFor(trip, userId)) },
+          ] as const,
+      ),
+    );
+    return new Map(entries);
   }
 
   private async toViews(

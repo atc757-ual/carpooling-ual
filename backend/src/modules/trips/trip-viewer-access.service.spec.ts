@@ -151,6 +151,22 @@ describe('TripViewerAccessService', () => {
       ]);
     });
 
+    // Los textos de otros módulos (correos, chat…) usan los mismos nombres
+    it('names the trip for each one as the trip itself', async () => {
+      expect(await access.namesFor(TRIP, 'driver')).toEqual({
+        originName: 'Calle Profesor Mulian, 29',
+        destinationName: 'Campus UAL · Parking P1 (Sur)',
+      });
+      expect(await access.namesFor(TRIP, 'to-campus')).toEqual({
+        originName: 'Calle Real, 5',
+        destinationName: 'Campus UAL · Parking P1 (Sur)',
+      });
+      expect(await access.namesFor(TRIP, 'other')).toEqual({
+        originName: 'Almería',
+        destinationName: 'Campus UAL · Parking P1 (Sur)',
+      });
+    });
+
     it('sees no route when it would end at the home of the driver', async () => {
       const seen = await access.routeFor(
         { ...ROUTE_VIEW, trip: RETURN_TRIP },

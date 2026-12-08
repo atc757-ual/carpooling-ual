@@ -69,11 +69,7 @@ export class TripViewerAccessService {
     if (view.trip.driverId === viewer.id) {
       return view;
     }
-    const leg = await this.legOf(view.trip, viewer);
-    const [origin, destination] = await Promise.all([
-      this.shownPlace(originOf(view.trip), leg?.pickup ?? null),
-      this.shownPlace(destinationOf(view.trip), leg?.dropoff ?? null),
-    ]);
+    const { origin, destination } = await this.shownEnds(view.trip, viewer);
     return {
       ...view,
       trip: {
@@ -85,6 +81,25 @@ export class TripViewerAccessService {
       },
       isLocationApproximate: origin.isApproximate || destination.isApproximate,
     };
+  }
+
+  // Los nombres de la salida y la llegada tal como los ve este usuario: para
+  // los textos de otros módulos (correos, chat, valoraciones, incidencias,
+  // soporte, viaje compartido), con la misma regla que el viaje
+  async namesFor(
+    trip: Trip,
+    viewerId: string,
+  ): Promise<{ originName: string | null; destinationName: string | null }> {
+    if (trip.driverId === viewerId) {
+      return {
+        originName: trip.originName,
+        destinationName: trip.destinationName,
+      };
+    }
+    const { origin, destination } = await this.shownEnds(trip, {
+      id: viewerId,
+    });
+    return { originName: origin.name, destinationName: destination.name };
   }
 
   async routeFor(
@@ -119,6 +134,19 @@ export class TripViewerAccessService {
         }),
       },
     };
+  }
+
+  // Los dos extremos para quien no es el conductor
+  private async shownEnds(
+    trip: Trip,
+    viewer: TripViewer,
+  ): Promise<{ origin: ShownPlace; destination: ShownPlace }> {
+    const leg = await this.legOf(trip, viewer);
+    const [origin, destination] = await Promise.all([
+      this.shownPlace(originOf(trip), leg?.pickup ?? null),
+      this.shownPlace(destinationOf(trip), leg?.dropoff ?? null),
+    ]);
+    return { origin, destination };
   }
 
   private async legOf(

@@ -13,6 +13,8 @@ import { ReviewAlreadyExistsError } from './errors/review-already-exists.error';
 import { ReviewNotAllowedError } from './errors/review-not-allowed.error';
 import { ReviewWindowClosedError } from './errors/review-window-closed.error';
 import { ReputationService } from './reputation.service';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
+import { namesAsIs } from '../trips/trip-viewer-access.testing';
 
 describe('ReputationService', () => {
   let service: ReputationService;
@@ -112,6 +114,7 @@ describe('ReputationService', () => {
         { provide: RequestsService, useValue: requestsService },
         { provide: UsersService, useValue: usersService },
         { provide: EventsService, useValue: eventsService },
+        { provide: TripViewerAccessService, useValue: namesAsIs },
       ],
     }).compile();
 

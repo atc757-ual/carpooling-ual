@@ -24,7 +24,11 @@ import { publishableDeparture, setDepartureIn } from './support/trips';
 // cascada con el viaje)
 const EMAIL_PREFIX = 'trip-share-e2e-';
 const PASSWORD = 'secret-password';
-const UAL_CAMPUS: Point = { type: 'Point', coordinates: [-2.4048, 36.8295] };
+// El P1 del campus (un parking real: el pasajero ve el campus tal cual)
+const UAL_CAMPUS: Point = {
+  type: 'Point',
+  coordinates: [-2.401719, 36.828856],
+};
 const ALMERIA_CENTRE: Point = {
   type: 'Point',
   coordinates: [-2.4597, 36.8381],
@@ -122,7 +126,13 @@ describe('Trip share (e2e)', () => {
     await setDepartureIn(dataSource, trip.id, 20);
     const pia = await sessionFor('pia', ['passenger']);
     const requestsService = app.get(RequestsService);
-    const { request: seat } = await requestsService.request(pia.id, trip.id);
+    const { request: seat } = await requestsService.request(pia.id, trip.id, {
+      pickupContext: {
+        direction: 'to-campus',
+        pickupLocation: ON_THE_WAY,
+        pickupName: 'Calle de la recogida',
+      },
+    });
     await requestsService.accept(dan.id, seat.id);
     return { dan, pia, tripId: trip.id };
   }
