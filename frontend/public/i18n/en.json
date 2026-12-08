@@ -1910,7 +1910,7 @@
       "reporteEnviadoRevisaraAdministrador": "Report sent: an administrator will review it.",
       "title": "Did something go wrong?",
       "sent": "Thanks. An administrator will review it.",
-      "hint": "Report it within 7 days and an administrator will review it.",
+      "hint": "Report it and we'll review it.",
       "reportAria": "Report the trip: opens the form",
       "report": "Report"
     },
