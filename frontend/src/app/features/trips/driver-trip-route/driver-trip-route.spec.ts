@@ -138,6 +138,7 @@ describe('DriverTripRoute', () => {
     const stopsWithPredefined = buildDriverRouteStops(
       {
         departureAt: '2099-01-15T07:00:00.000Z',
+        origin: { type: 'Point', coordinates: [-2.4, 36.8] },
         originName: null,
         destinationName: null,
         stops: [
@@ -183,6 +184,7 @@ describe('DriverTripRoute', () => {
     const stopsOnRoute = buildDriverRouteStops(
       {
         departureAt: '2099-01-15T07:00:00.000Z',
+        origin: { type: 'Point', coordinates: [-2.4, 36.8] },
         originName: 'Almería',
         destinationName: 'UAL',
         stops: [],

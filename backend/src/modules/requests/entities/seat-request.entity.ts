@@ -40,6 +40,26 @@ export class SeatRequest {
   @Column({ name: 'pickup_name', type: 'varchar', length: 160, nullable: true })
   pickupName: string | null;
 
+  // En la vuelta del campus, dónde se baja (la dirección que buscó): solo la
+  // ven el conductor y el propio pasajero. null en la ida y en las solicitudes
+  // anteriores
+  @Column({
+    name: 'dropoff_location',
+    type: 'geography',
+    spatialFeatureType: 'Point',
+    srid: 4326,
+    nullable: true,
+  })
+  dropoffLocation: Point | null;
+
+  @Column({
+    name: 'dropoff_name',
+    type: 'varchar',
+    length: 160,
+    nullable: true,
+  })
+  dropoffName: string | null;
+
   // La parada en la que sube, en un viaje con recogida en puntos: el punto y
   // el nombre de recogida copian los de la parada
   @Column({ name: 'stop_id', type: 'uuid', nullable: true })

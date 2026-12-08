@@ -523,6 +523,17 @@ export class DriverLiveTripPage {
     }
   }
 
+  // Dónde está cada pasajero: en el coche (y, a la vuelta, dónde se baja) o
+  // dónde recogerlo
+  protected passengerPlace(request: SeatRequest): string {
+    if (!request.boardedAt) {
+      return this.pickupPlace(request);
+    }
+    return request.direction === 'from-campus' && request.dropoffName
+      ? this.translate('live.inCarDropoff', { place: request.dropoffName })
+      : this.translate('live.inCar');
+  }
+
   // Dónde recoger (sin hora por ahora: la estimada no suma las otras recogidas)
   protected pickupPlace(request: SeatRequest): string {
     if (request.direction === 'from-campus') {

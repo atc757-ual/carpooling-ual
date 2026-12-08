@@ -14,6 +14,8 @@ export interface SeatRequestPickup {
   location?: { type: 'Point'; coordinates: [number, number] };
   name?: string;
   stopId?: string;
+  // Al volver del campus, dónde se baja
+  dropoff?: { location: { type: 'Point'; coordinates: [number, number] }; name: string };
 }
 
 // Como mucho una página: un pasajero tiene pocas solicitudes a la vez
@@ -36,6 +38,8 @@ export class SeatRequestsService {
           pickupLocation: pickup.location,
           pickupName: pickup.name,
           stopId: pickup.stopId,
+          dropoffLocation: pickup.dropoff?.location,
+          dropoffName: pickup.dropoff?.name,
         }),
       }),
     );

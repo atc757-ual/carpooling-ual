@@ -663,6 +663,21 @@ describe('DriverLiveTripPage', () => {
       pickupPlace({ ...pWithoutPickupAt, direction: 'to-campus', pickupName: null }),
     ).toBeTruthy();
 
+    // En el coche: a la vuelta, dónde se baja; sin bajada, solo «En el coche»
+    const passengerPlace = (
+      page as unknown as { passengerPlace: (r: SeatRequest) => string }
+    ).passengerPlace.bind(page);
+    const boarded = { ...pWithoutPickupAt, boardedAt: '2099-01-15T07:05:00.000Z' };
+    expect(
+      passengerPlace({ ...boarded, direction: 'from-campus', dropoffName: 'Calle Real, 5' }),
+    ).toBe('En el coche · se baja en Calle Real, 5');
+    expect(passengerPlace({ ...boarded, direction: 'from-campus', dropoffName: null })).toBe(
+      'En el coche',
+    );
+    expect(passengerPlace({ ...pWithoutPickupAt, direction: 'from-campus' })).toBe(
+      pickupPlace({ ...pWithoutPickupAt, direction: 'from-campus' }),
+    );
+
     // handleNoShow cancelled and rejected
     ask.mockResolvedValueOnce(false);
     await page.handleNoShow('r1');

@@ -20331,6 +20331,27 @@
             "description": "Label of the passenger pickup point",
             "example": "Calle Profesor Mulián, 29"
           },
+          "dropoffLocation": {
+            "description": "On the return from campus, where the passenger gets off (the address searched); sent with dropoffName and ignored on the way to campus",
+            "example": {
+              "type": "Point",
+              "coordinates": [
+                -2.6,
+                36.76
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GeoPointDto"
+              }
+            ]
+          },
+          "dropoffName": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Label of the place where the passenger gets off",
+            "example": "Avenida Carlos III, 12"
+          },
           "stopId": {
             "type": "string",
             "format": "uuid",
@@ -20446,6 +20467,21 @@
             "nullable": true,
             "example": "Calle Profesor Mulián, 29"
           },
+          "dropoffLocation": {
+            "nullable": true,
+            "description": "On the return from campus, where the passenger gets off; null on the way to campus and in older requests",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GeoPointDto"
+              }
+            ]
+          },
+          "dropoffName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Avenida Carlos III, 12"
+          },
           "stopId": {
             "type": "string",
             "format": "uuid",
@@ -20530,6 +20566,8 @@
           "direction",
           "pickupLocation",
           "pickupName",
+          "dropoffLocation",
+          "dropoffName",
           "stopId",
           "pickupAt",
           "isPriority",

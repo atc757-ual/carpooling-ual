@@ -18,6 +18,9 @@ export interface RequestPickupContext {
   pickupName?: string;
   // Recogida en puntos: la parada elegida
   stopId?: string;
+  // En la vuelta del campus, dónde se baja
+  dropoffLocation?: Point;
+  dropoffName?: string;
 }
 
 // Dónde y a qué hora le recogerían, al pedir plaza

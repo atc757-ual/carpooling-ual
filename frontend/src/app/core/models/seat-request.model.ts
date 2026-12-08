@@ -24,6 +24,9 @@ export interface SeatRequest {
   direction?: 'to-campus' | 'from-campus' | null;
   pickupLocation?: { type: 'Point'; coordinates: [number, number] } | null;
   pickupName?: string | null;
+  // Al volver del campus, dónde se baja (null en la ida y en las anteriores)
+  dropoffLocation?: { type: 'Point'; coordinates: [number, number] } | null;
+  dropoffName?: string | null;
   // La parada en la que sube, si el conductor recoge en paradas
   stopId?: string | null;
   pickupAt?: string | null;

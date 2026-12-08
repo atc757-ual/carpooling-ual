@@ -5,6 +5,7 @@ import { buildDriverRouteStops } from './driver-route-stops';
 
 const TRIP = {
   departureAt: '2099-01-15T07:00:00.000Z',
+  origin: { type: 'Point' as const, coordinates: [-2.405, 36.829] as [number, number] },
   originName: 'Roquetas de Mar',
   destinationName: 'Campus UAL · Parking P1 (Sur)',
   stops: [],
@@ -60,6 +61,35 @@ describe('buildDriverRouteStops', () => {
       'Campus UAL · Parking P1 (Sur)',
     ]);
     expect(stops[0].detail).toBe('Sales de aquí y recoges a Ana y Leo');
+  });
+
+  // En la vuelta, dónde deja a cada uno: de la bajada más cercana al campus
+  // a la más lejana; sin bajada (solicitudes anteriores), sin fila
+  it('drops off each passenger on the way back, nearest first', () => {
+    const stops = buildDriverRouteStops(
+      TRIP,
+      [
+        accepted('Ana', {
+          direction: 'from-campus',
+          dropoffName: 'Avenida Carlos III, 12',
+          dropoffLocation: { type: 'Point', coordinates: [-2.6, 36.75] },
+        }),
+        accepted('Leo', {
+          direction: 'from-campus',
+          dropoffName: 'Calle Real, 5',
+          dropoffLocation: { type: 'Point', coordinates: [-2.45, 36.82] },
+        }),
+        accepted('Pía', { direction: 'from-campus' }),
+      ],
+      null,
+    );
+
+    expect(stops.map(({ name, detail }) => [name, detail])).toEqual([
+      ['Roquetas de Mar', 'Sales de aquí y recoges a Ana, Leo y Pía'],
+      ['Calle Real, 5', 'Dejas a Leo'],
+      ['Avenida Carlos III, 12', 'Dejas a Ana'],
+      ['Campus UAL · Parking P1 (Sur)', 'Llegada aproximada'],
+    ]);
   });
 
   it('arrives when the API says: with the real start and the time stopped at each pickup', () => {
