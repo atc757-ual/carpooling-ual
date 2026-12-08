@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTranslocoTestingSupport } from '../../../../core/i18n/testing-transloco';
+import { ThemeService } from '../../../../core/services/ui/theme.service';
 import { AuthLayout, AuthLayoutVariant } from './auth-layout';
 
 @Component({
@@ -61,6 +62,17 @@ describe('AuthLayout', () => {
       );
     },
   );
+
+  it.each([
+    { isDark: false, file: 'images/welcome-illustration.svg' },
+    { isDark: true, file: 'images/welcome-illustration-dark.svg' },
+  ])('shows the illustration of the active theme (dark: $isDark)', async ({ isDark, file }) => {
+    TestBed.inject(ThemeService).isDark.set(isDark);
+
+    const images = (await render('welcome')).querySelectorAll('img');
+
+    expect(Array.from(images).map((image) => image.getAttribute('src'))).toEqual([file, file]);
+  });
 
   describe('welcome', () => {
     it('shows the default logo with the illustration under it on mobile', async () => {
