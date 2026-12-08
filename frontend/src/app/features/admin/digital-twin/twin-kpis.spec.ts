@@ -14,7 +14,13 @@ function state(overrides: Partial<DigitalTwinState> = {}): DigitalTwinState {
     unsupportedEvents: 0,
     lastEventAt: null,
     syncedAt: null,
-    lag: { samples: 40, lastMs: 120, p95Ms: 310, maxMs: 600 },
+    lag: { samples: 40, lastMs: 120, p95Ms: 310, maxMs: 600, recentMs: [120] },
+    activity: {
+      startedAt: '2026-11-04T07:00:00.000Z',
+      delayNotices: 0,
+      seatsReleased: 0,
+      recent: [],
+    },
     ...overrides,
   };
 }
@@ -36,7 +42,7 @@ describe('twinKpis', () => {
 });
 
 describe('twinSync', () => {
-  const noLag = { samples: 0, lastMs: null, p95Ms: null, maxMs: null };
+  const noLag = { samples: 0, lastMs: null, p95Ms: null, maxMs: null, recentMs: [] };
 
   it('says when it is still replaying', () => {
     expect(twinSync(state({ isLive: false }))).toEqual({
