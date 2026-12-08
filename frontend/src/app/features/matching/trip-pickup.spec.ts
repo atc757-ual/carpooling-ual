@@ -45,9 +45,15 @@ describe('toRequestPickup', () => {
     });
   });
 
-  it('sends only the direction when leaving the campus', () => {
+  it('sends the searched place as the dropoff when leaving the campus', () => {
     expect(
       toRequestPickup({ direction: 'from-campus', place: PLACE }, { pickupStop: STOP }),
-    ).toEqual({ direction: 'from-campus' });
+    ).toEqual({
+      direction: 'from-campus',
+      dropoff: {
+        location: { type: 'Point', coordinates: [-2.46, 36.84] },
+        name: 'Calle Real, 5',
+      },
+    });
   });
 });

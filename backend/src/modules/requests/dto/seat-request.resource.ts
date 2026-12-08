@@ -74,6 +74,21 @@ export class SeatRequestResource {
   pickupName: string | null;
 
   @ApiProperty({
+    type: GeoPointDto,
+    nullable: true,
+    description:
+      'On the return from campus, where the passenger gets off; null on the way to campus and in older requests',
+  })
+  dropoffLocation: GeoPointDto | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Avenida Carlos III, 12',
+  })
+  dropoffName: string | null;
+
+  @ApiProperty({
     type: String,
     format: 'uuid',
     nullable: true,
@@ -212,6 +227,8 @@ export function toSeatRequestResource(
     direction: request.direction,
     pickupLocation: toGeoPoint(request.pickupLocation),
     pickupName: request.pickupName,
+    dropoffLocation: toGeoPoint(request.dropoffLocation),
+    dropoffName: request.dropoffName ?? null,
     stopId: request.stopId ?? null,
     pickupAt: isoOrNull(request.pickupAt),
     isPriority: request.isPriority,

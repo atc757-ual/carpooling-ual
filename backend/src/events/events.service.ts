@@ -138,7 +138,8 @@ export class EventsService {
         [tripIds],
       );
       await manager.query(
-        `UPDATE events SET payload = payload || '{"pickupLocation": null}'::jsonb
+        `UPDATE events SET payload = payload
+            || '{"pickupLocation": null, "dropoffLocation": null}'::jsonb
           WHERE type LIKE 'request.%' AND payload->>'tripId' = ANY($1::text[])
             AND payload ? 'pickupLocation'`,
         [tripIds],

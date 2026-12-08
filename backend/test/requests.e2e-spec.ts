@@ -151,6 +151,52 @@ describe('Seat requests API (e2e)', () => {
     });
   });
 
+  it('keeps where the passenger gets off on the return from campus', async () => {
+    const { tripId } = await driverWithTrip(2);
+    const passenger = await tokenFor('dropoff-passenger', ['passenger']);
+    const dropoffLocation = { type: 'Point', coordinates: [-2.55, 36.8] };
+
+    const created = await api('post', `/trips/${tripId}/requests`, passenger)
+      .send({
+        direction: 'from-campus',
+        dropoffLocation,
+        dropoffName: 'Avenida Carlos III, 12',
+      })
+      .expect(201);
+
+    expect(created.body).toMatchObject({
+      direction: 'from-campus',
+      dropoffLocation,
+      dropoffName: 'Avenida Carlos III, 12',
+    });
+
+    // En la ida no hay bajada (se baja en el campus) aunque se mande
+    const other = await tokenFor('dropoff-to-campus', ['passenger']);
+    const toCampus = await api('post', `/trips/${tripId}/requests`, other)
+      .send({
+        direction: 'to-campus',
+        pickupLocation: dropoffLocation,
+        pickupName: 'Calle Real',
+        dropoffLocation,
+        dropoffName: 'Calle Real',
+      })
+      .expect(201);
+    expect(toCampus.body).toMatchObject({
+      dropoffLocation: null,
+      dropoffName: null,
+    });
+  });
+
+  it('requires both dropoff fields when one is sent', async () => {
+    const { tripId } = await driverWithTrip();
+    const passenger = await tokenFor('dropoff-half', ['passenger']);
+    const response = await api('post', `/trips/${tripId}/requests`, passenger)
+      .send({ direction: 'from-campus', dropoffName: 'Calle Real' })
+      .expect(400);
+
+    expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+  });
+
   it('requires pickup location data when direction is to campus', async () => {
     const { tripId } = await driverWithTrip();
     const passenger = await tokenFor('pickup-missing', ['passenger']);
@@ -194,6 +240,8 @@ describe('Seat requests API (e2e)', () => {
       direction: null,
       pickupLocation: null,
       pickupName: null,
+      dropoffLocation: null,
+      dropoffName: null,
       stopId: null,
       pickupAt: null,
       requestedAt: expect.any(String) as string,

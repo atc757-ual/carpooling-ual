@@ -14,7 +14,7 @@ import { RequestChangesRecorder } from './request-changes';
 import { RequestOverlapService } from './request-overlap.service';
 import { RequestPickupsService } from './request-pickups.service';
 import { RequestViewsService } from './request-views.service';
-import { RequestsService } from './requests.service';
+import { RequestsService, dropoffOf } from './requests.service';
 import { SettingsService } from '../settings/settings.service';
 
 describe('RequestsService boarding and no-show', () => {
@@ -244,5 +244,32 @@ describe('RequestsService boarding and no-show', () => {
       }) as unknown,
       trip,
     });
+  });
+});
+
+describe('dropoffOf', () => {
+  const point = { type: 'Point' as const, coordinates: [-2.55, 36.8] };
+
+  it('keeps the dropoff only on the return from campus with both fields', () => {
+    expect(
+      dropoffOf({
+        direction: 'from-campus',
+        dropoffLocation: point,
+        dropoffName: 'Avenida Carlos III, 12',
+      }),
+    ).toEqual({
+      dropoffLocation: point,
+      dropoffName: 'Avenida Carlos III, 12',
+    });
+    expect(
+      dropoffOf({
+        direction: 'to-campus',
+        dropoffLocation: point,
+        dropoffName: 'Avenida Carlos III, 12',
+      }),
+    ).toEqual({});
+    expect(
+      dropoffOf({ direction: 'from-campus', dropoffName: 'Calle Real' }),
+    ).toEqual({});
   });
 });

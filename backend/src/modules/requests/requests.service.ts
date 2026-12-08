@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, type Point, Repository } from 'typeorm';
 import { isUniqueViolation } from '../../shared/database/postgres-errors';
 import { Page, PageRequest } from '../../shared/pagination/page';
 import type { TripsTab } from '../../shared/pagination/trips-tab-query.dto';
@@ -218,17 +218,13 @@ export class RequestsService {
   private async preparePickup(
     tripId: string,
     context: RequestPickupContext,
-  ): Promise<
-    ResolvedPickup & {
-      trip: Trip;
-      direction: RequestPickupContext['direction'];
-    }
-  > {
+  ): Promise<PreparedPickup & { trip: Trip }> {
     const { trip } = await this.tripsService.getById(tripId);
     return {
       trip,
       direction: context.direction,
       ...(await this.requestPickups.resolve(trip, context)),
+      ...dropoffOf(context),
     };
   }
 
@@ -816,6 +812,8 @@ export class RequestsService {
       | 'isPriority'
       | 'pickupLocation'
       | 'pickupName'
+      | 'dropoffLocation'
+      | 'dropoffName'
       | 'direction'
       | 'pickupAt'
       | 'stopId'
@@ -839,14 +837,37 @@ interface RequestCheck {
   pickupTrip: Trip | null;
 }
 
+// La recogida resuelta, con el sentido y, en la vuelta, la bajada
+type PreparedPickup = ResolvedPickup & {
+  direction: RequestPickupContext['direction'];
+  dropoffLocation?: Point;
+  dropoffName?: string;
+};
+
+// La bajada solo cuenta en la vuelta del campus (en la ida se baja en él)
+export function dropoffOf(
+  context: RequestPickupContext,
+): Pick<PreparedPickup, 'dropoffLocation' | 'dropoffName'> {
+  if (
+    context.direction !== 'from-campus' ||
+    context.dropoffLocation === undefined ||
+    context.dropoffName === undefined
+  ) {
+    return {};
+  }
+  return {
+    dropoffLocation: context.dropoffLocation,
+    dropoffName: context.dropoffName,
+  };
+}
+
 // Las columnas de la recogida (todas null si el pasajero no elige punto)
-function pickupColumns(
-  pickup:
-    (ResolvedPickup & { direction: RequestPickupContext['direction'] }) | null,
-) {
+function pickupColumns(pickup: PreparedPickup | null) {
   return {
     pickupLocation: pickup?.location ?? null,
     pickupName: pickup?.name ?? null,
+    dropoffLocation: pickup?.dropoffLocation ?? null,
+    dropoffName: pickup?.dropoffName ?? null,
     direction: pickup?.direction ?? null,
     pickupAt: pickup?.pickupAt ?? null,
     stopId: pickup?.stopId ?? null,

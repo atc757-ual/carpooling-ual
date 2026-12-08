@@ -1334,6 +1334,7 @@
     "passengerRole": "passenger",
     "pasajerosPorOrdenRecogida": "Passengers in pick-up order",
     "inCar": "In the car",
+    "inCarDropoff": "In the car · gets off at {{ place }}",
     "atYourStart": "At your starting point",
     "theirPickup": "Their pick-up point",
     "yourPickup": "your pick-up point",
@@ -1960,6 +1961,7 @@
     },
     "driverRouteStops": {
       "recoges": "You pick up {{ value1 }}",
+      "dejas": "You drop off {{ value1 }}",
       "aunSubeNadieAqui": "Nobody gets on here yet",
       "puntoRecogida": "Pick-up point",
       "salesAqui": "You leave from here",

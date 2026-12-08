@@ -1334,6 +1334,7 @@
     "passengerRole": "pasajero",
     "pasajerosPorOrdenRecogida": "Pasajeros por orden de recogida",
     "inCar": "En el coche",
+    "inCarDropoff": "En el coche · se baja en {{ place }}",
     "atYourStart": "En tu salida",
     "theirPickup": "Su punto de recogida",
     "yourPickup": "tu punto de recogida",
@@ -1960,6 +1961,7 @@
     },
     "driverRouteStops": {
       "recoges": "Recoges a {{ value1 }}",
+      "dejas": "Dejas a {{ value1 }}",
       "aunSubeNadieAqui": "Aún no sube nadie aquí",
       "puntoRecogida": "Punto de recogida",
       "salesAqui": "Sales de aquí",

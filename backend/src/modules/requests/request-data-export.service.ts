@@ -23,6 +23,8 @@ export class RequestDataExportService {
       seats: request.seats,
       pickupName: request.pickupName,
       pickupLocation: request.pickupLocation,
+      dropoffName: request.dropoffName,
+      dropoffLocation: request.dropoffLocation,
       pickupAt: request.pickupAt,
       status: request.status,
       requestedAt: request.requestedAt,
