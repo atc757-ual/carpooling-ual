@@ -126,7 +126,8 @@ export class EventsService {
     await this.eventsRepository.manager.transaction(async (manager) => {
       await manager.query(
         `UPDATE events SET payload = payload || '{"origin": null, "destination": null,
-            "originName": null, "destinationName": null, "stops": []}'::jsonb
+            "originName": null, "destinationName": null, "originLocality": null,
+            "destinationLocality": null, "stops": []}'::jsonb
           WHERE source_entity_id = ANY($1::uuid[]) AND type LIKE 'trip.%'
             AND type <> 'trip.position_updated' AND payload ? 'origin'`,
         [tripIds],

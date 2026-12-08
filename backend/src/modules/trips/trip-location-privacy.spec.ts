@@ -2,7 +2,7 @@ import type { Point } from 'typeorm';
 import {
   APPROXIMATE_GRID_DEGREES,
   approximatePoint,
-  withoutStreetNumber,
+  staleLocalities,
 } from './trip-location-privacy';
 
 const point = (lon: number, lat: number): Point => ({
@@ -37,22 +37,26 @@ describe('approximatePoint', () => {
   });
 });
 
-describe('withoutStreetNumber', () => {
-  it('keeps the street and drops the house number', () => {
-    expect(withoutStreetNumber('Calle Profesor Mulian, 29')).toBe(
-      'Calle Profesor Mulian',
-    );
-    expect(withoutStreetNumber('Avenida del Mediterráneo, 129B')).toBe(
-      'Avenida del Mediterráneo',
-    );
-    expect(withoutStreetNumber('Camino de Ronda, s/n')).toBe('Camino de Ronda');
+describe('staleLocalities', () => {
+  it('clears the locality of an endpoint that moves without a new one', () => {
+    expect(staleLocalities({ origin: point(-2.46, 36.84) })).toEqual({
+      originLocality: null,
+    });
+    expect(staleLocalities({ destination: point(-2.46, 36.84) })).toEqual({
+      destinationLocality: null,
+    });
   });
 
-  it('leaves a name without a number as it is', () => {
-    expect(withoutStreetNumber('Roquetas de Mar')).toBe('Roquetas de Mar');
-    expect(withoutStreetNumber('Calle 29 de Febrero, 4')).toBe(
-      'Calle 29 de Febrero',
-    );
-    expect(withoutStreetNumber(null)).toBeNull();
+  it('keeps the locality sent with the new endpoint', () => {
+    expect(
+      staleLocalities({
+        origin: point(-2.46, 36.84),
+        originLocality: 'Almería',
+      }),
+    ).toEqual({});
+  });
+
+  it('changes nothing when no endpoint moves', () => {
+    expect(staleLocalities({})).toEqual({});
   });
 });

@@ -6174,7 +6174,7 @@
     },
     "/api/trips/{id}": {
       "get": {
-        "description": "Whoever is not the driver, an accepted passenger or an administrator gets the origin and destination rounded to about 500 m (isLocationApproximate); campus parkings are always exact.",
+        "description": "Whoever is not the driver, an accepted passenger or an administrator gets the origin and destination rounded to about 500 m and named by their locality instead of the street, or without a name if the trip has none (isLocationApproximate); campus parkings are always exact.",
         "operationId": "TripsController_getOne",
         "parameters": [
           {
@@ -18959,6 +18959,18 @@
             "maxLength": 160,
             "description": "Name of the destination as chosen when publishing",
             "example": "Campus UAL · Parking P1 (Sur)"
+          },
+          "originLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the origin, as the address search gives it. Whoever has no seat on the trip sees it instead of the street",
+            "example": "Roquetas de Mar"
+          },
+          "destinationLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the destination, as the address search gives it",
+            "example": "La Cañada de San Urbano (Almería)"
           }
         },
         "required": [
@@ -19210,13 +19222,13 @@
             "type": "string",
             "nullable": true,
             "example": "Roquetas de Mar",
-            "description": "Name of the origin as chosen when publishing"
+            "description": "Name of the origin as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "destinationName": {
             "type": "string",
             "nullable": true,
             "example": "Campus UAL · Parking P1 (Sur)",
-            "description": "Name of the destination as chosen when publishing"
+            "description": "Name of the destination as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "status": {
             "type": "string",
@@ -19397,13 +19409,13 @@
             "type": "string",
             "nullable": true,
             "example": "Roquetas de Mar",
-            "description": "Name of the origin as chosen when publishing"
+            "description": "Name of the origin as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "destinationName": {
             "type": "string",
             "nullable": true,
             "example": "Campus UAL · Parking P1 (Sur)",
-            "description": "Name of the destination as chosen when publishing"
+            "description": "Name of the destination as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "status": {
             "type": "string",
@@ -19779,6 +19791,18 @@
             "maxLength": 160,
             "description": "Name of the destination as chosen when publishing",
             "example": "Campus UAL · Parking P1 (Sur)"
+          },
+          "originLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the origin, as the address search gives it. Whoever has no seat on the trip sees it instead of the street",
+            "example": "Roquetas de Mar"
+          },
+          "destinationLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the destination, as the address search gives it",
+            "example": "La Cañada de San Urbano (Almería)"
           }
         }
       },

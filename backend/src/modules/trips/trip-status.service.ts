@@ -179,6 +179,8 @@ export class TripStatusService {
         destination: trip.destination,
         originName: trip.originName,
         destinationName: trip.destinationName,
+        originLocality: trip.originLocality,
+        destinationLocality: trip.destinationLocality,
         departureAt: trip.departureAt.toISOString(),
         offeredSeats: trip.offeredSeats,
         availableSeats: trip.availableSeats,

@@ -142,7 +142,7 @@ export class TripsController {
   @ApiOperation({
     summary: 'Get a trip',
     description:
-      'Whoever is not the driver, an accepted passenger or an administrator gets the origin and destination rounded to about 500 m (isLocationApproximate); campus parkings are always exact.',
+      'Whoever is not the driver, an accepted passenger or an administrator gets the origin and destination rounded to about 500 m and named by their locality instead of the street, or without a name if the trip has none (isLocationApproximate); campus parkings are always exact.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: TripResource })

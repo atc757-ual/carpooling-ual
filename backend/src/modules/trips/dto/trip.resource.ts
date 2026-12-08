@@ -159,7 +159,8 @@ export class TripResource {
     type: String,
     nullable: true,
     example: 'Roquetas de Mar',
-    description: 'Name of the origin as chosen when publishing',
+    description:
+      'Name of the origin as chosen when publishing; its locality, or null, when isLocationApproximate',
   })
   originName: string | null;
 
@@ -167,7 +168,8 @@ export class TripResource {
     type: String,
     nullable: true,
     example: 'Campus UAL · Parking P1 (Sur)',
-    description: 'Name of the destination as chosen when publishing',
+    description:
+      'Name of the destination as chosen when publishing; its locality, or null, when isLocationApproximate',
   })
   destinationName: string | null;
 
