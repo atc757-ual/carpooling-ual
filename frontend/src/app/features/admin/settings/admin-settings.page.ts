@@ -66,7 +66,7 @@ export function toSettingsSection(value: string | undefined): SettingsSection {
 // Lo que explica el interruptor de los correos reales: a quién llegan por el
 // servidor real o por qué no se puede encender
 export function externalMailHint(settings: AdminPlatformSettings | undefined): string {
-  if (settings === undefined || !settings.externalMailAvailable) {
+  if (!settings?.externalMailAvailable) {
     return 'El servidor no tiene un servidor SMTP real (EXTERNAL_SMTP_* en su .env): todos los correos van a Mailpit.';
   }
   if (settings.externalMailRecipients.length === 0) {
