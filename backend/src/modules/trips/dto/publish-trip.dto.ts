@@ -223,4 +223,26 @@ export class PublishTripDto {
   @IsString()
   @Length(1, 160)
   destinationName!: string;
+
+  // Lo que se enseña del extremo, en vez de la calle, a quien no tiene plaza
+  @ApiPropertyOptional({
+    maxLength: 160,
+    description:
+      'Locality of the origin, as the address search gives it. Whoever has no seat on the trip sees it instead of the street',
+    example: 'Roquetas de Mar',
+  })
+  @IsOptional()
+  @IsString()
+  @Length(1, 160)
+  originLocality?: string;
+
+  @ApiPropertyOptional({
+    maxLength: 160,
+    description: 'Locality of the destination, as the address search gives it',
+    example: 'La Cañada de San Urbano (Almería)',
+  })
+  @IsOptional()
+  @IsString()
+  @Length(1, 160)
+  destinationLocality?: string;
 }

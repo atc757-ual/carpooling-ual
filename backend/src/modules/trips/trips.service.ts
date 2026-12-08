@@ -28,6 +28,7 @@ import {
 } from './late-cancellations.service';
 import { PublishingLimitsService } from './publishing-limits.service';
 import type { RoutePlan } from './route-plan';
+import { staleLocalities } from './trip-location-privacy';
 import { TripRoutesService } from './trip-routes.service';
 import { TripStatusService } from './trip-status.service';
 import { orderPickups } from './pickup-plan';
@@ -80,6 +81,9 @@ export interface TripInput {
   stops?: StopInput[];
   originName?: string;
   destinationName?: string;
+  // La población de cada extremo: lo que ve quien no tiene plaza
+  originLocality?: string;
+  destinationLocality?: string;
 }
 
 // Al publicar, la hora puede ser la de salida o la de llegada (una de las
@@ -473,7 +477,11 @@ export class TripsService {
         throw new TripNotEditableError(current.id, current.status);
       }
       // Con otras plazas u otros metros, el desvío máximo se recalcula
-      const changes = { ...requested, ...changedBudget(current, requested) };
+      const changes = {
+        ...requested,
+        ...changedBudget(current, requested),
+        ...staleLocalities(requested),
+      };
       await this.assertValidTrip(driverId, { ...current, ...changes });
       this.tripStops.assertChangesFit(current, changes);
       // La antelación solo cuenta si se mueve la salida: cambiar las plazas de

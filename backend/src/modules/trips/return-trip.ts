@@ -23,6 +23,8 @@ export function toReturnTripInput(
     destination: outbound.origin,
     originName: outbound.destinationName,
     destinationName: outbound.originName,
+    originLocality: outbound.destinationLocality,
+    destinationLocality: outbound.originLocality,
     departureAt: returnTrip.departureAt,
     offeredSeats: returnTrip.offeredSeats,
     autoAccept: outbound.autoAccept,

@@ -5,24 +5,27 @@ import { approximateCoordinates } from '../../shared/geo/approximate-coordinates
 // tiene plaza y la copia del gemelo para la simulación se redondean igual
 export { APPROXIMATE_GRID_DEGREES } from '../../shared/geo/approximate-coordinates';
 
-// Lo que va tras la última coma cuando es un número de portal: «29», «29B»
-// o «s/n». Anclada y sin repeticiones anidadas: tiempo lineal (sin el
-// backtracking de buscar la coma y los espacios con la misma expresión)
-const STREET_NUMBER = /^(?:\d{1,5} ?[a-z]?|s\/n)$/i;
+interface EndpointChanges {
+  origin?: unknown;
+  destination?: unknown;
+  originLocality?: string;
+  destinationLocality?: string;
+}
 
-// El nombre de un extremo del viaje sin el número de portal, para quien no
-// tiene plaza: «Calle Profesor Mulian, 29» → «Calle Profesor Mulian». Los
-// nombres sin número (un edificio, un barrio) quedan igual
-export function withoutStreetNumber(name: string | null): string | null {
-  if (name === null) {
-    return null;
-  }
-  const comma = name.lastIndexOf(',');
-  if (comma <= 0) {
-    return name;
-  }
-  const tail = name.slice(comma + 1).trim();
-  return STREET_NUMBER.test(tail) ? name.slice(0, comma).trim() : name;
+// Al cambiar un extremo sin decir su población, la anterior ya no vale: se
+// vacía, para no enseñar la zona del sitio de antes
+export function staleLocalities(changes: EndpointChanges): {
+  originLocality?: null;
+  destinationLocality?: null;
+} {
+  return {
+    ...(changes.origin !== undefined &&
+      changes.originLocality === undefined && { originLocality: null }),
+    ...(changes.destination !== undefined &&
+      changes.destinationLocality === undefined && {
+        destinationLocality: null,
+      }),
+  };
 }
 
 // El centro de la celda de la cuadrícula en que cae el punto (GeoJSON:

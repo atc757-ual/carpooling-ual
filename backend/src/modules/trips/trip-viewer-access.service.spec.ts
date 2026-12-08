@@ -21,6 +21,7 @@ const TRIP = {
   driverId: 'driver',
   origin: HOME,
   originName: 'Calle Profesor Mulian, 29',
+  originLocality: 'Almería',
   destination: CAMPUS,
   destinationName: 'Campus UAL · Parking P1 (Sur)',
 } as Trip;
@@ -65,8 +66,8 @@ describe('TripViewerAccessService', () => {
     expect(seen.isLocationApproximate).toBe(true);
     expect(seen.trip.origin).toEqual(point(-2.405, 36.84));
     expect(seen.trip.destination).toBe(CAMPUS);
-    // La calle sin el portal; el parking, tal cual
-    expect(seen.trip.originName).toBe('Calle Profesor Mulian');
+    // La población en vez de la calle; el parking, tal cual
+    expect(seen.trip.originName).toBe('Almería');
     expect(seen.trip.destinationName).toBe('Campus UAL · Parking P1 (Sur)');
     expect(isNearAny).toHaveBeenCalledWith(HOME, CAMPUS_PARKING_RADIUS_METERS);
   });

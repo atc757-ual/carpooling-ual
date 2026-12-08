@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Point } from 'typeorm';
 import { CampusParkingsService } from '../places/campus-parkings.service';
 import type { Trip } from './entities/trip.entity';
-import { approximatePoint, withoutStreetNumber } from './trip-location-privacy';
+import { approximatePoint } from './trip-location-privacy';
 import type { TripRouteView, TripView } from './trips.service';
 
 // Quién pide el viaje desde la app. Ser administrador no cuenta: en la app
@@ -10,6 +10,13 @@ import type { TripRouteView, TripView } from './trips.service';
 // (/admin/...), que no pasa por aquí
 export interface TripViewer {
   id: string;
+}
+
+// Un extremo del viaje: el punto, cómo lo llamó el conductor y su población
+interface TripEndpoint {
+  point: Point;
+  name: string | null;
+  locality: string | null;
 }
 
 // Si un usuario participa en el viaje (p. ej. es un pasajero aceptado)
@@ -25,7 +32,8 @@ export const CAMPUS_PARKING_RADIUS_METERS = 75;
 // Los extremos del viaje son datos personales (suelen ser la casa del
 // conductor). El conductor, sus pasajeros aceptados y los administradores
 // los ven exactos; el resto (p. ej. quien busca viaje), redondeados a unos
-// 500 m y sin la ruta. Los parkings del campus se muestran siempre tal cual
+// 500 m, con la población en vez de la calle y sin la ruta. Los parkings del
+// campus se muestran siempre tal cual
 @Injectable()
 export class TripViewerAccessService {
   private readonly participantChecks: TripParticipantCheck[] = [];
@@ -53,8 +61,16 @@ export class TripViewerAccessService {
       return view;
     }
     const [origin, destination] = await Promise.all([
-      this.publicPlace(view.trip.origin, view.trip.originName),
-      this.publicPlace(view.trip.destination, view.trip.destinationName),
+      this.publicPlace({
+        point: view.trip.origin,
+        name: view.trip.originName,
+        locality: view.trip.originLocality,
+      }),
+      this.publicPlace({
+        point: view.trip.destination,
+        name: view.trip.destinationName,
+        locality: view.trip.destinationLocality,
+      }),
     ]);
     return {
       ...view,
@@ -80,18 +96,19 @@ export class TripViewerAccessService {
   }
 
   // Un extremo del viaje para quien no tiene plaza: los parkings del campus,
-  // tal cual; el resto, el punto redondeado y el nombre sin el número de
-  // portal (la calle, no la casa)
-  private async publicPlace(
-    point: Point,
-    name: string | null,
-  ): Promise<{ point: Point; name: string | null }> {
+  // tal cual; el resto, el punto redondeado y la población en vez del nombre
+  // (la zona, no la calle). Sin población (los viajes anteriores), sin nombre
+  private async publicPlace({
+    point,
+    name,
+    locality,
+  }: TripEndpoint): Promise<{ point: Point; name: string | null }> {
     const isCampus = await this.campusParkings.isNearAny(
       point,
       CAMPUS_PARKING_RADIUS_METERS,
     );
     return isCampus
       ? { point, name }
-      : { point: approximatePoint(point), name: withoutStreetNumber(name) };
+      : { point: approximatePoint(point), name: locality };
   }
 }
