@@ -1,13 +1,5 @@
-.welcome__intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-
-  h1,
-  p {
-    margin: 0;
-  }
-}
+// El título y su texto, con .auth-intro (auth-form.scss), como las demás
+// pantallas de acceso
 
 // 16px entre botones seguidos, como en todas las pantallas de acceso
 .welcome__actions {
