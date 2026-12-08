@@ -45,18 +45,46 @@
   width: 100%;
 }
 
-// Ilustración del móvil (solo en la bienvenida). El dibujo es cuadrado y
-// entero ocuparía media pantalla: la caja es más baja (5:4, como mucho el
-// 36 % del alto y, en un móvil pequeño, lo que deja el resto sin tener que
-// desplazar) y recorta un poco de cielo y de carretera, sin deformarlo
+// Ilustración del móvil (solo en la bienvenida): llena su caja sin
+// deformarse y, si sobra, recorta cielo antes que carretera
 .auth-layout__illustration {
+  display: block;
   width: 100%;
-  height: auto;
-  max-height: max(6rem, min(36vh, 100vh - 29rem)); // 96px y 464px
-  aspect-ratio: 5 / 4;
+  // Hasta la mitad de la pantalla contando el logotipo (4rem = 64px) y, en un
+  // móvil pequeño, lo que deja el resto sin tener que desplazar (29rem = 464px)
+  height: max(6rem, min(50vh - 4rem, 100vh - 29rem)); // 96px
   object-fit: cover;
-  object-position: center 40%;
-  border-radius: var(--radius-base);
+  object-position: center 75%;
+}
+
+// En el móvil, la bienvenida empieza con una cabecera de lado a lado: el
+// logotipo sobre el color del cielo del dibujo y, debajo, el dibujo
+@include bp.down(md) {
+  .auth-layout--welcome {
+    .auth-layout__panel {
+      padding-top: 0;
+    }
+
+    .auth-layout__content {
+      margin-block: 0 auto;
+    }
+
+    .auth-layout__brand {
+      gap: var(--space-s);
+      // De borde a borde, aunque el contenido tenga un ancho máximo
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
+      overflow: hidden;
+      // Arriba toca el borde de la pantalla: solo se redondea por abajo
+      border-radius: 0 0 var(--radius-base) var(--radius-base);
+      background: var(--color-primary-subtle);
+    }
+
+    .auth-layout__brand-row {
+      box-sizing: border-box;
+      padding: var(--space-l) var(--space-base) 0;
+    }
+  }
 }
 
 .auth-layout__footer {
