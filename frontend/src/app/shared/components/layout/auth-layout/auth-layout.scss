@@ -74,10 +74,25 @@
       // De borde a borde, aunque el contenido tenga un ancho máximo
       width: 100vw;
       margin-inline: calc(50% - 50vw);
+      // El título queda a 32px del borde de la hoja: 16px de la hoja + 24px
+      // entre bloques - 8px
+      margin-bottom: calc(-1 * var(--space-s));
+      position: relative;
       overflow: hidden;
-      // Arriba toca el borde de la pantalla: solo se redondea por abajo
-      border-radius: 0 0 var(--radius-base) var(--radius-base);
       background: var(--color-primary-subtle);
+
+      // El contenido sube como una hoja sobre el final del dibujo: una franja
+      // del fondo de la página con las esquinas de arriba redondeadas (16px),
+      // baja para tapar poco del dibujo
+      &::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: var(--radius-base);
+        border-radius: var(--radius-base) var(--radius-base) 0 0;
+        background: var(--ion-background-color);
+      }
     }
 
     .auth-layout__brand-row {
