@@ -2,9 +2,10 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
 import { RequestsService } from './requests.service';
 
-// Los pasajeros aceptados ven el origen, el destino y la ruta exactos de su
-// viaje: se lo dice a trips sin que trips dependa de las solicitudes
-// (patrón observador, como TripChangesListener)
+// Los pasajeros aceptados ven su trayecto en el viaje (su recogida y, a la
+// vuelta, su bajada) en vez de la casa del conductor: se lo dice a trips sin
+// que trips dependa de las solicitudes (patrón observador, como
+// TripChangesListener)
 @Injectable()
 export class TripParticipantsRegistration implements OnModuleInit {
   constructor(
@@ -13,8 +14,8 @@ export class TripParticipantsRegistration implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.viewerAccess.onParticipantCheck((tripId, userId) =>
-      this.requestsService.isAcceptedPassenger(tripId, userId),
+    this.viewerAccess.onPassengerLeg((tripId, userId) =>
+      this.requestsService.acceptedPassengerLeg(tripId, userId),
     );
   }
 }

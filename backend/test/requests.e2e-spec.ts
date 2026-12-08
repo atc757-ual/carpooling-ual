@@ -17,7 +17,8 @@ import {
 // (las solicitudes caen en cascada) y usuarios
 const EMAIL_PREFIX = 'requests-e2e-';
 const PASSWORD = 'secret-password';
-const UAL_CAMPUS = { type: 'Point', coordinates: [-2.4058, 36.8297] };
+// El parking P1 del seed: el campus, un lugar público
+const UAL_CAMPUS = { type: 'Point', coordinates: [-2.401719, 36.828856] };
 const ALMERIA_CENTRE = { type: 'Point', coordinates: [-2.4637, 36.8381] };
 
 describe('Seat requests API (e2e)', () => {
@@ -185,6 +186,41 @@ describe('Seat requests API (e2e)', () => {
       dropoffLocation: null,
       dropoffName: null,
     });
+  });
+
+  it('shows the passenger with a seat their pickup, never the home of the driver', async () => {
+    const { driver, tripId } = await driverWithTrip(2);
+    const passenger = await tokenFor('leg-passenger', ['passenger']);
+    const pickupLocation = { type: 'Point', coordinates: [-2.43, 36.835] };
+    const created = await api('post', `/trips/${tripId}/requests`, passenger)
+      .send({
+        direction: 'to-campus',
+        pickupLocation,
+        pickupName: 'Calle Real',
+      })
+      .expect(201);
+    await api(
+      'post',
+      `/requests/${(created.body as { id: string }).id}/accept`,
+      driver,
+    ).expect(200);
+
+    const seen = await api('get', `/trips/${tripId}`, passenger).expect(200);
+    expect(seen.body).toMatchObject({
+      origin: pickupLocation,
+      originName: 'Calle Real',
+      isLocationApproximate: false,
+    });
+    const route = await api('get', `/trips/${tripId}/route`, passenger).expect(
+      200,
+    );
+    const geometry = (route.body as { geometry: { coordinates: number[][] } })
+      .geometry;
+    expect(geometry.coordinates[0]).toEqual(pickupLocation.coordinates);
+
+    // El conductor sigue viendo su salida
+    const own = await api('get', `/trips/${tripId}`, driver).expect(200);
+    expect(own.body).toMatchObject({ originName: 'Roquetas de Mar' });
   });
 
   it('requires both dropoff fields when one is sent', async () => {
