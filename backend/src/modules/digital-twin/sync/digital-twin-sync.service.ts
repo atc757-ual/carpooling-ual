@@ -10,6 +10,7 @@ import type { TripTwin } from '../model/trip-twin';
 import type { TwinEvent } from '../model/twin-event';
 import { LagStats, LagTracker } from './lag-tracker';
 import { PendingGap, selectReady } from './sequence-gaps';
+import { TwinActivity, TwinActivitySummary } from './twin-activity';
 
 // Cada cuánto se piden los eventos nuevos: deja margen para el p95 ≤ 1 s
 // entre el evento y el gemelo (RNF-07, DP-04)
@@ -22,6 +23,7 @@ export interface SyncStatus {
   isLive: boolean;
   syncedAt: Date | null;
   lag: LagStats;
+  activity: TwinActivitySummary;
 }
 
 // Sincronización del gemelo vivo con la plataforma, separada del modelado
@@ -35,6 +37,8 @@ export class DigitalTwinSyncService {
   private readonly logger = new Logger(DigitalTwinSyncService.name);
   readonly twin = new SystemTwin();
   private readonly lag = new LagTracker();
+  // Lo que ha hecho el gemelo ya al día, para el esquema del panel
+  readonly activity = new TwinActivity();
   private gap: PendingGap | null = null;
   private isLive = false;
   private isSyncing = false;
@@ -77,10 +81,15 @@ export class DigitalTwinSyncService {
       });
       this.gap = gap;
       for (const event of ready) {
-        if (this.twin.apply(event) !== 'duplicate' && isLive) {
-          this.lag.record(now() - event.occurredAt.getTime());
-          this.liveListeners.forEach((listener) => listener(event));
+        const outcome = this.twin.apply(event);
+        if (outcome === 'duplicate' || !isLive) {
+          continue;
         }
+        this.lag.record(now() - event.occurredAt.getTime());
+        if (outcome === 'applied') {
+          this.activity.recordEvent(event, new Date(now()));
+        }
+        this.liveListeners.forEach((listener) => listener(event));
       }
       const isCaughtUp = events.length < MAX_EVENTS_PER_READ;
       if (isCaughtUp) {
@@ -98,6 +107,7 @@ export class DigitalTwinSyncService {
       isLive: this.isLive,
       syncedAt: this.syncedAt,
       lag: this.lag.stats(),
+      activity: this.activity.summary(),
     };
   }
 

@@ -1,6 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { SystemTwinSummary } from '../model/system-twin';
 import type { SyncStatus } from '../sync/digital-twin-sync.service';
+import {
+  toTwinActivityResource,
+  TwinActivityResource,
+} from './twin-activity.resource';
 
 class TripTwinCountsResource {
   @ApiProperty({ example: 12 })
@@ -73,6 +77,13 @@ class SyncLagResource {
 
   @ApiProperty({ example: 620, nullable: true, type: Number })
   maxMs: number | null;
+
+  @ApiProperty({
+    type: [Number],
+    example: [120, 140, 95],
+    description: 'Last 60 samples, the oldest first',
+  })
+  recentMs: number[];
 }
 
 // Estado del gemelo vivo: cuántos viajes y vehículos hay en cada estado y cómo
@@ -122,6 +133,9 @@ export class DigitalTwinResource {
 
   @ApiProperty({ type: SyncLagResource })
   lag: SyncLagResource;
+
+  @ApiProperty({ type: TwinActivityResource })
+  activity: TwinActivityResource;
 }
 
 export function toDigitalTwinResource(
@@ -142,5 +156,6 @@ export function toDigitalTwinResource(
     lastEventAt: summary.lastEventAt?.toISOString() ?? null,
     syncedAt: sync.syncedAt?.toISOString() ?? null,
     lag: sync.lag,
+    activity: toTwinActivityResource(sync.activity),
   };
 }

@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { API_PREFIX } from '../../../app.setup';
 import { GeoPointDto } from '../../../shared/geo/geo-point.dto';
 import { GeoLineStringResource } from '../../trips/dto/trip-route.resource';
+import { estimatePickups } from '../model/pickup-delays';
 import { TRIP_TWIN_STATUSES, type TripTwin } from '../model/trip-twin';
 import type { TwinPoint } from '../model/twin-event';
 
@@ -85,6 +86,27 @@ class TripRouteTwinResource {
   travelledKm: number;
 }
 
+// Lo que estima el gemelo para una recogida que falta (ciclo de vuelta)
+class PickupEstimateResource {
+  @ApiProperty({ format: 'uuid' })
+  requestId: string;
+
+  @ApiProperty({ format: 'date-time', description: 'Planned pickup time' })
+  pickupAt: string;
+
+  @ApiProperty({
+    format: 'date-time',
+    description: 'When the twin estimates the driver will get there',
+  })
+  estimatedAt: string;
+
+  @ApiProperty({
+    example: 7,
+    description: 'Minutes after the planned time (negative: early)',
+  })
+  delayMin: number;
+}
+
 // Recurso TMF630 TripTwin: el gemelo de un viaje con su ruta (RF-13, DP-10).
 // Solo para administradores
 export class TripTwinResource {
@@ -121,6 +143,20 @@ export class TripTwinResource {
   @ApiProperty({ type: TripRouteTwinResource })
   route: TripRouteTwinResource;
 
+  @ApiProperty({
+    type: [PickupEstimateResource],
+    description:
+      'While the trip is in progress, the estimated arrival at each pickup not yet boarded, from the last position of the driver',
+  })
+  pickupEstimates: PickupEstimateResource[];
+
+  @ApiProperty({
+    example: 5,
+    description:
+      'Minutes of delay from which the passenger is notified (platform settings)',
+  })
+  delayThresholdMin: number;
+
   @ApiProperty({ format: 'date-time', nullable: true, type: String })
   updatedAt: string | null;
 }
@@ -129,7 +165,10 @@ function tripTwinHref(id: string): string {
   return `/${API_PREFIX}/admin/digital-twin/trips/${id}`;
 }
 
-export function toTripTwinResource(trip: TripTwin): TripTwinResource {
+export function toTripTwinResource(
+  trip: TripTwin,
+  delayThresholdMin: number,
+): TripTwinResource {
   const { route } = trip;
   return {
     '@type': 'TripTwin',
@@ -162,6 +201,13 @@ export function toTripTwinResource(trip: TripTwin): TripTwinResource {
       trackPoints: route.trackPoints,
       travelledKm: route.travelledKm,
     },
+    pickupEstimates: estimatePickups(trip).map((estimate) => ({
+      requestId: estimate.requestId,
+      pickupAt: estimate.pickupAt.toISOString(),
+      estimatedAt: estimate.estimatedAt.toISOString(),
+      delayMin: estimate.delayMin,
+    })),
+    delayThresholdMin,
     updatedAt: trip.updatedAt?.toISOString() ?? null,
   };
 }

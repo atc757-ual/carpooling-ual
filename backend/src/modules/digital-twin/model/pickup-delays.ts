@@ -22,22 +22,25 @@ export interface PickupDelay {
   delayMin: number;
 }
 
+// La estimación del gemelo para una recogida que falta: cuándo se prevía y
+// cuándo se estima que llegará el conductor
+export interface PickupEstimate extends PickupDelay {
+  pickupAt: Date;
+}
+
 // Ciclo de vuelta del gemelo (PR B): con la última posición del conductor,
-// la hora estimada de llegada a cada recogida que falta y quiénes van a
-// esperar más de thresholdMin. Sin llamadas a OSRM (pura, también en la
-// simulación): la distancia, en línea recta por el factor de la carretera, y
-// la velocidad, la de lo que OSRM calculó hasta el destino con esa posición
-export function detectPickupDelays(
-  trip: TripTwin,
-  thresholdMin: number,
-): PickupDelay[] {
+// la hora estimada de llegada a cada recogida que falta. Sin llamadas a OSRM
+// (pura, también en la simulación): la distancia, en línea recta por el
+// factor de la carretera, y la velocidad, la de lo que OSRM calculó hasta el
+// destino con esa posición
+export function estimatePickups(trip: TripTwin): PickupEstimate[] {
   if (trip.status !== 'in_progress' || trip.position === null) {
     return [];
   }
   const { coordinates } = trip.position;
   const positionAt = trip.positionAt?.getTime() ?? 0;
   const speedKmPerMin = driverSpeedKmh(trip) / 60;
-  const delays: PickupDelay[] = [];
+  const estimates: PickupEstimate[] = [];
   for (const pickup of trip.pickups) {
     const passengerId = trip.requests.get(pickup.requestId)?.passengerId;
     if (
@@ -51,19 +54,32 @@ export function detectPickupDelays(
     const km =
       straightLineKm(coordinates, pickup.point.coordinates) * ROAD_FACTOR;
     const estimatedAt = new Date(positionAt + (km / speedKmPerMin) * MINUTE_MS);
-    const delayMin = Math.round(
-      (estimatedAt.getTime() - pickup.pickupAt.getTime()) / MINUTE_MS,
-    );
-    if (delayMin > thresholdMin) {
-      delays.push({
-        requestId: pickup.requestId,
-        passengerId,
-        estimatedAt,
-        delayMin,
-      });
-    }
+    estimates.push({
+      requestId: pickup.requestId,
+      passengerId,
+      pickupAt: pickup.pickupAt,
+      estimatedAt,
+      delayMin: Math.round(
+        (estimatedAt.getTime() - pickup.pickupAt.getTime()) / MINUTE_MS,
+      ),
+    });
   }
-  return delays;
+  return estimates;
+}
+
+// Quiénes van a esperar al conductor más de thresholdMin
+export function detectPickupDelays(
+  trip: TripTwin,
+  thresholdMin: number,
+): PickupDelay[] {
+  return estimatePickups(trip)
+    .filter(({ delayMin }) => delayMin > thresholdMin)
+    .map(({ requestId, passengerId, estimatedAt, delayMin }) => ({
+      requestId,
+      passengerId,
+      estimatedAt,
+      delayMin,
+    }));
 }
 
 // La velocidad media que OSRM supone hasta el destino, acotada a lo creíble

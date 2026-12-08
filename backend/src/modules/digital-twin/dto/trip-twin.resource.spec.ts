@@ -50,7 +50,7 @@ describe('toTripTwinResource', () => {
     trip.apply(event('trip.position_updated', { position: ORIGIN }));
     trip.apply(event('trip.position_updated', { position: CAMPUS }));
 
-    const resource = toTripTwinResource(trip);
+    const resource = toTripTwinResource(trip, 5);
 
     expect(resource).toMatchObject({
       '@type': 'TripTwin',
@@ -74,11 +74,12 @@ describe('toTripTwinResource', () => {
       coordinates: [ORIGIN.coordinates, CAMPUS.coordinates],
     });
     expect(resource.route.trackPoints).toBe(2);
+    expect(resource.delayThresholdMin).toBe(5);
     expect(resource.route.travelledKm).toBeGreaterThan(0);
   });
 
   it('has no track with fewer than two positions and empty dates when unknown', () => {
-    const resource = toTripTwinResource(new TripTwin('trip-2'));
+    const resource = toTripTwinResource(new TripTwin('trip-2'), 5);
 
     expect(resource.route.track).toBeNull();
     expect(resource).toMatchObject({
@@ -86,6 +87,7 @@ describe('toTripTwinResource', () => {
       departureAt: null,
       positionAt: null,
       updatedAt: null,
+      pickupEstimates: [],
     });
   });
 });

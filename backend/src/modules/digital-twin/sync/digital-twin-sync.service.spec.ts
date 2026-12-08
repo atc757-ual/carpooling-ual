@@ -55,11 +55,13 @@ describe('DigitalTwinSyncService', () => {
     expect(service.twin.summary().trips.published).toBe(
       MAX_EVENTS_PER_READ + 3,
     );
-    expect(service.status()).toEqual({
+    expect(service.status()).toMatchObject({
       isLive: true,
       syncedAt: new Date(NOW),
       lag: { samples: 0, lastMs: null, p95Ms: null, maxMs: null },
     });
+    // La reproducción inicial no cuenta como actividad
+    expect(service.status().activity.recent).toEqual([]);
   });
 
   it('gives the twin of a known trip and a business error for an unknown one', async () => {
@@ -81,7 +83,11 @@ describe('DigitalTwinSyncService', () => {
       lastMs: 80,
       p95Ms: 120,
       maxMs: 120,
+      recentMs: [120, 80],
     });
+    expect(
+      service.status().activity.recent.map(({ sequence }) => sequence),
+    ).toEqual([2, 1]);
   });
 
   it('tells its listeners each event applied once live, not the initial replay', async () => {
