@@ -168,5 +168,26 @@ ion-modal.live-sheet.live-sheet {
       border-top: 0;
       border-left: var(--border-width-s) solid var(--color-border-subtle);
     }
+
+    // Cada columna, a todo el alto de la fila y con su botón abajo: los
+    // textos miden distinto y, sin esto, los botones quedan a alturas distintas
+    > :not(.live-group__title),
+    ion-card,
+    ion-card-content,
+    app-after-trip-report {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .section-item {
+      flex: 1;
+      flex-flow: column nowrap;
+      align-items: stretch;
+    }
+
+    .section-item__text {
+      flex: 1 1 auto;
+    }
   }
 }
