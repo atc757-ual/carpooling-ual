@@ -26,6 +26,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Inicio, origen y destino en una fila:** en la tarjeta de Inicio, junto a la ilustración, los dos campos salían uno debajo del otro aunque cabían en una fila. La fila se usa ahora desde 28 rem (448 px) de ancho del componente, en vez de 600 px; vale también para Buscar y Publicar cuando llegan a ese ancho.
 - **«¡Cuenta creada!» sin icono:** el check verde sobre el título hacía que la pantalla se viera rara; como la de la contraseña cambiada, el título ya lo dice (#549).
 - **SonarCloud en `main`:** el análisis se lanzaba también en cada push a `main` y fallaba con «Organization is not allowed to access data from non main branches»: la rama principal del proyecto en SonarCloud es `dev` y el plan gratuito no analiza otras ramas largas. Ahora el push se analiza solo en `dev`; los PR (a `dev` y a `main`) siguen pasando el Quality Gate.
 
