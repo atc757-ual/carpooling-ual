@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **Simulación diaria, el perfil de cada fecha:** primer paso de la simulación de un día por fecha (diseño y plan en `docs/superpowers/`). Cada fecha del curso 2026/27 tiene su tipo de día (docencia, exámenes, no lectivo, festivo o fin de semana), transcrito del calendario académico de grados de la UAL y de los festivos del BOJA, su asistencia de estudiantes respecto al miércoles del wifi (04/11/2026) y su semilla (`20261209`). Los factores de asistencia son supuestos declarados, para probarlos en la sensibilidad. Un test fija el resultado actual de las réplicas de S0–S5, para que los cambios del motor que vienen no las muevan (#584).
+
 ### Changed
 
 - **Las valoraciones leen los viajes por su servicio:** publicar las valoraciones vencidas consultaba la tabla de viajes con SQL; ahora pide los viajes a `TripsService.getByIds`, como manda la frontera entre módulos (#576).
