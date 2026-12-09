@@ -47,7 +47,7 @@ jobs:
 
       # El proyecto Android pide Java 21 (capacitor.build.gradle)
       - name: Setup Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
