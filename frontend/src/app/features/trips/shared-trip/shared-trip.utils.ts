@@ -6,7 +6,7 @@ import { RoutePoint } from '../../../shared/components/ui/trip-route-map/trip-ro
 // Sin posición nueva desde hace más de esto, se avisa de que no es en directo
 export const STALE_POSITION_MS = 60_000;
 
-export type SharedTripTone = 'info' | 'success' | 'neutral';
+export type SharedTripTone = 'info' | 'success';
 
 export interface SharedTripStatus {
   title: string;
@@ -14,22 +14,9 @@ export interface SharedTripStatus {
   tone: SharedTripTone;
 }
 
-// El estado del pasajero en una frase, para quien sigue el viaje
+// El estado del pasajero en una frase, para quien sigue el viaje (al terminar
+// o cancelarse el viaje el enlace deja de funcionar: no hay más estados)
 export function describeSharedTrip(trip: SharedTrip, translate: Translate): SharedTripStatus {
-  if (trip.tripStatus === 'cancelled') {
-    return {
-      title: translate('sharedTrip.status.cancelledTitle'),
-      description: translate('sharedTrip.status.cancelledText'),
-      tone: 'neutral',
-    };
-  }
-  if (trip.passengerState === 'finished') {
-    return {
-      title: translate('sharedTrip.status.finishedTitle'),
-      description: translate('sharedTrip.status.finishedText'),
-      tone: 'success',
-    };
-  }
   if (trip.passengerState === 'on_board') {
     return {
       title: translate('sharedTrip.status.onBoardTitle'),

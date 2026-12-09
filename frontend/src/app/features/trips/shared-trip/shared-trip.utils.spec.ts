@@ -41,16 +41,6 @@ describe('shared trip utils', () => {
       'En el coche',
       'success',
     ],
-    [
-      { tripStatus: 'finished' as const, passengerState: 'finished' as const },
-      'El viaje ha terminado',
-      'success',
-    ],
-    [
-      { tripStatus: 'cancelled' as const, passengerState: 'finished' as const },
-      'El viaje se ha cancelado',
-      'neutral',
-    ],
   ])('describes %o', (changes, title, tone) => {
     expect(describeSharedTrip(sharedTrip(changes), translateEs)).toMatchObject({ title, tone });
   });

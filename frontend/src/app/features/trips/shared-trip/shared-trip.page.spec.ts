@@ -89,22 +89,13 @@ describe('SharedTripPage', () => {
     expect(TestBed.inject(Meta).getTag('name="robots"')?.content).toBe('noindex, nofollow');
   });
 
-  it('offers the 112 with the plate while the trip is open, not once finished', async () => {
+  it('offers the 112 with the plate while the trip is open', async () => {
     getShared.mockResolvedValue(sharedTrip());
-    let page = await render();
+    const page = await render();
 
     expect(page.textContent).toContain('¿Algo va mal?');
     expect(page.querySelector('.shared-trip__plate')?.textContent).toBe('1234ABC');
     expect(page.querySelector('ion-button[href="tel:112"]')).not.toBeNull();
-    fixture.destroy();
-
-    getShared.mockResolvedValue(
-      sharedTrip({ tripStatus: 'finished', passengerState: 'finished', vehicle: null }),
-    );
-    page = await render();
-
-    expect(page.textContent).not.toContain('¿Algo va mal?');
-    expect(page.querySelector('ion-button[href="tel:112"]')).toBeNull();
   });
 
   it('shows the car on the map while in progress', async () => {
@@ -170,7 +161,7 @@ describe('SharedTripPage', () => {
   });
 
   it('removes the robots tag when leaving', async () => {
-    getShared.mockResolvedValue(sharedTrip({ tripStatus: 'finished' }));
+    getShared.mockResolvedValue(sharedTrip());
     await render();
 
     fixture.destroy();

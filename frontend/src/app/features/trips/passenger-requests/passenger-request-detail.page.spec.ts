@@ -15,7 +15,6 @@ import { ToastService } from '../../../core/services/ui/toast.service';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { TripCallService } from '../../../core/services/trips/trip-call.service';
 import { TripLiveShareService } from '../../../core/services/trips/trip-live-share.service';
-import { TripShareService } from '../../../core/services/trips/trip-share.service';
 import { AvatarsService } from '../../../core/services/users/avatars.service';
 import { TripReviewsService } from '../../../core/services/users/trip-reviews.service';
 import { TripSearchStateService } from '../../matching/trip-search-state.service';
@@ -126,9 +125,7 @@ describe('PassengerRequestDetailPage', () => {
         { provide: ToastService, useValue: { showError, showSuccess, showInfo } },
         {
           provide: TripLiveShareService,
-          useValue: {
-            start: vi.fn().mockResolvedValue('https://carpooling.example/seguir/tok1'),
-          },
+          useValue: { shareTrip: vi.fn().mockResolvedValue(undefined) },
         },
         {
           provide: ChatService,
@@ -511,7 +508,7 @@ describe('PassengerRequestDetailPage', () => {
 
   it('shares the trip with the driver, the car and the plate', async () => {
     await render(seatRequest('accepted'));
-    const share = vi.spyOn(TestBed.inject(TripShareService), 'share').mockResolvedValue('shared');
+    const share = vi.mocked(TestBed.inject(TripLiveShareService).shareTrip);
 
     await fixture.componentInstance.handleShare(seatRequest('accepted'), {
       ...TRIP,
@@ -526,8 +523,8 @@ describe('PassengerRequestDetailPage', () => {
     expect(first).toContain('Lucía');
     expect(first).toContain('1234BCD');
     expect(second).not.toContain('1234BCD');
-    expect(share.mock.calls[0][0].url).toBe('https://carpooling.example/seguir/tok1');
-    expect(share.mock.calls[1][0].url).toBeUndefined();
+    expect(share.mock.calls[0][0].tripId).toBe(TRIP.id);
+    expect(share.mock.calls[1][0].tripId).toBeNull();
   });
 
   it('covers when(), board code visibility without trip, lifecycle hooks, and liveShare error', async () => {
@@ -543,14 +540,6 @@ describe('PassengerRequestDetailPage', () => {
     expect(page.isPageVisible()).toBe(false);
     page.ionViewDidLeave();
     expect(page.isPageVisible()).toBe(false);
-
-    // liveShare.start failure falls back to sharing without url
-    vi.spyOn(TestBed.inject(TripLiveShareService), 'start').mockRejectedValueOnce(
-      new Error('fail'),
-    );
-    const share = vi.spyOn(TestBed.inject(TripShareService), 'share').mockResolvedValue('shared');
-    await page.handleShare(seatRequest('accepted'), { ...TRIP, status: 'confirmed' });
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: undefined }));
 
     // Null trip/request fallbacks
     page.tripResource.set(undefined as never);
