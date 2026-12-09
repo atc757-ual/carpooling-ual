@@ -30,10 +30,20 @@ import {
 import { TwinFeed } from './twin-feed';
 import { legDriversOf, TwinTrip, twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
+import type { DelayTally } from './delays';
+import {
+  type DayOptions,
+  recordLeg,
+  runDelays,
+  sumDelays,
+} from './day-options';
+
+export type { DayOptions } from './day-options';
 
 // Lo que comparten los tramos de una réplica: el azar con su semilla, los
 // tiempos de búsqueda y la copia del gemelo vivo de la que parte cada tramo
 interface ReplicaContext {
+  options: DayOptions;
   random: Random;
   searchMs: number[];
   twinSnapshot: SystemTwinSnapshot | null;
@@ -50,9 +60,12 @@ interface LegResult extends LegTally, RealTripTally {
   affectedPassengers: number;
   recoveredPassengers: number;
   trips: TripStates;
+  delays: DelayTally | null;
 }
 
 interface DayResult extends RealTripTally {
+  // Solo con la opción de retrasos
+  delays?: DelayTally;
   // Quienes iban en coche (los de otros modos van aparte)
   people: number;
   // Vehículos de los dos tramos (ida y vuelta)
@@ -335,9 +348,28 @@ function simulateLeg(
     offers,
     context,
   });
+  const { options, detourWeight } = context;
+  const delayed = runDelays(options, {
+    offers,
+    passengers: population.passengers,
+    detourWeight,
+    board: (passenger, match) => board(feed, passenger, match),
+    unboard: (offer, passengerId) =>
+      feed.request('request.cancelled', passengerId, {
+        tripId: offer.driver.id,
+        status: 'cancelled',
+      }),
+  });
   closeTrips(feed, offers);
 
-  const unmatched = [...firstUnmatched, ...stillUnmatched];
+  const unmatched = [...firstUnmatched, ...stillUnmatched, ...delayed.stranded];
+  recordLeg(options, {
+    offers,
+    unmatched,
+    detourWeight,
+    copiedIds: feed.copiedTripIds,
+    delayed,
+  });
   const { states, sharedIds } = readTrips(feed);
   return {
     ...tallyLeg(leg, tallied, { unmatched, sharedIds }),
@@ -346,6 +378,7 @@ function simulateLeg(
     affectedPassengers: affected.length,
     recoveredPassengers: affected.length - stillUnmatched.length,
     trips: states,
+    delays: delayed.tally,
     ...realTripTallyOf(offers),
   };
 }
@@ -357,9 +390,11 @@ export function simulateDay(
   config: ScenarioConfig,
   random: Random,
   twinSnapshot: SystemTwinSnapshot | null = null,
+  options: DayOptions = {},
 ): DayResult {
   const population = generatePopulation(config, random);
   const context: ReplicaContext = {
+    options,
     random,
     searchMs: [],
     twinSnapshot,
@@ -405,6 +440,9 @@ export function simulateDay(
     realOffered: sum((leg) => leg.realOffered),
     realUsed: sum((leg) => leg.realUsed),
     realCovered: sum((leg) => leg.realCovered),
+    ...(options.delays && {
+      delays: sumDelays([toCampus.delays, fromCampus.delays]),
+    }),
   };
 }
 

@@ -28,9 +28,10 @@ export const DAILY_TRIP_OUTCOMES = [
 ] as const;
 export type DailyTripOutcome = (typeof DAILY_TRIP_OUTCOMES)[number];
 
-// Por qué una solicitud se quedó sin plaza
-export type UnmatchedReason = 'no_driver' | 'no_seats' | 'out_of_window';
-export type UnmatchedByReason = Record<UnmatchedReason, number>;
+export type {
+  UnmatchedByReason,
+  UnmatchedReason,
+} from '../engine/unmatched-reasons';
 
 // Lo que se aplicó al día: la asistencia (con su fuente o su marca de
 // supuesto) y el motivo de un festivo
@@ -52,11 +53,4 @@ export interface DayWeather {
   isRainy: boolean;
 }
 
-// Avisos de retraso del día: cuántos, cuántos pasajeros dejaron el viaje y
-// de ellos cuántos encontraron otro o se quedaron sin plaza
-export interface DelayTally {
-  alerts: number;
-  left: number;
-  relocated: number;
-  stranded: number;
-}
+export type { DelayTally } from '../engine/delays';
