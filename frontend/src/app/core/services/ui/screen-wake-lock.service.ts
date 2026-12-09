@@ -1,4 +1,5 @@
 import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Mantiene la pantalla encendida (Screen Wake Lock API) mientras el conductor
 // comparte su ubicación: si la pantalla se bloquea, el navegador deja de dar
@@ -35,7 +36,9 @@ export class ScreenWakeLockService {
     this.sentinel = null;
     this.isActive.set(false);
     // El navegador ya la soltó (p. ej. al cambiar de pestaña)
-    await sentinel?.release().catch(() => undefined);
+    if (sentinel) {
+      await bestEffort(sentinel.release(), undefined);
+    }
   }
 
   private async request(): Promise<void> {

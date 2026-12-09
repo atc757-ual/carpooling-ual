@@ -67,6 +67,7 @@ import { ActiveModeService, TravelMode } from '../../core/services/users/active-
 import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-greeting';
 import { findTabHeading } from '../../core/models/tab-heading.model';
 import { keepChromeInActivePage } from './tabs-chrome';
+import { bestEffort } from '../../shared/utils/best-effort.util';
 
 interface Tab {
   // Ruta bajo /tabs
@@ -371,7 +372,7 @@ export class TabsPage implements OnInit {
   private async startPush(): Promise<void> {
     await this.push.start();
     // Ofrecerlo es opcional: si el dispositivo falla, se ofrece otro día
-    await this.permissionPrompts.offerOnEntry().catch(() => undefined);
+    await bestEffort(this.permissionPrompts.offerOnEntry(), undefined);
   }
 
   private countUnread(): void {

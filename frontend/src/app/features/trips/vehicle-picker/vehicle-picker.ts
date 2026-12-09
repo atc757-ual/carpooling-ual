@@ -23,6 +23,7 @@ import { VehicleCard } from '../../../shared/components/ui/vehicle-card/vehicle-
 import { RoundTripSeats } from '../round-trip-seats/round-trip-seats';
 import { VehicleModal } from '../vehicle-modal/vehicle-modal';
 import { rethrowUnlessApiError } from '../../../core/models/api-error.model';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Vehículos activos que puede tener un conductor (VEHICLE_LIMIT_REACHED)
 export const MAX_VEHICLES = 3;
@@ -126,7 +127,7 @@ export class VehiclePicker implements OnInit {
   handleSelect(vehicle: Vehicle): void {
     this.controls().vehicleId.setValue(vehicle.id);
     // Sin almacenamiento: se elige, pero no se recuerda
-    void this.preferences.set(DEFAULT_VEHICLE_KEY, vehicle.id).catch(() => undefined);
+    void bestEffort(this.preferences.set(DEFAULT_VEHICLE_KEY, vehicle.id), undefined);
   }
 
   // Registrar otro: al guardarlo queda elegido y como predeterminado. El
@@ -146,7 +147,7 @@ export class VehiclePicker implements OnInit {
 
   // El predeterminado de este dispositivo (null si no hay o no se puede leer)
   private async loadDefault(): Promise<void> {
-    this.defaultId.set(await this.preferences.get(DEFAULT_VEHICLE_KEY).catch(() => null));
+    this.defaultId.set(await bestEffort(this.preferences.get(DEFAULT_VEHICLE_KEY), null));
   }
 
   private async openModal(vehicle: Vehicle | null) {

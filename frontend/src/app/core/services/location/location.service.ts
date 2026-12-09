@@ -6,6 +6,7 @@ import { BackgroundLocationService } from './background-location.service';
 import { LocationConsentService } from './location-consent.service';
 import { ToastService } from '../ui/toast.service';
 import { rethrowUnlessApiError } from '../../models/api-error.model';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Hasta cuándo se espera a la ubicación, y con qué precisión (la de una
 // calle: para recoger a alguien)
@@ -157,7 +158,7 @@ export class LocationService {
       return;
     }
     // El seguimiento ya terminó (o el plugin no responde): nada que limpiar
-    await this.geolocation.clearWatch({ id }).catch(() => undefined);
+    await bestEffort(this.geolocation.clearWatch({ id }), undefined);
   }
 
   // Coordenadas y precisión para dibujar el halo de ubicación del usuario
