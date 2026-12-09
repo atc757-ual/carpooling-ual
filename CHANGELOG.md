@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ajustes del panel, la flecha de los desplegables:** en «Plazas máximas» y «Avisos del viaje», la flecha salía pegada al valor en vez de al borde derecho del campo, porque `justify="space-between"` solo separa una etiqueta interior de su valor y aquí la etiqueta va fuera. Ahora el valor ocupa todo el ancho, como en el desplegable de Buscar (#575).
+
 ## [0.10.0] - 2026-12-09
 
 La privacidad del trayecto y el gemelo a la vista: cada pasajero ve solo su trayecto, quien busca ve la población y los extremos exactos quedan para el conductor; la app guarda dónde se baja cada pasajero en la vuelta del campus y ordena las recogidas por el camino más rápido. El panel enseña el esquema vivo del Gemelo Digital, y la simulación, con una fuente para cada supuesto y el personal de la UAL, mide los minutos ganados frente al bus y lo que cubren los viajes reales. Incluye el borrador de la Política de privacidad 1.6 (sin publicar) y las pantallas de acceso con su ilustración y su lema nuevos. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5, cerrar la evaluación de Nielsen y lo que se acuerde con el director.
