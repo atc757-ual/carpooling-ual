@@ -49,8 +49,11 @@ describe('WebPushChannel', () => {
   it('is a web channel when the browser has notifications, a service worker and FCM', async () => {
     expect(channel.platform).toBe('web');
     await expect(channel.isAvailable()).resolves.toBe(true);
+    const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     firebase.isSupported.mockRejectedValue(new Error('no indexedDB'));
     await expect(channel.isAvailable()).resolves.toBe(false);
+    expect(reportError).toHaveBeenCalledWith(new Error('no indexedDB'));
+    reportError.mockRestore();
     Reflect.deleteProperty(navigator, 'serviceWorker');
     await expect(channel.isAvailable()).resolves.toBe(false);
   });

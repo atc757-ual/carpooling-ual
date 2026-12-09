@@ -64,9 +64,12 @@ describe('AppContextService', () => {
     const appContext = service();
     expect(await appContext.entryPath()).toBe('/tabs');
 
+    const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     preferences.get.mockRejectedValueOnce(new Error('blocked'));
     preferences.set.mockRejectedValueOnce(new Error('blocked'));
     await appContext.remember('admin');
     expect(await appContext.entryPath()).toBe('/tabs');
+    expect(reportError).toHaveBeenCalledTimes(2);
+    reportError.mockRestore();
   });
 });

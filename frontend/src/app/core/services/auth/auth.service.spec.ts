@@ -224,6 +224,7 @@ describe('AuthService', () => {
     });
 
     it('runs the tasks registered before logging out, even if one fails', async () => {
+      const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
       const order: string[] = [];
       auth.onBeforeLogout(() => {
         order.push('push');
@@ -237,6 +238,8 @@ describe('AuthService', () => {
       await expect(auth.logout()).resolves.toBeUndefined();
 
       expect(order).toEqual(['push', 'other']);
+      expect(reportError).toHaveBeenCalledWith(new Error('offline'));
+      reportError.mockRestore();
       expect(auth.isLoggedIn()).toBe(false);
     });
   });
