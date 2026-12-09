@@ -31,14 +31,16 @@
   @if (groups().length > 0) {
     <!-- La lista (papel de lista de ion-list) y, por cada inicial, su letra.
          Sin ion-item-group: pone role="group" entre la lista y sus
-         elementos, y la lista deja de serlo para el lector de pantalla -->
+         elementos, y la lista deja de serlo para el lector de pantalla. El div
+         de cada inicial es role="presentation" (sinónimo de "none", que
+         Sonar no reconoce) -->
     <ion-list
       class="prefix-modal__list"
       lines="none"
       [attr.aria-label]="'common.countryPrefixList' | transloco"
     >
       @for (group of groups(); track group.initial) {
-        <div class="prefix-modal__group" role="none">
+        <div class="prefix-modal__group" role="presentation">
           <ion-item-divider class="prefix-modal__initial" aria-hidden="true">
             <ion-label>{{ group.initial }}</ion-label>
           </ion-item-divider>
