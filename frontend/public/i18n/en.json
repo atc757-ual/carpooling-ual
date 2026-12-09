@@ -76,9 +76,7 @@
       "increase": "One more seat"
     },
     "datetime": {
-      "calendar": "Calendar: the arrow keys change the day and Enter picks it",
-      "today": "Today",
-      "tomorrow": "Tomorrow"
+      "calendar": "Calendar: the arrow keys change the day and Enter picks it"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -111,10 +109,8 @@
     "tripCall": {
       "call": "Call",
       "callTo": "Call {{ name }}",
-      "callPassenger": "Call a passenger",
       "unavailable": "Call (unavailable)",
       "onlyAllowed": "Calls are only available while the trip is in progress.",
-      "whoToCall": "Who are you calling?",
       "noSharedPhone": "They don't share their phone. Write to them in the chat."
     },
     "routeTimeline": {
@@ -159,8 +155,7 @@
     },
     "carTitle": "Got a car?",
     "carText": "Driving to campus? Publish a trip and share your car.",
-    "impact": "Estimate: sharing a car on this <b>{{ km }}\u00a0km</b> trip can save up to <b>{{ co2 }}\u00a0kg of CO₂</b>.",
-    "impactHint": "Choose where you leave from and we'll tell you how much sharing the route can save.",
+    "impact": "Estimate: sharing a car on this <b>{{ km }} km</b> trip can save up to <b>{{ co2 }} kg of CO₂</b>.",
     "date": "Date",
     "margin": "Time flexibility",
     "seats": "Seats",
@@ -370,8 +365,6 @@
     "previousPage": "Previous page",
     "pageOf": "{{ page }} of {{ count }}",
     "nextPage": "Next page",
-    "unreadSummary": "You have {{ count }} unread",
-    "allCaughtUp": "You're all caught up",
     "types": {
       "request_received": "Someone asked for a seat",
       "passenger_joined": "Someone joined your trip",
@@ -449,7 +442,6 @@
     "tripSettingsDesc": "On-route preferences, vehicles, and reviews",
     "appSettingsNav": "Settings and privacy",
     "appSettingsDesc": "Phone, language, theme, alerts, GPS, and consents",
-    "verifiedEmail": "Verified UAL email",
     "editInfo": "Edit my information",
     "aboutMe": "About me",
     "emptyBio": "No bio yet.",
@@ -462,9 +454,6 @@
     "emptyPreferences": "Not specified",
     "timeTolerance": "Search margin",
     "reviews": "Reviews",
-    "asDriver": "As driver",
-    "asPassenger": "As passenger",
-    "noReviews": "No reviews",
     "emptyReviews": "You don't have any reviews yet.",
     "reviewsSubtitle": "They will appear after your first trips.",
     "reviewsModal": {
@@ -472,16 +461,12 @@
       "titleRole": "Your reviews · {{ role }}",
       "empty": "You have no reviews in this role yet."
     },
-    "seeAllReviews": "See all",
     "contactPhone": "Contact phone",
     "managePhone": "Manage or edit phone",
     "emptyPhone": "You haven't added a phone (it's optional).",
     "phoneVerified": "Verified",
     "verify": "Verify",
     "verifyPhoneAria": "Verify phone number",
-    "phoneNote": "Your phone is only shared with the driver when a booking is confirmed.",
-    "legalTerms": "Terms of use",
-    "legalPrivacy": "Privacy policy",
     "settings": "Settings",
     "language": "Language",
     "languageHint": "Pick your favourite language.",
@@ -517,7 +502,6 @@
       "error": "Could not load your vehicles.",
       "passenger": "passenger",
       "passengers": "passengers",
-      "upTo": "up to",
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete {{ plate }}?"
@@ -551,7 +535,6 @@
     "location": {
       "title": "Location",
       "shareLocation": "Use my location",
-      "shareDesc": "Allows analyzing routes anonymously to estimate saved emissions (CO₂), optimize campus stops, and improve UAL mobility. It is never shared with other users or stored in your personal history.",
       "authorizedOn": "Authorized on {{ date }}",
       "withdrawnOn": "Revoked on {{ date }}",
       "outdated": "We have updated how we use your location: turn it on to accept the new text. Until then, we do not use it.",
@@ -565,8 +548,7 @@
       "authorized": "Authorized",
       "blocked": "Blocked",
       "allow": "Allow",
-      "allowAria": "Allow location on this device",
-      "notRequested": "Not requested"
+      "allowAria": "Allow location on this device"
     },
     "preferencesModal": {
       "title": "Travel preferences",
@@ -771,8 +753,8 @@
     "backTo": "Back to {{ step }}",
     "departureHint": "You'll leave around <b>{{ time }}</b> to arrive on time even if you pick someone up.",
     "impact": {
-      "one": "Taking <b>1 passenger</b> avoids up to <b>about {{ co2 }}\u00a0kg of CO₂</b> on this trip of <b>about {{ km }}\u00a0km</b>.",
-      "other": "Taking <b>{{ count }} passengers</b> avoids up to <b>about {{ co2 }}\u00a0kg of CO₂</b> on this trip of <b>about {{ km }}\u00a0km</b>."
+      "one": "Taking <b>1 passenger</b> avoids up to <b>about {{ co2 }} kg of CO₂</b> on this trip of <b>about {{ km }} km</b>.",
+      "other": "Taking <b>{{ count }} passengers</b> avoids up to <b>about {{ co2 }} kg of CO₂</b> on this trip of <b>about {{ km }} km</b>."
     },
     "offered": {
       "one": "You offer 1 seat, with {{ margin }} min of margin for pick-ups.",
@@ -814,7 +796,6 @@
   },
   "nextTrip": {
     "proximoViaje": "Next trip",
-    "chatConConductor": "Chat with the driver",
     "driving": "You drive",
     "riding": "You ride"
   },
@@ -827,7 +808,6 @@
     "ahorrado": "CO₂ saved (estimated)",
     "kmComoConductor": "Shared as the driver",
     "kmComoPasajero": "Shared as a passenger",
-    "valoracion": "Rating",
     "puedeInteresar": "You might be interested",
     "accionesImpactoDelViaje": "Trip actions and impact",
     "valoraTusPasajeros": "Rate your passengers",
@@ -1076,7 +1056,6 @@
       "emailPlaceholder": "user@ual.es",
       "emailHelper": "Use your institutional email (@ual.es or @inlumine.ual.es).",
       "passwordLabel": "Password",
-      "passwordPlaceholder": "••••••••",
       "forgotPassword": "Forgot your password?",
       "submit": "Sign in",
       "submitting": "Signing in",
@@ -1117,13 +1096,11 @@
       "lastNameLabel": "Last name",
       "lastNamePlaceholder": "Pérez García",
       "phoneLabel": "Contact phone (optional)",
-      "phonePlaceholder": "612 345 678",
       "phoneHelper": "Only so the people you travel with can call you, if you choose to share it.",
       "emailLabel": "UAL email",
       "emailPlaceholder": "name@inlumine.ual.es",
       "emailHelper": "Use your UAL email. You will verify it later.",
       "passwordLabel": "Password",
-      "passwordPlaceholder": "••••••••",
       "passwordHelper": "At least 8 characters. Do not share your password.",
       "termsPrefix": "I have read and accept the ",
       "termsLink": "terms of service",
@@ -1133,12 +1110,10 @@
       "termsError": "You must accept the terms to create your account.",
       "submit": "Create my account",
       "submitting": "Creating account",
-      "hasAccountPrompt": "Already have an account?",
       "loginLink": "Sign in"
     },
     "verify": {
       "title": "Verify your email",
-      "introTitle": "Check your inbox.",
       "subtitle": "We sent a 6-digit code to {{ email }}.",
       "codeLabel": "Verification code",
       "locked": "Too many incorrect attempts. Request a new code to continue.",
@@ -1170,7 +1145,6 @@
     },
     "resetCode": {
       "title": "Enter the code",
-      "introTitle": "Check your inbox.",
       "subtitle": "Enter the 6-digit code sent to {{ email }}.",
       "codeLabel": "Reset code",
       "locked": "Too many incorrect attempts. Request a new code to continue.",
@@ -1185,7 +1159,6 @@
       "title": "New password",
       "subtitle": "Choose a new password for your Carpooling UAL account.",
       "passwordLabel": "New password",
-      "passwordPlaceholder": "••••••••",
       "confirmPasswordLabel": "Confirm password",
       "passwordHelper": "Use at least 8 characters.",
       "mismatchError": "Passwords do not match",
@@ -1389,12 +1362,6 @@
     "compartirViaje": "Share trip",
     "viajeCurso": "Trip in progress",
     "towards": "Heading to {{ place }}",
-    "directo": "Live",
-    "quienTengaEnlaceViaje": "Anyone with the link can see your trip until it ends.",
-    "enviarEnlace": "Send the link",
-    "dejarCompartir": "Stop sharing",
-    "compartirViajeDirecto": "Share my trip live",
-    "abreSinCuentaVera": "Can be viewed without an account: they'll see where the car is, your pick-up and when you arrive.",
     "share": {
       "text": "Follow my trip live: where the car is and when I'll arrive.",
       "stopped": "You've stopped sharing the trip: the link no longer works."
@@ -1730,8 +1697,6 @@
       "searchTrip": "Find a trip",
       "trips": "Your trips",
       "profile": "My profile",
-      "profilePreferences": "My trips",
-      "profileSettings": "Settings & privacy",
       "help": "Help and support"
     },
     "pageTitles": {
@@ -2027,7 +1992,6 @@
       "incidentReported": "Issue reported. Your seat has been cancelled."
     },
     "passengerRequestRoute": {
-      "salidaConductor": "Driver's starting point",
       "destinoViaje": "Trip destination",
       "puntoRecogida": "Your pick-up point",
       "salidaYRecogida": "Driver's departure and your pickup point",
@@ -2098,10 +2062,6 @@
     "countdown": {
       "reenviarCodigo": "Resend code in {{ value1 }}",
       "reenviarCodigo2": "Resend code"
-    },
-    "ualEmail": {
-      "usaCorreoUniversidadAlmeria": "Use your University of Almería email.",
-      "introduceCorreoValido": "Enter a valid email."
     },
     "matchFit": {
       "good": "Very good fit",

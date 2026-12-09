@@ -76,9 +76,7 @@
       "increase": "Una plaza más"
     },
     "datetime": {
-      "calendar": "Calendario: las flechas cambian de día e Intro lo elige",
-      "today": "Hoy",
-      "tomorrow": "Mañana"
+      "calendar": "Calendario: las flechas cambian de día e Intro lo elige"
     },
     "faq": {
       "title": "Preguntas frecuentes",
@@ -111,10 +109,8 @@
     "tripCall": {
       "call": "Llamar",
       "callTo": "Llamar a {{ name }}",
-      "callPassenger": "Llamar a un pasajero",
       "unavailable": "Llamar (no disponible)",
       "onlyAllowed": "Solo se puede llamar con el viaje en curso.",
-      "whoToCall": "¿A quién llamas?",
       "noSharedPhone": "No comparte su teléfono. Escríbele por el chat."
     },
     "routeTimeline": {
@@ -159,8 +155,7 @@
     },
     "carTitle": "¿Tienes coche?",
     "carText": "Publica tu trayecto y comparte tu coche.",
-    "impact": "Estimación: compartir coche en este trayecto de <b>{{ km }}\u00a0km</b> puede ahorrar hasta <b>{{ co2 }}\u00a0kg de CO₂</b>.",
-    "impactHint": "Elige de dónde sales y te decimos cuánto puede ahorrar compartir el trayecto.",
+    "impact": "Estimación: compartir coche en este trayecto de <b>{{ km }} km</b> puede ahorrar hasta <b>{{ co2 }} kg de CO₂</b>.",
     "date": "Fecha",
     "margin": "Margen horario",
     "seats": "Plazas",
@@ -370,8 +365,6 @@
     "previousPage": "Página anterior",
     "pageOf": "{{ page }} de {{ count }}",
     "nextPage": "Página siguiente",
-    "unreadSummary": "Tienes {{ count }} sin leer",
-    "allCaughtUp": "Todo al día",
     "types": {
       "request_received": "Te han pedido plaza",
       "passenger_joined": "Alguien se ha unido a tu viaje",
@@ -449,7 +442,6 @@
     "tripSettingsDesc": "Preferencias en ruta, vehículos y valoraciones",
     "appSettingsNav": "Configuración y privacidad",
     "appSettingsDesc": "Teléfono, idioma, tema, avisos, GPS y consentimientos",
-    "verifiedEmail": "Correo UAL verificado",
     "editInfo": "Editar mi información",
     "aboutMe": "Sobre mí",
     "emptyBio": "Sin presentación aún.",
@@ -462,9 +454,6 @@
     "emptyPreferences": "Sin especificar",
     "timeTolerance": "Margen de búsqueda",
     "reviews": "Reseñas",
-    "asDriver": "Como conductor",
-    "asPassenger": "Como pasajero",
-    "noReviews": "Sin reseñas",
     "emptyReviews": "Aún no tienes reseñas.",
     "reviewsSubtitle": "Aparecerán después de tus primeros viajes.",
     "reviewsModal": {
@@ -472,16 +461,12 @@
       "titleRole": "Tus reseñas · {{ role }}",
       "empty": "Aún no tienes reseñas con este papel."
     },
-    "seeAllReviews": "Ver todas",
     "contactPhone": "Teléfono de contacto",
     "managePhone": "Gestionar o editar teléfono",
     "emptyPhone": "No has añadido un teléfono (es opcional).",
     "phoneVerified": "Verificado",
     "verify": "Verificar",
     "verifyPhoneAria": "Verificar número de teléfono",
-    "phoneNote": "Tu teléfono solo se comparte con el conductor cuando se confirma una reserva.",
-    "legalTerms": "Condiciones de uso",
-    "legalPrivacy": "Política de privacidad",
     "settings": "Configuración",
     "language": "Idioma",
     "languageHint": "Elige tu idioma favorito.",
@@ -517,7 +502,6 @@
       "error": "No hemos podido cargar tus vehículos.",
       "passenger": "pasajero",
       "passengers": "pasajeros",
-      "upTo": "hasta",
       "edit": "Editar",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar {{ plate }}?"
@@ -551,7 +535,6 @@
     "location": {
       "title": "Ubicación",
       "shareLocation": "Usar mi ubicación",
-      "shareDesc": "Permite analizar trayectos de forma anónima para calcular emisiones ahorradas (CO₂), optimizar paradas del campus y mejorar la movilidad en la UAL. No se comparte con otros usuarios ni se guarda tu histórico personal.",
       "authorizedOn": "Autorizada el {{ date }}",
       "withdrawnOn": "Retirada el {{ date }}",
       "outdated": "Hemos actualizado cómo usamos tu ubicación: actívala para aceptar el texto nuevo. Mientras, no la usamos.",
@@ -565,8 +548,7 @@
       "authorized": "Autorizado",
       "blocked": "Bloqueado",
       "allow": "Permitir",
-      "allowAria": "Permitir ubicación en este dispositivo",
-      "notRequested": "Sin pedir"
+      "allowAria": "Permitir ubicación en este dispositivo"
     },
     "preferencesModal": {
       "title": "Preferencias de viaje",
@@ -771,8 +753,8 @@
     "backTo": "Volver a {{ step }}",
     "departureHint": "Saldrás hacia las <b>{{ time }}</b> para llegar a tiempo aunque recojas a alguien.",
     "impact": {
-      "one": "Llevando a <b>1 pasajero</b> evitáis hasta <b>unos {{ co2 }}\u00a0kg de CO₂</b> en este trayecto de <b>unos {{ km }}\u00a0km</b>.",
-      "other": "Llevando a <b>{{ count }} pasajeros</b> evitáis hasta <b>unos {{ co2 }}\u00a0kg de CO₂</b> en este trayecto de <b>unos {{ km }}\u00a0km</b>."
+      "one": "Llevando a <b>1 pasajero</b> evitáis hasta <b>unos {{ co2 }} kg de CO₂</b> en este trayecto de <b>unos {{ km }} km</b>.",
+      "other": "Llevando a <b>{{ count }} pasajeros</b> evitáis hasta <b>unos {{ co2 }} kg de CO₂</b> en este trayecto de <b>unos {{ km }} km</b>."
     },
     "offered": {
       "one": "Ofreces 1 plaza, con {{ margin }} min de margen para recoger.",
@@ -814,7 +796,6 @@
   },
   "nextTrip": {
     "proximoViaje": "Próximo viaje",
-    "chatConConductor": "Chat con el conductor",
     "driving": "Conduces",
     "riding": "Viajas"
   },
@@ -827,7 +808,6 @@
     "ahorrado": "CO₂ ahorrado (estimado)",
     "kmComoConductor": "Compartidos como conductor",
     "kmComoPasajero": "Compartidos como pasajero",
-    "valoracion": "Valoración",
     "puedeInteresar": "Te puede interesar",
     "accionesImpactoDelViaje": "Acciones e impacto del viaje",
     "valoraTusPasajeros": "Valora a tus pasajeros",
@@ -1076,7 +1056,6 @@
       "emailPlaceholder": "tu_usuario@ual.es",
       "emailHelper": "Usa tu correo institucional (@ual.es o @inlumine.ual.es).",
       "passwordLabel": "Contraseña",
-      "passwordPlaceholder": "••••••••",
       "forgotPassword": "¿Has olvidado tu contraseña?",
       "submit": "Entrar",
       "submitting": "Entrando",
@@ -1117,13 +1096,11 @@
       "lastNameLabel": "Apellidos",
       "lastNamePlaceholder": "Pérez García",
       "phoneLabel": "Teléfono de contacto (opcional)",
-      "phonePlaceholder": "612 345 678",
       "phoneHelper": "Solo para que quien viaje contigo te llame, si decides compartirlo.",
       "emailLabel": "Correo UAL",
       "emailPlaceholder": "nombre@inlumine.ual.es",
       "emailHelper": "Usa tu correo de la UAL. Lo verificarás después.",
       "passwordLabel": "Contraseña",
-      "passwordPlaceholder": "••••••••",
       "passwordHelper": "Al menos 8 caracteres. No compartas tu contraseña.",
       "termsPrefix": "He leído y acepto las ",
       "termsLink": "condiciones de uso",
@@ -1133,12 +1110,10 @@
       "termsError": "Tienes que aceptar las condiciones para crear la cuenta.",
       "submit": "Crear mi cuenta",
       "submitting": "Creando la cuenta",
-      "hasAccountPrompt": "¿Ya tienes cuenta?",
       "loginLink": "Inicia sesión"
     },
     "verify": {
       "title": "Verifica tu correo",
-      "introTitle": "Mira tu bandeja de entrada.",
       "subtitle": "Hemos enviado un código de 6 dígitos a {{ email }}.",
       "codeLabel": "Código de verificación",
       "locked": "Has fallado 3 veces y el código ya no vale: pide uno nuevo para seguir.",
@@ -1170,7 +1145,6 @@
     },
     "resetCode": {
       "title": "Introduce el código",
-      "introTitle": "Mira tu bandeja de entrada.",
       "subtitle": "Introduce el código de 6 dígitos que hemos enviado a {{ email }}.",
       "codeLabel": "Código de recuperación",
       "locked": "Has fallado 3 veces y el código ya no vale: pide uno nuevo para seguir.",
@@ -1185,7 +1159,6 @@
       "title": "Nueva contraseña",
       "subtitle": "Introduce tu nueva contraseña para acceder a Carpooling UAL.",
       "passwordLabel": "Nueva contraseña",
-      "passwordPlaceholder": "••••••••",
       "confirmPasswordLabel": "Confirmar contraseña",
       "passwordHelper": "Al menos 8 caracteres.",
       "mismatchError": "Las contraseñas no coinciden",
@@ -1389,12 +1362,6 @@
     "compartirViaje": "Compartir viaje",
     "viajeCurso": "Viaje en curso",
     "towards": "Hacia {{ place }}",
-    "directo": "En directo",
-    "quienTengaEnlaceViaje": "Quien tenga el enlace ve tu viaje hasta que termine.",
-    "enviarEnlace": "Enviar el enlace",
-    "dejarCompartir": "Dejar de compartir",
-    "compartirViajeDirecto": "Compartir mi viaje en directo",
-    "abreSinCuentaVera": "Se abre sin cuenta: verá dónde está el coche, tu recogida y cuándo llegas.",
     "share": {
       "text": "Sigue mi viaje en directo: dónde está el coche y cuándo llego.",
       "stopped": "Has dejado de compartir el viaje: el enlace ya no funciona."
@@ -1730,8 +1697,6 @@
       "searchTrip": "Buscar viaje",
       "trips": "Tus viajes",
       "profile": "Mi perfil",
-      "profilePreferences": "Mis viajes",
-      "profileSettings": "Ajustes y privacidad",
       "help": "Ayuda y soporte"
     },
     "pageTitles": {
@@ -2027,7 +1992,6 @@
       "incidentReported": "Incidencia registrada. Tu plaza ha sido cancelada."
     },
     "passengerRequestRoute": {
-      "salidaConductor": "Salida del conductor",
       "destinoViaje": "Destino del viaje",
       "puntoRecogida": "Tu punto de recogida",
       "salidaYRecogida": "Salida del conductor y tu punto de recogida",
@@ -2098,10 +2062,6 @@
     "countdown": {
       "reenviarCodigo": "Reenviar código en {{ value1 }}",
       "reenviarCodigo2": "Reenviar código"
-    },
-    "ualEmail": {
-      "usaCorreoUniversidadAlmeria": "Usa tu correo de la Universidad de Almería.",
-      "introduceCorreoValido": "Introduce un correo válido."
     },
     "matchFit": {
       "good": "Encaja muy bien",
