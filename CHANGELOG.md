@@ -9,11 +9,19 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Las valoraciones leen los viajes por su servicio:** publicar las valoraciones vencidas consultaba la tabla de viajes con SQL; ahora pide los viajes a `TripsService.getByIds`, como manda la frontera entre módulos (#576).
 - **Quien busca ve solo su trayecto en el detalle del viaje:** antes de pedir plaza, el detalle enseñaba la salida del conductor («Salida del conductor · zona aproximada») con su hora, además de la recogida y el destino, y el mapa pintaba esa zona. Al pasajero le sirve saber dónde sube, a qué hora y cuándo llega, no de dónde viene el coche, y con la plaza aceptada ya veía solo su trayecto (#564). Ahora el detalle enseña su recogida, con la hora, y el destino; a la vuelta del campus, el parking y «Donde te bajas» (la dirección que buscó) en vez del destino del conductor. El mapa pinta esos dos puntos, sin la zona aproximada. Las tarjetas de resultados siguen enseñando la población del conductor (#575).
 
 ### Fixed
 
+- **Accesibilidad de los controles de Ionic:** los interruptores y desplegables de Ajustes del panel y la casilla de la declaración del conductor y del vehículo no tenían nombre para el lector de pantalla, porque Ionic lleva `aria-labelledby` a su Shadow DOM y allí no encuentra la etiqueta. Ahora llevan `aria-label` (el desplegable se lee con su valor: «Avisar de que el conductor llega tarde, 5 min»). La lista de «Código del país» ya no mete un grupo entre la lista y sus filas (`ion-item-group` por un `div role="none"`) (#576).
+- **Errores que se tragaban:** las llamadas a funciones del móvil (Capacitor) que pueden no existir pasan por `bestEffort`, que solo calla cuando el móvil no tiene esa función e informa del resto; las llamadas a la API usan `fallbackOnApiError` y `rethrowUnlessApiError` (#576).
+- **Notificaciones:** usaban un token que no existe (`--motion-duration-medium`) y 10 `!important`; ahora, los tokens del tema y sin `!important` (#576).
 - **Ajustes del panel, la flecha de los desplegables:** en «Plazas máximas» y «Avisos del viaje», la flecha salía pegada al valor en vez de al borde derecho del campo, porque `justify="space-between"` solo separa una etiqueta interior de su valor y aquí la etiqueta va fuera. Ahora el valor ocupa todo el ancho, como en el desplegable de Buscar (#575).
+
+### Removed
+
+- **Código y textos sin usar:** el componente `trip-live-share` (lo sustituyó la tarjeta «Viaje seguro» en el #330; compartir el viaje sigue igual), `shortEta`, `formatShortDate` y `getUalEmailErrorText` (sustituidos por sus versiones traducidas) y 38 claves de traducción (#576).
 
 ## [0.10.0] - 2026-12-09
 
