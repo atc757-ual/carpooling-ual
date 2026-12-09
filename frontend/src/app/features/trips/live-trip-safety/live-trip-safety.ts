@@ -3,7 +3,6 @@ import { IonCard, IonCardContent, IonIcon } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { callOutline, documentTextOutline, paperPlaneOutline } from 'ionicons/icons';
 import { TripLiveShareService } from '../../../core/services/trips/trip-live-share.service';
-import { TripShareService } from '../../../core/services/trips/trip-share.service';
 
 // «Viaje seguro» en el viaje en curso, como las demás tarjetas de la hoja.
 // Conductor y pasajero: compartir el viaje con alguien de confianza (el menú
@@ -17,7 +16,6 @@ import { TripShareService } from '../../../core/services/trips/trip-share.servic
 })
 export class LiveTripSafety {
   private readonly liveShare = inject(TripLiveShareService);
-  private readonly tripShare = inject(TripShareService);
   private readonly transloco = inject(TranslocoService);
 
   // El mensaje para la persona de confianza (el trayecto y, del pasajero, con quién)
@@ -27,20 +25,11 @@ export class LiveTripSafety {
 
   protected readonly shareIcon = paperPlaneOutline;
 
-  async handleShare(): Promise<void> {
-    const tripId = this.tripId();
-    let url: string | undefined;
-    if (tripId) {
-      try {
-        url = await this.liveShare.start(tripId);
-      } catch {
-        // Si no se puede generar el enlace, se comparte al menos el texto
-      }
-    }
-    await this.tripShare.share({
+  handleShare(): Promise<void> {
+    return this.liveShare.shareTrip({
+      tripId: this.tripId(),
       title: this.transloco.translate('share.liveTitle'),
       text: this.shareText(),
-      url,
     });
   }
 }

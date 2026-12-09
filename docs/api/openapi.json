@@ -20217,10 +20217,9 @@
             "type": "string",
             "enum": [
               "waiting",
-              "on_board",
-              "finished"
+              "on_board"
             ],
-            "description": "waiting: before the pickup; on_board: the driver validated the pickup; finished: the trip is over"
+            "description": "waiting: before the pickup; on_board: the driver validated the pickup (the link stops working when the trip ends or the passenger gets off)"
           },
           "pickupName": {
             "type": "string",

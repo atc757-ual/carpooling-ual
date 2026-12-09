@@ -183,7 +183,7 @@ describe('Trip share (e2e)', () => {
     expect(JSON.stringify(events)).not.toContain(link.token);
   });
 
-  it('shows the position while in progress and hides the plate when finished', async () => {
+  it('shows the position while in progress and stops working when finished', async () => {
     const { dan, pia, tripId } = await confirmedTrip();
     const { token } = (await share(tripId, pia).expect(201))
       .body as ShareLinkBody;
@@ -202,13 +202,8 @@ describe('Trip share (e2e)', () => {
     });
 
     await tripsService.finish(dan.id, tripId);
-    const finished = await follow(token).expect(200);
-    expect(finished.body).toMatchObject({
-      passengerState: 'finished',
-      vehicle: { plate: null },
-      position: null,
-      route: null,
-    });
+    const finished = await follow(token).expect(404);
+    expect(finished.body).toMatchObject({ code: 'SHARE_NOT_FOUND' });
   });
 
   it('replaces the previous link and stops sharing', async () => {

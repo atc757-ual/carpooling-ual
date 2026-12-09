@@ -6,23 +6,12 @@ import type { TripStatus } from '../trips/trip-status';
 // Reglas puras del viaje compartido en directo (sin base de datos, para
 // probarlas solas)
 
-const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
-
-// Tras terminar o cancelarse el viaje, el enlace aún dice cómo acabó durante
-// este tiempo (como el chat del viaje); después deja de funcionar
-export const SHARE_TTL_AFTER_END_MS = 24 * HOUR_MS;
 
 // Bytes aleatorios del enlace: 32 (256 bits), imposible de adivinar
 const TOKEN_BYTES = 32;
 // 32 bytes en base64url, sin relleno
 const TOKEN_PATTERN = /^[\w-]{43}$/;
-
-// Plazas con las que se ve el viaje compartido (también tras bajarse)
-const PARTICIPANT_STATUSES: ReadonlySet<SeatRequest['status']> = new Set([
-  'accepted',
-  'completed',
-]);
 
 // Desde que hay plaza aceptada (confirmado) hasta que termina (en curso)
 export const SHAREABLE_TRIP_STATUSES: ReadonlySet<TripStatus> = new Set([
@@ -30,7 +19,7 @@ export const SHAREABLE_TRIP_STATUSES: ReadonlySet<TripStatus> = new Set([
   'in_progress',
 ]);
 
-export type SharedPassengerState = 'waiting' | 'on_board' | 'finished';
+export type SharedPassengerState = 'waiting' | 'on_board';
 
 export function generateShareToken(): string {
   return randomBytes(TOKEN_BYTES).toString('base64url');
@@ -46,37 +35,22 @@ export function isWellFormedShareToken(token: string): boolean {
   return TOKEN_PATTERN.test(token);
 }
 
-// ¿El enlace aún enseña el viaje? Mientras está abierto, solo si el pasajero
-// sigue con la plaza; al terminar o cancelarse, durante 24 h. Un viaje que
-// vuelve a publicado (se cancelaron las plazas) o caducado no se enseña
+// ¿El enlace aún enseña el viaje? Solo mientras el viaje está confirmado o en
+// curso y el pasajero sigue con su plaza: se apaga al terminar o cancelarse el
+// viaje y cuando el pasajero se baja o deja la plaza (decidido el 09/12/2026:
+// sin «Dejar de compartir», la privacidad la da que el enlace dure lo justo)
 export function isSharedTripVisible(
-  trip: Pick<Trip, 'status' | 'finishedAt' | 'updatedAt'>,
+  trip: Pick<Trip, 'status'>,
   request: Pick<SeatRequest, 'status'> | null,
-  now: Date,
 ): boolean {
-  if (request === null) {
-    return false;
-  }
-  if (SHAREABLE_TRIP_STATUSES.has(trip.status)) {
-    return PARTICIPANT_STATUSES.has(request.status);
-  }
-  const isEndedWithSeat =
-    (trip.status === 'finished' && PARTICIPANT_STATUSES.has(request.status)) ||
-    trip.status === 'cancelled';
-  const endedAt = trip.finishedAt ?? trip.updatedAt;
   return (
-    isEndedWithSeat &&
-    now.getTime() - endedAt.getTime() <= SHARE_TTL_AFTER_END_MS
+    request?.status === 'accepted' && SHAREABLE_TRIP_STATUSES.has(trip.status)
   );
 }
 
 export function toSharedPassengerState(
-  tripStatus: TripStatus,
   boardedAt: Date | null,
 ): SharedPassengerState {
-  if (!SHAREABLE_TRIP_STATUSES.has(tripStatus)) {
-    return 'finished';
-  }
   return boardedAt === null ? 'waiting' : 'on_board';
 }
 

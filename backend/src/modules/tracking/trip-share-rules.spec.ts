@@ -4,13 +4,10 @@ import {
   hashShareToken,
   isSharedTripVisible,
   isWellFormedShareToken,
-  SHARE_TTL_AFTER_END_MS,
   toSharedPassengerState,
 } from './trip-share-rules';
 
 const NOW = new Date('2026-11-14T10:00:00Z');
-const ENDED_AT = new Date('2026-11-14T09:00:00Z');
-const LONG_AGO = new Date(NOW.getTime() - SHARE_TTL_AFTER_END_MS - 1);
 
 describe('trip share rules', () => {
   it('generates different well-formed tokens', () => {
@@ -32,56 +29,36 @@ describe('trip share rules', () => {
 
   describe('isSharedTripVisible', () => {
     const accepted = { status: 'accepted' as const };
+    const completed = { status: 'completed' as const };
     const cancelled = { status: 'cancelled' as const };
 
     it.each([
-      ['confirmed', accepted, null, true],
-      ['in_progress', accepted, null, true],
-      ['confirmed', cancelled, null, false],
-      ['finished', accepted, ENDED_AT, true],
-      ['finished', accepted, LONG_AGO, false],
-      ['finished', cancelled, ENDED_AT, false],
-      ['cancelled', cancelled, null, true],
-      ['published', cancelled, null, false],
-      ['expired', accepted, null, false],
+      ['confirmed', accepted, true],
+      ['in_progress', accepted, true],
+      ['in_progress', completed, false],
+      ['confirmed', cancelled, false],
+      ['finished', accepted, false],
+      ['finished', completed, false],
+      ['cancelled', cancelled, false],
+      ['published', cancelled, false],
+      ['expired', accepted, false],
     ] as const)(
-      '%s trip with a %o request (ended %s): %s',
-      (status, request, finishedAt, expected) => {
-        const trip = { status, finishedAt, updatedAt: ENDED_AT };
-
-        expect(isSharedTripVisible(trip, request, NOW)).toBe(expected);
+      '%s trip with a %o request: %s',
+      (status, request, expected) => {
+        expect(isSharedTripVisible({ status }, request)).toBe(expected);
       },
     );
 
-    it('hides a cancelled trip 24 hours later', () => {
-      const trip = {
-        status: 'cancelled' as const,
-        finishedAt: null,
-        updatedAt: LONG_AGO,
-      };
-
-      expect(isSharedTripVisible(trip, cancelled, NOW)).toBe(false);
-    });
-
     it('hides it without a request', () => {
-      const trip = {
-        status: 'confirmed' as const,
-        finishedAt: null,
-        updatedAt: NOW,
-      };
-
-      expect(isSharedTripVisible(trip, null, NOW)).toBe(false);
+      expect(isSharedTripVisible({ status: 'confirmed' }, null)).toBe(false);
     });
   });
 
   it.each([
-    ['confirmed', null, 'waiting'],
-    ['in_progress', null, 'waiting'],
-    ['in_progress', NOW, 'on_board'],
-    ['finished', NOW, 'finished'],
-    ['cancelled', null, 'finished'],
-  ] as const)('%s trip, boarded %s: %s', (status, boardedAt, expected) => {
-    expect(toSharedPassengerState(status, boardedAt)).toBe(expected);
+    [null, 'waiting'],
+    [new Date('2026-11-14T10:00:00Z'), 'on_board'],
+  ] as const)('boarded %s: %s', (boardedAt, expected) => {
+    expect(toSharedPassengerState(boardedAt)).toBe(expected);
   });
 
   describe('estimateSharedArrival', () => {

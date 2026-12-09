@@ -214,9 +214,7 @@ describe('TripSharesService', () => {
     it('shows a confirmed trip with the plate but without the position or the route', async () => {
       givenTrip(buildTrip());
 
-      const resource = toTripShareResource(
-        await service.getByToken(TOKEN, NOW),
-      );
+      const resource = toTripShareResource(await service.getByToken(TOKEN));
 
       expect(sharesRepository.findOneBy).toHaveBeenCalledWith(
         expect.objectContaining({ tokenHash: hashShareToken(TOKEN) }),
@@ -253,9 +251,7 @@ describe('TripSharesService', () => {
         remainingMin: 7,
       });
 
-      const resource = toTripShareResource(
-        await service.getByToken(TOKEN, NOW),
-      );
+      const resource = toTripShareResource(await service.getByToken(TOKEN));
 
       expect(resource).toMatchObject({
         passengerState: 'on_board',
@@ -265,27 +261,19 @@ describe('TripSharesService', () => {
       });
     });
 
-    it('shows a finished trip without the plate, the position or the arrival', async () => {
+    it('stops working once the trip is finished', async () => {
       givenTrip(
         buildTrip({ status: 'finished', finishedAt: new Date(NOW.getTime()) }),
       );
 
-      const resource = toTripShareResource(
-        await service.getByToken(TOKEN, NOW),
+      await expect(service.getByToken(TOKEN)).rejects.toThrow(
+        ShareNotFoundError,
       );
-
-      expect(resource).toMatchObject({
-        passengerState: 'finished',
-        estimatedArrivalAt: null,
-        vehicle: { plate: null },
-        position: null,
-        route: null,
-      });
       expect(vehiclesService.getPlate).not.toHaveBeenCalled();
     });
 
     it('rejects a malformed token without querying', async () => {
-      await expect(service.getByToken('short', NOW)).rejects.toThrow(
+      await expect(service.getByToken('short')).rejects.toThrow(
         ShareNotFoundError,
       );
       expect(sharesRepository.findOneBy).not.toHaveBeenCalled();
@@ -294,7 +282,7 @@ describe('TripSharesService', () => {
     it('rejects an unknown or revoked link', async () => {
       sharesRepository.findOneBy.mockResolvedValue(null);
 
-      await expect(service.getByToken(TOKEN, NOW)).rejects.toThrow(
+      await expect(service.getByToken(TOKEN)).rejects.toThrow(
         ShareNotFoundError,
       );
     });
@@ -302,7 +290,7 @@ describe('TripSharesService', () => {
     it('rejects the link of a passenger who no longer has the seat', async () => {
       givenTrip(buildTrip(), { ...acceptedRequest, status: 'cancelled' });
 
-      await expect(service.getByToken(TOKEN, NOW)).rejects.toThrow(
+      await expect(service.getByToken(TOKEN)).rejects.toThrow(
         ShareNotFoundError,
       );
     });

@@ -119,8 +119,9 @@ export class TripSharesService {
   }
 
   // Lo que ve quien abre el enlace. Cualquier enlace que no vale (mal
-  // formado, desconocido, revocado, sin plaza o caducado) da el mismo error
-  async getByToken(token: string, now = new Date()): Promise<SharedTripView> {
+  // formado, desconocido, sustituido, sin plaza o con el viaje ya terminado)
+  // da el mismo error
+  async getByToken(token: string): Promise<SharedTripView> {
     const share = await this.findActiveShare(token);
     const { trip, driverName, vehicle } = await this.tripsService.getById(
       share.tripId,
@@ -129,14 +130,13 @@ export class TripSharesService {
       share.tripId,
       share.passengerId,
     );
-    if (request === null || !isSharedTripVisible(trip, request, now)) {
+    if (request === null || !isSharedTripVisible(trip, request)) {
       throw new ShareNotFoundError();
     }
-    const isOpen = SHAREABLE_TRIP_STATUSES.has(trip.status);
     const isLive = trip.status === 'in_progress';
     const [plate, route, position, colorNames] = await Promise.all([
-      isOpen ? this.vehiclesService.getPlate(trip.vehicleId) : null,
-      isOpen ? this.tripRoutes.getForTrip(trip) : null,
+      this.vehiclesService.getPlate(trip.vehicleId),
+      this.tripRoutes.getForTrip(trip),
       isLive ? this.findLatestPosition(trip.id) : null,
       this.vehicleColors.getNames(vehicle?.color ?? null),
     ]);
