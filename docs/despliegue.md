@@ -73,7 +73,7 @@ El perfil de administrador no se puede pedir en el registro (RF-01): el primero 
 
 ## 7. App Android (Capacitor)
 
-La app nativa empaqueta el frontend (`frontend/www`) en `frontend/android/`. Hace falta Android Studio (trae el SDK, Java y `adb`).
+La app nativa empaqueta el frontend (`frontend/www`) en `frontend/android/`. Hace falta Android Studio 2026.1.4 o posterior (trae el SDK, Java y `adb`) y JDK 21. Con Capacitor 9, la app se instala desde Android 8 (API 26) y se compila contra la API 37; se dibuja de borde a borde (bajo las barras del sistema) y respeta las zonas seguras con las variables `safe-area` de Ionic.
 
 **Para probarla con el backend del ordenador** (emulador o móvil por USB):
 
