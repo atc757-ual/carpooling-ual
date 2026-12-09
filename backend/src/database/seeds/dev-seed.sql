@@ -81,14 +81,16 @@ INSERT INTO vehicles (id, driver_id, plate, brand, model, color, engine, capacit
   ('00000000-0000-4000-8000-000000000102', '00000000-0000-4000-8000-000000000004', '5678DFG', 'Renault', 'Clio', 'grey', 'other', 3);
 
 -- -----------------------------------------------------------------------------
--- Viajes hacia el campus de la UAL (La Cañada, Almería)
+-- Viajes hacia el campus de la UAL (La Cañada, Almería). El destino es el punto
+-- exacto del Parking P1 (Sur): a más de 75 m la app no lo reconoce como campus
+-- y lo trata como la casa del conductor (sin su nombre ni el trazado)
 -- -----------------------------------------------------------------------------
 INSERT INTO trips (id, driver_id, vehicle_id, origin, destination, origin_name, destination_name, departure_at, offered_seats, available_seats, max_detour_min, status) VALUES
   -- Roquetas de Mar -> UAL, mañana a las 08:00 (hora peninsular)
   ('00000000-0000-4000-8000-000000000201',
    '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000101',
    ST_SetSRID(ST_MakePoint(-2.6147, 36.7642), 4326)::geography,
-   ST_SetSRID(ST_MakePoint(-2.4048, 36.8295), 4326)::geography,
+   ST_SetSRID(ST_MakePoint(-2.401719, 36.828856), 4326)::geography,
    'Roquetas de Mar', 'Campus UAL · Parking P1 (Sur)',
    (current_date + 1 + time '08:00') AT TIME ZONE 'Europe/Madrid',
    3, 2, 10, 'confirmed'),
@@ -96,7 +98,7 @@ INSERT INTO trips (id, driver_id, vehicle_id, origin, destination, origin_name, 
   ('00000000-0000-4000-8000-000000000202',
    '00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000102',
    ST_SetSRID(ST_MakePoint(-2.4597, 36.8381), 4326)::geography,
-   ST_SetSRID(ST_MakePoint(-2.4048, 36.8295), 4326)::geography,
+   ST_SetSRID(ST_MakePoint(-2.401719, 36.828856), 4326)::geography,
    'Almería centro', 'Campus UAL · Parking P1 (Sur)',
    (current_date + 1 + time '09:30') AT TIME ZONE 'Europe/Madrid',
    3, 3, 5, 'published');
@@ -119,13 +121,17 @@ FROM trips;
 -- -----------------------------------------------------------------------------
 -- Una plaza aceptada lleva su código de recogida (lo genera la API al aceptar;
 -- sin él, «En curso» no le enseña el código al pasajero)
-INSERT INTO requests (id, trip_id, passenger_id, is_priority, status, board_code) VALUES
+-- Con su recogida, como las pide la app al ir al campus: sin ella, el pasajero
+-- no ve su trayecto (ni en el detalle ni en el enlace de «Compartir viaje»)
+INSERT INTO requests (id, trip_id, passenger_id, is_priority, status, board_code, direction, pickup_location, pickup_name) VALUES
   -- Mario ya tiene plaza en el viaje de Lucía (por eso quedan 2 de 3)
   ('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000201',
-   '00000000-0000-4000-8000-000000000003', false, 'accepted', '4821'),
+   '00000000-0000-4000-8000-000000000003', false, 'accepted', '4821', 'to-campus',
+   ST_SetSRID(ST_MakePoint(-2.5728, 36.8143), 4326)::geography, 'Aguadulce'),
   -- Mario también ha pedido plaza en el de Sara, pendiente de respuesta
   ('00000000-0000-4000-8000-000000000302', '00000000-0000-4000-8000-000000000202',
-   '00000000-0000-4000-8000-000000000003', false, 'pending', NULL);
+   '00000000-0000-4000-8000-000000000003', false, 'pending', NULL, 'to-campus',
+   ST_SetSRID(ST_MakePoint(-2.4505, 36.8365), 4326)::geography, 'Avenida de Cabo de Gata');
 
 -- -----------------------------------------------------------------------------
 -- Eventos (formato provisional, DP-05)
