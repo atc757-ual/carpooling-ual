@@ -23,6 +23,7 @@ import { VehicleModal } from '../../trips/vehicle-modal/vehicle-modal';
 import { openVehicleTripsModal } from '../../trips/vehicle-trips-modal/vehicle-trips-modal';
 import { DEFAULT_VEHICLE_KEY, MAX_VEHICLES } from '../../trips/vehicle-picker/vehicle-picker';
 import { CONFIRM_ICONS, ConfirmService } from '../../../core/services/ui/confirm.service';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // «Mis vehículos» del Perfil: una tarjeta por vehículo (la misma que en
 // Publicar). Pulsarla lo deja como predeterminado (el que sale elegido al
@@ -78,16 +79,15 @@ export class ProfileVehicles implements OnInit {
 
   ngOnInit(): void {
     // Sin almacenamiento: sin predeterminado guardado
-    void this.preferences
-      .get(DEFAULT_VEHICLE_KEY)
-      .then((id) => this.savedDefaultId.set(id))
-      .catch(() => undefined);
+    void bestEffort(this.preferences.get(DEFAULT_VEHICLE_KEY), null).then((id) =>
+      this.savedDefaultId.set(id),
+    );
   }
 
   handleSetDefault(vehicle: Vehicle): void {
     this.savedDefaultId.set(vehicle.id);
     // Sin almacenamiento: se elige, pero no se recuerda
-    void this.preferences.set(DEFAULT_VEHICLE_KEY, vehicle.id).catch(() => undefined);
+    void bestEffort(this.preferences.set(DEFAULT_VEHICLE_KEY, vehicle.id), undefined);
   }
 
   // Eliminar (darlo de baja). Con viajes programados, antes se decide cuáles

@@ -1213,18 +1213,7 @@
     </ul>
 
     <h3 id="compartir-viaje">Compartir el viaje en directo (pasajero)</h3>
-    <p class="note"><code>app-trip-live-share</code>, en la tarjeta «Tu seguridad» de «En curso» y en una sección «Tu seguridad» del detalle de la plaza aceptada (viaje confirmado o en curso).</p>
-    <h4>Antes de compartir</h4>
-    <ul class="rules">
-      <li>Un botón con borde a todo el ancho, «Compartir mi viaje en directo» (<code>radio-outline</code>), con una línea gris debajo («Se abre sin cuenta…»).</li>
-      <li>Al pulsarlo se genera el enlace y se envía con el menú del sistema o WhatsApp (<code>TripShareService</code>).</li>
-    </ul>
-    <h4>Mientras se comparte</h4>
-    <ul class="rules">
-      <li>Una etiqueta verde «En directo» (píldora verde claro con el punto que late; sin latido si el sistema pide menos movimiento), con «Quien tenga el enlace ve tu viaje hasta que termine» en gris debajo.</li>
-      <li>«Enviar el enlace» como botón principal y «Dejar de compartir» con borde: en escritorio, a la par mitad y mitad; en el móvil, apilados.</li>
-      <li>Al dejarlo, un aviso verde.</li>
-    </ul>
+    <p class="note"><code>app-live-trip-safety</code>, la tarjeta «Viaje seguro» de «En curso» (desde el 17/11/2026 sustituye al botón «Compartir mi viaje en directo», que se retiró). Genera el enlace con <code>TripLiveShareService</code> y lo envía con el menú del sistema (<code>TripShareService</code>).</p>
     <h4>«Viaje seguro» en «En curso»</h4>
     <ul class="rules">
       <li>El título «Viaje seguro» y dos filas, cada una con su texto en gris a la izquierda y su botón de icono a la derecha (16&nbsp;px entre ellos).</li>

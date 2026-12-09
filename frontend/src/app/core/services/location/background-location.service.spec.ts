@@ -57,7 +57,10 @@ describe('BackgroundLocationService', () => {
     start.mockRejectedValue(new Error('no permission'));
     await expect(service.start(vi.fn())).resolves.toBe(false);
 
+    const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     stop.mockRejectedValue(new Error('not started'));
     await expect(service.stop()).resolves.toBeUndefined();
+    expect(reportError).toHaveBeenCalledWith(new Error('not started'));
+    reportError.mockRestore();
   });
 });

@@ -8,6 +8,8 @@ import { ChatService } from '../chat/chat.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PUSH_CHANNEL, PushPermission, PushTarget } from './push-channel';
 import { appLanguage } from '../../i18n/app-locale';
+import { fallbackOnApiError } from '../../models/api-error.model';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 export type { PushTarget } from './push-channel';
 
@@ -53,7 +55,7 @@ export class PushNotificationsService {
     if (permission === 'granted' && token) {
       this.status.set('on');
       // Sin red o sin servicio de push: se registra en el próximo arranque
-      await this.register().catch(() => undefined);
+      await bestEffort(this.register(), undefined);
       return;
     }
     this.status.set(toStatus(permission));
@@ -115,10 +117,10 @@ export class PushNotificationsService {
     }
     await this.preferences.remove(TOKEN_KEY);
     await firstValueFrom(this.http.delete<void>(this.url, { params: { token } })).catch(
-      () => undefined,
+      fallbackOnApiError(undefined),
     );
     // El token ya no existe en el dispositivo: no hay nada que borrar
-    await this.channel.deleteToken().catch(() => undefined);
+    await bestEffort(this.channel.deleteToken(), undefined);
   }
 
   // Con la app abierta la push no se muestra: se actualizan los avisos y el
@@ -139,7 +141,7 @@ export class PushNotificationsService {
 
   private isAvailable(): Promise<boolean> {
     // Si el navegador no sabe decirlo, se trata como sin push
-    return this.channel.isAvailable().catch(() => false);
+    return bestEffort(this.channel.isAvailable(), false);
   }
 }
 

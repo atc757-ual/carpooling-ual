@@ -1,9 +1,10 @@
 <!-- Un solo texto con el enlace dentro (como las condiciones del registro): el
      texto va fuera de la etiqueta de la casilla para que pulsar el enlace no
-     la marque -->
+     la marque. La casilla lleva el texto en aria-label: Ionic quita el
+     aria-labelledby de ion-checkbox y se quedaría sin nombre -->
 <div class="declaration-field">
-  <ion-checkbox [formControl]="control()" [attr.aria-labelledby]="labelId()" />
-  <span [id]="labelId()" class="text-body-s">
+  <ion-checkbox [formControl]="control()" [attr.aria-label]="labelKey() | transloco" />
+  <span class="text-body-s">
     @if (document() === 'vehicle_declaration') {
       {{ 'publish.declaroHaberLeido' | transloco }}
       <button type="button" class="declaration-field__link" (click)="handleRead()">

@@ -85,7 +85,6 @@ describe('LiveTripSafety', () => {
 
     expect(root.textContent).toContain('Viaje seguro');
     expect(root.textContent).toContain('Avisa a alguien de confianza.');
-    expect(root.querySelector('app-trip-live-share')).toBeNull();
   });
 
   it('renders the SOS link in full or stacked mode', () => {

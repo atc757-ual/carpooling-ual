@@ -116,8 +116,11 @@ describe('LocationService', () => {
     geolocation.watchPosition.mockRejectedValue(new Error('not available'));
     await expect(location.watchPoint(vi.fn())).resolves.toBeNull();
 
+    const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     geolocation.clearWatch.mockRejectedValue(new Error('gone'));
     await expect(location.clearWatch('w1')).resolves.toBeUndefined();
+    expect(reportError).toHaveBeenCalledWith(new Error('gone'));
+    reportError.mockRestore();
   });
 
   it('does not use the location without the consent given in the app', async () => {

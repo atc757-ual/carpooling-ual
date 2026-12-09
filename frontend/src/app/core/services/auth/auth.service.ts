@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { ApiError } from '../../models/api-error.model';
+import { ApiError, fallbackOnApiError } from '../../models/api-error.model';
 import {
   AccessToken,
   LoginRequest,
@@ -12,6 +12,7 @@ import {
 import { Profile, User } from '../../models/user.model';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
 import { appLanguage } from '../../i18n/app-locale';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 const REFRESH_TOKEN_KEY = 'auth.refresh-token';
 const REFRESH_LOCK_NAME = 'carpooling-ual.auth-refresh';
@@ -120,12 +121,12 @@ export class AuthService {
   // Cierra la sesión en este dispositivo y anula el token en el servidor. Si
   // el servidor no responde (sin conexión), la sesión local ya está cerrada.
   async logout(): Promise<void> {
-    await Promise.all(this.beforeLogoutTasks.map((task) => task().catch(() => undefined)));
+    await Promise.all(this.beforeLogoutTasks.map((task) => bestEffort(task(), undefined)));
     const refreshToken = await this.preferences.get(REFRESH_TOKEN_KEY);
     await this.endSession();
     if (refreshToken) {
       await this.send(this.http.post<void>(`${this.authUrl}/logout`, { refreshToken })).catch(
-        () => undefined,
+        fallbackOnApiError(undefined),
       );
     }
   }

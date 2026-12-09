@@ -160,10 +160,13 @@ describe('PushNotificationsService', () => {
     await push.start();
     expect(push.status()).toBe('denied');
 
+    const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     channel.isAvailable.mockRejectedValue(new Error('no push'));
     await push.start();
     expect(push.status()).toBe('unsupported');
     await expect(push.enable()).resolves.toBe(false);
+    expect(reportError).toHaveBeenCalledWith(new Error('no push'));
+    reportError.mockRestore();
   });
 
   it('refreshes the notices when a push arrives with the app open, and opens a pressed one', async () => {

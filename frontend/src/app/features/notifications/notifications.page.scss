@@ -107,14 +107,14 @@ ion-content {
     font-size: var(--font-size-label);
     font-weight: var(--font-weight-medium);
     --background: var(--color-surface-subtle);
-    --background-hover: var(--color-surface-subtle) !important;
-    --background-focused: var(--color-surface-subtle) !important;
-    --background-activated: var(--color-surface-subtle) !important;
+    --background-hover: var(--color-surface-subtle);
+    --background-focused: var(--color-surface-subtle);
+    --background-activated: var(--color-surface-subtle);
     --color: var(--color-text-muted);
     --ripple-color: transparent;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: flex var(--motion-duration-medium) cubic-bezier(0.4, 0, 0.2, 1);
+    transition: flex var(--motion-duration-base) cubic-bezier(0.4, 0, 0.2, 1);
 
     ion-icon {
       flex: none;
@@ -130,14 +130,14 @@ ion-content {
     font-weight: var(--font-weight-semibold);
     @include selected-tones('notifications__filter-chip', 'chip');
 
-    --background: var(--chip-bg) !important;
-    --background-hover: var(--chip-hover) !important;
-    --background-focused: var(--chip-hover) !important;
-    --background-activated: var(--chip-hover) !important;
-    --color: var(--chip-color) !important;
+    --background: var(--chip-bg);
+    --background-hover: var(--chip-hover);
+    --background-focused: var(--chip-hover);
+    --background-activated: var(--chip-hover);
+    --color: var(--chip-color);
 
     ion-icon {
-      color: var(--chip-color) !important;
+      color: var(--chip-color);
     }
   }
 }
@@ -152,9 +152,9 @@ ion-content {
   white-space: nowrap;
   pointer-events: none;
   transition:
-    max-width var(--motion-duration-medium) cubic-bezier(0.4, 0, 0.2, 1),
+    max-width var(--motion-duration-base) cubic-bezier(0.4, 0, 0.2, 1),
     opacity var(--motion-duration-fast) ease,
-    margin var(--motion-duration-medium) cubic-bezier(0.4, 0, 0.2, 1);
+    margin var(--motion-duration-base) cubic-bezier(0.4, 0, 0.2, 1);
 
   .notifications__filter-chip--selected & {
     max-width: 100%;
@@ -403,7 +403,7 @@ ion-content {
 }
 
 .notifications__sidebar-content {
-  padding-top: 0 !important;
+  padding-top: 0;
 }
 
 .notifications__sidebar-list {

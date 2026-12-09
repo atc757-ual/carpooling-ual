@@ -3,6 +3,7 @@ import { ADMIN_PATH, HOME_PATH } from '../../guards/redirect-paths';
 import { Profile } from '../../models/user.model';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
 import { AuthService } from '../auth/auth.service';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Las dos partes de la app para la misma cuenta: la app de conductor y
 // pasajero y el panel de administración
@@ -39,12 +40,12 @@ export class AppContextService {
 
   async remember(context: AppContext): Promise<void> {
     // Sin almacenamiento (modo privado): no se recuerda, sin más
-    await this.preferences.set(LAST_CONTEXT_KEY, context).catch(() => undefined);
+    await bestEffort(this.preferences.set(LAST_CONTEXT_KEY, context), undefined);
   }
 
   async entryPath(): Promise<string> {
     // Sin almacenamiento: se entra por la app
-    const stored = await this.preferences.get(LAST_CONTEXT_KEY).catch(() => null);
+    const stored = await bestEffort(this.preferences.get(LAST_CONTEXT_KEY), null);
     const lastContext = stored === 'admin' || stored === 'app' ? stored : null;
     return entryPathFor(this.auth.currentUser()?.profiles ?? [], lastContext);
   }
