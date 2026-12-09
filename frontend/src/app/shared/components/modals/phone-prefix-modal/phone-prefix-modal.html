@@ -29,14 +29,16 @@
   </output>
 
   @if (groups().length > 0) {
-    <!-- La lista (papel de lista de ion-list) y, por cada inicial, su grupo con su letra -->
+    <!-- La lista (papel de lista de ion-list) y, por cada inicial, su letra.
+         Sin ion-item-group: pone role="group" entre la lista y sus
+         elementos, y la lista deja de serlo para el lector de pantalla -->
     <ion-list
       class="prefix-modal__list"
       lines="none"
       [attr.aria-label]="'common.countryPrefixList' | transloco"
     >
       @for (group of groups(); track group.initial) {
-        <ion-item-group>
+        <div class="prefix-modal__group" role="none">
           <ion-item-divider class="prefix-modal__initial" aria-hidden="true">
             <ion-label>{{ group.initial }}</ion-label>
           </ion-item-divider>
@@ -57,7 +59,7 @@
               <span slot="end" class="prefix-modal__prefix">{{ country.prefix }}</span>
             </ion-item>
           }
-        </ion-item-group>
+        </div>
       }
     </ion-list>
   } @else {
