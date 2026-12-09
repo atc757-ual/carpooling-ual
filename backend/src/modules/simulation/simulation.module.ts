@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
 import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
+import { DailySimulationDay } from './entities/daily-simulation-day.entity';
+import { DailySimulationTrip } from './entities/daily-simulation-trip.entity';
 import { Scenario } from './entities/scenario.entity';
 import { SimulationResult } from './entities/simulation-result.entity';
 import { SimulationRun } from './entities/simulation-run.entity';
@@ -22,7 +24,13 @@ import { SimulationsService } from './simulations.service';
 // real (motor de agentes y gemelo por réplica) se conectará en SIMULATION_RUNNER
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Scenario, SimulationRun, SimulationResult]),
+    TypeOrmModule.forFeature([
+      Scenario,
+      SimulationRun,
+      SimulationResult,
+      DailySimulationDay,
+      DailySimulationTrip,
+    ]),
     EventsModule,
     DigitalTwinModule,
   ],

@@ -17,8 +17,14 @@ import {
 
 export type { Factor } from './data/day-factors';
 
-export type DayType =
-  'teaching' | 'exams' | 'non_teaching' | 'holiday' | 'weekend';
+export const DAY_TYPES = [
+  'teaching',
+  'exams',
+  'non_teaching',
+  'holiday',
+  'weekend',
+] as const;
+export type DayType = (typeof DAY_TYPES)[number];
 
 // El perfil de una fecha: de qué tipo es, cuánta gente viene y con qué
 // semilla se simula. Es la fuente de verdad del día simulado
