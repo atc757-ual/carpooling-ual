@@ -77,8 +77,7 @@ const REFRESH_MS = 15_000;
 // default: en la vuelta
 type ArriveCardVariant = 'near' | 'early' | 'default';
 
-// Lo que se está confirmando en la hoja (sin ventana encima): «He llegado» o
-// dejar de compartir el viaje en directo (con cómo hacerlo)
+// Lo que se está confirmando en la hoja (sin ventana encima): «He llegado»
 interface RideConfirm {
   kind: 'arrive';
 }
