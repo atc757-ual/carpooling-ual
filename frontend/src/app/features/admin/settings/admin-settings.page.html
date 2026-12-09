@@ -11,97 +11,151 @@
 </ng-template>
 
 <div class="settings">
-  @if (errorMessage(); as message) {
-    <div class="notice notice--danger" role="alert">
-      <span>
-        <b>No hemos podido cargar los ajustes.</b>
-        {{ message }}
-      </span>
-      <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
-    </div>
-  } @else if (settings.isLoading() && !settings.hasValue()) {
-    <ion-card class="settings__card" aria-busy="true" aria-label="Cargando los ajustes">
-      <ion-skeleton-text [animated]="true" class="settings__skeleton" />
-      <ion-skeleton-text [animated]="true" class="settings__skeleton" />
-    </ion-card>
-  } @else {
+  <!-- Columna de 4 (arriba en el móvil), como en Catálogos: qué ajuste se ve
+       y el último cambio de cualquiera de ellos -->
+  <aside class="settings__aside" aria-label="Elegir ajuste">
     <ion-card class="settings__card">
-      <h2 class="settings__card-title">Publicar viajes</h2>
-      <!-- El texto, a la izquierda y unido al interruptor: su nombre
-           (aria-labelledby) y lo que hace (aria-describedby) -->
-      <div class="settings__row">
-        <span class="settings__text">
-          <span id="multi-day-title" class="text-body">Publicar varios días a la vez</span>
-          <span id="multi-day-hint" class="text-body-s text-color-muted">
-            Los conductores podrán elegir varios días, hasta un mes, al publicar. Cada día es un
-            viaje independiente.
-          </span>
-        </span>
-        <ion-toggle
-          mode="ios"
-          aria-labelledby="multi-day-title"
-          aria-describedby="multi-day-hint"
-          [checked]="isMultiDayChecked()"
-          [disabled]="isSaving()"
-          (ionChange)="handleMultiDay($event.detail.checked)"
-        />
-      </div>
+      <h2 class="settings__card-title">Ajuste</h2>
+      <app-filter-chips
+        legend="Qué se ve"
+        [options]="sectionOptions"
+        [value]="selectedSection()"
+        [allLabel]="null"
+        (valueChange)="handleSection($event)"
+      />
+      <p class="text-body-s text-color-muted settings__change">{{ lastChange() }}</p>
     </ion-card>
-    <ion-card class="settings__card">
-      <h2 class="settings__card-title">Avisos del viaje</h2>
-      <div class="settings__row">
-        <span class="settings__text">
-          <span id="delay-threshold-title" class="text-body"
-            >Avisar de que el conductor llega tarde</span
-          >
-          <span id="delay-threshold-hint" class="text-body-s text-color-muted">
-            A partir de estos minutos de espera en la recogida, el pasajero recibe el aviso y puede
-            dejar el viaje sin penalización.
-          </span>
+  </aside>
+
+  <!-- Columna de 8: el ajuste elegido -->
+  <section class="settings__main" aria-label="Ajuste abierto">
+    @if (errorMessage(); as message) {
+      <div class="notice notice--danger" role="alert">
+        <span>
+          <b>No hemos podido cargar los ajustes.</b>
+          {{ message }}
         </span>
-        <ion-select
-          class="settings__select"
-          interface="popover"
-          fill="outline"
-          aria-labelledby="delay-threshold-title"
-          aria-describedby="delay-threshold-hint"
-          [value]="delayThresholdMin()"
-          [disabled]="isSaving()"
-          (ionChange)="handleDelayThreshold($event.detail.value)"
-        >
-          @for (minutes of delayThresholdOptions(); track minutes) {
-            <ion-select-option [value]="minutes">{{ minutes }} min</ion-select-option>
-          }
-        </ion-select>
+        <ion-button fill="outline" size="small" (click)="handleRetry()">Reintentar</ion-button>
       </div>
-    </ion-card>
-    <ion-card class="settings__card">
-      <h2 class="settings__card-title">Solicitudes de plaza</h2>
-      <div class="settings__row">
-        <span class="settings__text">
-          <span id="max-seats-title" class="text-body">Plazas máximas por solicitud</span>
-          <span id="max-seats-hint" class="text-body-s text-color-muted">
-            Con 1, cada persona pide solo su plaza y la app no enseña el selector de plazas. Con
-            más, se puede pedir para acompañantes, que no tienen cuenta.
-          </span>
-        </span>
-        <ion-select
-          class="settings__select"
-          interface="popover"
-          fill="outline"
-          aria-labelledby="max-seats-title"
-          aria-describedby="max-seats-hint"
-          [value]="maxSeatsPerRequest()"
-          [disabled]="isSaving()"
-          (ionChange)="handleMaxSeats($event.detail.value)"
-        >
-          @for (seats of maxSeatsOptions; track seats) {
-            <ion-select-option [value]="seats">{{ seats }}</ion-select-option>
-          }
-        </ion-select>
-      </div>
-    </ion-card>
-    <!-- El último cambio, de cualquiera de los ajustes -->
-    <p class="text-body-s text-color-muted settings__change">{{ lastChange() }}</p>
-  }
+    } @else if (settings.isLoading() && !settings.hasValue()) {
+      <ion-card class="settings__card" aria-busy="true" aria-label="Cargando los ajustes">
+        <ion-skeleton-text [animated]="true" class="settings__skeleton" />
+        <ion-skeleton-text [animated]="true" class="settings__skeleton" />
+      </ion-card>
+    } @else {
+      @switch (selectedSection()) {
+        @case ('recurring') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Viajes recurrentes</h2>
+            <!-- El texto, a la izquierda y unido al interruptor: su nombre
+                 (aria-labelledby) y lo que hace (aria-describedby) -->
+            <div class="settings__row">
+              <span class="settings__text">
+                <span id="multi-day-title" class="text-body">Publicar varios días a la vez</span>
+                <span id="multi-day-hint" class="text-body-s text-color-muted">
+                  Los conductores podrán elegir varios días, hasta un mes, al publicar. Cada día es
+                  un viaje independiente.
+                </span>
+              </span>
+              <ion-toggle
+                mode="ios"
+                aria-labelledby="multi-day-title"
+                aria-describedby="multi-day-hint"
+                [checked]="isMultiDayChecked()"
+                [disabled]="isSaving()"
+                (ionChange)="handleMultiDay($event.detail.checked)"
+              />
+            </div>
+          </ion-card>
+        }
+        @case ('delay') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Avisos del viaje</h2>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span id="delay-threshold-title" class="text-body"
+                  >Avisar de que el conductor llega tarde</span
+                >
+                <span id="delay-threshold-hint" class="text-body-s text-color-muted">
+                  A partir de estos minutos de espera en la recogida, el pasajero recibe el aviso y
+                  puede dejar el viaje sin penalización.
+                </span>
+              </span>
+              <ion-select
+                class="settings__select"
+                justify="space-between"
+                interface="popover"
+                fill="outline"
+                aria-labelledby="delay-threshold-title"
+                aria-describedby="delay-threshold-hint"
+                [value]="delayThresholdMin()"
+                [disabled]="isSaving()"
+                (ionChange)="handleDelayThreshold($event.detail.value)"
+              >
+                @for (minutes of delayThresholdOptions(); track minutes) {
+                  <ion-select-option [value]="minutes">{{ minutes }} min</ion-select-option>
+                }
+              </ion-select>
+            </div>
+          </ion-card>
+        }
+        @case ('seats') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Plazas máximas</h2>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span id="max-seats-title" class="text-body">Plazas máximas por solicitud</span>
+                <span id="max-seats-hint" class="text-body-s text-color-muted">
+                  Con 1, cada persona pide solo su plaza y la app no enseña el selector de plazas.
+                  Con más, se puede pedir para acompañantes, que no tienen cuenta.
+                </span>
+              </span>
+              <ion-select
+                class="settings__select"
+                justify="space-between"
+                interface="popover"
+                fill="outline"
+                aria-labelledby="max-seats-title"
+                aria-describedby="max-seats-hint"
+                [value]="maxSeatsPerRequest()"
+                [disabled]="isSaving()"
+                (ionChange)="handleMaxSeats($event.detail.value)"
+              >
+                @for (seats of maxSeatsOptions; track seats) {
+                  <ion-select-option [value]="seats">{{ seats }}</ion-select-option>
+                }
+              </ion-select>
+            </div>
+          </ion-card>
+        }
+        @case ('mail') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Correos</h2>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span id="external-mail-title" class="text-body">Correos reales (SMTP)</span>
+                <span id="external-mail-hint" class="text-body-s text-color-muted">
+                  {{ externalMailHint() }}
+                </span>
+              </span>
+              <ion-toggle
+                mode="ios"
+                aria-labelledby="external-mail-title"
+                aria-describedby="external-mail-hint"
+                [checked]="isExternalMailChecked()"
+                [disabled]="isSaving() || !settings.value()?.externalMailAvailable"
+                (ionChange)="handleExternalMail($event.detail.checked)"
+              />
+            </div>
+            <!-- La lista se cambia aunque el interruptor esté apagado -->
+            <app-external-mail-recipients
+              [recipients]="settings.value()?.externalMailRecipients ?? []"
+              [isDisabled]="isSaving()"
+              (recipientsChange)="handleRecipients($event)"
+            />
+          </ion-card>
+        }
+      }
+    }
+  </section>
 </div>

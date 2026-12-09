@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
 import { AuditService } from '../../audit/audit.service';
+import type { MailConfig } from '../../config/mail.config';
+import { ExternalMailNotConfiguredError } from './errors/external-mail-not-configured.error';
 import { PlatformSetting } from './entities/platform-setting.entity';
 
 // Los ajustes de la plataforma, con su tipo. Cada uno es una fila de
@@ -14,7 +17,17 @@ export interface PlatformSettings {
   delayThresholdMin: number;
   // Plazas que puede pedir un pasajero en una solicitud (1: solo la suya)
   maxSeatsPerRequest: number;
+  // Enviar los correos por el servidor SMTP real de las pruebas (p. ej.
+  // Gmail), solo a externalMailRecipients; si no, todos van al de siempre
+  // (Mailpit en desarrollo)
+  externalMailDelivery: boolean;
+  // Las únicas direcciones que reciben por el servidor real, en minúsculas y
+  // sin repetir (así un aviso a una cuenta del seed no llega a nadie real)
+  externalMailRecipients: string[];
 }
+
+// Cuántas direcciones admite la lista (las valida el DTO): es para probar
+export const MAX_EXTERNAL_MAIL_RECIPIENTS = 20;
 
 // Los límites del umbral del retraso (los valida el DTO)
 export const MIN_DELAY_THRESHOLD_MIN = 1;
@@ -41,6 +54,8 @@ const SETTING_KEYS: Record<SettingName, string> = {
   multiDayPublishing: 'multi_day_publishing',
   delayThresholdMin: 'delay_threshold_min',
   maxSeatsPerRequest: 'max_seats_per_request',
+  externalMailDelivery: 'external_mail_delivery',
+  externalMailRecipients: 'external_mail_recipients',
 };
 
 // El valor si la fila falta o no es del tipo esperado: el más prudente
@@ -48,6 +63,8 @@ const DEFAULTS: PlatformSettings = {
   multiDayPublishing: false,
   delayThresholdMin: 5,
   maxSeatsPerRequest: 1,
+  externalMailDelivery: false,
+  externalMailRecipients: [],
 };
 
 const SETTING_NAMES = Object.keys(SETTING_KEYS) as SettingName[];
@@ -61,7 +78,14 @@ export class SettingsService {
     @InjectRepository(PlatformSetting)
     private readonly settingsRepository: Repository<PlatformSetting>,
     private readonly audit: AuditService,
+    private readonly config: ConfigService,
   ) {}
+
+  // Si el .env tiene el servidor SMTP real (EXTERNAL_SMTP_*): el panel solo
+  // deja encender los correos reales si lo hay
+  isExternalMailAvailable(): boolean {
+    return this.config.getOrThrow<MailConfig>('mail').external !== null;
+  }
 
   async get(): Promise<PlatformSettings> {
     return (await this.getState()).settings;
@@ -80,15 +104,28 @@ export class SettingsService {
     adminId: string,
     change: Partial<PlatformSettings>,
   ): Promise<PlatformSettingsState> {
+    if (change.externalMailDelivery && !this.isExternalMailAvailable()) {
+      throw new ExternalMailNotConfiguredError();
+    }
+    const normalized: Partial<PlatformSettings> = {
+      ...change,
+      ...(change.externalMailRecipients && {
+        externalMailRecipients: normalizeRecipients(
+          change.externalMailRecipients,
+        ),
+      }),
+    };
     await this.settingsRepository.manager.transaction(async (manager) => {
-      const names = SETTING_NAMES.filter((name) => change[name] !== undefined);
+      const names = SETTING_NAMES.filter(
+        (name) => normalized[name] !== undefined,
+      );
       await names.reduce<Promise<void>>(
         (chain, name) =>
           chain.then(() =>
             this.updateOne(manager, {
               adminId,
               name,
-              value: change[name] as SettingValue,
+              value: normalized[name] as SettingValue,
             }),
           ),
         Promise.resolve(),
@@ -111,7 +148,7 @@ export class SettingsService {
       lock: { mode: 'pessimistic_write' },
     });
     const previous = row === null ? DEFAULTS[name] : valueOf(name, row);
-    if (previous === value) {
+    if (isSameValue(previous, value)) {
       return;
     }
     await manager.save(
@@ -131,7 +168,22 @@ export class SettingsService {
   }
 }
 
+// En minúsculas, sin espacios y sin repetir, en el orden en que llegan
+function normalizeRecipients(recipients: string[]): string[] {
+  return [
+    ...new Set(recipients.map((address) => address.trim().toLowerCase())),
+  ];
+}
+
+// Las listas se comparan por su contenido (=== solo diría si son la misma)
+function isSameValue(previous: SettingValue, value: SettingValue): boolean {
+  return JSON.stringify(previous) === JSON.stringify(value);
+}
+
 function valueOf(name: SettingName, row: PlatformSetting): SettingValue {
+  if (Array.isArray(DEFAULTS[name])) {
+    return isStringList(row.value) ? row.value : DEFAULTS[name];
+  }
   return typeof row.value === typeof DEFAULTS[name]
     ? (row.value as SettingValue)
     : DEFAULTS[name];
@@ -158,4 +210,10 @@ function toState(rows: PlatformSetting[]): PlatformSettingsState {
     updatedAt: latest?.updatedAt ?? null,
     updatedBy: latest?.updatedBy ?? null,
   };
+}
+
+function isStringList(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === 'string')
+  );
 }

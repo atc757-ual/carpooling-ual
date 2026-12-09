@@ -45,15 +45,61 @@
   width: 100%;
 }
 
-// Ilustración del móvil (solo en la bienvenida), dentro de su caja azul clara
-// (el mismo color que el fondo de la ilustración)
+// Ilustración del móvil (solo en la bienvenida): llena su caja sin
+// deformarse y, si sobra, recorta cielo antes que carretera
 .auth-layout__illustration {
+  display: block;
   width: 100%;
-  max-height: 36vh;
-  aspect-ratio: 342 / 232; // proporción de la caja en el diseño móvil
-  object-fit: contain;
-  border-radius: var(--radius-base);
-  background: var(--color-primary-subtle);
+  // Hasta la mitad de la pantalla contando el logotipo (4rem = 64px) y, en un
+  // móvil pequeño, lo que deja el resto sin tener que desplazar (29rem = 464px)
+  height: max(6rem, min(50vh - 4rem, 100vh - 29rem)); // 96px
+  object-fit: cover;
+  object-position: center 75%;
+}
+
+// En el móvil, la bienvenida empieza con una cabecera de lado a lado: el
+// logotipo sobre el color del cielo del dibujo y, debajo, el dibujo
+@include bp.down(md) {
+  .auth-layout--welcome {
+    .auth-layout__panel {
+      padding-top: 0;
+    }
+
+    .auth-layout__content {
+      margin-block: 0 auto;
+    }
+
+    .auth-layout__brand {
+      gap: var(--space-s);
+      // De borde a borde, aunque el contenido tenga un ancho máximo
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
+      // El título queda a 32px del borde de la hoja: 16px de la hoja + 24px
+      // entre bloques - 8px
+      margin-bottom: calc(-1 * var(--space-s));
+      position: relative;
+      overflow: hidden;
+      background: var(--color-primary-subtle);
+
+      // El contenido sube como una hoja sobre el final del dibujo: una franja
+      // del fondo de la página con las esquinas de arriba redondeadas (16px),
+      // baja para tapar poco del dibujo
+      &::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: var(--radius-base);
+        border-radius: var(--radius-base) var(--radius-base) 0 0;
+        background: var(--ion-background-color);
+      }
+    }
+
+    .auth-layout__brand-row {
+      box-sizing: border-box;
+      padding: var(--space-l) var(--space-base) 0;
+    }
+  }
 }
 
 .auth-layout__footer {
@@ -82,42 +128,53 @@
   border-top: var(--border-width-s) solid var(--color-border);
 }
 
-// Mitad visual del escritorio: fondo azul claro y, centrados en vertical, la
-// ilustración y debajo el lema en texto oscuro (sin texto encima de la imagen)
+// Lado visual del escritorio, más ancho que el del formulario (60/40): fondo
+// azul claro, el lema arriba en texto oscuro y el dibujo debajo (sin texto
+// encima de la imagen)
 .auth-layout__visual {
   display: flex;
-  flex: 1.2;
+  flex: 1.5;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--space-l);
   order: -1; // a la izquierda, aunque en el HTML vaya después del contenido
   min-width: 0;
-  padding: var(--space-xxxl) var(--space-xl);
+  overflow: hidden;
   background: var(--color-primary-subtle);
 }
 
+// El dibujo llena lo que deja el lema, de lado a lado y hasta abajo: su cielo
+// es del color del panel, así que el lema queda «en el cielo»
 .auth-layout__visual-art {
+  order: 1;
+  flex: 1;
   min-height: 0;
 }
 
-// La ilustración trae su fondo y sus esquinas redondeadas; si la pantalla es
-// baja, encoge sin deformarse para dejar sitio al lema
-// La caja mide lo mismo que el dibujo (sin huecos encima del lema). Si la
-// pantalla es baja, encoge en proporción: como mucho el 60 % del alto
+// El dibujo es cuadrado y su caja casi nunca lo es: la llena sin deformarse y
+// recorta lo que sobra, por arriba (el cielo) antes que por abajo (el coche)
 .auth-layout__visual-image {
   display: block;
   width: 100%;
-  max-width: calc(60vh * 384 / 260); // proporción de la ilustración (384 × 260)
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  // El cielo se funde con el panel, también en el modo oscuro
+  mask-image: linear-gradient(to bottom, transparent, #000 18%);
 }
 
 .auth-layout__message {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: var(--space-s);
+  padding: var(--space-xxl) var(--space-xl) var(--space-base);
 
   p {
     margin: 0;
+  }
+
+  // El lema reparte sus líneas: no deja una palabra suelta al final
+  .text-display {
+    text-wrap: balance;
   }
 }
 
@@ -142,18 +199,13 @@
   // Pantallas bajas (un móvil en horizontal): el panel solo con la
   // ilustración, que se montaba con el lema; el lema no cabe
   @media (max-height: 31.25rem) {
-    .auth-layout__visual {
-      align-items: center;
-      padding: var(--space-l);
-    }
-
     .auth-layout__message {
       display: none;
     }
 
-    // Sin el lema, la ilustración puede usar el 80 % del alto
+    // Sin el lema, el dibujo llena el panel y no hace falta fundir el cielo
     .auth-layout__visual-image {
-      max-width: calc(80vh * 384 / 260);
+      mask-image: none;
     }
   }
 

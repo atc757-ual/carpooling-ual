@@ -26,7 +26,13 @@ const TWIN = {
   unsupportedEvents: 0,
   lastEventAt: '2026-11-04T08:00:00.000Z',
   syncedAt: '2026-11-04T08:00:01.000Z',
-  lag: { samples: 40, lastMs: 120, p95Ms: 310, maxMs: 600 },
+  lag: { samples: 40, lastMs: 120, p95Ms: 310, maxMs: 600, recentMs: [120] },
+  activity: {
+    startedAt: '2026-11-04T07:00:00.000Z',
+    delayNotices: 0,
+    seatsReleased: 0,
+    recent: [],
+  },
 };
 const EVENT = {
   id: 'e1',
@@ -108,7 +114,7 @@ describe('AdminDigitalTwinPage', () => {
   it('shows the tabs of Gemelo digital in the title strip', async () => {
     await render();
 
-    expect(headingTabs()).toEqual(['En vivo', 'Simulación', 'Calibración']);
+    expect(headingTabs()).toEqual(['En vivo', 'Esquema', 'Simulación', 'Calibración']);
   });
 
   it('reads a known type and the page from the URL', async () => {

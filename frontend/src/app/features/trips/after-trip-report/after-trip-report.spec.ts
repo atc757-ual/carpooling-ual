@@ -38,7 +38,7 @@ describe('AfterTripReport', () => {
     const root = await render(undefined);
 
     expect(root.querySelector('ion-card')).toBeNull();
-    expect(root.textContent).toContain('Repórtalo en los 7 días siguientes');
+    expect(root.textContent).toContain('Repórtalo y lo revisaremos.');
     (root.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
 

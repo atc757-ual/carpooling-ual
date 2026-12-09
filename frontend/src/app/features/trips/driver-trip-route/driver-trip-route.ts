@@ -117,13 +117,13 @@ export class DriverTripRoute {
     ),
   );
 
-  readonly origin = computed<RoutePoint>(() => ({
+  readonly origin = localizedComputed<RoutePoint>(() => ({
     coordinates: this.trip().origin.coordinates,
-    label: this.trip().originName ?? 'Salida',
+    label: this.trip().originName ?? translate('screens.tripRouteMap.legend.start'),
   }));
-  readonly destination = computed<RoutePoint>(() => ({
+  readonly destination = localizedComputed<RoutePoint>(() => ({
     coordinates: this.trip().destination.coordinates,
-    label: this.trip().destinationName ?? 'Destino',
+    label: this.trip().destinationName ?? translate('screens.tripRouteMap.legend.destination'),
   }));
 
   // Sale a su hora y llega, más o menos, tras la duración de la ruta

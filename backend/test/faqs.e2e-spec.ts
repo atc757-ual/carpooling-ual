@@ -130,6 +130,18 @@ describe('FAQs (e2e)', () => {
     expect(faqs.at(-1)).toBe(fingerprint);
   });
 
+  it('tells drivers that passengers see only their own leg', async () => {
+    const [spanish] = await list({ q: 'Qué ven los pasajeros de mí' });
+    const [english] = await list({
+      lang: 'en',
+      q: 'What do passengers see about me',
+    });
+
+    expect(spanish.answer).toContain('la población de salida y de llegada');
+    expect(spanish.answer).toContain('cada uno ve solo su trayecto');
+    expect(english.answer).toContain('only their own leg');
+  });
+
   it('filters by topic', async () => {
     const faqs = await list({ topic: 'cancellations' });
 

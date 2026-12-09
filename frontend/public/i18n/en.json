@@ -1057,9 +1057,9 @@
       "verifiedCommunity": "UAL Community · Verified Profiles",
       "trustNoticeWelcome": "We verify your UAL email so you can travel with your community.",
       "trustNoticeForm": "We verify your institutional email to help keep our university community safe.",
-      "eyebrow": "Every journey counts",
-      "visualTitle": "Your campus, better connected.",
-      "visualDescription": "From home to campus, share trips with people heading the same way.",
+      "eyebrow": "Shared mobility",
+      "visualTitle": "Campus brings us together. So does the way there.",
+      "visualDescription": "Ride with people from your university and make the trip more than a commute.",
       "back": "Back",
       "language": "Language"
     },
@@ -1334,6 +1334,7 @@
     "passengerRole": "passenger",
     "pasajerosPorOrdenRecogida": "Passengers in pick-up order",
     "inCar": "In the car",
+    "inCarDropoff": "In the car · gets off at {{ place }}",
     "atYourStart": "At your starting point",
     "theirPickup": "Their pick-up point",
     "yourPickup": "your pick-up point",
@@ -1910,7 +1911,7 @@
       "reporteEnviadoRevisaraAdministrador": "Report sent: an administrator will review it.",
       "title": "Did something go wrong?",
       "sent": "Thanks. An administrator will review it.",
-      "hint": "Report it within 7 days and an administrator will review it.",
+      "hint": "Report it and we'll review it.",
       "reportAria": "Report the trip: opens the form",
       "report": "Report"
     },
@@ -1960,6 +1961,7 @@
     },
     "driverRouteStops": {
       "recoges": "You pick up {{ value1 }}",
+      "dejas": "You drop off {{ value1 }}",
       "aunSubeNadieAqui": "Nobody gets on here yet",
       "puntoRecogida": "Pick-up point",
       "salesAqui": "You leave from here",
@@ -2030,6 +2032,7 @@
       "destinoViaje": "Trip destination",
       "puntoRecogida": "Your pick-up point",
       "salidaYRecogida": "Driver's departure and your pickup point",
+      "tuBajada": "Where you get off",
       "llegadaAproximada": "Approximate arrival",
       "plazasPides": "Seats requested",
       "plazasLibres": "Free seats"
@@ -2292,6 +2295,7 @@
     "CAMPUS_PARKING_NOT_FOUND": "This car park doesn't exist or is currently closed.",
     "PARKING_OUTSIDE_SERVICE_AREA": "This location is outside the service area.",
     "PARKING_IN_USE": "This car park has active or scheduled trips and cannot be modified until they finish.",
+    "EXTERNAL_MAIL_NOT_CONFIGURED": "The server has no external SMTP server set up: emails still go to Mailpit.",
     "LEGAL_DOCUMENT_NOT_FOUND": "No published version found for this document.",
     "LEGAL_DRAFT_NOT_FOUND": "There is no draft available to publish.",
     "VEHICLE_DECLARATION_REQUIRED": "Before using this vehicle, please accept its declaration again (insurance and inspection).",

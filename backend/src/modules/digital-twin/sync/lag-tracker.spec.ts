@@ -1,4 +1,8 @@
-import { LAG_SAMPLES_LIMIT, LagTracker } from './lag-tracker';
+import {
+  LAG_HISTORY_LIMIT,
+  LAG_SAMPLES_LIMIT,
+  LagTracker,
+} from './lag-tracker';
 
 describe('LagTracker', () => {
   it('has no figures without samples', () => {
@@ -7,6 +11,7 @@ describe('LagTracker', () => {
       lastMs: null,
       p95Ms: null,
       maxMs: null,
+      recentMs: [],
     });
   });
 
@@ -16,7 +21,7 @@ describe('LagTracker', () => {
       lag.record(ms);
     }
 
-    expect(lag.stats()).toEqual({
+    expect(lag.stats()).toMatchObject({
       samples: 100,
       lastMs: 1,
       p95Ms: 95,
@@ -42,5 +47,18 @@ describe('LagTracker', () => {
       samples: LAG_SAMPLES_LIMIT,
       maxMs: 10,
     });
+  });
+
+  it('gives the latest samples for the chart, the oldest first', () => {
+    const lag = new LagTracker();
+    for (let ms = 1; ms <= LAG_HISTORY_LIMIT + 5; ms += 1) {
+      lag.record(ms);
+    }
+
+    const { recentMs } = lag.stats();
+
+    expect(recentMs).toHaveLength(LAG_HISTORY_LIMIT);
+    expect(recentMs[0]).toBe(6);
+    expect(recentMs.at(-1)).toBe(LAG_HISTORY_LIMIT + 5);
   });
 });

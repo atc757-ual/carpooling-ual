@@ -56,6 +56,10 @@ import { GivenReview } from '../../../core/services/users/trip-reviews.service';
 import { RatingBar } from '../../../shared/components/ui/rating-bar/rating-bar';
 import { ratingName } from '../../../shared/utils/rating.util';
 import { PassengerRequestActions } from '../passenger-requests/passenger-request-actions/passenger-request-actions';
+import {
+  closedReasonIcon,
+  closedReasonKey,
+} from '../passenger-requests/passenger-request-actions/closed-request';
 import { LiveTripOtherActions, LiveTripQuickActions } from '../live-trip-safety/live-trip-safety';
 import { buildLiveShareText } from '../trip-share-text';
 import { TripLiveShareService } from '../../../core/services/trips/trip-live-share.service';
@@ -323,6 +327,17 @@ export class PassengerLiveTripPage {
   // de botones cortos
   private readonly isWideAside = injectMatchesMedia(WIDE_ASIDE_MEDIA_QUERY);
   readonly hasActionRows = computed(() => this.sheet.isDesktop() && this.isWideAside());
+
+  // El motivo del cierre (p. ej. «Este viaje ya terminó»): en escritorio
+  // ancho va encima del mapa, no dentro de la columna de reportar
+  readonly closedNotice = computed(() => {
+    const request = this.request();
+    const trip = this.trip();
+    const key = request && trip ? closedReasonKey(request, trip, Date.now()) : null;
+    return request && trip && key
+      ? { text: this.translate(key), icon: closedReasonIcon(request, trip.status) }
+      : null;
+  });
 
   // Al terminar, la hoja no se mueve: la valoración cabe a la altura que tenía
   // durante el viaje, para que no suba sola

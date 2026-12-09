@@ -7,6 +7,7 @@ import { TripsService } from '../trips/trips.service';
 import { RequestsService } from '../requests/requests.service';
 import { UsersService } from '../users/users.service';
 import { Trip } from '../trips/entities/trip.entity';
+import { namesAsIs } from '../trips/trip-viewer-access.testing';
 
 describe('ConversationsService', () => {
   let service: ConversationsService;
@@ -60,6 +61,7 @@ describe('ConversationsService', () => {
       readsRepository as unknown as Repository<ChatRead>,
       chat as unknown as ChatService,
       tripsService as unknown as TripsService,
+      namesAsIs,
       requestsService as unknown as RequestsService,
       usersService as unknown as UsersService,
     );
@@ -76,7 +78,7 @@ describe('ConversationsService', () => {
       const result = await service.getForTrip('driver-1', ref);
 
       expect(chat.getConversation).toHaveBeenCalledWith('driver-1', ref);
-      expect(result.trip).toBe(mockTrip);
+      expect(result.trip).toMatchObject({ id: mockTrip.id });
       expect(result.myRole).toBe('driver');
       expect(result.driver).toEqual({ name: 'Lucía', avatarKey: 'sun' });
       expect(result.passenger).toEqual({

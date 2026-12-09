@@ -25,6 +25,12 @@ export const ADMIN_ROUTES: Routes = [
       import('./digital-twin/admin-digital-twin.page').then((m) => m.AdminDigitalTwinPage),
   },
   {
+    path: `${DIGITAL_TWIN_PATH}/diagram`,
+    title: 'Esquema del gemelo · Admin',
+    loadComponent: () =>
+      import('./digital-twin/diagram/admin-twin-diagram.page').then((m) => m.AdminTwinDiagramPage),
+  },
+  {
     path: `${DIGITAL_TWIN_PATH}/calibration`,
     title: 'Calibración · Admin',
     loadComponent: () =>

@@ -1,0 +1,102 @@
+<div
+  class="loop"
+  [class.loop--event]="pulse() === 'event'"
+  [class.loop--action]="pulse() === 'action'"
+>
+  <section class="loop__box loop__box--platform" aria-labelledby="loop-platform">
+    <h3 id="loop-platform" class="loop__title">Plataforma</h3>
+    <p class="text-caption loop__subtitle">Conductores y pasajeros, con la app y la API</p>
+    <ul class="loop__facts text-body-s">
+      <li>
+        <b>{{ state().trips.in_progress }}</b> viajes en curso
+      </li>
+      <li>
+        <b>{{ state().passengersOnBoard }}</b> pasajeros a bordo
+      </li>
+    </ul>
+  </section>
+
+  <div class="loop__arrow loop__arrow--out">
+    <span class="loop__line" aria-hidden="true"></span>
+    <span class="text-caption loop__label">Eventos</span>
+  </div>
+
+  <section class="loop__box loop__box--sync" aria-labelledby="loop-sync">
+    <h3 id="loop-sync" class="loop__title">Sincronización</h3>
+    <p class="text-caption loop__subtitle">Lee los eventos en orden cada 250 ms</p>
+    <ul class="loop__facts text-body-s">
+      <li>
+        Último evento <b>nº {{ state().lastSequence }}</b>
+      </li>
+      <li>
+        Retraso <b>{{ lag() }}</b>
+      </li>
+      <li>
+        <b>{{ discarded() }}</b> descartados (repetidos o de otra versión)
+      </li>
+    </ul>
+  </section>
+
+  <div class="loop__arrow loop__arrow--in">
+    <span class="loop__line" aria-hidden="true"></span>
+    <span class="text-caption loop__label">Aplica</span>
+  </div>
+
+  <section class="loop__box loop__box--twin" aria-labelledby="loop-twin">
+    <h3 id="loop-twin" class="loop__title">Gemelo del sistema</h3>
+    <p class="text-caption loop__subtitle">Un gemelo por vehículo, viaje y usuario</p>
+    <div class="loop__twins">
+      <div class="loop__twin" [class.loop__twin--active]="isActive('vehicle')">
+        <span class="text-label loop__twin-title">Vehículos</span>
+        <span class="text-caption"
+          ><b>{{ state().vehicles.on_trip }}</b> en ruta</span
+        >
+        <span class="text-caption"
+          ><b>{{ state().vehicles.scheduled }}</b> programados</span
+        >
+      </div>
+      <div class="loop__twin" [class.loop__twin--active]="isActive('trip')">
+        <span class="text-label loop__twin-title">Viajes</span>
+        <span class="text-caption"
+          ><b>{{ state().trips.in_progress }}</b> en curso</span
+        >
+        <span class="text-caption"
+          ><b>{{ upcomingTrips() }}</b> próximos</span
+        >
+      </div>
+      <div class="loop__twin" [class.loop__twin--active]="isActive('user')">
+        <span class="text-label loop__twin-title">Usuarios</span>
+        <span class="text-caption"
+          ><b>{{ state().users.active }}</b> activos</span
+        >
+        <span class="text-caption"
+          ><b>{{ state().users.inDriverMode }}</b> conducen</span
+        >
+      </div>
+    </div>
+  </section>
+
+  <div class="loop__arrow loop__arrow--estimate">
+    <span class="loop__line" aria-hidden="true"></span>
+    <span class="text-caption loop__label">Estima</span>
+  </div>
+
+  <section class="loop__box loop__box--actions" aria-labelledby="loop-actions">
+    <h3 id="loop-actions" class="loop__title">Ciclo de vuelta</h3>
+    <p class="text-caption loop__subtitle">Lo que hace la plataforma con lo que estima el gemelo</p>
+    <ul class="loop__facts text-body-s">
+      <li>
+        <b>{{ state().activity.delayNotices }}</b> avisos de retraso
+      </li>
+      <li>
+        <b>{{ state().activity.seatsReleased }}</b> plazas soltadas sin penalización
+      </li>
+      <li>Buscar completa sus candidatos con el gemelo</li>
+    </ul>
+  </section>
+
+  <div class="loop__arrow loop__arrow--back">
+    <span class="loop__line" aria-hidden="true"></span>
+    <span class="text-caption loop__label">Avisa y reubica</span>
+  </div>
+</div>

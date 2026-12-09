@@ -18,11 +18,11 @@
     @if (showIllustration()) {
       <img
         class="search-form__illustration"
-        src="/images/search-route-illustration.svg"
+        [src]="illustration()"
         alt=""
         aria-hidden="true"
-        width="447"
-        height="318"
+        width="120"
+        height="420"
       />
     }
 

@@ -109,6 +109,8 @@ export class RequestsController {
               pickupLocation: body.pickupLocation,
               pickupName: body.pickupName,
               stopId: body.stopId,
+              dropoffLocation: body.dropoffLocation,
+              dropoffName: body.dropoffName,
             }
           : undefined,
       }),

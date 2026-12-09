@@ -47,6 +47,59 @@ describe('simulation labels', () => {
     ).toHaveLength(4);
   });
 
+  it('adds what the real trips of the twin copy cover only when there were some', () => {
+    const stat = (mean: number) => ({ mean, sd: 1, ciLow: mean - 1, ciHigh: mean + 1 });
+    const withRealTrips = (offeredTrips: number) =>
+      resultKpis(
+        {
+          ...RESULTS,
+          summary: {
+            ...RESULTS.summary,
+            realTrips: {
+              offeredTrips: stat(offeredTrips),
+              usedTrips: stat(4),
+              coveredTrips: stat(9),
+              coveredSharePct: stat(1.5),
+            },
+          },
+        },
+        'S0',
+      );
+
+    const [card] = withRealTrips(6).slice(-1);
+    expect([card.label, card.value]).toEqual(['Cubiertos por viajes reales', '9 tramos']);
+    expect(card.hint).toBe('1,5 % de los cubiertos · 4 de 6 viajes de la plataforma con pasajeros');
+    expect(card.interval).toBe('IC 95 %: 8–10');
+    expect(withRealTrips(0)).toHaveLength(4);
+    expect(
+      resultKpis({ ...RESULTS, summary: { ...RESULTS.summary, realTrips: null } }, 'S0'),
+    ).toHaveLength(4);
+  });
+
+  it('adds the minutes saved against the bus when the run measured them', () => {
+    const stat = (mean: number) => ({ mean, sd: 1, ciLow: mean - 1, ciHigh: mean + 1 });
+    const kpis = resultKpis(
+      {
+        ...RESULTS,
+        summary: {
+          ...RESULTS.summary,
+          otherMode: {
+            coveredTrips: stat(120),
+            coveredPct: stat(42.5),
+            addedVehicles: stat(0),
+            minutesSavedPerTrip: stat(18.5),
+          },
+        },
+      },
+      'S0',
+    );
+
+    expect(kpis.at(-2)).toMatchObject({
+      label: 'Minutos ganados frente al bus',
+      value: '18,5 min',
+    });
+  });
+
   it('adds the recovery card only with incidents', () => {
     const withIncidents = {
       ...RESULTS,

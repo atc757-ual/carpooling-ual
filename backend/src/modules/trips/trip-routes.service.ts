@@ -7,6 +7,7 @@ import { TripStop } from './entities/trip-stop.entity';
 import { TripRoute } from './entities/trip-route.entity';
 import type { Trip } from './entities/trip.entity';
 import { OsrmClient } from './osrm.client';
+import { bestPickupOrder, MAX_ORDERED_PICKUPS } from './pickup-plan';
 import { estimateRoute, estimateRouteVia } from './route-plan';
 import type { RoutePlan } from './route-plan';
 
@@ -54,6 +55,42 @@ export class TripRoutesService {
       );
       return estimateRoute(origin, destination);
     }
+  }
+
+  // Las recogidas en el orden con menos minutos de conducción (PR D del
+  // gemelo): se prueban todos los órdenes con una sola matriz de OSRM. Llegan
+  // en el orden a lo largo de la ruta, que se queda si OSRM no responde o si
+  // ningún otro ahorra tiempo
+  async fastestPickupOrder<T extends { location: Point }>(
+    origin: Point,
+    pickups: readonly T[],
+    destination: Point,
+  ): Promise<T[]> {
+    if (pickups.length < 2 || pickups.length > MAX_ORDERED_PICKUPS) {
+      return [...pickups];
+    }
+    let matrixMin: number[][];
+    try {
+      matrixMin = await this.osrmClient.durationMatrixMin([
+        origin,
+        ...pickups.map(({ location }) => location),
+        destination,
+      ]);
+    } catch (error) {
+      // Es solo una mejora: como planVia, aceptar una plaza nunca falla por el
+      // motor de rutas. Se registra y se queda el orden a lo largo de la ruta
+      this.logger.warn(
+        `Keeping the pickup order: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return [...pickups];
+    }
+    const { order, savedMin } = bestPickupOrder(matrixMin);
+    if (savedMin > 0) {
+      this.logger.log(
+        `Pickup order improved by ${savedMin.toFixed(1)} min (${pickups.length} pickups)`,
+      );
+    }
+    return order.map((index) => pickups[index]);
   }
 
   // Minutos que tarda la ruta pasando por una parada (recoger o dejar a un

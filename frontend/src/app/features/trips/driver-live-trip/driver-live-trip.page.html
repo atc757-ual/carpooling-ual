@@ -399,11 +399,7 @@
                                 @if (request.status === 'completed') {
                                   {{ 'live.bajado2' | transloco }}
                                 } @else {
-                                  {{
-                                    request.boardedAt
-                                      ? ('live.inCar' | transloco)
-                                      : pickupPlace(request)
-                                  }}
+                                  {{ passengerPlace(request) }}
                                 }
                               </span>
                             </div>

@@ -86,48 +86,75 @@ describe('PassengerRequestRoute', () => {
     loadContacts.mockResolvedValue([{ role: 'driver', name: 'Lucía Martín', phone: '600000000' }]);
   });
 
-  it('marks its own pickup on the map and keeps the origin approximate until accepted', () => {
-    const route = create(request({ pickupLocation: { type: 'Point', coordinates: PICKUP } }));
+  // Solo su trayecto: su recogida → el campus, sin la salida del conductor
+  it('starts the map at its own pickup, never at the start of the driver', () => {
+    const route = create(
+      request({
+        status: 'accepted',
+        pickupName: 'Calle Real, 5',
+        pickupLocation: { type: 'Point', coordinates: PICKUP },
+      }),
+    );
 
-    expect(route.pickupPoints()).toEqual([{ coordinates: PICKUP, label: 'Tu punto de recogida' }]);
+    expect(route.pickupPoints()).toEqual([]);
+    expect(route.mapEnds().origin).toEqual({
+      coordinates: PICKUP,
+      label: 'Calle Real, 5',
+      isApproximate: false,
+    });
+    expect(route.mapEnds().destination.coordinates).toEqual(CAMPUS);
+  });
+
+  it('keeps the area approximate while it has no pickup point', () => {
+    const route = create(request());
+
     expect(route.mapEnds().origin.isApproximate).toBe(true);
-    expect(route.mapEnds().destination.isApproximate).toBe(false);
+    expect(route.mapEnds().origin.label).toBe('Tu punto de recogida');
   });
 
-  it('shows the exact origin once the seat is accepted', () => {
-    const route = create(request({ status: 'accepted' }));
+  // Al volver: el parking → donde se baja
+  it('goes from the campus to where it gets off when going home', () => {
+    const DROPOFF: [number, number] = [-2.6, 36.75];
+    const route = create(
+      request({
+        direction: 'from-campus',
+        dropoffName: 'Avenida Carlos III, 12',
+        dropoffLocation: { type: 'Point', coordinates: DROPOFF },
+      }),
+      trip({ origin: { type: 'Point', coordinates: CAMPUS }, originName: 'Parking P1' }),
+    );
 
-    expect(route.mapEnds().origin.isApproximate).toBe(false);
+    expect(route.mapEnds().origin).toEqual({ coordinates: CAMPUS, label: 'Parking P1' });
+    expect(route.mapEnds().destination).toEqual({
+      coordinates: DROPOFF,
+      label: 'Avenida Carlos III, 12',
+      isApproximate: false,
+    });
+    expect(route.stops().map(({ name, detail }) => [name, detail])).toEqual([
+      ['Parking P1', 'Salida del conductor y tu punto de recogida'],
+      ['Avenida Carlos III, 12', 'Donde te bajas'],
+    ]);
   });
 
-  it('picks up at the campus when going home', () => {
-    const route = create(request({ direction: 'from-campus' }));
+  it('shows the area of the trip when an older request has no dropoff', () => {
+    const route = create(
+      request({ direction: 'from-campus' }),
+      trip({ destinationName: 'Roquetas de Mar' }),
+    );
 
-    expect(route.pickupName()).toBe('Calle Lachambre, 4');
-    expect(route.pickupPoints()).toEqual([{ coordinates: ORIGIN, label: 'Calle Lachambre, 4' }]);
+    expect(route.mapEnds().destination.isApproximate).toBe(true);
+    expect(route.stops()[1]).toEqual({ name: 'Roquetas de Mar', detail: 'Destino del viaje' });
   });
 
-  // En la vuelta, la salida y su recogida son el mismo parking: una sola fila
-  it('joins the departure and the pickup in one row when going home', () => {
-    const stops = create(request({ direction: 'from-campus' })).stops();
-
-    expect(stops.map((stop) => stop.name)).toEqual(['Calle Lachambre, 4', 'Parking P1']);
-    expect(stops[0].detail).toBe('Salida del conductor y tu punto de recogida');
-  });
-
-  it('lists the stops with the pickup time once it is known', () => {
+  it('lists the pickup with its time and the arrival', () => {
     const route = create(
       request({ pickupName: 'Avenida del Mediterráneo, 120', pickupAt: '2026-11-20T07:42:00Z' }),
     );
     const stops = route.stops();
 
-    expect(stops.map((stop) => stop.name)).toEqual([
-      'Calle Lachambre, 4',
-      'Avenida del Mediterráneo, 120',
-      'Parking P1',
-    ]);
-    expect(stops[1].time).toMatch(/^\d\d:\d\d$/);
-    expect(stops[2].detail).toBe('Llegada aproximada');
+    expect(stops.map((stop) => stop.name)).toEqual(['Avenida del Mediterráneo, 120', 'Parking P1']);
+    expect(stops[0].time).toMatch(/^\d\d:\d\d$/);
+    expect(stops[1].detail).toBe('Llegada aproximada');
   });
 
   it('gives the seats asked for and the seats still free', () => {

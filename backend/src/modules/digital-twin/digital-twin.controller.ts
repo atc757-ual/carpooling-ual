@@ -12,6 +12,7 @@ import {
   DigitalTwinResource,
   toDigitalTwinResource,
 } from './dto/digital-twin.resource';
+import { SettingsService } from '../settings/settings.service';
 import { TripTwinResource, toTripTwinResource } from './dto/trip-twin.resource';
 import { DigitalTwinSyncService } from './sync/digital-twin-sync.service';
 
@@ -21,7 +22,10 @@ import { DigitalTwinSyncService } from './sync/digital-twin-sync.service';
 @Profiles('admin')
 @Controller('admin/digital-twin')
 export class DigitalTwinController {
-  constructor(private readonly sync: DigitalTwinSyncService) {}
+  constructor(
+    private readonly sync: DigitalTwinSyncService,
+    private readonly settings: SettingsService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -51,7 +55,11 @@ export class DigitalTwinController {
     [HttpStatus.FORBIDDEN]: ['PROFILE_REQUIRED'],
     [HttpStatus.NOT_FOUND]: ['TRIP_TWIN_NOT_FOUND'],
   })
-  getTrip(@Param('id', uuidParam('id')) id: string): TripTwinResource {
-    return toTripTwinResource(this.sync.getTrip(id));
+  async getTrip(
+    @Param('id', uuidParam('id')) id: string,
+  ): Promise<TripTwinResource> {
+    const trip = this.sync.getTrip(id);
+    const { delayThresholdMin } = await this.settings.get();
+    return toTripTwinResource(trip, delayThresholdMin);
   }
 }

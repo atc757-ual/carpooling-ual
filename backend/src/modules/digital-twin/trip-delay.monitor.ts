@@ -80,6 +80,7 @@ export class TripDelayMonitor implements OnModuleInit {
     // puede llegar mientras tanto
     delays.forEach(({ requestId }) => notified.add(requestId));
     const sent = await this.notifyDelays(tripId, delays);
+    this.sync.activity.recordDelayNotices(tripId, sent);
     // Lo que tarda desde la posición hasta el aviso (criterio de RNF-07)
     this.logger.log(
       `Retraso en el viaje ${tripId}: avisados ${sent} pasajeros a los ${Date.now() - positionAt.getTime()} ms de la posición`,

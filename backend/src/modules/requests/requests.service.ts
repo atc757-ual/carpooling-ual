@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, type Point, Repository } from 'typeorm';
 import { isUniqueViolation } from '../../shared/database/postgres-errors';
 import { Page, PageRequest } from '../../shared/pagination/page';
 import type { TripsTab } from '../../shared/pagination/trips-tab-query.dto';
@@ -9,6 +9,7 @@ import type { Trip } from '../trips/entities/trip.entity';
 import type { PickupPlan } from '../trips/trip-pickups.service';
 import { TripLookupService } from '../trips/trip-lookup.service';
 import type { TripEntryKey } from '../trips/trip-lookup.service';
+import type { PassengerLeg } from '../trips/trip-viewer-access.service';
 import { NotTripDriverError } from '../trips/errors/not-trip-driver.error';
 import { TripAlreadyStartedError } from '../trips/errors/trip-already-started.error';
 import { DetourBudgetExceededError } from '../trips/errors/detour-budget-exceeded.error';
@@ -218,17 +219,13 @@ export class RequestsService {
   private async preparePickup(
     tripId: string,
     context: RequestPickupContext,
-  ): Promise<
-    ResolvedPickup & {
-      trip: Trip;
-      direction: RequestPickupContext['direction'];
-    }
-  > {
+  ): Promise<PreparedPickup & { trip: Trip }> {
     const { trip } = await this.tripsService.getById(tripId);
     return {
       trip,
       direction: context.direction,
       ...(await this.requestPickups.resolve(trip, context)),
+      ...dropoffOf(context),
     };
   }
 
@@ -654,6 +651,31 @@ export class RequestsService {
     });
   }
 
+  // El trayecto del pasajero aceptado en el viaje (dónde sube y, a la vuelta,
+  // dónde se baja), o null si no tiene plaza: lo que ve del viaje en vez de
+  // la casa del conductor (TripViewerAccessService)
+  async acceptedPassengerLeg(
+    tripId: string,
+    passengerId: string,
+  ): Promise<PassengerLeg | null> {
+    const request = await this.requestsRepository.findOneBy({
+      tripId,
+      passengerId,
+      status: In([...PARTICIPANT_REQUEST_STATUSES]),
+    });
+    if (!request) {
+      return null;
+    }
+    return {
+      pickup: request.pickupLocation
+        ? { point: request.pickupLocation, name: request.pickupName }
+        : null,
+      dropoff: request.dropoffLocation
+        ? { point: request.dropoffLocation, name: request.dropoffName }
+        : null,
+    };
+  }
+
   // La última solicitud de un pasajero en un viaje, en cualquier estado (o
   // null): su recogida, si ya subió y si sigue con la plaza, para el viaje
   // compartido en directo (módulo tracking). Al cancelarse el viaje, la
@@ -816,6 +838,8 @@ export class RequestsService {
       | 'isPriority'
       | 'pickupLocation'
       | 'pickupName'
+      | 'dropoffLocation'
+      | 'dropoffName'
       | 'direction'
       | 'pickupAt'
       | 'stopId'
@@ -839,14 +863,37 @@ interface RequestCheck {
   pickupTrip: Trip | null;
 }
 
+// La recogida resuelta, con el sentido y, en la vuelta, la bajada
+type PreparedPickup = ResolvedPickup & {
+  direction: RequestPickupContext['direction'];
+  dropoffLocation?: Point;
+  dropoffName?: string;
+};
+
+// La bajada solo cuenta en la vuelta del campus (en la ida se baja en él)
+export function dropoffOf(
+  context: RequestPickupContext,
+): Pick<PreparedPickup, 'dropoffLocation' | 'dropoffName'> {
+  if (
+    context.direction !== 'from-campus' ||
+    context.dropoffLocation === undefined ||
+    context.dropoffName === undefined
+  ) {
+    return {};
+  }
+  return {
+    dropoffLocation: context.dropoffLocation,
+    dropoffName: context.dropoffName,
+  };
+}
+
 // Las columnas de la recogida (todas null si el pasajero no elige punto)
-function pickupColumns(
-  pickup:
-    (ResolvedPickup & { direction: RequestPickupContext['direction'] }) | null,
-) {
+function pickupColumns(pickup: PreparedPickup | null) {
   return {
     pickupLocation: pickup?.location ?? null,
     pickupName: pickup?.name ?? null,
+    dropoffLocation: pickup?.dropoffLocation ?? null,
+    dropoffName: pickup?.dropoffName ?? null,
     direction: pickup?.direction ?? null,
     pickupAt: pickup?.pickupAt ?? null,
     stopId: pickup?.stopId ?? null,

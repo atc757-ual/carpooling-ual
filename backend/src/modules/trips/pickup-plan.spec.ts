@@ -1,5 +1,6 @@
 import type { LineString, Point } from 'typeorm';
 import {
+  bestPickupOrder,
   fitsBudget,
   orderPickups,
   pickupOffsets,
@@ -96,5 +97,37 @@ describe('stopPickupOffsets', () => {
         ['c', 15],
       ]),
     );
+  });
+});
+
+describe('bestPickupOrder', () => {
+  // Una matriz en línea: el punto i está en el km i (minutos = distancia)
+  function lineMatrix(positions: number[]): number[][] {
+    return positions.map((from) => positions.map((to) => Math.abs(to - from)));
+  }
+
+  it('finds the order with fewer minutes and what it saves', () => {
+    // Salida en 0, recogidas en 8, 2 y 5 (el orden de hoy), campus en 10
+    const { order, savedMin } = bestPickupOrder(lineMatrix([0, 8, 2, 5, 10]));
+
+    expect(order).toEqual([1, 2, 0]);
+    // Hoy: 8 + 6 + 3 + 5 = 22; bien ordenadas: 10
+    expect(savedMin).toBe(12);
+  });
+
+  it('keeps the current order when it is already the fastest', () => {
+    expect(bestPickupOrder(lineMatrix([0, 2, 5, 8, 10]))).toEqual({
+      order: [0, 1, 2],
+      savedMin: 0,
+    });
+  });
+
+  it('leaves one pickup, or more than it can try, as they are', () => {
+    expect(bestPickupOrder(lineMatrix([0, 4, 10])).order).toEqual([0]);
+    const many = [0, 7, 6, 5, 4, 3, 2, 1, 10];
+    expect(bestPickupOrder(lineMatrix(many))).toEqual({
+      order: [0, 1, 2, 3, 4, 5, 6],
+      savedMin: 0,
+    });
   });
 });

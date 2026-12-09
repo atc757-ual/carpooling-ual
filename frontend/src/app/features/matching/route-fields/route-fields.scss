@@ -1,6 +1,7 @@
 // Se coloca según su propio ancho (container queries), no el de la pantalla:
 // va en la tarjeta ancha de Inicio, en la columna estrecha de Buscar y en
-// Publicar. Desde 600px de ancho, origen y destino en una fila
+// Publicar. Desde 448px de ancho, origen y destino en una fila (también en la
+// columna de los campos de Inicio, junto a la ilustración)
 :host {
   display: block;
   container-type: inline-size;
@@ -160,7 +161,8 @@
   }
 }
 
-@container (min-width: 600px) {
+@container (min-width: 28rem) {
+  // 448px
   .route-fields__route {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }

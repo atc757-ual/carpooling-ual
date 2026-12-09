@@ -164,7 +164,9 @@ describe('Simulations API (e2e)', () => {
       'S4',
       'S5',
     ]);
-    expect(reference.find(({ code }) => code === 'S2')?.users).toBe(1000);
+    // Calibrados con los datos de la UAL: 15 825 estudiantes, S2 × 1,5
+    expect(reference.find(({ code }) => code === 'S1')?.users).toBe(15825);
+    expect(reference.find(({ code }) => code === 'S2')?.users).toBe(23738);
   });
 
   it('answers 404 for an unknown scenario code', async () => {

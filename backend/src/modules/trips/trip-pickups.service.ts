@@ -128,7 +128,11 @@ export class TripPickupsService {
       type: 'LineString',
       coordinates: [trip.origin.coordinates, trip.destination.coordinates],
     };
-    const ordered = orderPickups(geometry, added ? [...kept, added] : kept);
+    const ordered = await this.tripRoutes.fastestPickupOrder(
+      trip.origin,
+      orderPickups(geometry, added ? [...kept, added] : kept),
+      trip.destination,
+    );
     const { route, legsMin } = await this.planRoute(trip, ordered);
     const offsets = pickupOffsets(legsMin.slice(0, ordered.length));
     const direct = directRouteOf(savedRoute, route);

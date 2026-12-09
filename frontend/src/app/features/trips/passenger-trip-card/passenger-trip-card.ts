@@ -32,7 +32,7 @@ export class PassengerTripCard {
   readonly tab = input<TripsTab>('upcoming');
 
   readonly time = computed(() => formatTime(this.item().trip.departureAt));
-  readonly route = computed(() => routeEnds(this.item().trip));
+  readonly route = localizedComputed(() => routeEnds(this.item().trip));
   // «Ida al campus» o «Vuelta a casa», encima del trayecto
   readonly way = computed(() => tripWayOf(this.item().trip));
   readonly statusLabel = localizedComputed(() =>

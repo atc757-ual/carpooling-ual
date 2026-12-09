@@ -416,6 +416,7 @@ describe('Trips API (e2e)', () => {
           tripBody(vehicleId, {
             destination: CAMPUS_PARKING_P2,
             originName: 'Calle Profesor Mulian, 29',
+            originLocality: 'Almería',
           }),
         )
         .expect(201);
@@ -428,7 +429,7 @@ describe('Trips API (e2e)', () => {
       ).expect(200);
       expect(seenBySearcher.body).toMatchObject({
         origin: { type: 'Point', coordinates: [-2.465, 36.84] },
-        originName: 'Calle Profesor Mulian',
+        originName: 'Almería',
         destination: CAMPUS_PARKING_P2,
         isLocationApproximate: true,
       });
@@ -457,7 +458,7 @@ describe('Trips API (e2e)', () => {
         200,
       );
       expect(seenByAdmin.body).toMatchObject({
-        originName: 'Calle Profesor Mulian',
+        originName: 'Almería',
         isLocationApproximate: true,
       });
 

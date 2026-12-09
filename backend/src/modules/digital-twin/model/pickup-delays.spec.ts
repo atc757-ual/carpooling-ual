@@ -1,6 +1,7 @@
 import {
   detectPickupDelays,
   driverSpeedKmh,
+  estimatePickups,
   FALLBACK_SPEED_KMH,
 } from './pickup-delays';
 import { TripTwin, type RequestTwinState } from './trip-twin';
@@ -93,6 +94,36 @@ describe('detectPickupDelays', () => {
     addPickup(trip, 'r-1');
 
     expect(detectPickupDelays(trip, 0)).toEqual([]);
+  });
+});
+
+describe('estimatePickups', () => {
+  it('estimates every pickup left, also the ones on time', () => {
+    const trip = inProgressTrip();
+    addPickup(trip, 'r-1');
+    addPickup(trip, 'r-2', {
+      pickupAt: new Date(POSITION_AT.getTime() + 25 * MINUTE_MS),
+    });
+
+    const estimates = estimatePickups(trip);
+
+    expect(
+      estimates.map(({ requestId, delayMin }) => [requestId, delayMin]),
+    ).toEqual([
+      ['r-1', 8],
+      ['r-2', -5],
+    ]);
+    expect(estimates[1].pickupAt).toEqual(
+      new Date(POSITION_AT.getTime() + 25 * MINUTE_MS),
+    );
+  });
+
+  it('estimates nothing for a trip that is not in progress', () => {
+    const trip = inProgressTrip();
+    trip.status = 'confirmed';
+    addPickup(trip, 'r-1');
+
+    expect(estimatePickups(trip)).toEqual([]);
   });
 });
 

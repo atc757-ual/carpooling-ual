@@ -73,6 +73,7 @@ export class AdminSettingsController {
     ...AUTH_ERRORS,
     [HttpStatus.BAD_REQUEST]: ['VALIDATION_FAILED'],
     [HttpStatus.FORBIDDEN]: ['PROFILE_REQUIRED'],
+    [HttpStatus.CONFLICT]: ['EXTERNAL_MAIL_NOT_CONFIGURED'],
   })
   async update(
     @CurrentUser() admin: AccessTokenPayload,
@@ -89,10 +90,16 @@ export class AdminSettingsController {
       editorId === null
         ? undefined
         : (await this.users.getNames([editorId])).get(editorId);
-    return toAdminPlatformSettingsResource(state.settings, {
-      updatedAt: state.updatedAt,
-      updatedBy:
-        editorId === null || name === undefined ? null : { id: editorId, name },
-    });
+    return toAdminPlatformSettingsResource(
+      state.settings,
+      {
+        updatedAt: state.updatedAt,
+        updatedBy:
+          editorId === null || name === undefined
+            ? null
+            : { id: editorId, name },
+      },
+      this.settings.isExternalMailAvailable(),
+    );
   }
 }

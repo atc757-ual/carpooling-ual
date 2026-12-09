@@ -195,7 +195,7 @@ export class MessagesPage implements OnInit {
 
   // «07:30 · Campus UAL» o, al conductor, con quién: «Pía · 07:30 · Campus UAL»
   protected title(conversation: Conversation): string {
-    const trip = `${this.departureTime(conversation)} · ${conversation.trip.destinationName ?? 'Destino'}`;
+    const trip = `${this.departureTime(conversation)} · ${conversation.trip.destinationName ?? translate('labels.forms.destination')}`;
     return conversation.myRole === 'driver' ? `${conversation.passenger.name} · ${trip}` : trip;
   }
 

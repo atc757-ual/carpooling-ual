@@ -46,6 +46,28 @@ export class AdminPlatformSettingsResource extends PlatformSettingsResource {
   delayThresholdMin: number;
 
   @ApiProperty({
+    description:
+      'The emails go by the external SMTP server of the tests (only to its allowed recipients); otherwise, by the usual one (Mailpit in development)',
+    example: false,
+  })
+  externalMailDelivery: boolean;
+
+  @ApiProperty({
+    description:
+      'The server has an external SMTP server: without it, externalMailDelivery cannot be turned on',
+    example: true,
+  })
+  externalMailAvailable: boolean;
+
+  @ApiProperty({
+    type: [String],
+    description:
+      'The only addresses that receive by the external SMTP server, changed from the panel',
+    example: ['ana@gmail.com'],
+  })
+  externalMailRecipients: string[];
+
+  @ApiProperty({
     type: String,
     format: 'date-time',
     nullable: true,
@@ -75,11 +97,15 @@ export function toPlatformSettingsResource(
 export function toAdminPlatformSettingsResource(
   settings: PlatformSettings,
   change: { updatedAt: Date | null; updatedBy: SettingsEditorResource | null },
+  isExternalMailAvailable: boolean,
 ): AdminPlatformSettingsResource {
   return {
     ...toPlatformSettingsResource(settings),
     href: '/api/admin/settings',
     delayThresholdMin: settings.delayThresholdMin,
+    externalMailDelivery: settings.externalMailDelivery,
+    externalMailAvailable: isExternalMailAvailable,
+    externalMailRecipients: settings.externalMailRecipients,
     updatedAt: change.updatedAt?.toISOString() ?? null,
     updatedBy: change.updatedBy,
   };

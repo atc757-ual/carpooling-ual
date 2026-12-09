@@ -368,6 +368,7 @@
                 [trip]="trip"
                 [showChat]="false"
                 [inlineIncident]="true"
+                [showClosedReason]="false"
                 (incidentRequested)="handleReport()"
               />
             </app-live-trip-other-actions>
@@ -403,6 +404,16 @@
               class="ride__main live-column"
               [attr.aria-label]="'live.mapaDirecto' | transloco"
             >
+              <!-- En escritorio ancho, el motivo del cierre (p. ej. «Este viaje ya
+                   terminó») va encima del mapa, no en la columna de reportar -->
+              @if (hasActionRows()) {
+                @if (closedNotice(); as notice) {
+                  <div class="notice notice--info notice--icon">
+                    <ion-icon [icon]="notice.icon" aria-hidden="true" />
+                    <span>{{ notice.text }}</span>
+                  </div>
+                }
+              }
               <ion-card class="ride__map-card">
                 <ion-card-content>
                   <app-live-trip-map

@@ -110,34 +110,33 @@ export class PassengerRequestRoute {
     return list.find((contact) => contact.role === 'driver') ?? null;
   });
 
-  readonly pickupPoints = computed<RoutePoint[]>(() => {
-    const request = this.request();
-    const trip = this.trip();
-    const label = this.pickupName();
-    if (request.pickupLocation) {
-      return [{ coordinates: request.pickupLocation.coordinates, label }];
-    }
-    if (request.direction === 'from-campus') {
-      return [{ coordinates: trip.origin.coordinates, label }];
-    }
-    return [];
-  });
+  // El pasajero ve solo su trayecto: dónde sube y dónde baja. Al ir, su
+  // recogida → el campus; al volver, el campus → su bajada. Nunca la salida
+  // del conductor: la API ya no la manda (si no tiene plaza, solo la zona)
+  readonly pickupPoints = computed<RoutePoint[]>(() => []);
 
   readonly mapEnds = computed<{ origin: RoutePoint; destination: RoutePoint }>(() => {
     const trip = this.trip();
     const request = this.request();
-    const isToCampus = request.direction !== 'from-campus';
-    const isApproximate = Boolean(trip.isLocationApproximate && request.status !== 'accepted');
+    if (request.direction === 'from-campus') {
+      return {
+        origin: { coordinates: trip.origin.coordinates, label: this.pickupName() },
+        destination: {
+          coordinates: request.dropoffLocation?.coordinates ?? trip.destination.coordinates,
+          label: this.dropoffName(),
+          isApproximate: !request.dropoffLocation && Boolean(trip.isLocationApproximate),
+        },
+      };
+    }
     return {
       origin: {
-        coordinates: trip.origin.coordinates,
-        label: trip.originName ?? translate('screens.passengerRequestRoute.salidaConductor'),
-        isApproximate: isApproximate && isToCampus,
+        coordinates: request.pickupLocation?.coordinates ?? trip.origin.coordinates,
+        label: this.pickupName(),
+        isApproximate: !request.pickupLocation && Boolean(trip.isLocationApproximate),
       },
       destination: {
         coordinates: trip.destination.coordinates,
         label: trip.destinationName ?? translate('screens.passengerRequestRoute.destinoViaje'),
-        isApproximate: isApproximate && !isToCampus,
       },
     };
   });
@@ -147,46 +146,55 @@ export class PassengerRequestRoute {
     const trip = this.trip();
     return (
       request.pickupName ??
-      (request.direction === 'from-campus'
-        ? trip.originName
-        : translate('screens.passengerRequestRoute.puntoRecogida')) ??
+      (request.direction === 'from-campus' ? trip.originName : null) ??
       translate('screens.passengerRequestRoute.puntoRecogida')
     );
   });
 
+  // Dónde se baja al volver; sin bajada (solicitudes anteriores), lo que la
+  // API dé del destino (la zona del conductor)
+  readonly dropoffName = localizedComputed(
+    () =>
+      this.request().dropoffName ??
+      this.trip().destinationName ??
+      translate('screens.passengerRequestRoute.destinoViaje'),
+  );
+
   readonly stops = localizedComputed<RouteStop[]>(() => {
     const request = this.request();
     const trip = this.trip();
-    const arrival = formatRouteArrival(trip.departureAt, this.route());
-    // En la vuelta del campus todos salen del parking del conductor: la salida
-    // y su recogida, en una sola fila (antes, dos filas con el mismo parking)
-    const isFromCampus = request.direction === 'from-campus';
-    const result: RouteStop[] = [
-      {
-        name: trip.originName ?? translate('screens.passengerRequestRoute.salidaConductor'),
-        detail: translate(
-          isFromCampus
-            ? 'screens.passengerRequestRoute.salidaYRecogida'
-            : 'screens.passengerRequestRoute.salidaConductor',
-        ),
-        time: formatTime(trip.departureAt),
-      },
-    ];
+    if (request.direction === 'from-campus') {
+      // Al volver, todos suben en el parking a la hora de salida
+      return [
+        {
+          name: this.pickupName(),
+          detail: translate('screens.passengerRequestRoute.salidaYRecogida'),
+          time: formatTime(trip.departureAt),
+        },
+        {
+          name: this.dropoffName(),
+          detail: translate(
+            request.dropoffName
+              ? 'screens.passengerRequestRoute.tuBajada'
+              : 'screens.passengerRequestRoute.destinoViaje',
+          ),
+        },
+      ];
+    }
     // Con la hora de su recogida, si ya está calculada: la API la recalcula
     // con todas las recogidas aceptadas y sus paradas
-    if (!isFromCampus && (request.direction || request.pickupName || request.pickupLocation)) {
-      result.push({
+    return [
+      {
         name: this.pickupName(),
         detail: translate('screens.passengerRequestRoute.puntoRecogida'),
         ...(request.pickupAt && { time: formatTime(request.pickupAt) }),
-      });
-    }
-    result.push({
-      name: trip.destinationName ?? translate('screens.passengerRequestRoute.destinoViaje'),
-      detail: translate('screens.passengerRequestRoute.llegadaAproximada'),
-      time: arrival,
-    });
-    return result;
+      },
+      {
+        name: trip.destinationName ?? translate('screens.passengerRequestRoute.destinoViaje'),
+        detail: translate('screens.passengerRequestRoute.llegadaAproximada'),
+        time: formatRouteArrival(trip.departureAt, this.route()),
+      },
+    ];
   });
 
   readonly facts = localizedComputed(() => {

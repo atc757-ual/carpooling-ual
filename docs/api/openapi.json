@@ -5872,6 +5872,196 @@
         ]
       }
     },
+    "/api/settings": {
+      "get": {
+        "operationId": "SettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformSettingsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the platform settings the app needs",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/admin/settings": {
+      "get": {
+        "operationId": "AdminSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the platform settings and their last change",
+        "tags": [
+          "admin settings"
+        ]
+      },
+      "patch": {
+        "description": "Only the settings sent change. Each real change is recorded in the admin audit log.",
+        "operationId": "AdminSettingsController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlatformSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: EXTERNAL_MAIL_NOT_CONFIGURED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change some platform settings",
+        "tags": [
+          "admin settings"
+        ]
+      }
+    },
     "/api/trips": {
       "post": {
         "description": "RF-04. The driver must be ready (RF-21): responsible declaration accepted and at least one active vehicle. The departure must be at least one hour away, and publishing is suspended for 7 days after 3 late cancellations in 30 days. The trip cannot overlap another active trip of the driver (departure to arrival plus the maximum detour), and a driver can have at most 4 trips that are not cancelled on the same day. With returnTrip, the return trip is published in the same transaction, with the same rules (it cannot overlap the outbound trip either): both or none. With repeatDates (only when multi-day publishing is on), the same trip and its return are also published on those days, at the same local time, with the rules of each day: all or none.",
@@ -5984,7 +6174,7 @@
     },
     "/api/trips/{id}": {
       "get": {
-        "description": "Whoever is not the driver, an accepted passenger or an administrator gets the origin and destination rounded to about 500 m (isLocationApproximate); campus parkings are always exact.",
+        "description": "Whoever is not the driver, an accepted passenger or an administrator gets the origin and destination rounded to about 500 m and named by their locality instead of the street, or without a name if the trip has none (isLocationApproximate); campus parkings are always exact.",
         "operationId": "TripsController_getOne",
         "parameters": [
           {
@@ -7477,186 +7667,6 @@
         "summary": "Get an address",
         "tags": [
           "places"
-        ]
-      }
-    },
-    "/api/settings": {
-      "get": {
-        "operationId": "SettingsController_get",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlatformSettingsResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "TMF630 error: INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Read the platform settings the app needs",
-        "tags": [
-          "settings"
-        ]
-      }
-    },
-    "/api/admin/settings": {
-      "get": {
-        "operationId": "AdminSettingsController_get",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "TMF630 error: PROFILE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "TMF630 error: INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Read the platform settings and their last change",
-        "tags": [
-          "admin settings"
-        ]
-      },
-      "patch": {
-        "description": "Only the settings sent change. Each real change is recorded in the admin audit log.",
-        "operationId": "AdminSettingsController_update",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePlatformSettingsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPlatformSettingsResource"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "TMF630 error: VALIDATION_FAILED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfValidationError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "TMF630 error: PROFILE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "TMF630 error: INTERNAL_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TmfError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Change some platform settings",
-        "tags": [
-          "admin settings"
         ]
       }
     },
@@ -18584,6 +18594,174 @@
           "platform"
         ]
       },
+      "PlatformSettingsResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "example": "PlatformSettings"
+          },
+          "href": {
+            "type": "string",
+            "example": "/api/settings"
+          },
+          "multiDayPublishing": {
+            "type": "boolean",
+            "description": "Drivers can publish the same trip on several days at once",
+            "example": false
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": [
+          "@type",
+          "href",
+          "multiDayPublishing",
+          "maxSeatsPerRequest"
+        ]
+      },
+      "SettingsEditorResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ana García"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminPlatformSettingsResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "example": "PlatformSettings"
+          },
+          "href": {
+            "type": "string",
+            "example": "/api/settings"
+          },
+          "multiDayPublishing": {
+            "type": "boolean",
+            "description": "Drivers can publish the same trip on several days at once",
+            "example": false
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "description": "Minutes of waiting from which the passenger is told the driver is late",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "externalMailDelivery": {
+            "type": "boolean",
+            "description": "The emails go by the external SMTP server of the tests (only to its allowed recipients); otherwise, by the usual one (Mailpit in development)",
+            "example": false
+          },
+          "externalMailAvailable": {
+            "type": "boolean",
+            "description": "The server has an external SMTP server: without it, externalMailDelivery cannot be turned on",
+            "example": true
+          },
+          "externalMailRecipients": {
+            "description": "The only addresses that receive by the external SMTP server, changed from the panel",
+            "example": [
+              "ana@gmail.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last change; null if never changed since installation"
+          },
+          "updatedBy": {
+            "nullable": true,
+            "description": "Who made the last change; null if unknown or deleted",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SettingsEditorResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "@type",
+          "href",
+          "multiDayPublishing",
+          "maxSeatsPerRequest",
+          "delayThresholdMin",
+          "externalMailDelivery",
+          "externalMailAvailable",
+          "externalMailRecipients",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "UpdatePlatformSettingsDto": {
+        "type": "object",
+        "properties": {
+          "multiDayPublishing": {
+            "type": "boolean",
+            "description": "Drivers can publish the same trip on several days at once",
+            "example": true
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "description": "Minutes of waiting from which the passenger is told the driver is late",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "maxSeatsPerRequest": {
+            "type": "number",
+            "description": "Seats a passenger can ask for in one request (1: only their own)",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 4
+          },
+          "externalMailDelivery": {
+            "type": "boolean",
+            "description": "Send the emails by the external SMTP server of the tests, only to its allowed recipients (409 EXTERNAL_MAIL_NOT_CONFIGURED if the server has none)",
+            "example": false
+          },
+          "externalMailRecipients": {
+            "description": "The whole list of addresses that receive by the external SMTP server (it replaces the previous one; stored in lowercase, without repeats)",
+            "example": [
+              "ana@gmail.com"
+            ],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "GeoPointDto": {
         "type": "object",
         "properties": {
@@ -18781,6 +18959,18 @@
             "maxLength": 160,
             "description": "Name of the destination as chosen when publishing",
             "example": "Campus UAL · Parking P1 (Sur)"
+          },
+          "originLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the origin, as the address search gives it. Whoever has no seat on the trip sees it instead of the street",
+            "example": "Roquetas de Mar"
+          },
+          "destinationLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the destination, as the address search gives it",
+            "example": "La Cañada de San Urbano (Almería)"
           }
         },
         "required": [
@@ -19032,13 +19222,13 @@
             "type": "string",
             "nullable": true,
             "example": "Roquetas de Mar",
-            "description": "Name of the origin as chosen when publishing"
+            "description": "Name of the origin as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "destinationName": {
             "type": "string",
             "nullable": true,
             "example": "Campus UAL · Parking P1 (Sur)",
-            "description": "Name of the destination as chosen when publishing"
+            "description": "Name of the destination as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "status": {
             "type": "string",
@@ -19219,13 +19409,13 @@
             "type": "string",
             "nullable": true,
             "example": "Roquetas de Mar",
-            "description": "Name of the origin as chosen when publishing"
+            "description": "Name of the origin as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "destinationName": {
             "type": "string",
             "nullable": true,
             "example": "Campus UAL · Parking P1 (Sur)",
-            "description": "Name of the destination as chosen when publishing"
+            "description": "Name of the destination as chosen when publishing; its locality, or null, when isLocationApproximate"
           },
           "status": {
             "type": "string",
@@ -19601,6 +19791,18 @@
             "maxLength": 160,
             "description": "Name of the destination as chosen when publishing",
             "example": "Campus UAL · Parking P1 (Sur)"
+          },
+          "originLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the origin, as the address search gives it. Whoever has no seat on the trip sees it instead of the street",
+            "example": "Roquetas de Mar"
+          },
+          "destinationLocality": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Locality of the destination, as the address search gives it",
+            "example": "La Cañada de San Urbano (Almería)"
           }
         }
       },
@@ -19778,135 +19980,6 @@
           "location",
           "isCovered"
         ]
-      },
-      "PlatformSettingsResource": {
-        "type": "object",
-        "properties": {
-          "@type": {
-            "type": "string",
-            "example": "PlatformSettings"
-          },
-          "href": {
-            "type": "string",
-            "example": "/api/settings"
-          },
-          "multiDayPublishing": {
-            "type": "boolean",
-            "description": "Drivers can publish the same trip on several days at once",
-            "example": false
-          },
-          "maxSeatsPerRequest": {
-            "type": "number",
-            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
-            "example": 1,
-            "minimum": 1,
-            "maximum": 4
-          }
-        },
-        "required": [
-          "@type",
-          "href",
-          "multiDayPublishing",
-          "maxSeatsPerRequest"
-        ]
-      },
-      "SettingsEditorResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "example": "Ana García"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "AdminPlatformSettingsResource": {
-        "type": "object",
-        "properties": {
-          "@type": {
-            "type": "string",
-            "example": "PlatformSettings"
-          },
-          "href": {
-            "type": "string",
-            "example": "/api/settings"
-          },
-          "multiDayPublishing": {
-            "type": "boolean",
-            "description": "Drivers can publish the same trip on several days at once",
-            "example": false
-          },
-          "maxSeatsPerRequest": {
-            "type": "number",
-            "description": "Seats a passenger can ask for in one request (1: only their own; the app then hides the seats picker)",
-            "example": 1,
-            "minimum": 1,
-            "maximum": 4
-          },
-          "delayThresholdMin": {
-            "type": "number",
-            "description": "Minutes of waiting from which the passenger is told the driver is late",
-            "example": 5,
-            "minimum": 1,
-            "maximum": 30
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "Last change; null if never changed since installation"
-          },
-          "updatedBy": {
-            "nullable": true,
-            "description": "Who made the last change; null if unknown or deleted",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SettingsEditorResource"
-              }
-            ]
-          }
-        },
-        "required": [
-          "@type",
-          "href",
-          "multiDayPublishing",
-          "maxSeatsPerRequest",
-          "delayThresholdMin",
-          "updatedAt",
-          "updatedBy"
-        ]
-      },
-      "UpdatePlatformSettingsDto": {
-        "type": "object",
-        "properties": {
-          "multiDayPublishing": {
-            "type": "boolean",
-            "description": "Drivers can publish the same trip on several days at once",
-            "example": true
-          },
-          "delayThresholdMin": {
-            "type": "number",
-            "description": "Minutes of waiting from which the passenger is told the driver is late",
-            "example": 5,
-            "minimum": 1,
-            "maximum": 30
-          },
-          "maxSeatsPerRequest": {
-            "type": "number",
-            "description": "Seats a passenger can ask for in one request (1: only their own)",
-            "example": 1,
-            "minimum": 1,
-            "maximum": 4
-          }
-        }
       },
       "ReportPositionDto": {
         "type": "object",
@@ -20258,6 +20331,27 @@
             "description": "Label of the passenger pickup point",
             "example": "Calle Profesor Mulián, 29"
           },
+          "dropoffLocation": {
+            "description": "On the return from campus, where the passenger gets off (the address searched); sent with dropoffName and ignored on the way to campus",
+            "example": {
+              "type": "Point",
+              "coordinates": [
+                -2.6,
+                36.76
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GeoPointDto"
+              }
+            ]
+          },
+          "dropoffName": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Label of the place where the passenger gets off",
+            "example": "Avenida Carlos III, 12"
+          },
           "stopId": {
             "type": "string",
             "format": "uuid",
@@ -20373,6 +20467,21 @@
             "nullable": true,
             "example": "Calle Profesor Mulián, 29"
           },
+          "dropoffLocation": {
+            "nullable": true,
+            "description": "On the return from campus, where the passenger gets off; null on the way to campus and in older requests",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GeoPointDto"
+              }
+            ]
+          },
+          "dropoffName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Avenida Carlos III, 12"
+          },
           "stopId": {
             "type": "string",
             "format": "uuid",
@@ -20457,6 +20566,8 @@
           "direction",
           "pickupLocation",
           "pickupName",
+          "dropoffLocation",
+          "dropoffName",
           "stopId",
           "pickupAt",
           "isPriority",
@@ -22486,13 +22597,118 @@
             "type": "number",
             "example": 620,
             "nullable": true
+          },
+          "recentMs": {
+            "example": [
+              120,
+              140,
+              95
+            ],
+            "description": "Last 60 samples, the oldest first",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
           "samples",
           "lastMs",
           "p95Ms",
-          "maxMs"
+          "maxMs",
+          "recentMs"
+        ]
+      },
+      "TwinActivityEntryResource": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "number",
+            "example": 1834,
+            "nullable": true,
+            "description": "Null for an action, which is not an event"
+          },
+          "type": {
+            "type": "string",
+            "example": "trip.position_updated",
+            "description": "Event type, or trip_delayed for a delay notice"
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "twins": {
+            "type": "array",
+            "description": "Entity twins changed by the event",
+            "items": {
+              "type": "string",
+              "enum": [
+                "trip",
+                "vehicle",
+                "user"
+              ]
+            }
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "delay_notice",
+              "seat_released"
+            ],
+            "nullable": true
+          },
+          "count": {
+            "type": "number",
+            "example": 1,
+            "nullable": true,
+            "description": "Passengers notified (delay_notice only)"
+          }
+        },
+        "required": [
+          "at",
+          "sequence",
+          "type",
+          "tripId",
+          "twins",
+          "action",
+          "count"
+        ]
+      },
+      "TwinActivityResource": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delayNotices": {
+            "type": "number",
+            "example": 2,
+            "description": "Passengers notified of a delay"
+          },
+          "seatsReleased": {
+            "type": "number",
+            "example": 0,
+            "description": "Seats released without penalty after a delay"
+          },
+          "recent": {
+            "description": "Last 20 actions of the live twin, the newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TwinActivityEntryResource"
+            }
+          }
+        },
+        "required": [
+          "startedAt",
+          "delayNotices",
+          "seatsReleased",
+          "recent"
         ]
       },
       "DigitalTwinResource": {
@@ -22554,6 +22770,9 @@
           },
           "lag": {
             "$ref": "#/components/schemas/SyncLagResource"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/TwinActivityResource"
           }
         },
         "required": [
@@ -22569,7 +22788,8 @@
           "unsupportedEvents",
           "lastEventAt",
           "syncedAt",
-          "lag"
+          "lag",
+          "activity"
         ]
       },
       "RouteStopTwinResource": {
@@ -22718,6 +22938,36 @@
           "travelledKm"
         ]
       },
+      "PickupEstimateResource": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Planned pickup time"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the twin estimates the driver will get there"
+          },
+          "delayMin": {
+            "type": "number",
+            "example": 7,
+            "description": "Minutes after the planned time (negative: early)"
+          }
+        },
+        "required": [
+          "requestId",
+          "pickupAt",
+          "estimatedAt",
+          "delayMin"
+        ]
+      },
       "TripTwinResource": {
         "type": "object",
         "properties": {
@@ -22781,6 +23031,18 @@
           "route": {
             "$ref": "#/components/schemas/TripRouteTwinResource"
           },
+          "pickupEstimates": {
+            "description": "While the trip is in progress, the estimated arrival at each pickup not yet boarded, from the last position of the driver",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickupEstimateResource"
+            }
+          },
+          "delayThresholdMin": {
+            "type": "number",
+            "example": 5,
+            "description": "Minutes of delay from which the passenger is notified (platform settings)"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -22799,6 +23061,8 @@
           "position",
           "positionAt",
           "route",
+          "pickupEstimates",
+          "delayThresholdMin",
           "updatedAt"
         ]
       },
@@ -23289,12 +23553,66 @@
                 "$ref": "#/components/schemas/MetricStatResource"
               }
             ]
+          },
+          "minutesSavedPerTrip": {
+            "nullable": true,
+            "description": "Minutes each trip with a seat saves against the bus from its town, on average (null for runs from before it was measured)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
           }
         },
         "required": [
           "coveredTrips",
           "coveredPct",
-          "addedVehicles"
+          "addedVehicles",
+          "minutesSavedPerTrip"
+        ]
+      },
+      "RealTripStatsResource": {
+        "type": "object",
+        "properties": {
+          "offeredTrips": {
+            "description": "Real trips of the copy of the live twin offered to the simulated passengers (both legs), per replica",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "usedTrips": {
+            "description": "Real trips that carry at least one passenger, per replica",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "coveredTrips": {
+            "description": "Passenger trips covered by real trips, per replica",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "coveredSharePct": {
+            "description": "Share of all covered passenger trips carried by real trips, in %",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "offeredTrips",
+          "usedTrips",
+          "coveredTrips",
+          "coveredSharePct"
         ]
       },
       "WilcoxonResource": {
@@ -23446,6 +23764,16 @@
               }
             ]
           },
+          "realTrips": {
+            "nullable": true,
+            "description": "What the real trips of the copy of the live twin bring to the simulated passengers (twinOffers of the scenario); null in runs saved before it was measured",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RealTripStatsResource"
+              }
+            ]
+          },
           "vehiclesReduction": {
             "nullable": true,
             "description": "Hypothesis test; null in runs saved before it existed",
@@ -23467,6 +23795,7 @@
           "legs",
           "tripStates",
           "otherMode",
+          "realTrips",
           "vehiclesReduction"
         ]
       },
@@ -23691,6 +24020,18 @@
             "nullable": true,
             "description": "Mean %"
           },
+          "otherModeCoveredPct": {
+            "type": "object",
+            "example": 64.3,
+            "nullable": true,
+            "description": "People who came by public transport or another mode: mean % of their requested trips that got a seat"
+          },
+          "minutesSavedPerTrip": {
+            "type": "object",
+            "example": 18.5,
+            "nullable": true,
+            "description": "Mean minutes each of those trips saves against the bus from its town (null for runs from before it was measured)"
+          },
           "rejectsNull": {
             "type": "object",
             "nullable": true,
@@ -23721,6 +24062,8 @@
           "vehiclesAvoidedCiLow",
           "vehiclesAvoidedCiHigh",
           "requestsCoveredPct",
+          "otherModeCoveredPct",
+          "minutesSavedPerTrip",
           "rejectsNull",
           "criterionMet",
           "verdict"

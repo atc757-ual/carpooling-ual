@@ -17,6 +17,7 @@ import {
 } from '../trip-search.testing';
 import { earliestTime, getDefaultTime, shiftTime, TripSearchForm } from './trip-search-form';
 import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
+import { ThemeService } from '../../../core/services/ui/theme.service';
 
 const SEARCH: TripSearch = {
   place: ROQUETAS,
@@ -63,6 +64,20 @@ describe('TripSearchForm', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+  });
+
+  it.each([
+    { isDark: false, file: '/images/search-route-illustration.svg' },
+    { isDark: true, file: '/images/search-route-illustration-dark.svg' },
+  ])('shows the illustration of the active theme (dark: $isDark)', ({ isDark, file }) => {
+    TestBed.inject(ThemeService).isDark.set(isDark);
+    fixture.detectChanges();
+
+    const image = (fixture.nativeElement as HTMLElement).querySelector(
+      '.search-form__illustration',
+    );
+
+    expect(image?.getAttribute('src')).toBe(file);
   });
 
   it('starts without a parking, today from now with ±20 min and 1 seat, by default', () => {

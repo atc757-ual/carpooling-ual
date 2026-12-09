@@ -271,6 +271,12 @@ Una ejecución que falla guarda en `errorCode` el motivo: `RUNNER_ERROR` (error 
 | `FAQ_TRANSLATION_MISSING`     | 409  | Publicar (o dejar publicada) una pregunta sin su pregunta, su respuesta o alguno de sus puntos en inglés |
 | `FAQ_PUBLISHED_NOT_DELETABLE` | 409  | Borrar una pregunta publicada: primero se pasa a borrador                                                |
 
+## Ajustes y panel (`settings`, `admin`)
+
+| `code`                         | HTTP | Cuándo                                                                                                                                    |
+| ------------------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `EXTERNAL_MAIL_NOT_CONFIGURED` | 409  | Encender los correos reales (`externalMailDelivery`) sin el servidor SMTP real en el `.env` del servidor (`EXTERNAL_SMTP_*`)            |
+
 ## Cómo añadir un código
 
 1. Crea el error de negocio extendiendo `BusinessError` (`backend/src/shared/errors/business-error.ts`) con su `code` y su tipo de fallo: `invalid` (400), `unauthorized` (401), `forbidden` (403), `not_found` (404) o `conflict` (409).

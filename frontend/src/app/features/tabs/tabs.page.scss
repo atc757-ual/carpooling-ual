@@ -34,10 +34,6 @@ ion-tabs {
   --space-base: min(1rem, 16px);
 }
 
-.tab-bar {
-  --tab-icon-size: min(1.625rem, 30px); // 26px
-}
-
 // Cabecera móvil
 .app-header {
   border-bottom: var(--border-width-s) solid var(--color-border-subtle);
@@ -55,7 +51,9 @@ ion-tabs {
 }
 
 // Barra inferior móvil
+// Sus iconos crecen un poco con el texto grande (ver arriba)
 .tab-bar {
+  --tab-icon-size: min(1.625rem, 30px); // 26px
   --color: var(--color-text-muted);
   --color-selected: var(--color-link);
 

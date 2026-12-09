@@ -89,6 +89,10 @@ export interface PublishTripRequest {
   // parking del campus
   originName: string;
   destinationName: string;
+  // La población de la dirección elegida: lo que ve quien no tiene plaza en
+  // vez de la calle. El parking del campus no la lleva (se enseña tal cual)
+  originLocality?: string;
+  destinationLocality?: string;
 }
 
 // Viaje publicado (lo que la pantalla necesita del recurso de la API)

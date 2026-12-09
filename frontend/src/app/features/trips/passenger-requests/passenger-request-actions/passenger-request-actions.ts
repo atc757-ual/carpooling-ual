@@ -11,13 +11,7 @@ import {
   IonSpinner,
   ModalController,
 } from '@ionic/angular';
-import {
-  checkmarkCircleOutline,
-  documentTextOutline,
-  informationCircleOutline,
-  searchOutline,
-  warningOutline,
-} from 'ionicons/icons';
+import { documentTextOutline, searchOutline, warningOutline } from 'ionicons/icons';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { Trip } from '../../../../core/models/driver.model';
 import { SeatRequest } from '../../../../core/models/seat-request.model';
@@ -42,7 +36,7 @@ import {
   PASSENGER_LATE_CANCELLATION_LEAD_MIN,
 } from '../../late-cancellation';
 import { localizedComputed } from '../../../../core/i18n/localized-computed';
-import { closedRequestKey, hasRidden } from './closed-request';
+import { canCancelRequest, closedReasonIcon, closedReasonKey } from './closed-request';
 
 // Columna de 4 en el detalle de la solicitud del pasajero: «Acciones de tu
 // solicitud» (chat, cancelar con lo que cuesta cancelar, desactivadas con su
@@ -82,6 +76,9 @@ export class PassengerRequestActions {
   // otra ventana): aquí solo se avisa de que se ha pulsado
   readonly inlineIncident = input(false);
   readonly incidentRequested = output<void>();
+  // El motivo del cierre lo enseña quien la contiene (en «Otras acciones»
+  // de En curso va a todo el ancho, sobre las columnas): aquí, no
+  readonly showClosedReason = input(true);
 
   readonly isCancelling = signal(false);
   readonly isOpeningSearch = signal(false);
@@ -104,19 +101,7 @@ export class PassengerRequestActions {
     () => this.request().status === 'accepted' && this.trip().status === 'in_progress',
   );
 
-  readonly canCancel = computed(() => {
-    const request = this.request();
-    const trip = this.trip();
-    if (request.status === 'pending') {
-      return trip.status === 'published' || trip.status === 'confirmed';
-    }
-    return (
-      request.status === 'accepted' &&
-      trip.status !== 'in_progress' &&
-      trip.status !== 'finished' &&
-      trip.status !== 'cancelled'
-    );
-  });
+  readonly canCancel = computed(() => canCancelRequest(this.request(), this.trip()));
 
   readonly cancelLabel = localizedComputed(() =>
     this.request().status === 'accepted'
@@ -154,27 +139,8 @@ export class PassengerRequestActions {
   });
 
   readonly closedReason = localizedComputed(() => {
-    if (this.canCancel() || this.isTripInProgress()) {
-      return null;
-    }
-    const request = this.request();
-    const trip = this.trip();
-    if (trip.status === 'cancelled') {
-      return translate('screens.passengerRequestActions.conductorCanceloEsteViaje');
-    }
-    // Con la tarjeta de reubicación a la vista, ella lo explica
-    if (isRelocatable(request, Date.now())) {
-      return null;
-    }
-    // Primero lo que pasó con su plaza: un viaje que terminó sin él (p. ej.
-    // lo dejó porque el conductor llegaba tarde) no es «Este viaje ya terminó»
-    const key = closedRequestKey(request);
-    if (key) {
-      return translate(key);
-    }
-    return trip.status === 'finished'
-      ? translate('screens.passengerRequestActions.esteViajeYaTermino')
-      : null;
+    const key = closedReasonKey(this.request(), this.trip(), Date.now());
+    return key ? translate(key) : null;
   });
 
   // Viaje ya realizado con plaza: reportarlo bajo «Este viaje ya terminó»
@@ -183,12 +149,7 @@ export class PassengerRequestActions {
     const status = this.request().status;
     return isAfterTripReportOpen(this.trip()) && (status === 'accepted' || status === 'completed');
   });
-  // El icono del aviso: hecho (si viajó), o cualquier otro motivo de cierre
-  readonly closedIcon = computed(() =>
-    hasRidden(this.request(), this.trip().status)
-      ? checkmarkCircleOutline
-      : informationCircleOutline,
-  );
+  readonly closedIcon = computed(() => closedReasonIcon(this.request(), this.trip().status));
 
   // Si el conductor canceló, la tarjeta de arriba ya le busca otro viaje
   readonly canSearchAnother = computed(() => {

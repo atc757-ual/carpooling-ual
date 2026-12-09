@@ -10,7 +10,7 @@ import {
 } from '../../models/admin-event.model';
 import { ApiError } from '../../models/api-error.model';
 import { CalibrationReport } from '../../models/calibration.model';
-import { DigitalTwinState } from '../../models/digital-twin.model';
+import { DigitalTwinState, TripTwinState } from '../../models/digital-twin.model';
 
 export interface AdminEventPage {
   items: AdminEventSummary[];
@@ -24,6 +24,11 @@ export interface AdminEventPage {
 export class AdminOverviewService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/admin`;
+
+  // El gemelo de un viaje, con su ruta y lo que estima de cada recogida
+  tripTwin(tripId: string): Promise<TripTwinState> {
+    return this.call(this.http.get<TripTwinState>(`${this.url}/digital-twin/trips/${tripId}`));
+  }
 
   digitalTwin(): Promise<DigitalTwinState> {
     return this.call(this.http.get<DigitalTwinState>(`${this.url}/digital-twin`));

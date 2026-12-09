@@ -57,6 +57,24 @@ export class Trip {
   })
   destinationName: string | null;
 
+  // La población de cada extremo, lo que ve quien no tiene plaza en vez de
+  // la calle; null en los viajes anteriores
+  @Column({
+    name: 'origin_locality',
+    type: 'varchar',
+    length: 160,
+    nullable: true,
+  })
+  originLocality: string | null;
+
+  @Column({
+    name: 'destination_locality',
+    type: 'varchar',
+    length: 160,
+    nullable: true,
+  })
+  destinationLocality: string | null;
+
   @Column({ name: 'departure_at', type: 'timestamptz' })
   departureAt: Date;
 

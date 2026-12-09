@@ -8,6 +8,7 @@ describe('parseMailConfig', () => {
       supportTo: 'soporte@carpooling-ual.local',
       publicWebUrl: 'http://localhost:4200',
       smtp: { host: 'localhost', port: 1025, secure: false, auth: null },
+      external: null,
     });
   });
 
@@ -41,7 +42,19 @@ describe('parseMailConfig', () => {
         secure: true,
         auth: { user: 'carpooling', pass: 'test-only-password' },
       },
+      external: null,
     });
+  });
+
+  it('reads the external SMTP server of the tests too', () => {
+    expect(
+      parseMailConfig({
+        EXTERNAL_SMTP_HOST: 'smtp.gmail.com',
+        EXTERNAL_MAIL_FROM: 'Carpooling UAL <ana@gmail.com>',
+      }).external,
+    ).toEqual(
+      expect.objectContaining({ from: 'Carpooling UAL <ana@gmail.com>' }),
+    );
   });
 
   it('lets MAIL_TRANSPORT choose memory explicitly', () => {

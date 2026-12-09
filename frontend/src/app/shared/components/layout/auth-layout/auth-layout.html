@@ -13,11 +13,7 @@
             <app-brand-logo />
             <app-language-switch [label]="'auth.layout.language' | transloco" />
           </div>
-          <img
-            class="auth-layout__illustration ion-hide-md-up"
-            src="images/welcome-illustration.svg"
-            alt=""
-          />
+          <img class="auth-layout__illustration ion-hide-md-up" [src]="illustration()" alt="" />
         } @else {
           <!-- En los formularios, el logotipo con el lema (igual en móvil y escritorio) -->
           @if (showLanguageSwitch()) {
@@ -61,7 +57,7 @@
        acceso: la ilustración y el lema debajo -->
   <aside class="auth-layout__visual ion-hide-md-down">
     <div class="auth-layout__visual-art">
-      <img class="auth-layout__visual-image" src="images/welcome-illustration.svg" alt="" />
+      <img class="auth-layout__visual-image" [src]="illustration()" alt="" />
     </div>
     <div class="auth-layout__message">
       <p class="text-eyebrow text-color-primary auth-layout__eyebrow">

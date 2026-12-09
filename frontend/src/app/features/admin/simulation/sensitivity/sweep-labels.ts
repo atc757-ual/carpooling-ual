@@ -66,6 +66,8 @@ export interface SweepRow {
   value: string;
   avoided: string;
   covered: string;
+  // Quienes iban en bus u otro modo: con plaza y minutos que ganan
+  fromBus: string;
   test: string;
   criterion: string;
   // Filtro por recompensa: lo que dice frente al primer valor
@@ -77,17 +79,38 @@ export function sweepRow(variant: SweepVariant): SweepRow {
   const value = `${formatNumber(variant.value * 100, 0)} %`;
   if (variant.vehiclesAvoidedPct === null) {
     const pending = variant.status === null ? 'Pendiente' : 'En curso';
-    return { value, avoided: pending, covered: '—', test: '—', criterion: '—', verdict: '—' };
+    return {
+      value,
+      avoided: pending,
+      covered: '—',
+      fromBus: '—',
+      test: '—',
+      criterion: '—',
+      verdict: '—',
+    };
   }
   const ci = `${formatNumber(variant.vehiclesAvoidedCiLow ?? 0)}–${formatNumber(variant.vehiclesAvoidedCiHigh ?? 0)}`;
   return {
     value,
     avoided: `${formatNumber(variant.vehiclesAvoidedPct)} % (IC ${ci})`,
     covered: `${formatNumber(variant.requestsCoveredPct ?? 0)} %`,
+    fromBus: fromBusLabel(variant),
     test: variant.rejectsNull ? 'Se rechaza' : 'No se rechaza',
     criterion: variant.criterionMet ? 'Cumplido' : 'No cumplido',
     verdict: verdictLabel(variant.verdict ?? null),
   };
+}
+
+// «64,3 % con plaza, 18,5 min menos que en bus»; «—» si nadie de otro modo
+// se apunta o la ejecución es de antes de medirlo
+export function fromBusLabel(variant: SweepVariant): string {
+  const covered = variant.otherModeCoveredPct ?? null;
+  if (covered === null || covered === 0) {
+    return '—';
+  }
+  const minutes = variant.minutesSavedPerTrip ?? null;
+  const saved = minutes === null ? '' : `, ${formatNumber(minutes)} min menos que en bus`;
+  return `${formatNumber(covered)} % con plaza${saved}`;
 }
 
 const VERDICT_LABELS: Readonly<Record<Exclude<RewardReason, 'better'>, string>> = {

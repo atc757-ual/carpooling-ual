@@ -4,7 +4,8 @@ import type { SimulationJob } from '../runner/simulation-runner';
 import type { ScenarioConfig } from '../scenario-config';
 import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
-import { createRandom } from './population';
+import { BASELINE_OCCUPANCY, createRandom } from './population';
+import { twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 import {
   CAMPUS_PARKING,
@@ -25,7 +26,8 @@ const BASELINE: ScenarioConfig = {
   adoptionRate: 0,
   modalSplit: { own_car: 0.3, public_transport: 0.5, other: 0.2 },
   timeWindowMin: 15,
-  parameters: {},
+  // Solo alumnos: el personal (staff.ts) se prueba aparte
+  parameters: { staffUsers: 0 },
 };
 
 function job(scenario: Partial<ScenarioConfig> = {}): SimulationJob {
@@ -34,7 +36,13 @@ function job(scenario: Partial<ScenarioConfig> = {}): SimulationJob {
     replicas: 3,
     seed: 11,
     baseline: BASELINE,
-    scenario: { ...BASELINE, code: 'S1', adoptionRate: 0.5, ...scenario },
+    scenario: {
+      ...BASELINE,
+      code: 'S1',
+      adoptionRate: 0.5,
+      ...scenario,
+      parameters: { ...BASELINE.parameters, ...scenario.parameters },
+    },
   };
 }
 
@@ -66,12 +74,15 @@ describe('simulateDay', () => {
     const day = simulateDay(BASELINE, createRandom(1));
 
     expect(day.people).toBe(180);
-    // 150 coches a la ida y 150 a la vuelta
-    expect(day.vehicles).toBeCloseTo(300);
-    expect(day.returnVehicles).toBeCloseTo(150);
+    // 180 personas a 1,97 por coche, a la ida y a la vuelta
+    const perLeg = 180 / BASELINE_OCCUPANCY;
+    expect(day.vehicles).toBeCloseTo(2 * perLeg);
+    expect(day.returnVehicles).toBeCloseTo(perLeg);
     expect(day.passengers).toBe(0);
     expect(day.vehiclesBySlot).toHaveLength(SLOT_COUNT);
-    expect(day.vehiclesBySlot.reduce((sum, v) => sum + v, 0)).toBeCloseTo(300);
+    expect(day.vehiclesBySlot.reduce((sum, v) => sum + v, 0)).toBeCloseTo(
+      2 * perLeg,
+    );
     expect(day.trips).toEqual({ finished: 0, expired: 0, cancelled: 0 });
   });
 
@@ -98,7 +109,10 @@ describe('simulateDay', () => {
     expect(drivers % 2).toBe(0);
 
     const s5 = simulateDay(
-      { ...config, parameters: { cancellationRate: 0.5 } },
+      {
+        ...config,
+        parameters: { ...config.parameters, cancellationRate: 0.5 },
+      },
       createRandom(2),
     );
     expect(s5.trips.cancelled).toBeGreaterThan(0);
@@ -176,6 +190,19 @@ describe('agentReplica', () => {
     // cuándo salen los conductores sustituidos
     expect(replaced.baselineVehiclesUsed).toBe(without.baselineVehiclesUsed);
     expect(withoutTiming(replaced)).not.toEqual(withoutTiming(without));
+    // Lo que aportan los viajes reales: sin copia, nada
+    expect(without.realTrips).toEqual({
+      offeredTrips: 0,
+      usedTrips: 0,
+      coveredTrips: 0,
+      coveredSharePct: 0,
+    });
+    const real = replaced.realTrips;
+    expect(real?.offeredTrips).toBeGreaterThan(0);
+    expect(real?.offeredTrips).toBeLessThanOrEqual(30);
+    expect(real?.usedTrips).toBeLessThanOrEqual(real?.offeredTrips ?? 0);
+    expect(real?.coveredTrips).toBeGreaterThanOrEqual(real?.usedTrips ?? 0);
+    expect(real?.coveredSharePct).toBeLessThanOrEqual(100);
     expect(withoutTiming(agentReplica({ ...job(), twinSnapshot }, 0))).toEqual(
       withoutTiming(replaced),
     );
@@ -192,6 +219,12 @@ describe('agentReplica', () => {
       without.requestsCoveredPct,
     );
     expect(added.vehiclesUsed).toBeLessThan(without.vehiclesUsed);
+    // Uno por viaje real que sale en las 24 h siguientes a la copia, y alguno
+    // lleva pasajeros
+    expect(added.realTrips?.offeredTrips).toBe(
+      twinTripsOf(twinSnapshot).length,
+    );
+    expect(added.realTrips?.coveredTrips).toBeGreaterThan(0);
   });
 
   it('is reproducible with the same seed', () => {
@@ -204,12 +237,13 @@ describe('agentReplica', () => {
   it('compares with the baseline of the same people', () => {
     const metrics = agentReplica(job(), 0);
 
-    expect(metrics.baselineVehiclesUsed).toBe(300);
-    expect(metrics.returnBaselineVehiclesUsed).toBe(150);
-    expect(metrics.returnVehiclesUsed).toBeLessThanOrEqual(150);
-    expect(metrics.baselineAverageOccupancy).toBe(1.2);
+    const perLeg = 180 / BASELINE_OCCUPANCY;
+    expect(metrics.baselineVehiclesUsed).toBe(Math.round(2 * perLeg));
+    expect(metrics.returnBaselineVehiclesUsed).toBe(Math.round(perLeg));
+    expect(metrics.returnVehiclesUsed).toBeLessThanOrEqual(Math.round(perLeg));
+    expect(metrics.baselineAverageOccupancy).toBe(BASELINE_OCCUPANCY);
     expect(metrics.vehiclesAvoidedPct).toBeGreaterThan(0);
-    expect(metrics.averageOccupancy).toBeGreaterThan(1.2);
+    expect(metrics.averageOccupancy).toBeGreaterThan(BASELINE_OCCUPANCY);
     expect(metrics.recoveryPct).toBeNull();
     expect(metrics.vehiclesBySlot).toHaveLength(SLOT_COUNT);
     expect(metrics.trips?.finished).toBeGreaterThanOrEqual(0);
@@ -278,6 +312,7 @@ describe('agentReplica', () => {
       coveredTrips: 0,
       coveredPct: 0,
       addedVehicles: 0,
+      minutesSavedPerTrip: 0,
     });
   });
 
@@ -293,6 +328,8 @@ describe('agentReplica', () => {
     expect(passengersOnly.otherMode?.passengerTrips).toBeGreaterThan(0);
     expect(passengersOnly.otherMode?.coveredTrips).toBeGreaterThan(0);
     expect(passengersOnly.otherMode?.addedVehicles).toBe(0);
+    // Colaboración: llegan antes que en el bus de su núcleo
+    expect(passengersOnly.otherMode?.minutesSavedPerTrip).toBeGreaterThan(0);
     expect(passengersOnly.baselineVehiclesUsed).toBe(
       carOnly.baselineVehiclesUsed,
     );

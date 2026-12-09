@@ -401,6 +401,26 @@ describe('PassengerLiveTripPage', () => {
     expect(root.querySelector('.live-group--actions .section-item')).not.toBeNull();
   });
 
+  it('puts the notice of a finished trip above the map on a wide screen', async () => {
+    await render(request({ status: 'completed', boardedAt: '2099-01-15T06:45:00.000Z' }), {
+      ...TRIP,
+      status: 'finished',
+    });
+
+    const notice = root.querySelector('.ride__main > .notice');
+    expect(notice?.textContent).toContain('Este viaje ya terminó.');
+    expect(notice?.nextElementSibling?.classList).toContain('ride__map-card');
+    // En «Otras acciones» ya no se repite dentro de la columna de reportar
+    expect(root.querySelector('.live-group--actions .notice')).toBeNull();
+  });
+
+  it('shows no notice above the map while the trip is on', async () => {
+    await render(request({ boardedAt: '2099-01-15T06:45:00.000Z' }));
+
+    expect(page.closedNotice()).toBeNull();
+    expect(root.querySelector('.ride__main > .notice')).toBeNull();
+  });
+
   it('knows the phase of the passenger in the trip', () => {
     expect(ridePhase(request(), { ...TRIP, status: 'finished' })).toBe('finished');
     expect(ridePhase(request({ boardedAt: 'x' }), TRIP)).toBe('on_board');

@@ -150,20 +150,21 @@ export class TripDetailPage {
       data.trip.originName ?? translate<string>('screens.tripDetail.salidaConductor');
     const destinationName = data.trip.destinationName ?? trip.destination;
     const searchedParking = search.parking.name;
-    // Sin plaza, la calle del conductor sin el portal (lo quita el backend) y
-    // el punto, redondeado: se dice que es una zona, no su casa
+    // Sin plaza, la población del conductor en vez de la calle (lo decide el
+    // backend) y el punto, redondeado: se dice que es una zona, no su casa
     const originDetail = data.trip.isLocationApproximate
       ? translate('screens.tripDetail.salidaConductorZonaAproximada')
       : translate('screens.tripDetail.puntoSalidaConductor');
 
     if (isToCampus) {
       const destDiffers = !destinationName.includes(searchedParking);
+      // Con plaza, la API ya no da la salida del conductor (da su recogida):
+      // solo su recogida y la llegada
+      const driverStart: RouteStop[] = data.trip.isLocationApproximate
+        ? [{ name: originName, detail: originDetail, time: formatTime(data.trip.departureAt) }]
+        : [];
       return [
-        {
-          name: originName,
-          detail: originDetail,
-          time: formatTime(data.trip.departureAt),
-        },
+        ...driverStart,
         {
           name: search.place.name,
           detail: translate('screens.tripDetail.puntoRecogida'),

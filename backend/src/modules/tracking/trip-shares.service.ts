@@ -9,6 +9,7 @@ import type { SeatRequest } from '../requests/entities/seat-request.entity';
 import type { Trip } from '../trips/entities/trip.entity';
 import { TripRoutesService } from '../trips/trip-routes.service';
 import { TripStatusService } from '../trips/trip-status.service';
+import { TripViewerAccessService } from '../trips/trip-viewer-access.service';
 import { TripsService } from '../trips/trips.service';
 import type { VehicleRecognitionDetails } from '../users/vehicles.service';
 import { VehiclesService } from '../users/vehicles.service';
@@ -72,6 +73,7 @@ export class TripSharesService {
     private readonly tripRoutes: TripRoutesService,
     private readonly requestsService: RequestsService,
     private readonly vehiclesService: VehiclesService,
+    private readonly viewerAccess: TripViewerAccessService,
     private readonly vehicleColors: VehicleColorsService,
     private readonly eventsService: EventsService,
   ) {}
@@ -138,10 +140,19 @@ export class TripSharesService {
       isLive ? this.findLatestPosition(trip.id) : null,
       this.vehicleColors.getNames(vehicle?.color ?? null),
     ]);
+    // Lo mismo que ve el pasajero que lo compartió: su trayecto, nunca la
+    // casa del conductor (ni en el nombre ni en el trazado)
+    const viewer = { id: share.passengerId };
+    const [names, shownRoute] = await Promise.all([
+      this.viewerAccess.namesFor(trip, viewer.id),
+      isLive && route
+        ? this.viewerAccess.routeFor({ trip, route, stopTimeMin: 0 }, viewer)
+        : null,
+    ]);
     return {
       share,
       token,
-      trip,
+      trip: { ...trip, ...names },
       request,
       driverFirstName: driverName,
       vehicle,
@@ -149,7 +160,10 @@ export class TripSharesService {
       plate,
       routeDurationMin: route?.durationMin ?? null,
       position,
-      routeGeometry: isLive ? (route?.geometry ?? null) : null,
+      routeGeometry:
+        shownRoute && !shownRoute.isGeometryHidden
+          ? shownRoute.route.geometry
+          : null,
     };
   }
 

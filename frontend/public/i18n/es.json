@@ -1057,9 +1057,9 @@
       "verifiedCommunity": "Comunidad UAL · Perfiles verificados",
       "trustNoticeWelcome": "Verificamos tu correo UAL para conectar con tu comunidad.",
       "trustNoticeForm": "Verificamos tu correo institucional para que este sea un espacio seguro para la comunidad universitaria.",
-      "eyebrow": "Cada viaje cuenta",
-      "visualTitle": "Tu campus, mejor conectado.",
-      "visualDescription": "De casa al campus, comparte camino con personas que van en tu misma dirección.",
+      "eyebrow": "Movilidad compartida",
+      "visualTitle": "El campus nos une. El camino, también.",
+      "visualDescription": "Viaja con personas de tu universidad y haz del trayecto algo más que un desplazamiento.",
       "back": "Volver",
       "language": "Idioma"
     },
@@ -1334,6 +1334,7 @@
     "passengerRole": "pasajero",
     "pasajerosPorOrdenRecogida": "Pasajeros por orden de recogida",
     "inCar": "En el coche",
+    "inCarDropoff": "En el coche · se baja en {{ place }}",
     "atYourStart": "En tu salida",
     "theirPickup": "Su punto de recogida",
     "yourPickup": "tu punto de recogida",
@@ -1910,7 +1911,7 @@
       "reporteEnviadoRevisaraAdministrador": "Reporte enviado: lo revisará un administrador.",
       "title": "¿Algo fue mal?",
       "sent": "Gracias: lo revisará un administrador.",
-      "hint": "Repórtalo en los 7 días siguientes: lo revisará un administrador.",
+      "hint": "Repórtalo y lo revisaremos.",
       "reportAria": "Reportar el viaje: abre el formulario",
       "report": "Reportar"
     },
@@ -1960,6 +1961,7 @@
     },
     "driverRouteStops": {
       "recoges": "Recoges a {{ value1 }}",
+      "dejas": "Dejas a {{ value1 }}",
       "aunSubeNadieAqui": "Aún no sube nadie aquí",
       "puntoRecogida": "Punto de recogida",
       "salesAqui": "Sales de aquí",
@@ -2030,6 +2032,7 @@
       "destinoViaje": "Destino del viaje",
       "puntoRecogida": "Tu punto de recogida",
       "salidaYRecogida": "Salida del conductor y tu punto de recogida",
+      "tuBajada": "Donde te bajas",
       "llegadaAproximada": "Llegada aproximada",
       "plazasPides": "Plazas que pides",
       "plazasLibres": "Plazas libres"
@@ -2292,6 +2295,7 @@
     "CAMPUS_PARKING_NOT_FOUND": "Ese parking no existe o está cerrado.",
     "PARKING_OUTSIDE_SERVICE_AREA": "El punto queda fuera de la zona de servicio.",
     "PARKING_IN_USE": "Tiene viajes publicados o en curso: no se puede cerrar ni mover hasta que terminen.",
+    "EXTERNAL_MAIL_NOT_CONFIGURED": "El servidor no tiene un servidor SMTP real configurado: los correos siguen yendo a Mailpit.",
     "LEGAL_DOCUMENT_NOT_FOUND": "No hay ninguna versión publicada de ese documento.",
     "LEGAL_DRAFT_NOT_FOUND": "No hay ningún borrador que publicar.",
     "VEHICLE_DECLARATION_REQUIRED": "Antes de seguir con este vehículo, acepta de nuevo su declaración (seguro e ITV).",

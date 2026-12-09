@@ -28,15 +28,21 @@ export function pickupFact(
   });
 }
 
-// Dónde pide que le recojan: al volver, en el campus (no se envía nada); al
-// ir, en la parada del conductor si recoge en paradas o, si no, en la
-// dirección que buscó
+// Dónde pide que le recojan: al volver, en el campus, y se baja en la
+// dirección que buscó; al ir, en la parada del conductor si recoge en
+// paradas o, si no, en la dirección que buscó
 export function toRequestPickup(
   search: Pick<TripSearch, 'direction' | 'place'>,
   trip: Pick<TripResult, 'pickupStop'>,
 ): SeatRequestPickup {
   if (search.direction === 'from-campus') {
-    return { direction: search.direction };
+    return {
+      direction: search.direction,
+      dropoff: {
+        location: { type: 'Point', coordinates: search.place.coordinates },
+        name: search.place.name,
+      },
+    };
   }
   if (trip.pickupStop) {
     return { direction: search.direction, stopId: trip.pickupStop.id };
