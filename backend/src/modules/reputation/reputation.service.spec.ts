@@ -178,7 +178,6 @@ describe('ReputationService', () => {
       });
       manager.findOne.mockResolvedValue(counterpart);
       manager.query
-        .mockResolvedValueOnce([])
         .mockResolvedValueOnce([{ count: 3, average: '4.33' }])
         .mockResolvedValueOnce([{ count: 1, average: '5.00' }]);
 
@@ -364,14 +363,37 @@ describe('ReputationService', () => {
         targetId: 'driver-1',
         targetRole: 'driver',
         rating: 4,
+        createdAt: new Date('2026-10-20T09:00:00Z'),
         publishedAt: null,
       });
-      manager.query
-        .mockResolvedValueOnce([{ id: 'rev-exp' }])
-        .mockResolvedValueOnce([{ count: 0, average: null }]);
-      manager.find.mockResolvedValueOnce([expiredReview]);
+      // Otra reseña pendiente cuyo viaje terminó hace poco: no se publica
+      const recentReview = Object.assign(new Review(), {
+        ...expiredReview,
+        id: 'rev-recent',
+        tripId: 'trip-2',
+      });
+      manager.query.mockResolvedValueOnce([{ count: 0, average: null }]);
+      manager.find.mockResolvedValueOnce([expiredReview, recentReview]);
+      tripsService.getByIds.mockResolvedValueOnce(
+        new Map([
+          [
+            'trip-1',
+            {
+              id: 'trip-1',
+              status: 'finished',
+              finishedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+            },
+          ],
+          [
+            'trip-2',
+            { id: 'trip-2', status: 'finished', finishedAt: new Date() },
+          ],
+        ]),
+      );
 
       await hook!('driver-1');
+      expect(expiredReview.publishedAt).toBeInstanceOf(Date);
+      expect(recentReview.publishedAt).toBeNull();
       expect(usersService.setRoleRating).toHaveBeenCalledWith(
         expect.anything(),
         {
