@@ -47,8 +47,9 @@
         @case ('recurring') {
           <ion-card class="settings__card">
             <h2 class="settings__card-title">Viajes recurrentes</h2>
-            <!-- El texto, a la izquierda y unido al interruptor: su nombre
-                 (aria-labelledby) y lo que hace (aria-describedby) -->
+            <!-- El texto, a la izquierda; el interruptor lleva su nombre en
+                 aria-label: Ionic pasa aria-labelledby a su Shadow DOM, donde
+                 el id del título no existe y se queda sin nombre -->
             <div class="settings__row">
               <span class="settings__text">
                 <span id="multi-day-title" class="text-body">Publicar varios días a la vez</span>
@@ -59,8 +60,7 @@
               </span>
               <ion-toggle
                 mode="ios"
-                aria-labelledby="multi-day-title"
-                aria-describedby="multi-day-hint"
+                aria-label="Publicar varios días a la vez"
                 [checked]="isMultiDayChecked()"
                 [disabled]="isSaving()"
                 (ionChange)="handleMultiDay($event.detail.checked)"
@@ -86,8 +86,7 @@
                 justify="space-between"
                 interface="popover"
                 fill="outline"
-                aria-labelledby="delay-threshold-title"
-                aria-describedby="delay-threshold-hint"
+                aria-label="Avisar de que el conductor llega tarde"
                 [value]="delayThresholdMin()"
                 [disabled]="isSaving()"
                 (ionChange)="handleDelayThreshold($event.detail.value)"
@@ -115,8 +114,7 @@
                 justify="space-between"
                 interface="popover"
                 fill="outline"
-                aria-labelledby="max-seats-title"
-                aria-describedby="max-seats-hint"
+                aria-label="Plazas máximas por solicitud"
                 [value]="maxSeatsPerRequest()"
                 [disabled]="isSaving()"
                 (ionChange)="handleMaxSeats($event.detail.value)"
@@ -140,8 +138,7 @@
               </span>
               <ion-toggle
                 mode="ios"
-                aria-labelledby="external-mail-title"
-                aria-describedby="external-mail-hint"
+                aria-label="Correos reales (SMTP)"
                 [checked]="isExternalMailChecked()"
                 [disabled]="isSaving() || !settings.value()?.externalMailAvailable"
                 (ionChange)="handleExternalMail($event.detail.checked)"

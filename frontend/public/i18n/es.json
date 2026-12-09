@@ -766,6 +766,8 @@
     },
     "vehicleDeclaration": "declaración del vehículo",
     "vehicleDeclarationTail": ": tiene el seguro obligatorio en vigor y la ITV al día.",
+    "driverDeclarationCheckbox": "Declaro haber leído la declaración completa y que tengo el permiso de conducir en vigor",
+    "vehicleDeclarationCheckbox": "Declaro haber leído la declaración del vehículo: tiene el seguro obligatorio en vigor y la ITV al día",
     "stopsChoiceDetail": "Eliges hasta {{ max }} paradas y van andando",
     "stopsCount": "{{ count }} de {{ max }} paradas",
     "stopsMax": "Ya tienes {{ max }} paradas, el máximo.",

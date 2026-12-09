@@ -766,6 +766,8 @@
     },
     "vehicleDeclaration": "vehicle declaration",
     "vehicleDeclarationTail": ": it has valid compulsory insurance and an up-to-date MOT.",
+    "driverDeclarationCheckbox": "I declare that I have read the full declaration and that I hold a valid driving licence",
+    "vehicleDeclarationCheckbox": "I declare that I have read the vehicle declaration: it has valid compulsory insurance and an up-to-date MOT",
     "stopsChoiceDetail": "You choose up to {{ max }} stops and they walk there",
     "stopsCount": "{{ count }} of {{ max }} stops",
     "stopsMax": "You already have {{ max }} stops, the maximum.",

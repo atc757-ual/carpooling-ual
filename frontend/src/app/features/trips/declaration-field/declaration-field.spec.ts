@@ -31,6 +31,29 @@ describe('DeclarationField', () => {
     return { control, create, text };
   }
 
+  it('names each box with its whole sentence', () => {
+    TestBed.configureTestingModule({
+      imports: [DeclarationField],
+      providers: [provideAppTransloco(), provideIonicAngular()],
+    });
+    const labelOf = (document: DeclarationDocument): string | null => {
+      const fixture = TestBed.createComponent(DeclarationField);
+      fixture.componentRef.setInput('control', new FormControl(false, { nonNullable: true }));
+      fixture.componentRef.setInput('document', document);
+      fixture.detectChanges();
+      return (
+        (fixture.nativeElement as HTMLElement)
+          .querySelector('ion-checkbox')
+          ?.getAttribute('aria-label') ?? null
+      );
+    };
+
+    expect(labelOf('driver_declaration')).toBe(
+      'Declaro haber leído la declaración completa y que tengo el permiso de conducir en vigor',
+    );
+    expect(labelOf('vehicle_declaration')).toContain('declaración del vehículo');
+  });
+
   it('ticks the box when the declaration is accepted in its window', async () => {
     expect((await readWith('accept')).control.value).toBe(true);
   });
