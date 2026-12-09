@@ -150,24 +150,17 @@ export class TripDetailPage {
       data.trip.originName ?? translate<string>('screens.tripDetail.salidaConductor');
     const destinationName = data.trip.destinationName ?? trip.destination;
     const searchedParking = search.parking.name;
-    // Sin plaza, la población del conductor en vez de la calle (lo decide el
-    // backend) y el punto, redondeado: se dice que es una zona, no su casa
-    const originDetail = data.trip.isLocationApproximate
-      ? translate('screens.tripDetail.salidaConductorZonaAproximada')
-      : translate('screens.tripDetail.puntoSalidaConductor');
 
+    // Quien busca ve su trayecto, como el pasajero con plaza: dónde sube y
+    // dónde baja. De dónde sale el conductor (al ir) o adónde sigue (al
+    // volver) no le hace falta para decidir, y es la casa de otra persona
     if (isToCampus) {
       const destDiffers = !destinationName.includes(searchedParking);
-      // Con plaza, la API ya no da la salida del conductor (da su recogida):
-      // solo su recogida y la llegada
-      const driverStart: RouteStop[] = data.trip.isLocationApproximate
-        ? [{ name: originName, detail: originDetail, time: formatTime(data.trip.departureAt) }]
-        : [];
       return [
-        ...driverStart,
         {
           name: search.place.name,
           detail: translate('screens.tripDetail.puntoRecogida'),
+          time: trip.pickupTime,
         },
         {
           name: destinationName,
@@ -189,42 +182,39 @@ export class TripDetailPage {
         time: formatTime(data.trip.departureAt),
       },
       {
-        name: destinationName,
-        detail: search.place.locality || translate('screens.tripDetail.destinoViaje'),
-        time: trip.arrivalTime,
+        name: search.place.name,
+        detail: translate('screens.tripDetail.tuBajada'),
       },
     ];
   });
 
-  readonly pickup = computed(() => {
-    const search = this.searchState.search();
-    const trip = this.tripData.hasValue() ? this.tripData.value().trip : undefined;
-    if (!search || !trip) {
-      return null;
-    }
-    return search.direction === 'to-campus'
-      ? { coordinates: search.place.coordinates, label: search.place.name }
-      : { coordinates: trip.origin.coordinates, label: trip.originName ?? search.parking.name };
-  });
-
+  // El mapa, también con su trayecto: al ir, su recogida → el campus; al
+  // volver, el campus → su bajada. La zona del conductor no se pinta
   readonly mapEnds = computed<{ origin: RoutePoint; destination: RoutePoint } | null>(() => {
     const search = this.searchState.search();
     const trip = this.tripData.hasValue() ? this.tripData.value().trip : undefined;
     if (!search || !trip) {
       return null;
     }
-    const isToCampus = search.direction === 'to-campus';
+    const searched: RoutePoint = {
+      coordinates: search.place.coordinates,
+      label: search.place.name,
+    };
+    if (search.direction === 'to-campus') {
+      return {
+        origin: searched,
+        destination: {
+          coordinates: trip.destination.coordinates,
+          label: trip.destinationName ?? translate('screens.tripDetail.destinoViaje'),
+        },
+      };
+    }
     return {
       origin: {
         coordinates: trip.origin.coordinates,
-        label: trip.originName ?? translate('screens.tripDetail.salidaConductor'),
-        isApproximate: trip.isLocationApproximate && isToCampus,
+        label: trip.originName ?? search.parking.name,
       },
-      destination: {
-        coordinates: trip.destination.coordinates,
-        label: trip.destinationName ?? translate('screens.tripDetail.destinoViaje'),
-        isApproximate: trip.isLocationApproximate && !isToCampus,
-      },
+      destination: searched,
     };
   });
 
