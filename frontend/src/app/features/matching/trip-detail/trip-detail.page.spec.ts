@@ -158,22 +158,25 @@ describe('TripDetailPage', () => {
 
     expect(fixture.componentInstance.headingTitle()).toContain('Ida al campus');
     const stops = texts(root, '.route-timeline__stop');
-    expect(stops).toHaveLength(3);
-    expect(stops[1]).toContain('Tu punto de recogida');
-    expect(stops[2]).toContain('Campus UAL · Parking P1');
+    // Quien busca ve su trayecto: su recogida y la llegada, sin la salida del
+    // conductor (ni en la lista ni en el mapa)
+    expect(stops).toHaveLength(2);
+    expect(stops[0]).toContain('Tu punto de recogida');
+    expect(stops[1]).toContain('Campus UAL · Parking P1');
+    expect(root.textContent).not.toContain('Salida del conductor');
     expect(root.querySelector('app-trip-route-map')).not.toBeNull();
     expect(trips['getRoute']).toHaveBeenCalledWith('t1');
     expect(root.querySelector('.trip-detail__facts')?.textContent).toContain('Plazas libres');
 
-    // Con plaza, la API da su recogida en vez de la salida del conductor:
-    // solo su recogida y la llegada
     const page = fixture.componentInstance;
-    const loaded = page.tripData.value()!;
-    page.tripData.set({ ...loaded, trip: { ...loaded.trip, isLocationApproximate: false } });
-    expect(page.stops().map((stop) => stop.detail)).toEqual([
-      'Tu punto de recogida',
-      'Destino del viaje',
-    ]);
+    expect(page.mapEnds()?.origin).toEqual({
+      coordinates: ROQUETAS.coordinates,
+      label: ROQUETAS.name,
+    });
+
+    // La hora de recogida, junto a su punto
+    TestBed.inject(TripSearchStateService).setResults([{ ...RESULT, pickupTime: '07:52' }]);
+    expect(page.stops()[0].time).toBe('07:52');
   });
 
   it('shows who drives, who decides, and the vehicle for recognition', async () => {
@@ -366,7 +369,6 @@ describe('TripDetailPage', () => {
     const pageNoTrip = fixture.componentInstance;
     expect(pageNoTrip.headingTitle()).toBe('');
     expect(pageNoTrip.stops()).toEqual([]);
-    expect(pageNoTrip.pickup()).toBeNull();
     expect(pageNoTrip.mapEnds()).toBeNull();
     expect(pageNoTrip.seatSummary()).toBe('');
     expect(pageNoTrip.facts()).toEqual([]);
@@ -425,9 +427,9 @@ describe('TripDetailPage', () => {
     expect(page.isAutoAccept()).toBe(true);
     expect(root.textContent).toContain('Reserva directa (aceptación automática)');
     expect(root.textContent).toContain('Reservar 2 plazas');
-    expect(page.stops()[0].detail).toContain('aproximada');
-    expect(page.stops()[2].detail).toContain(PARKING_P1.name);
-    expect(page.mapEnds()?.origin.isApproximate).toBe(true);
+    expect(page.stops()).toHaveLength(2);
+    expect(page.stops()[1].detail).toContain(PARKING_P1.name);
+    expect(page.mapEnds()?.origin.isApproximate).toBeUndefined();
 
     // Also cover null destinationName fallback in stops() and mapEnds()
     page.tripData.set({
@@ -438,7 +440,7 @@ describe('TripDetailPage', () => {
         destinationName: null,
       },
     });
-    expect(page.stops()[2].name).toBe('Campus UAL');
+    expect(page.stops()[1].name).toBe('Campus UAL');
     expect(page.mapEnds()?.destination.label).toBeTruthy();
 
     // Switch search to from-campus where originName matches searchedParking and locality is empty
@@ -449,8 +451,13 @@ describe('TripDetailPage', () => {
       place: { ...ROQUETAS, locality: '' },
     });
     state.setResults([{ ...RESULT, freeSeats: 1 }]);
+    // Al volver: el campus y su bajada, sin el destino del conductor
     expect(page.stops()).toHaveLength(2);
-    expect(page.mapEnds()?.destination.isApproximate).toBe(true);
+    expect(page.stops()[1]).toEqual({ name: ROQUETAS.name, detail: 'Donde te bajas' });
+    expect(page.mapEnds()?.destination).toEqual({
+      coordinates: ROQUETAS.coordinates,
+      label: ROQUETAS.name,
+    });
     expect(page.headerBadge().kind).toBe('pending');
 
     // Also cover from-campus with null originName
@@ -461,7 +468,7 @@ describe('TripDetailPage', () => {
         originName: null,
       },
     });
-    expect(page.pickup()?.label).toBe(PARKING_P1.name);
+    expect(page.mapEnds()?.origin.label).toBe(PARKING_P1.name);
 
     // Cover headerBadge for pending and accepted requests
     page.myRequest.set(seatRequest('pending'));

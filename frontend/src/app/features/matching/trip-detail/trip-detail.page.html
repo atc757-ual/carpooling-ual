@@ -11,15 +11,12 @@
           <ion-card-content>
             @if (tripData.hasValue()) {
               @let data = tripData.value();
-              @if (pickup(); as pickup) {
-                @if (mapEnds(); as ends) {
-                  <app-trip-route-map
-                    [route]="data.route"
-                    [origin]="ends.origin"
-                    [pickups]="[pickup]"
-                    [destination]="ends.destination"
-                  />
-                }
+              @if (mapEnds(); as ends) {
+                <app-trip-route-map
+                  [route]="data.route"
+                  [origin]="ends.origin"
+                  [destination]="ends.destination"
+                />
               }
             } @else if (tripData.isLoading()) {
               <app-loading-state [label]="'tripDetail.mapLoading' | transloco" />

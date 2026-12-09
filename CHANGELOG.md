@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Quien busca ve solo su trayecto en el detalle del viaje:** antes de pedir plaza, el detalle enseñaba la salida del conductor («Salida del conductor · zona aproximada») con su hora, además de la recogida y el destino, y el mapa pintaba esa zona. Al pasajero le sirve saber dónde sube, a qué hora y cuándo llega, no de dónde viene el coche, y con la plaza aceptada ya veía solo su trayecto (#564). Ahora el detalle enseña su recogida, con la hora, y el destino; a la vuelta del campus, el parking y «Donde te bajas» (la dirección que buscó) en vez del destino del conductor. El mapa pinta esos dos puntos, sin la zona aproximada. Las tarjetas de resultados siguen enseñando la población del conductor (#575).
+
 ### Fixed
 
 - **Ajustes del panel, la flecha de los desplegables:** en «Plazas máximas» y «Avisos del viaje», la flecha salía pegada al valor en vez de al borde derecho del campo, porque `justify="space-between"` solo separa una etiqueta interior de su valor y aquí la etiqueta va fuera. Ahora el valor ocupa todo el ancho, como en el desplegable de Buscar (#575).
