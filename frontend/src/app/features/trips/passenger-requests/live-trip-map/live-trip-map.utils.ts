@@ -45,12 +45,6 @@ export function etaMinutes(minutes: number): number | null {
   return rounded <= 1 ? null : rounded;
 }
 
-// Corto, para la línea de la tarjeta «En directo»: «unos 3 min» o «llegando»
-export function shortEta(minutes: number): string {
-  const rounded = Math.round(minutes);
-  return rounded <= 1 ? 'llegando' : `unos ${rounded} min`;
-}
-
 export function interpolateLatLng(
   from: [number, number],
   to: [number, number],
