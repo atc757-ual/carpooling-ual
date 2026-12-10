@@ -70,6 +70,7 @@ describe('DailySimulationService', () => {
   let settings: { get: jest.Mock };
   let runner: { runDaily: jest.Mock<Promise<DailyOutput>, [DailyJob]> };
   let trips: { findAndCount: jest.Mock };
+  let weather: { isAvailable: boolean; getDay: jest.Mock };
   let service: DailySimulationService;
 
   beforeEach(() => {
@@ -89,6 +90,7 @@ describe('DailySimulationService', () => {
     };
     settings = { get: jest.fn().mockResolvedValue(SETTINGS) };
     trips = { findAndCount: jest.fn().mockResolvedValue([[], 0]) };
+    weather = { isAvailable: false, getDay: jest.fn().mockResolvedValue(null) };
     runner = {
       runDaily: jest
         .fn<Promise<DailyOutput>, [DailyJob]>()
@@ -110,6 +112,7 @@ describe('DailySimulationService', () => {
       scenarios,
       settings as unknown as SettingsService,
       runner,
+      weather,
     );
   });
 
@@ -228,6 +231,57 @@ describe('DailySimulationService', () => {
     service.onModuleDestroy();
 
     expect(days.find).toHaveBeenCalledTimes(1);
+  });
+
+  describe('weather', () => {
+    const RAINY = { precipitationMm: 3.2, maxTempC: 18, isRainy: true };
+    const sixHoursAndAMinute = 6 * 60 * 60 * 1000 + 60_000;
+
+    it('simulates with the observed weather and keeps the raw answer', async () => {
+      weather.getDay.mockResolvedValue({
+        weather: RAINY,
+        raw: { prec: '3,2' },
+      });
+
+      await service.runMissingDays(NOW);
+
+      expect(runner.runDaily.mock.calls[0][0].weather).toEqual(RAINY);
+      expect(manager.update).toHaveBeenCalledWith(
+        expect.anything(),
+        '2026-12-09',
+        expect.objectContaining({
+          status: 'ok',
+          weather: RAINY,
+          aemetRaw: { prec: '3,2' },
+        }),
+      );
+    });
+
+    it('retries a day without weather after six hours, marked as a rerun', async () => {
+      weather.isAvailable = true;
+      const now = new Date('2026-12-04T10:00:00Z');
+      const old = new Date(now.getTime() - sixHoursAndAMinute);
+      days.find.mockResolvedValue([
+        stateOf('2026-12-02', 'no_weather', old),
+        stateOf('2026-12-03', 'no_weather'),
+      ]);
+
+      await service.runMissingDays(now);
+
+      const reruns = days.upsert.mock.calls.map(
+        ([day]: [Partial<DailySimulationDay>]) => [day.date, day.isRerun],
+      );
+      expect(reruns).toEqual([['2026-12-02', true]]);
+    });
+
+    it('does not retry days without weather when there is no key', async () => {
+      const old = new Date(NOW.getTime() - sixHoursAndAMinute);
+      days.find.mockResolvedValue([stateOf('2026-12-02', 'no_weather', old)]);
+
+      await expect(
+        service.runMissingDays(new Date('2026-12-03T10:00:00Z')),
+      ).resolves.toBe(0);
+    });
   });
 
   it('clears the synthetic history', async () => {

@@ -11,6 +11,7 @@ import type { ScenarioConfig } from '../scenario-config';
 import type { ReplicaMetrics } from '../simulation-metrics';
 import { applyDayProfile, type DayProfile } from './day-profile';
 import type { DaySettings, DayWeather } from './daily-simulation.types';
+import { applyRainShift } from './weather/rain-shift';
 
 // Los retrasos usan su propio azar (la semilla del día cambiada), para no
 // mover las extracciones de la población
@@ -39,8 +40,15 @@ export interface DailyOutput {
 // vehículos de partida
 export function runDailyJob(job: DailyJob): DailyOutput {
   const { profile, settings, twinSnapshot } = job;
-  const scenario = applyDayProfile(job.scenario, profile);
-  const baseline = applyDayProfile(job.baseline, profile);
+  // La lluvia cambia el reparto modal del escenario y de su base
+  const scenario = applyRainShift(
+    applyDayProfile(job.scenario, profile),
+    job.weather,
+  );
+  const baseline = applyRainShift(
+    applyDayProfile(job.baseline, profile),
+    job.weather,
+  );
   const trips: SimulatedTripRecord[] = [];
   const unmatchedByReason = emptyUnmatchedByReason();
   const day = simulateDay(scenario, createRandom(profile.seed), twinSnapshot, {

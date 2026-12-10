@@ -9,6 +9,7 @@ import { DailySimulationDay } from '../src/modules/simulation/entities/daily-sim
 import { DailySimulationTrip } from '../src/modules/simulation/entities/daily-simulation-trip.entity';
 import { FakeSimulationRunner } from '../src/modules/simulation/runner/fake-simulation-runner';
 import { SIMULATION_RUNNER } from '../src/modules/simulation/runner/simulation-runner';
+import { WEATHER_SOURCE } from '../src/modules/simulation/daily/weather/weather-source';
 import { lockPlatformSettings } from './support/platform-settings-lock';
 
 // Una fecha fuera del curso: nunca la simula el relleno de días
@@ -54,6 +55,9 @@ describe('Daily simulation tables (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(SIMULATION_RUNNER)
       .useValue(new FakeSimulationRunner(1))
+      // Nunca se llama a AEMET en los tests
+      .overrideProvider(WEATHER_SOURCE)
+      .useValue({ isAvailable: false, getDay: () => Promise.resolve(null) })
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app);
