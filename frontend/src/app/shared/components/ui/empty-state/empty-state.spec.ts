@@ -14,7 +14,11 @@ import { EmptyState, EmptyStateRole, EmptyStateTone } from './empty-state';
       [isCard]="isCard()"
       [tone]="tone()"
       [headingLevel]="headingLevel()"
+      [hasArt]="hasArt()"
     >
+      @if (hasArt()) {
+        <svg emptyStateArt class="test-art"></svg>
+      }
       @if (hasTop()) {
         <p emptyStateTop class="test-top">Aviso</p>
       }
@@ -34,6 +38,7 @@ class Host {
   readonly headingLevel = signal<1 | 2 | null>(null);
   readonly hasTop = signal(false);
   readonly hasAction = signal(false);
+  readonly hasArt = signal(false);
 }
 
 describe('EmptyState', () => {
@@ -94,5 +99,13 @@ describe('EmptyState', () => {
     );
     TestBed.resetTestingModule();
     expect(render((host) => host.headingLevel.set(2)).querySelector('h2')).not.toBeNull();
+  });
+
+  // Un dibujo propio (con los colores del tema) en vez del icono
+  it('shows the projected drawing instead of the icon', () => {
+    const root = render((host) => host.hasArt.set(true));
+
+    expect(root.querySelector('.empty-state__art .test-art')).not.toBeNull();
+    expect(root.querySelector('.empty-state__icon')).toBeNull();
   });
 });

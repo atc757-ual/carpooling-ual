@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Illustration, IllustrationKind } from './illustration';
 
-const KINDS: IllustrationKind[] = ['push', 'location'];
-
 describe('Illustration', () => {
   function render(kind: IllustrationKind): HTMLElement {
     const fixture = TestBed.createComponent(Illustration);
@@ -12,7 +10,14 @@ describe('Illustration', () => {
   }
 
   // Cada dibujo es distinto y decorativo: el lector de pantalla no lo lee
-  it.each(KINDS)('draws %s as a decorative picture', (kind) => {
+  it.each<IllustrationKind>([
+    'push',
+    'location',
+    'trip-end',
+    'search-start',
+    'add-vehicle',
+    'offline',
+  ])('draws %s as a decorative picture', (kind) => {
     const root = render(kind);
 
     expect(root.getAttribute('aria-hidden')).toBe('true');
@@ -21,8 +26,12 @@ describe('Illustration', () => {
   });
 
   it('draws something different for each kind', () => {
-    const drawings = new Set(KINDS.map((kind) => render(kind).querySelector('svg')?.innerHTML));
+    const drawings = new Set(
+      (['push', 'location', 'trip-end', 'search-start', 'add-vehicle', 'offline'] as const).map(
+        (kind) => render(kind).querySelector('svg')?.innerHTML,
+      ),
+    );
 
-    expect(drawings.size).toBe(KINDS.length);
+    expect(drawings.size).toBe(6);
   });
 });
