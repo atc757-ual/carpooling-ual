@@ -151,7 +151,7 @@ for (const viewport of VIEWPORTS) {
       fillForm('ana@gmail.com', 'secreta123');
       cy.contains('ion-button', 'Entrar').click();
 
-      cy.contains('Usa tu correo de la Universidad de Almería.').should('be.visible');
+      cy.contains('Usa tu correo UAL (@ual.es o @inlumine.ual.es).').should('be.visible');
       cy.location('pathname').should('eq', '/auth/login');
       cy.get('@login.all').should('have.length', 0);
     });

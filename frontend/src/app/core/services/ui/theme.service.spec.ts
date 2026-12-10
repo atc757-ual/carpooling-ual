@@ -2,16 +2,21 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
+import { SystemBarsPlugin } from '../../plugins/system-bars-plugin';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
   let saved: string | null;
   let preferences: { get: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> };
   let root: DOMTokenList;
+  let matchTheme: ReturnType<typeof vi.fn>;
 
   function createService(): ThemeService {
     TestBed.configureTestingModule({
-      providers: [{ provide: PreferencesPlugin, useValue: preferences }],
+      providers: [
+        { provide: PreferencesPlugin, useValue: preferences },
+        { provide: SystemBarsPlugin, useValue: { matchTheme } },
+      ],
     });
     root = TestBed.inject(DOCUMENT).documentElement.classList;
     return TestBed.inject(ThemeService);
@@ -24,10 +29,28 @@ describe('ThemeService', () => {
       get: vi.fn().mockImplementation(async () => saved),
       set: vi.fn().mockResolvedValue(undefined),
     };
+    matchTheme = vi.fn().mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     document.documentElement.classList.remove('theme-dark', 'theme-light');
+  });
+
+  it('matches the Android system bar icons to the mode the user chooses', async () => {
+    const theme = createService();
+
+    await theme.set(false);
+    expect(matchTheme).toHaveBeenLastCalledWith(false);
+
+    await theme.set(true);
+    expect(matchTheme).toHaveBeenLastCalledWith(true);
+  });
+
+  it('leaves the system bars alone while it follows the system', async () => {
+    const theme = createService();
+    await theme.restore();
+
+    expect(matchTheme).not.toHaveBeenCalled();
   });
 
   it('follows the system until the user chooses a mode', async () => {

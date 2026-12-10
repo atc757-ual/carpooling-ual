@@ -81,6 +81,9 @@ export const NOTIFICATION_FILTERS: readonly FilterOption[] = [
 
 const CATEGORIES: NotificationCategory[] = ['travel', 'account', 'incident'];
 
+// Lo más que da la API en una petición (TMF630: limit máximo 100)
+const MAX_RELOAD_LIMIT = 100;
+
 import { routeEnds } from '../trips/my-trips/my-trips-summary';
 import { RouteText } from '../../shared/components/ui/route-text/route-text';
 
@@ -164,6 +167,8 @@ export class NotificationsPage implements OnInit {
   });
 
   private hasEntered = false;
+  // El primero de los que se ven: 0 con «Ver más» y el de la página en escritorio
+  private windowStart = 0;
 
   protected readonly pageSize = NOTIFICATIONS_PAGE_SIZE;
   protected readonly allIcon = notificationsOutline;
@@ -188,10 +193,19 @@ export class NotificationsPage implements OnInit {
   // elegido. La primera vez ya la pide ngOnInit
   ionViewWillEnter(): void {
     if (this.hasEntered) {
-      this.offset.set(0);
-      void this.loadPage(true);
+      void this.reloadShown();
     }
     this.hasEntered = true;
+  }
+
+  // Al volver (p. ej. tras abrir un aviso) se piden otra vez todos los que se
+  // veían, desde el primero, para no perder los de «Ver más» y que salgan los
+  // nuevos arriba. Con más de MAX_RELOAD_LIMIT cargados, solo esos
+  private async reloadShown(): Promise<void> {
+    const shown = this.offset() - this.windowStart + NOTIFICATIONS_PAGE_SIZE;
+    const limit = Math.min(shown, MAX_RELOAD_LIMIT);
+    this.offset.set(this.windowStart + limit - NOTIFICATIONS_PAGE_SIZE);
+    await this.loadPage(true, { offset: this.windowStart, limit });
   }
 
   async handleFilter(filter: NotificationFilter): Promise<void> {
@@ -309,14 +323,32 @@ export class NotificationsPage implements OnInit {
     }
   }
 
-  private async loadPage(replace: boolean): Promise<void> {
+  // Sin range, la página de offset; replace, si sustituye a lo que se veía
+  private async loadPage(
+    replace: boolean,
+    range: { offset: number; limit: number } = {
+      offset: this.offset(),
+      limit: NOTIFICATIONS_PAGE_SIZE,
+    },
+  ): Promise<void> {
+    if (replace) {
+      this.windowStart = range.offset;
+    }
     this.isLoading.set(true);
     this.error.set(false);
     try {
-      const options: { offset: number; category?: NotificationCategory; isRead?: boolean } = {
-        offset: this.offset(),
+      const options: {
+        offset: number;
+        limit?: number;
+        category?: NotificationCategory;
+        isRead?: boolean;
+      } = {
+        offset: range.offset,
         category: this.category() ?? undefined,
       };
+      if (range.limit !== NOTIFICATIONS_PAGE_SIZE) {
+        options.limit = range.limit;
+      }
       if (this.readState() !== undefined) {
         options.isRead = this.readState();
       }
