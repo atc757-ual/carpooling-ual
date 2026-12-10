@@ -111,8 +111,12 @@ describe('Admin daily simulation', () => {
   it('asks before clearing the synthetic history', () => {
     cy.intercept('DELETE', '/api/admin/daily-simulation/days', { statusCode: 204 }).as('clear');
     cy.contains('ion-button', 'Borrar el historial sintético').click();
-    cy.get('ion-modal.confirm-dialog').contains('ion-button', 'Borrar el historial').click();
-    cy.wait('@clear');
-    cy.wait('@days');
+    cy.get('ion-modal.confirm-dialog')
+      .should('contain', '¿Borrar el historial sintético?')
+      .contains('ion-button', 'Borrar el historial')
+      .click();
+    cy.wait('@clear').its('response.statusCode').should('eq', 204);
+    // Tras borrar, vuelve a pedir los días
+    cy.wait('@days').its('request.url').should('contain', 'offset=0');
   });
 });

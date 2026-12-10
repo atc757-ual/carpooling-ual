@@ -10,8 +10,8 @@
   overflow: visible;
 }
 
-// Cubiertas: línea gruesa; evitados: fina con un punto por día. Se distinguen
-// sin color (también en modo oscuro)
+// Las cubiertas van con una línea gruesa y los evitados con una fina y un
+// punto por día, así se distinguen sin color y en modo oscuro
 .daily-chart__line {
   fill: none;
   stroke-linejoin: round;
