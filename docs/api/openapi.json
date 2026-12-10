@@ -15118,6 +15118,325 @@
         ]
       }
     },
+    "/api/admin/twin-suggestions": {
+      "get": {
+        "description": "The most recent first; filter by status. They come from the daily simulation (synthetic).",
+        "operationId": "TwinSuggestionsController_list",
+        "parameters": [
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of items to skip",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "accepted",
+                "dismissed",
+                "expired"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "headers": {
+              "X-Total-Count": {
+                "description": "Total number of items",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Result-Count": {
+                "description": "Number of items in this response",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TwinSuggestionResource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the twin suggestions",
+        "tags": [
+          "digital-twin"
+        ]
+      }
+    },
+    "/api/admin/twin-suggestions/{id}/accept": {
+      "post": {
+        "description": "Applies the proposed value as if the admin changed it in Settings (a real setting of the app, or one of the daily simulation) and records the event.",
+        "operationId": "TwinSuggestionsController_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwinSuggestionResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: TWIN_SUGGESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: TWIN_SUGGESTION_NOT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept a twin suggestion",
+        "tags": [
+          "digital-twin"
+        ]
+      }
+    },
+    "/api/admin/twin-suggestions/{id}/dismiss": {
+      "post": {
+        "description": "Nothing changes; the decision is recorded.",
+        "operationId": "TwinSuggestionsController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwinSuggestionResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: TWIN_SUGGESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: TWIN_SUGGESTION_NOT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dismiss a twin suggestion",
+        "tags": [
+          "digital-twin"
+        ]
+      }
+    },
     "/api/admin/users": {
       "get": {
         "description": "Search by name or email and filter by profile and status. Each user comes with its statuses, trips, open incidents and suspensions; the most serious status first.",
@@ -15587,6 +15906,8 @@
                 "trip.position_updated",
                 "trip_share.created",
                 "trip_share.revoked",
+                "twin_suggestion.accepted",
+                "twin_suggestion.dismissed",
                 "request.created",
                 "request.accepted",
                 "request.rejected",
@@ -19078,6 +19399,13 @@
             "description": "Scenario of the daily simulation, paired with S0",
             "example": "S1"
           },
+          "dailySimulationTimeWindowMin": {
+            "type": "number",
+            "description": "Time window of the daily simulation, in minutes (0: the one of the scenario)",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 120
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -19106,6 +19434,7 @@
           "externalMailRecipients",
           "dailySimulation",
           "dailySimulationScenario",
+          "dailySimulationTimeWindowMin",
           "updatedAt",
           "updatedBy"
         ]
@@ -19164,6 +19493,13 @@
               "S5"
             ],
             "example": "S1"
+          },
+          "dailySimulationTimeWindowMin": {
+            "type": "number",
+            "description": "Time window of the daily simulation, in minutes (0: the one of the scenario). The S0-S5 scenarios do not change",
+            "example": 25,
+            "minimum": 0,
+            "maximum": 120
           }
         }
       },
@@ -24583,6 +24919,11 @@
           "maxSeatsPerRequest": {
             "type": "number",
             "example": 1
+          },
+          "timeWindowMin": {
+            "type": "number",
+            "example": 15,
+            "description": "Time window used, in minutes (days before it was recorded do not have it)"
           }
         },
         "required": [
@@ -24950,6 +25291,122 @@
           "offeredSeats",
           "occupiedSeats",
           "outcome"
+        ]
+      },
+      "SuggestionEvidenceResource": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "example": [
+              "2026-12-09",
+              "2026-12-04"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "figures": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "alerts": 48,
+              "stayed": 33
+            }
+          },
+          "text": {
+            "type": "string",
+            "example": "En 6 días, el 69 % de los 48 pasajeros avisados subió igual: el aviso llega pronto. Sale de la simulación diaria (sintética)."
+          }
+        },
+        "required": [
+          "days",
+          "figures",
+          "text"
+        ]
+      },
+      "TwinSuggestionResource": {
+        "type": "object",
+        "properties": {
+          "@type": {
+            "type": "string",
+            "enum": [
+              "TwinSuggestion"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "delay_threshold",
+              "time_window"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "simulation"
+            ],
+            "description": "platform: a real setting of the app; simulation: only the daily simulation"
+          },
+          "settingName": {
+            "type": "string",
+            "example": "delayThresholdMin"
+          },
+          "currentValue": {
+            "type": "number",
+            "example": 5
+          },
+          "proposedValue": {
+            "type": "number",
+            "example": 7
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/SuggestionEvidenceResource"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "dismissed",
+              "expired"
+            ]
+          },
+          "decidedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "@type",
+          "id",
+          "rule",
+          "target",
+          "settingName",
+          "currentValue",
+          "proposedValue",
+          "evidence",
+          "status",
+          "decidedBy",
+          "decidedAt",
+          "createdAt"
         ]
       },
       "SuspensionsResource": {
@@ -25627,6 +26084,8 @@
               "trip.position_updated",
               "trip_share.created",
               "trip_share.revoked",
+              "twin_suggestion.accepted",
+              "twin_suggestion.dismissed",
               "request.created",
               "request.accepted",
               "request.rejected",
@@ -25731,6 +26190,8 @@
               "trip.position_updated",
               "trip_share.created",
               "trip_share.revoked",
+              "twin_suggestion.accepted",
+              "twin_suggestion.dismissed",
               "request.created",
               "request.accepted",
               "request.rejected",

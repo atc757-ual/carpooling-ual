@@ -18,6 +18,7 @@ const MIGRATION_VALUES: Record<string, string> = {
   external_mail_recipients: '[]',
   daily_simulation: 'false',
   daily_simulation_scenario: '"S1"',
+  daily_simulation_time_window_min: '0',
 };
 const SETTING_KEYS = Object.keys(MIGRATION_VALUES);
 

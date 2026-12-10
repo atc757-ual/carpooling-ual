@@ -2301,6 +2301,8 @@
     "SIMULATION_NOT_FOUND": "No encontramos esta simulación.",
     "SIMULATION_SWEEP_NOT_FOUND": "No encontramos este análisis de sensibilidad.",
     "DAILY_SIMULATION_DAY_NOT_FOUND": "Ese día no está en la simulación diaria.",
+    "TWIN_SUGGESTION_NOT_FOUND": "No encontramos esta sugerencia del gemelo.",
+    "TWIN_SUGGESTION_NOT_PENDING": "Esta sugerencia ya se decidió o caducó.",
     "FAQ_NOT_FOUND": "No encontramos esta pregunta frecuente.",
     "FAQ_TOPIC_NOT_FOUND": "No encontramos este tema de ayuda.",
     "INVALID_FAQ_TRANSITION": "La pregunta ha cambiado mientras tanto. Actualiza la pantalla.",

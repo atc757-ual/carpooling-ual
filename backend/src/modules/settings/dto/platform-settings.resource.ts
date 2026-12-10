@@ -81,6 +81,15 @@ export class AdminPlatformSettingsResource extends PlatformSettingsResource {
   dailySimulationScenario: string;
 
   @ApiProperty({
+    description:
+      'Time window of the daily simulation, in minutes (0: the one of the scenario)',
+    example: 0,
+    minimum: 0,
+    maximum: 120,
+  })
+  dailySimulationTimeWindowMin: number;
+
+  @ApiProperty({
     type: String,
     format: 'date-time',
     nullable: true,
@@ -121,6 +130,7 @@ export function toAdminPlatformSettingsResource(
     externalMailRecipients: settings.externalMailRecipients,
     dailySimulation: settings.dailySimulation,
     dailySimulationScenario: settings.dailySimulationScenario,
+    dailySimulationTimeWindowMin: settings.dailySimulationTimeWindowMin,
     updatedAt: change.updatedAt?.toISOString() ?? null,
     updatedBy: change.updatedBy,
   };

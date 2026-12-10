@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DAY_TYPES, type DayType } from '../daily/day-profile';
 import {
   DAILY_DAY_STATUSES,
@@ -27,6 +27,13 @@ class DaySettingsResource {
 
   @ApiProperty({ example: 1 })
   maxSeatsPerRequest: number;
+
+  @ApiPropertyOptional({
+    example: 15,
+    description:
+      'Time window used, in minutes (days before it was recorded do not have it)',
+  })
+  timeWindowMin?: number;
 }
 
 class DayWeatherResource {

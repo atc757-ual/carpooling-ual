@@ -18,6 +18,7 @@ import { DAILY_RUNNER, type DailyRunner } from '../runner/daily-runner';
 import { type ScenarioConfig, toScenarioConfig } from '../scenario-config';
 import { COURSE_LAST_DAY } from './data/calendar-2026-2027';
 import { type DayProfile, dayProfileOf } from './day-profile';
+import type { DaySettings } from './daily-simulation.types';
 import { type DayState, needsRun } from './daily-day-state';
 import { datesBetween, yesterdayInMadrid } from './madrid-date';
 import { WEATHER_SOURCE, type WeatherSource } from './weather/weather-source';
@@ -30,6 +31,18 @@ export const DAILY_CHECK_MS = 60 * 60 * 1000;
 const BASELINE_CODE = 'S0';
 const TRIPS_PER_INSERT = 500;
 
+export type DaysSimulatedListener = () => Promise<void>;
+
+// Los ajustes reales con los que se simula el día; el margen, solo si la
+// simulación diaria tiene uno propio (0: el del escenario)
+function daySettingsOf(settings: PlatformSettings): DaySettings {
+  const { delayThresholdMin, maxSeatsPerRequest } = settings;
+  const timeWindowMin = settings.dailySimulationTimeWindowMin;
+  return timeWindowMin > 0
+    ? { delayThresholdMin, maxSeatsPerRequest, timeWindowMin }
+    : { delayThresholdMin, maxSeatsPerRequest };
+}
+
 // Simulación diaria (sintética, no son datos de uso real): con el interruptor
 // encendido, simula cada fecha que falte desde DAILY_START_DATE hasta ayer
 // (hora de Madrid), ninguna dos veces, al arrancar y cada hora. No toca la
@@ -41,6 +54,7 @@ export class DailySimulationService
   private readonly logger = new Logger(DailySimulationService.name);
   private isFilling = false;
   private timer: NodeJS.Timeout | null = null;
+  private readonly daysSimulatedListeners: DaysSimulatedListener[] = [];
 
   constructor(
     private readonly dataSource: DataSource,
@@ -69,10 +83,29 @@ export class DailySimulationService
   async runMissingDays(now: Date = new Date()): Promise<number> {
     if (this.isFilling) return 0;
     this.isFilling = true;
-    try {
-      return await this.fill(now);
-    } finally {
+    const done = await this.fill(now).finally(() => {
       this.isFilling = false;
+    });
+    if (done > 0) {
+      await this.notifyDaysSimulated();
+    }
+    return done;
+  }
+
+  // Patrón observador: quien necesita reaccionar a los días nuevos (las
+  // sugerencias del gemelo) se apunta sin que este módulo lo conozca
+  onDaysSimulated(listener: DaysSimulatedListener): void {
+    this.daysSimulatedListeners.push(listener);
+  }
+
+  private async notifyDaysSimulated(): Promise<void> {
+    for (const listener of this.daysSimulatedListeners) {
+      try {
+        await listener();
+      } catch (error: unknown) {
+        // Un oyente que falla no deshace los días ya guardados
+        this.logger.error('A daily simulation listener failed', error);
+      }
     }
   }
 
@@ -171,10 +204,7 @@ export class DailySimulationService
         factors: { attendance: profile.attendance, note: profile.note },
         calendarVersion: profile.calendarVersion,
         scenarioCode: settings.dailySimulationScenario,
-        settings: {
-          delayThresholdMin: settings.delayThresholdMin,
-          maxSeatsPerRequest: settings.maxSeatsPerRequest,
-        },
+        settings: daySettingsOf(settings),
         status: profile.isSimulated ? 'running' : 'empty',
         summary: null,
         unmatchedByReason: null,
@@ -203,14 +233,18 @@ export class DailySimulationService
       );
       // Sin clave, sin dato o si AEMET falla: el día queda sin tiempo
       const observed = await this.weatherSource.getDay(date);
+      // El margen de la simulación diaria, si lo hay (S0 no lo usa); se
+      // guarda con el día el que se usó
+      const own = daySettingsOf(settings);
+      const daySettings = {
+        ...own,
+        timeWindowMin: own.timeWindowMin ?? scenario.timeWindowMin,
+      };
       const output = await this.runner.runDaily({
         profile,
-        scenario,
+        scenario: { ...scenario, timeWindowMin: daySettings.timeWindowMin },
         baseline,
-        settings: {
-          delayThresholdMin: settings.delayThresholdMin,
-          maxSeatsPerRequest: settings.maxSeatsPerRequest,
-        },
+        settings: daySettings,
         weather: observed?.weather ?? null,
         // Los días simulados ya han pasado: una copia del gemelo de ahora no
         // es la de ese día
@@ -228,6 +262,7 @@ export class DailySimulationService
         );
         await manager.update(DailySimulationDay, date, {
           status: observed === null ? 'no_weather' : 'ok',
+          settings: daySettings,
           weather: observed?.weather ?? null,
           aemetRaw: observed?.raw ?? null,
           summary: output.metrics,

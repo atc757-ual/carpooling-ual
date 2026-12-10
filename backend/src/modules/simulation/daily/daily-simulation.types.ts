@@ -44,6 +44,8 @@ export interface DayFactors {
 export interface DaySettings {
   delayThresholdMin: number;
   maxSeatsPerRequest: number;
+  // El margen horario de la simulación diaria si no es el del escenario
+  timeWindowMin?: number;
 }
 
 // El tiempo observado del día (AEMET); lluvia con 1 mm o más

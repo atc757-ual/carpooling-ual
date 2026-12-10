@@ -30,6 +30,8 @@ export const EVENT_VERSIONS: Readonly<Record<DomainEventType, number>> = {
   'trip.position_updated': 1,
   'trip_share.created': 1,
   'trip_share.revoked': 1,
+  'twin_suggestion.accepted': 1,
+  'twin_suggestion.dismissed': 1,
   'request.created': 3,
   'request.accepted': 3,
   'request.rejected': 3,

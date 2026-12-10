@@ -6,6 +6,7 @@ import { EventsModule } from '../../events/events.module';
 import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
 import { SettingsModule } from '../settings/settings.module';
 import { DailySimulationController } from './daily-simulation.controller';
+import { DailyEvidenceService } from './daily/daily-evidence.service';
 import { DailySimulationService } from './daily/daily-simulation.service';
 import { AemetWeatherSource } from './daily/weather/aemet-weather-source';
 import { WEATHER_SOURCE } from './daily/weather/weather-source';
@@ -55,6 +56,7 @@ import { SimulationsService } from './simulations.service';
     SimulationsService,
     SimulationSweepsService,
     DailySimulationService,
+    DailyEvidenceService,
     {
       provide: SIMULATION_RUNNER,
       // En un hilo aparte si está compilado (dist/); si no (tests con
@@ -81,5 +83,8 @@ import { SimulationsService } from './simulations.service';
           : new InProcessDailyRunner(),
     },
   ],
+  // Para las sugerencias del gemelo: los días simulados y el aviso de los
+  // nuevos, sin que lean las tablas de la simulación
+  exports: [DailySimulationService, DailyEvidenceService],
 })
 export class SimulationModule {}
