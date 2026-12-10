@@ -187,6 +187,32 @@ export class AdminSettingsPage {
     }
   }
 
+  // El margen horario de la simulación diaria (0: el del escenario), el
+  // guardado aunque no esté entre las opciones (p. ej. tras una sugerencia)
+  readonly dailyTimeWindow = linkedSignal(
+    () => this.settings.value()?.dailySimulationTimeWindowMin ?? 0,
+  );
+  readonly dailyTimeWindowOptions = computed(() =>
+    [...new Set([0, 15, 25, 35, 45, 60, this.dailyTimeWindow()])].sort((a, b) => a - b),
+  );
+
+  async handleDailyTimeWindow(minutes: number): Promise<void> {
+    const saved = this.settings.value()?.dailySimulationTimeWindowMin;
+    if (minutes === saved || this.isSaving()) {
+      return;
+    }
+    this.dailyTimeWindow.set(minutes);
+    const isSaved = await this.save(
+      { dailySimulationTimeWindowMin: minutes },
+      minutes === 0
+        ? 'Los días nuevos usan el margen del escenario.'
+        : `Los días nuevos se simulan con un margen de ${minutes} min.`,
+    );
+    if (!isSaved && saved !== undefined) {
+      this.dailyTimeWindow.set(saved);
+    }
+  }
+
   // Los correos reales: como el resto de interruptores, vuelve a como estaba
   // si falla al guardar
   readonly isExternalMailChecked = linkedSignal(
