@@ -1,0 +1,74 @@
+<svg class="art" viewBox="0 0 240 150" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  @switch (kind()) {
+    @case ('push') {
+      <ellipse class="art__backdrop" cx="120" cy="80" rx="104" ry="64" />
+      <!-- El hilo de la ruta, como en la bienvenida y en Buscar -->
+      <path
+        class="art__route art__route--faint"
+        d="M14 132 C 60 118, 92 146, 140 132 S 210 112, 228 124"
+      />
+      <!-- El móvil -->
+      <rect class="art__surface art__outline" x="82" y="16" width="76" height="126" rx="13" />
+      <rect class="art__line" x="108" y="23" width="24" height="4" rx="2" />
+      <!-- Un aviso antiguo, apagado -->
+      <rect class="art__backdrop" x="92" y="96" width="56" height="26" rx="6" />
+      <rect class="art__muted" x="100" y="104" width="34" height="4" rx="2" />
+      <rect class="art__muted" x="100" y="112" width="22" height="4" rx="2" />
+      <!-- El aviso del viaje, que sale del móvil -->
+      <rect
+        class="art__surface art__outline--primary"
+        x="56"
+        y="46"
+        width="126"
+        height="40"
+        rx="9"
+      />
+      <circle class="art__primary" cx="75" cy="66" r="11" />
+      <path
+        class="art__on-primary"
+        d="M69 69 l1.6 -4.6 a2 2 0 0 1 1.9 -1.4 h5 a2 2 0 0 1 1.9 1.4 l1.6 4.6 v3 h-12 z"
+      />
+      <circle class="art__primary" cx="71.5" cy="72" r="1.6" />
+      <circle class="art__primary" cx="78.5" cy="72" r="1.6" />
+      <rect class="art__text" x="93" y="57" width="62" height="6" rx="3" />
+      <rect class="art__muted" x="93" y="69" width="44" height="5" rx="2.5" />
+      <circle class="art__eco" cx="168" cy="60" r="4" />
+      <!-- La campana, sonando -->
+      <path
+        class="art__accent"
+        d="M175 42 h24 c-2.5 -2.5 -4.5 -5 -4.5 -10 v-6 a7.5 7.5 0 0 0 -15 0 v6 c0 5 -2 7.5 -4.5 10 z"
+      />
+      <circle class="art__accent" cx="187" cy="45.5" r="3" />
+      <path class="art__wave" d="M203 18 a14 14 0 0 1 4 12" />
+      <path class="art__wave" d="M171 18 a14 14 0 0 0 -4 12" />
+      <circle class="art__eco" cx="44" cy="34" r="3" />
+      <circle class="art__accent" cx="206" cy="92" r="2.5" />
+    }
+    @case ('location') {
+      <ellipse class="art__backdrop" cx="120" cy="80" rx="104" ry="64" />
+      <!-- El hilo de la ruta, como en la bienvenida y en Buscar -->
+      <path
+        class="art__route art__route--faint"
+        d="M14 132 C 60 118, 92 146, 140 132 S 210 112, 228 124"
+      />
+      <!-- El mapa -->
+      <rect class="art__surface art__outline" x="46" y="24" width="148" height="104" rx="12" />
+      <rect class="art__backdrop" x="58" y="36" width="38" height="26" rx="4" />
+      <rect class="art__backdrop" x="146" y="92" width="36" height="24" rx="4" />
+      <rect class="art__backdrop" x="104" y="36" width="30" height="18" rx="4" />
+      <path class="art__street" d="M46 74 H194 M118 24 V128" />
+      <!-- La ruta hasta el punto -->
+      <path class="art__route" d="M70 108 C 90 108, 92 84, 112 84 S 138 70, 150 66" />
+      <circle class="art__eco art__ring" cx="70" cy="108" r="7" />
+      <!-- El punto, con su eco en el suelo -->
+      <ellipse class="art__pulse" cx="150" cy="66" rx="16" ry="5" />
+      <path
+        class="art__accent"
+        d="M150 66 c0 0 -16 -17 -16 -28 a16 16 0 0 1 32 0 c0 11 -16 28 -16 28 z"
+      />
+      <circle class="art__surface" cx="150" cy="38" r="6" />
+      <circle class="art__eco" cx="34" cy="48" r="3" />
+      <circle class="art__accent" cx="210" cy="40" r="2.5" />
+    }
+  }
+</svg>

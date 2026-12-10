@@ -47,6 +47,9 @@ export class PermissionPromptsService {
       component: PermissionsModal,
       componentProps: { canAskPush, canAskLocation },
       cssClass: 'info-dialog',
+      // Sin cerrar al pulsar fuera: se sale con «Ahora no» o «Continuar», así
+      // nadie se salta un permiso sin querer
+      backdropDismiss: false,
     });
     await modal.present();
   }

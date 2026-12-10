@@ -1,0 +1,105 @@
+// Hasta 15rem (240px) y centrado. Los colores, siempre por rol: el modo
+// oscuro los redefine y el dibujo cambia solo
+:host {
+  display: block;
+  width: 100%;
+  max-width: 15rem; // 240px
+  margin-inline: auto;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// Rellenos
+
+.art__backdrop {
+  fill: var(--color-primary-subtle);
+}
+
+.art__surface {
+  fill: var(--color-surface-raised);
+}
+
+.art__primary {
+  fill: var(--color-primary);
+}
+
+.art__on-primary {
+  fill: var(--color-on-primary);
+}
+
+.art__accent {
+  fill: var(--color-accent);
+}
+
+.art__eco {
+  fill: var(--color-eco);
+}
+
+.art__text {
+  fill: var(--color-text);
+}
+
+.art__muted,
+.art__line {
+  fill: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.art__pulse {
+  fill: var(--color-accent);
+  opacity: 0.25;
+}
+
+// Bordes
+
+.art__outline {
+  stroke: var(--color-border-strong);
+  stroke-width: 3;
+}
+
+.art__outline--primary {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+// Un aro de la superficie, para separar una insignia de lo que tiene debajo
+.art__ring {
+  stroke: var(--color-surface-raised);
+  stroke-width: 3;
+}
+
+// Trazos sin relleno
+
+%art-stroke {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.art__route {
+  @extend %art-stroke;
+
+  stroke: var(--color-primary);
+  stroke-dasharray: 2 7;
+  stroke-width: 4;
+}
+
+.art__route--faint {
+  opacity: 0.35;
+}
+
+.art__street {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 6;
+}
+
+.art__wave {
+  @extend %art-stroke;
+
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
