@@ -63,7 +63,7 @@ interface LegResult extends LegTally, RealTripTally {
   delays: DelayTally | null;
 }
 
-interface DayResult extends RealTripTally {
+export interface DayResult extends RealTripTally {
   // Solo con la opción de retrasos
   delays?: DelayTally;
   // Quienes iban en coche (los de otros modos van aparte)
@@ -471,11 +471,29 @@ export function agentReplica(
   const snapshot = job.twinSnapshot ?? null;
   const day = simulateDay(job.scenario, createRandom(seed), snapshot);
   const base = simulateDay(job.baseline, createRandom(seed), snapshot);
-  const hasIncidents = Number(job.scenario.parameters.cancellationRate) > 0;
+  return replicaMetricsOf(day, base, {
+    replica: index + 1,
+    seed,
+    scenario: job.scenario,
+  });
+}
+
+// Las métricas de un día frente a su base con la misma semilla (también las
+// del día de la simulación diaria)
+export function replicaMetricsOf(
+  day: DayResult,
+  base: DayResult,
+  {
+    replica,
+    seed,
+    scenario,
+  }: { replica: number; seed: number; scenario: ScenarioConfig },
+): ReplicaMetrics {
+  const hasIncidents = Number(scenario.parameters.cancellationRate) > 0;
   const personTrips = (result: DayResult): number =>
     result.people * 2 + result.otherModeCovered + result.addedVehicles;
   return {
-    replica: index + 1,
+    replica,
     seed,
     vehiclesUsed: Math.round(day.vehicles),
     baselineVehiclesUsed: Math.round(base.vehicles),

@@ -10,6 +10,11 @@ import { SimulationResult } from './entities/simulation-result.entity';
 import { SimulationRun } from './entities/simulation-run.entity';
 import { agentReplica } from './engine/agent-replica';
 import { FakeSimulationRunner } from './runner/fake-simulation-runner';
+import {
+  DAILY_RUNNER,
+  InProcessDailyRunner,
+  WorkerDailyRunner,
+} from './runner/daily-runner';
 import { SIMULATION_RUNNER } from './runner/simulation-runner';
 import {
   WORKER_FILE,
@@ -46,6 +51,13 @@ import { SimulationsService } from './simulations.service';
         existsSync(WORKER_FILE)
           ? new WorkerSimulationRunner()
           : new FakeSimulationRunner(0, agentReplica),
+    },
+    {
+      provide: DAILY_RUNNER,
+      useFactory: () =>
+        existsSync(WORKER_FILE)
+          ? new WorkerDailyRunner()
+          : new InProcessDailyRunner(),
     },
   ],
 })
