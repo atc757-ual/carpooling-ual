@@ -9,6 +9,17 @@ import { LegalDocumentsService } from '../../../../core/services/users/legal-doc
 import { PushNotificationsService } from '../../../../core/services/push/push-notifications.service';
 import { PermissionsModal } from './permissions-modal';
 
+// El texto de cada elemento al que se ha llamado focus(): el botón de dentro de
+// ion-button cuenta como el propio ion-button. Se mira si llegó, no si fue el
+// último: Ionic puede llamar después a focus() en otros elementos
+function focusedTexts(focus: { mock: { contexts: unknown[] } }): string[] {
+  return focus.mock.contexts.map((context) => {
+    const target = context as HTMLElement;
+    const host = (target.getRootNode() as ShadowRoot).host ?? target;
+    return host.textContent?.trim() ?? '';
+  });
+}
+
 describe('PermissionsModal', () => {
   let fixture: ComponentFixture<PermissionsModal>;
   const enable = vi.fn();
@@ -112,9 +123,7 @@ describe('PermissionsModal', () => {
     fixture.detectChanges();
 
     await vi.waitFor(() => {
-      expect((focus.mock.contexts.at(-1) as HTMLElement | undefined)?.textContent?.trim()).toBe(
-        '¿Usamos tu ubicación?',
-      );
+      expect(focusedTexts(focus)).toContain('¿Usamos tu ubicación?');
     });
     focus.mockRestore();
   });
@@ -181,10 +190,7 @@ describe('PermissionsModal', () => {
     fixture.detectChanges();
 
     await vi.waitFor(() => {
-      const target = focus.mock.contexts.at(-1) as HTMLElement | undefined;
-      // El botón de dentro de ion-button o, sin Ionic cargado, el propio ion-button
-      const host = (target?.getRootNode() as ShadowRoot | undefined)?.host ?? target;
-      expect(host?.textContent?.trim()).toBe('Continuar');
+      expect(focusedTexts(focus)).toContain('Continuar');
     });
     focus.mockRestore();
   });
