@@ -7,36 +7,28 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, In, Repository } from 'typeorm';
+import type { Page, PageRequest } from '../../../shared/pagination/page';
 import { SettingsService } from '../../settings/settings.service';
 import type { PlatformSettings } from '../../settings/settings.service';
 import { DailySimulationDay } from '../entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from '../entities/daily-simulation-trip.entity';
 import { Scenario } from '../entities/scenario.entity';
+import { DailySimulationDayNotFoundError } from '../errors/daily-simulation-day-not-found.error';
 import { DAILY_RUNNER, type DailyRunner } from '../runner/daily-runner';
 import { type ScenarioConfig, toScenarioConfig } from '../scenario-config';
 import { COURSE_LAST_DAY } from './data/calendar-2026-2027';
 import { type DayProfile, dayProfileOf } from './day-profile';
+import { type DayState, needsRun } from './daily-day-state';
 import { datesBetween, yesterdayInMadrid } from './madrid-date';
+import { WEATHER_SOURCE, type WeatherSource } from './weather/weather-source';
 
 // Primer día del historial: cuando llegaron los datos de la UAL (el .json del
 // wifi); decidido con el autor el 09/12/2026
 export const DAILY_START_DATE = '2026-12-02';
-// Un día que sigue «en curso» pasado este tiempo se quedó a medias (p. ej.
-// se reinició el servidor): se repite
-export const STALE_RUNNING_MS = 60 * 60 * 1000;
 // Cada cuánto mira si falta algún día
 export const DAILY_CHECK_MS = 60 * 60 * 1000;
 const BASELINE_CODE = 'S0';
 const TRIPS_PER_INSERT = 500;
-const DONE_STATUSES = new Set(['ok', 'no_weather', 'empty']);
-
-type DayState = Pick<DailySimulationDay, 'date' | 'status' | 'updatedAt'>;
-
-function needsRun(day: DayState | undefined, now: Date): boolean {
-  if (day === undefined || day.status === 'failed') return true;
-  if (DONE_STATUSES.has(day.status)) return false;
-  return now.getTime() - day.updatedAt.getTime() > STALE_RUNNING_MS;
-}
 
 // Simulación diaria (sintética, no son datos de uso real): con el interruptor
 // encendido, simula cada fecha que falte desde DAILY_START_DATE hasta ayer
@@ -54,10 +46,13 @@ export class DailySimulationService
     private readonly dataSource: DataSource,
     @InjectRepository(DailySimulationDay)
     private readonly daysRepository: Repository<DailySimulationDay>,
+    @InjectRepository(DailySimulationTrip)
+    private readonly tripsRepository: Repository<DailySimulationTrip>,
     @InjectRepository(Scenario)
     private readonly scenariosRepository: Repository<Scenario>,
     private readonly settingsService: SettingsService,
     @Inject(DAILY_RUNNER) private readonly runner: DailyRunner,
+    @Inject(WEATHER_SOURCE) private readonly weatherSource: WeatherSource,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -85,6 +80,39 @@ export class DailySimulationService
     await this.daysRepository.deleteAll();
   }
 
+  // Los días, el más reciente primero
+  async listDays(page: PageRequest): Promise<Page<DailySimulationDay>> {
+    const [items, total] = await this.daysRepository.findAndCount({
+      order: { date: 'DESC' },
+      skip: page.offset,
+      take: page.limit,
+    });
+    return { items, total };
+  }
+
+  async getDay(date: string): Promise<DailySimulationDay> {
+    const day = await this.daysRepository.findOneBy({ date });
+    if (day === null) {
+      throw new DailySimulationDayNotFoundError(date);
+    }
+    return day;
+  }
+
+  // Los viajes de un día por hora de salida
+  async listTrips(
+    date: string,
+    page: PageRequest,
+  ): Promise<Page<DailySimulationTrip>> {
+    await this.getDay(date);
+    const [items, total] = await this.tripsRepository.findAndCount({
+      where: { date },
+      order: { plannedDepartureMin: 'ASC', id: 'ASC' },
+      skip: page.offset,
+      take: page.limit,
+    });
+    return { items, total };
+  }
+
   private async fillSafely(): Promise<void> {
     try {
       await this.runMissingDays();
@@ -106,27 +134,33 @@ export class DailySimulationService
       where: { date: Between(DAILY_START_DATE, last) },
     });
     const byDate = new Map(existing.map((day) => [day.date, day]));
-    return this.runInOrder(
-      dates.filter((date) => needsRun(byDate.get(date), now)),
-      0,
+    const canFetchWeather = this.weatherSource.isAvailable;
+    const pending = dates.filter((date) =>
+      needsRun(byDate.get(date), { now, canFetchWeather }),
     );
+    return this.runInOrder(pending, { byDate, done: 0 });
   }
 
   // Los días van uno tras otro (cada uno ocupa el hilo de la simulación). Se
   // mira el interruptor antes de cada día: apagarlo termina el día en curso y
   // para. Devuelve cuántos días ha hecho
-  private async runInOrder(dates: string[], done: number): Promise<number> {
+  private async runInOrder(
+    dates: string[],
+    { byDate, done }: { byDate: ReadonlyMap<string, DayState>; done: number },
+  ): Promise<number> {
     const [date, ...rest] = dates;
     if (date === undefined) return done;
     const settings = await this.settingsService.get();
     if (!settings.dailySimulation) return done;
-    await this.runDay(dayProfileOf(date), settings);
-    return this.runInOrder(rest, done + 1);
+    // Un día sin tiempo que se repite queda marcado como rehecho
+    const isRerun = byDate.get(date)?.status === 'no_weather';
+    await this.runDay(dayProfileOf(date), { settings, isRerun });
+    return this.runInOrder(rest, { byDate, done: done + 1 });
   }
 
   private async runDay(
     profile: DayProfile,
-    settings: PlatformSettings,
+    { settings, isRerun }: { settings: PlatformSettings; isRerun: boolean },
   ): Promise<void> {
     const { date } = profile;
     await this.daysRepository.upsert(
@@ -146,6 +180,7 @@ export class DailySimulationService
         unmatchedByReason: null,
         delays: null,
         durationMs: null,
+        isRerun,
         // Para ver si se quedó a medias (STALE_RUNNING_MS)
         updatedAt: new Date(),
       },
@@ -166,6 +201,8 @@ export class DailySimulationService
       const { scenario, baseline } = await this.scenariosOf(
         settings.dailySimulationScenario,
       );
+      // Sin clave, sin dato o si AEMET falla: el día queda sin tiempo
+      const observed = await this.weatherSource.getDay(date);
       const output = await this.runner.runDaily({
         profile,
         scenario,
@@ -174,8 +211,7 @@ export class DailySimulationService
           delayThresholdMin: settings.delayThresholdMin,
           maxSeatsPerRequest: settings.maxSeatsPerRequest,
         },
-        // Sin la clave de AEMET (PR del tiempo), el día queda sin tiempo
-        weather: null,
+        weather: observed?.weather ?? null,
         // Los días simulados ya han pasado: una copia del gemelo de ahora no
         // es la de ese día
         twinSnapshot: null,
@@ -191,7 +227,9 @@ export class DailySimulationService
           { chunk: TRIPS_PER_INSERT },
         );
         await manager.update(DailySimulationDay, date, {
-          status: 'no_weather',
+          status: observed === null ? 'no_weather' : 'ok',
+          weather: observed?.weather ?? null,
+          aemetRaw: observed?.raw ?? null,
           summary: output.metrics,
           unmatchedByReason: output.unmatchedByReason,
           delays: output.delays,

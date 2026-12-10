@@ -1,10 +1,14 @@
 import { existsSync } from 'node:fs';
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
 import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
 import { SettingsModule } from '../settings/settings.module';
+import { DailySimulationController } from './daily-simulation.controller';
 import { DailySimulationService } from './daily/daily-simulation.service';
+import { AemetWeatherSource } from './daily/weather/aemet-weather-source';
+import { WEATHER_SOURCE } from './daily/weather/weather-source';
 import { DailySimulationDay } from './entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from './entities/daily-simulation-trip.entity';
 import { Scenario } from './entities/scenario.entity';
@@ -42,7 +46,11 @@ import { SimulationsService } from './simulations.service';
     DigitalTwinModule,
     SettingsModule,
   ],
-  controllers: [SimulationsController, SimulationSweepsController],
+  controllers: [
+    SimulationsController,
+    SimulationSweepsController,
+    DailySimulationController,
+  ],
   providers: [
     SimulationsService,
     SimulationSweepsService,
@@ -55,6 +63,15 @@ import { SimulationsService } from './simulations.service';
         existsSync(WORKER_FILE)
           ? new WorkerSimulationRunner()
           : new FakeSimulationRunner(0, agentReplica),
+    },
+    {
+      provide: WEATHER_SOURCE,
+      // Sin AEMET_API_KEY, los días se simulan sin tiempo
+      useFactory: (config: ConfigService) =>
+        new AemetWeatherSource(
+          config.get<string | null>('aemetApiKey') ?? null,
+        ),
+      inject: [ConfigService],
     },
     {
       provide: DAILY_RUNNER,

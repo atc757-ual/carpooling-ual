@@ -7,6 +7,7 @@ import {
   parseEmailDomains,
   parseJwtSecret,
   parseLogFormat,
+  parseAemetApiKey,
   parseOsrmUrl,
   parsePositionMinInterval,
   parsePort,
@@ -221,6 +222,14 @@ describe('parsePositionMinInterval', () => {
   });
 });
 
+describe('parseAemetApiKey', () => {
+  it('keeps the key, or nothing when it is empty', () => {
+    expect(parseAemetApiKey(' abc ')).toBe('abc');
+    expect(parseAemetApiKey('')).toBeNull();
+    expect(parseAemetApiKey(undefined)).toBeNull();
+  });
+});
+
 describe('parseOsrmUrl', () => {
   it('uses the local OSRM of Docker Compose by default', () => {
     expect(parseOsrmUrl(undefined)).toBe('http://localhost:5000');
@@ -293,6 +302,7 @@ describe('loadConfiguration', () => {
       calibrationSynthetic: false,
       logFormat: 'json',
       osrmUrl: 'http://osrm:5000',
+      aemetApiKey: null,
       positionMinIntervalSeconds: 15,
       // Con Jest (NODE_ENV=test) los correos, los SMS y las push se quedan
       // en memoria

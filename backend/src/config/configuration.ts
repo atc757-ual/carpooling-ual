@@ -18,6 +18,7 @@ interface AppConfig {
   calibrationSynthetic: boolean;
   logFormat: LogFormat;
   osrmUrl: string;
+  aemetApiKey: string | null;
   positionMinIntervalSeconds: number;
   mail: MailConfig;
   sms: SmsConfig;
@@ -218,6 +219,12 @@ export function parseLogFormat(rawValue: string | undefined): LogFormat {
   }
   return rawValue;
 }
+// AEMET_API_KEY: clave de AEMET OpenData para el tiempo de la simulación
+// diaria. Sin clave, los días se simulan sin tiempo (no_weather)
+export function parseAemetApiKey(rawKey: string | undefined): string | null {
+  const key = rawKey?.trim() ?? '';
+  return key === '' ? null : key;
+}
 
 // OSRM_URL: dirección del motor de rutas OSRM (DP-02). Por defecto, el de
 // Docker Compose en local. Si no responde, el backend estima las rutas
@@ -263,6 +270,7 @@ export function loadConfiguration(): AppConfig {
     ),
     logFormat: parseLogFormat(process.env.LOG_FORMAT),
     osrmUrl: parseOsrmUrl(process.env.OSRM_URL),
+    aemetApiKey: parseAemetApiKey(process.env.AEMET_API_KEY),
     positionMinIntervalSeconds: parsePositionMinInterval(
       process.env.POSITION_MIN_INTERVAL_SECONDS,
     ),

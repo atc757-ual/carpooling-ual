@@ -9,6 +9,8 @@ import { DailySimulationDay } from '../src/modules/simulation/entities/daily-sim
 import { DailySimulationTrip } from '../src/modules/simulation/entities/daily-simulation-trip.entity';
 import { FakeSimulationRunner } from '../src/modules/simulation/runner/fake-simulation-runner';
 import { SIMULATION_RUNNER } from '../src/modules/simulation/runner/simulation-runner';
+import { WEATHER_SOURCE } from '../src/modules/simulation/daily/weather/weather-source';
+import { lockPlatformSettings } from './support/platform-settings-lock';
 
 // Una fecha fuera del curso: nunca la simula el relleno de días
 const TEST_DATE = '2000-01-03';
@@ -53,6 +55,9 @@ describe('Daily simulation tables (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(SIMULATION_RUNNER)
       .useValue(new FakeSimulationRunner(1))
+      // Nunca se llama a AEMET en los tests
+      .overrideProvider(WEATHER_SOURCE)
+      .useValue({ isAvailable: false, getDay: () => Promise.resolve(null) })
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app);
@@ -111,6 +116,9 @@ describe('Daily simulation tables (e2e)', () => {
     await dataSource.query(
       "UPDATE scenarios SET user_count = 1500 WHERE code IN ('S0', 'S1')",
     );
+    // El candado de los ajustes: nadie más los cambia ni borra el historial
+    // (daily-simulation-api) mientras dura
+    const releaseSettings = await lockPlatformSettings(dataSource);
     await dataSource.query(
       "UPDATE platform_settings SET value = 'true' WHERE key = 'daily_simulation'",
     );
@@ -135,9 +143,7 @@ describe('Daily simulation tables (e2e)', () => {
       expect(day.summary?.vehiclesUsed).toBeGreaterThan(0);
       expect(trips).toBeGreaterThan(0);
     } finally {
-      await dataSource.query(
-        "UPDATE platform_settings SET value = 'false' WHERE key = 'daily_simulation'",
-      );
+      await releaseSettings();
       for (const { code, n } of scenarios) {
         await dataSource.query(
           'UPDATE scenarios SET user_count = $1 WHERE code = $2',
