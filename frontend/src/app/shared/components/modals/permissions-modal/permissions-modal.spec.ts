@@ -93,16 +93,22 @@ describe('PermissionsModal', () => {
     expect(requestDevicePermission).not.toHaveBeenCalled();
   });
 
+  // Se mira a qué elemento se llama focus(), no document.activeElement: en el
+  // CI, con la cobertura, el documento puede no tener el foco y activeElement
+  // se queda en el body aunque el código lo haga bien
   it('moves the focus to the title of the new step', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     const modal = render({ canAskPush: true, canAskLocation: true });
-    document.body.appendChild(root());
 
     await modal.handleNext();
     fixture.detectChanges();
-    await fixture.whenStable();
 
-    expect(document.activeElement?.textContent?.trim()).toBe('¿Usamos tu ubicación?');
-    root().remove();
+    await vi.waitFor(() => {
+      expect((focus.mock.contexts.at(-1) as HTMLElement | undefined)?.textContent?.trim()).toBe(
+        '¿Usamos tu ubicación?',
+      );
+    });
+    focus.mockRestore();
   });
 
   it('closes after the last step', async () => {
@@ -142,19 +148,20 @@ describe('PermissionsModal', () => {
   });
 
   it('moves the focus to Continue when the permission is not given', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     const modal = render({ canAskLocation: true });
-    document.body.appendChild(root());
     requestDevicePermission.mockResolvedValue('prompt');
 
     await modal.handleEnable();
     fixture.detectChanges();
+
     await vi.waitFor(() => {
-      const active = document.activeElement;
-      expect(
-        active?.closest('ion-button')?.textContent?.trim() ?? active?.textContent?.trim(),
-      ).toBe('Continuar');
+      const target = focus.mock.contexts.at(-1) as HTMLElement | undefined;
+      // El botón de dentro de ion-button o, sin Ionic cargado, el propio ion-button
+      const host = (target?.getRootNode() as ShadowRoot | undefined)?.host ?? target;
+      expect(host?.textContent?.trim()).toBe('Continuar');
     });
-    root().remove();
+    focus.mockRestore();
   });
 
   // Solo el permiso del dispositivo: el consentimiento de la app es otra cosa
