@@ -8,9 +8,10 @@ name: Release
 # - A mano (Actions → Release → Run workflow), en cualquier rama: los mismos
 #   ficheros, para descargarlos de la ejecución, sin crear release.
 # Los tests no se repiten: los pasan backend-ci y frontend-ci antes de cada
-# merge. La APK es la de depuración (sin firma ni secretos) y apunta a la API
+# merge. La APK es la de depuración (sin firma) y apunta a la API
 # indicada; por defecto, la del túnel de ngrok al ordenador del autor
-# (docs/despliegue.md, «Releases automáticas»).
+# (docs/despliegue.md, «Releases automáticas»). Lleva las notificaciones push
+# si existe el secreto GOOGLE_SERVICES_JSON (el google-services.json en base64)
 
 on:
   push:
@@ -84,13 +85,22 @@ jobs:
           (cd www && zip -qr "../../dist-release/carpooling-web-$VERSION.zip" .)
 
       # La API de la APK, solo en la copia del CI: el fichero del repositorio
-      # no cambia (en local sigue siendo localhost con adb reverse)
+      # no cambia (en local sigue siendo localhost con adb reverse). Con el
+      # secreto, el google-services.json de Firebase (está en el .gitignore);
+      # sin él, la APK sale sin notificaciones push (la app lo detecta)
       - name: Build Android app
         working-directory: frontend
         env:
           VERSION: ${{ steps.version.outputs.value }}
           API_URL: ${{ inputs.api_url || env.DEFAULT_API_URL }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 -d > android/app/google-services.json
+            grep -q '"package_name": *"es.ual.carpooling"' android/app/google-services.json
+          else
+            echo "::warning::Sin GOOGLE_SERVICES_JSON: la APK no tendrá notificaciones push"
+          fi
           sed -i "s#apiUrl: 'http://localhost:3000/api'#apiUrl: '$API_URL'#" src/environments/environment.android.ts
           grep -q "apiUrl: '$API_URL'" src/environments/environment.android.ts
           npm run build:android
