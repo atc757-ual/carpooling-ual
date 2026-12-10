@@ -9,7 +9,7 @@ name: Release
 #   ficheros, para descargarlos de la ejecución, sin crear release.
 # Los tests no se repiten: los pasan backend-ci y frontend-ci antes de cada
 # merge. La APK es la de depuración (sin firma) y apunta a la API
-# indicada; por defecto, la del túnel de ngrok al ordenador del autor
+# indicada; por defecto, la del túnel de Tailscale Funnel al ordenador del autor
 # (docs/despliegue.md, «Releases automáticas»). Lleva las notificaciones push
 # si existe el secreto GOOGLE_SERVICES_JSON (el google-services.json en base64)
 
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: 'Dirección de la API para la APK (vacío: la del túnel de ngrok)'
+        description: 'Dirección de la API para la APK (vacío: la del túnel de Tailscale)'
         required: false
         default: ''
 
@@ -27,7 +27,7 @@ permissions:
   contents: write
 
 env:
-  DEFAULT_API_URL: https://skydiver-splashed-snugness.ngrok-free.dev/api
+  DEFAULT_API_URL: https://desktop-21d64ud.tailbe734c.ts.net/api
 
 jobs:
   build:
