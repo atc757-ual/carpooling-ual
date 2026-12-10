@@ -1828,6 +1828,23 @@
       <li>Avisa, no impide: el GPS puede fallar.</li>
     </ul>
 
+    <h3 id="permisos-por-pasos">Permisos del dispositivo, uno por paso</h3>
+    <ul class="note">
+      <li><b>Cuándo:</b> al entrar, solo con lo que aún no se ha preguntado (<code>PermissionPromptsService.offerOnEntry</code>). Primero las notificaciones, que hacen funcionar la app, y después la ubicación. Si solo falta uno, un único paso sin puntos.</li>
+      <li><b>Cada paso:</b> el dibujo del permiso (<code>app-illustration</code>), la pregunta como título («¿Te avisamos de tus viajes?», «¿Usamos tu ubicación?»), para qué sirve en gris y dos botones a todo el ancho, separados 16&nbsp;px: <b>Activar</b> (relleno) y <b>Ahora no</b> (contorno). En la ubicación, el enlace «Leer cómo se usa» abre el texto legal en la misma ventana, con la flecha y «Entendido» para volver.</li>
+      <li><b>Activar:</b> abre el diálogo del sistema. Si se concede, pasa al paso siguiente o cierra. Si no, un aviso amarillo (<code>notice--warning</code>, «No se ha activado…»); si falla, uno rojo (<code>notice--danger</code>). Los dos con su icono, no solo el color, y en un <code>role="status"</code>. Los dos botones se cambian por <b>Continuar</b>, que recibe el foco.</li>
+      <li><b>Progreso:</b> dos puntos bajo los botones, a 24&nbsp;px: el actual relleno y alargado, el otro en hueco (se distinguen por la forma). El lector de pantalla oye «Paso 1 de 2». Al cambiar de paso, el foco va al título nuevo.</li>
+      <li><b>Sin cerrar al pulsar fuera</b> (<code>backdropDismiss: false</code>): se sale con «Ahora no» o «Continuar», para no saltarse un permiso sin querer.</li>
+    </ul>
+
+    <h3 id="ilustraciones">Ilustraciones</h3>
+    <ul class="note">
+      <li><b>Un componente:</b> <code>app-illustration</code> con <code>kind</code> (hoy <code>push</code> y <code>location</code>). El SVG va en la plantilla, no como <code>&lt;img&gt;</code>: se pinta con los colores del tema por rol (<code>--color-primary</code>, <code>--color-primary-subtle</code>, <code>--color-accent</code>, <code>--color-eco</code>, <code>--color-surface-raised</code>, <code>--color-border-strong</code>), así que el modo oscuro no necesita otro fichero. Lienzo de 240 × 150, hasta 15&nbsp;rem (240&nbsp;px) de ancho y centrado; quien lo usa puede hacerlo más pequeño con su clase.</li>
+      <li><b>Estilo:</b> el de la bienvenida y Buscar: un óvalo de fondo suave, el hilo de la ruta en puntos y formas planas con bordes redondeados. Estático: sin animación.</li>
+      <li><b>Decorativo:</b> <code>aria-hidden="true"</code> y <code>focusable="false"</code>; el texto de al lado ya dice lo mismo. Su contraste no es obligatorio, pero las piezas que dibujan algo (ruta, coche, punto) quedan por encima de 3:1 en los dos temas.</li>
+      <li><b>Dónde no:</b> en los errores («No hemos podido cargar…»): ahí, el icono y un mensaje corto.</li>
+    </ul>
+
     <h3>Confirmar la identidad con un código (modales del Perfil)</h3>
     <p class="note">Cambiar la contraseña y eliminar la cuenta usan los mismos pasos (<code>app-identity-check</code>), separados con <code>--space-base</code>:</p>
     <ol class="rules">

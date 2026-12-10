@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -12,24 +11,29 @@ import {
 } from '@angular/core';
 import { IonButton, IonIcon, ModalController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { locationOutline, notificationsOutline } from 'ionicons/icons';
+import { alertCircleOutline, warningOutline } from 'ionicons/icons';
 import {
   LocationError,
   LocationService,
 } from '../../../../core/services/location/location.service';
 import { PushNotificationsService } from '../../../../core/services/push/push-notifications.service';
 import { LegalDocumentText } from '../../ui/legal-document/legal-document';
+import { Illustration } from '../../ui/illustration/illustration';
 import { ModalHeader } from '../modal-header/modal-header';
 
-type PermissionState = 'idle' | 'busy' | 'done' | 'blocked';
+type PermissionStep = 'push' | 'location';
+// blocked: el sistema no lo ha dado; failed: no se ha podido activar
+type PermissionState = 'idle' | 'busy' | 'done' | 'blocked' | 'failed';
 
-// Los permisos al entrar: cada uno con su botón, porque son decisiones
-// distintas. Solo los del dispositivo: el consentimiento de la app para usar la
-// ubicación se da al usarla («Usar mi ubicación») o en Perfil → Privacidad. Lo
-// que no se active se volverá a ofrecer cuando haga falta
+// Los permisos al entrar, uno por paso: primero las notificaciones (las que
+// hacen funcionar la app) y después la ubicación (solo para momentos
+// concretos). Cada paso con «Activar» y «Ahora no». Solo los del dispositivo:
+// el consentimiento de la app para usar la ubicación se da al usarla («Usar mi
+// ubicación») o en Perfil → Privacidad. Lo que no se active se volverá a
+// ofrecer cuando haga falta
 @Component({
   selector: 'app-permissions-modal',
-  imports: [IonButton, IonIcon, LegalDocumentText, ModalHeader, NgTemplateOutlet, TranslocoPipe],
+  imports: [IonButton, IonIcon, LegalDocumentText, ModalHeader, Illustration, TranslocoPipe],
   templateUrl: './permissions-modal.html',
   styleUrls: ['../confirm-modal/confirm-modal.scss', './permissions-modal.scss'],
 })
@@ -37,54 +41,77 @@ export class PermissionsModal {
   private readonly modalController = inject(ModalController);
   private readonly push = inject(PushNotificationsService);
   private readonly location = inject(LocationService);
+  private readonly injector = inject(Injector);
 
   // Los pasa ModalController (componentProps)
   @Input() canAskPush = false;
   @Input() canAskLocation = false;
 
-  readonly pushState = signal<PermissionState>('idle');
-  readonly locationState = signal<PermissionState>('idle');
+  readonly stepIndex = signal(0);
+  readonly state = signal<PermissionState>('idle');
   readonly isReadingTerms = signal(false);
-  private readonly injector = inject(Injector);
+  protected readonly warningIcon = warningOutline;
+  protected readonly errorIcon = alertCircleOutline;
+  private readonly stepTitle = viewChild<ElementRef<HTMLElement>>('stepTitle');
   private readonly termsSection = viewChild<ElementRef<HTMLElement>>('terms');
   private readonly termsLink = viewChild<ElementRef<HTMLElement>>('termsLink');
-  // Con todo respondido, el botón deja de decir «Más tarde»
-  readonly isAnswered = computed(
-    () =>
-      (!this.canAskPush || isSettled(this.pushState())) &&
-      (!this.canAskLocation || isSettled(this.locationState())),
-  );
+  private readonly continueButton = viewChild('continueButton', { read: ElementRef });
 
-  protected readonly pushIcon = notificationsOutline;
-  protected readonly locationIcon = locationOutline;
+  // Respondido (no activado o con error): en vez de «Activar» y «Ahora no»,
+  // solo «Continuar»
+  readonly isAnswered = computed(() => this.state() === 'blocked' || this.state() === 'failed');
 
-  async handleEnablePush(): Promise<void> {
-    this.pushState.set('busy');
-    try {
-      this.pushState.set((await this.push.enable()) ? 'done' : 'blocked');
-    } catch {
-      this.pushState.set('blocked');
+  get steps(): PermissionStep[] {
+    const steps: PermissionStep[] = [];
+    if (this.canAskPush) {
+      steps.push('push');
     }
+    if (this.canAskLocation) {
+      steps.push('location');
+    }
+    return steps;
   }
 
-  // Solo el permiso del dispositivo: el sistema lo pide al leer la posición.
-  // Sin señal el permiso ya está dado: cuenta como activada
-  async handleEnableLocation(): Promise<void> {
-    this.locationState.set('busy');
-    try {
-      const permission = await this.location.requestDevicePermission();
-      this.locationState.set(permission === 'granted' ? 'done' : 'blocked');
-    } catch (error) {
-      if (!(error instanceof LocationError)) {
-        this.locationState.set('idle');
-        throw error;
-      }
-      this.locationState.set(error.reason === 'unavailable' ? 'done' : 'blocked');
+  get step(): PermissionStep {
+    return this.steps[this.stepIndex()] ?? 'push';
+  }
+
+  async handleEnable(): Promise<void> {
+    this.state.set('busy');
+    const result = this.step === 'push' ? await this.enablePush() : await this.enableLocation();
+    if (result === 'done') {
+      await this.handleNext();
+      return;
     }
+    this.state.set(result);
+    // «Activar» desaparece: el foco a «Continuar», para no perderlo (teclado y
+    // lector de pantalla); el aviso se lee por su role="status"
+    afterNextRender(() => void this.focusContinue(), { injector: this.injector });
+  }
+
+  // ion-button no recibe el foco en su elemento: se da al botón de dentro,
+  // cuando ya está pintado
+  private async focusContinue(): Promise<void> {
+    const host = this.continueButton()?.nativeElement as
+      (HTMLElement & { componentOnReady?: () => Promise<unknown> }) | undefined;
+    await host?.componentOnReady?.();
+    (host?.shadowRoot?.querySelector('button') ?? host)?.focus();
+  }
+
+  // «Ahora no» y «Continuar»: el paso siguiente o, en el último, cerrar
+  async handleNext(): Promise<void> {
+    if (this.stepIndex() >= this.steps.length - 1) {
+      await this.modalController.dismiss(null, 'close');
+      return;
+    }
+    this.stepIndex.update((index) => index + 1);
+    this.state.set('idle');
+    // El foco al título del paso nuevo, para que el lector de pantalla lo lea
+    afterNextRender(() => this.stepTitle()?.nativeElement.focus(), { injector: this.injector });
   }
 
   // «Uso de la ubicación» en la misma ventana (sin abrir otra encima), con la
-  // flecha para volver a los permisos
+  // flecha para volver al paso
   handleReadTerms(): void {
     this.isReadingTerms.set(true);
     afterNextRender(() => this.termsSection()?.nativeElement.focus(), {
@@ -97,11 +124,27 @@ export class PermissionsModal {
     afterNextRender(() => this.termsLink()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  async handleClose(): Promise<void> {
-    await this.modalController.dismiss(null, 'close');
+  private async enablePush(): Promise<PermissionState> {
+    try {
+      return (await this.push.enable()) ? 'done' : 'blocked';
+    } catch (error) {
+      reportError(error);
+      return 'failed';
+    }
   }
-}
 
-function isSettled(state: PermissionState): boolean {
-  return state === 'done' || state === 'blocked';
+  // Solo el permiso del dispositivo: el sistema lo pide al leer la posición.
+  // Sin señal el permiso ya está dado: cuenta como activada
+  private async enableLocation(): Promise<PermissionState> {
+    try {
+      const permission = await this.location.requestDevicePermission();
+      return permission === 'granted' ? 'done' : 'blocked';
+    } catch (error) {
+      if (!(error instanceof LocationError)) {
+        this.state.set('idle');
+        throw error;
+      }
+      return error.reason === 'unavailable' ? 'done' : 'blocked';
+    }
+  }
 }

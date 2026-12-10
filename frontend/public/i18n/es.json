@@ -2134,21 +2134,20 @@
     }
   },
   "permissions": {
-    "title": "Permisos de este dispositivo",
-    "description": "Tu navegador o tu móvil te preguntarán por cada uno. Puedes activarlos ahora o más adelante, y quitarlos cuando quieras en sus ajustes.",
     "enable": "Activar",
     "later": "Más tarde",
     "continue": "Continuar",
-    "done": "Activado",
-    "blocked": "No activado",
+    "notNow": "Ahora no",
+    "notEnabled": "No se ha activado. Puedes activarlo cuando quieras en los ajustes de tu móvil o de tu navegador.",
+    "step": "Paso {{ current }} de {{ total }}",
     "enabled": "Te avisaremos aunque no tengas Carpooling UAL abierto.",
     "enableError": "No hemos podido activar las notificaciones. Inténtalo de nuevo.",
     "push": {
-      "title": "Notificaciones",
+      "question": "¿Te avisamos de tus viajes?",
       "description": "Para avisarte de tus viajes y mensajes, aunque no tengas Carpooling UAL abierto."
     },
     "location": {
-      "title": "Ubicación",
+      "question": "¿Usamos tu ubicación?",
       "description": "Para rellenar direcciones cuando lo pidas y, si conduces, seguir tu viaje en curso.",
       "terms": "Leer cómo se usa"
     },
