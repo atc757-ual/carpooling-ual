@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DOCUMENT,
   ElementRef,
   inject,
   Injector,
@@ -42,6 +43,7 @@ export class PermissionsModal {
   private readonly push = inject(PushNotificationsService);
   private readonly location = inject(LocationService);
   private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
 
   // Los pasa ModalController (componentProps)
   @Input() canAskPush = false;
@@ -79,6 +81,7 @@ export class PermissionsModal {
   async handleEnable(): Promise<void> {
     this.state.set('busy');
     const result = this.step === 'push' ? await this.enablePush() : await this.enableLocation();
+    await this.waitForPageFocus();
     if (result === 'done') {
       await this.handleNext();
       return;
@@ -87,6 +90,19 @@ export class PermissionsModal {
     // «Activar» desaparece: el foco a «Continuar», para no perderlo (teclado y
     // lector de pantalla); el aviso se lee por su role="status"
     afterNextRender(() => void this.focusContinue(), { injector: this.injector });
+  }
+
+  // Al responder al aviso del navegador, el foco sigue un momento en él, fuera
+  // de la página: el aviso y el foco en «Continuar» se ponen cuando vuelve,
+  // para que el lector de pantalla los anuncie (si no, NVDA no dice nada)
+  private waitForPageFocus(): Promise<void> {
+    const view = this.document.defaultView;
+    if (view === null || this.document.hasFocus()) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) =>
+      view.addEventListener('focus', () => resolve(), { once: true }),
+    );
   }
 
   // ion-button no recibe el foco en su elemento: se da al botón de dentro,

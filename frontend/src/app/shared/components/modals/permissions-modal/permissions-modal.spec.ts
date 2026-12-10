@@ -58,9 +58,17 @@ describe('PermissionsModal', () => {
     );
   }
 
+  // La página con el foco, como al pulsar «Activar» (en el CI no lo tiene)
+  let hasFocus: ReturnType<typeof vi.spyOn>;
+
   beforeEach(() => {
     vi.clearAllMocks();
     requestDevicePermission.mockResolvedValue('granted');
+    hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    hasFocus.mockRestore();
   });
 
   it('asks for the notifications first and the location after', () => {
@@ -131,6 +139,23 @@ describe('PermissionsModal', () => {
     expect(modal.isAnswered()).toBe(true);
     expect(root().querySelector('.notice--warning')?.textContent).toContain('No se ha activado');
     expect(buttons()).toEqual(['Continuar']);
+  });
+
+  // Tras responder al aviso del navegador, el foco sigue en él: NVDA solo
+  // anuncia el aviso y «Continuar» si se ponen cuando vuelve a la página
+  it('waits for the page to get the focus back before showing the outcome', async () => {
+    const modal = render({ canAskPush: true, canAskLocation: true });
+    enable.mockResolvedValue(false);
+    hasFocus.mockReturnValue(false);
+
+    const enabling = modal.handleEnable();
+    await vi.waitFor(() => expect(enable).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(modal.state()).toBe('busy');
+
+    window.dispatchEvent(new Event('focus'));
+    await enabling;
+    expect(modal.state()).toBe('blocked');
   });
 
   it('shows the error in red when the notifications fail', async () => {
