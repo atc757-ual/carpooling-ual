@@ -132,7 +132,7 @@ describe('NotificationsPage', () => {
     expect(root.querySelector('.notification--unread.notification--travel')).not.toBeNull();
   });
 
-  it('asks again for the first page when it comes back, not the first time', async () => {
+  it('asks again for everything it showed when it comes back, not the first time', async () => {
     let items = [notification('n1', 'request_received')];
     const root = await render(() => Promise.resolve(items));
     const page = fixture.componentInstance;
@@ -140,7 +140,8 @@ describe('NotificationsPage', () => {
     page.ionViewWillEnter();
     expect(service['list']).toHaveBeenCalledTimes(1);
 
-    // Llega un aviso nuevo mientras se está en otra pantalla
+    // Con «Ver más» se veían dos páginas, y llega un aviso nuevo mientras se
+    // está en otra pantalla: se piden las dos desde el principio
     items = [notification('n2', 'request_cancelled'), ...items];
     page.offset.set(10);
     page.ionViewWillEnter();
@@ -150,9 +151,46 @@ describe('NotificationsPage', () => {
     // Siempre en «Todas»: sin filtrar por leídos
     expect(service['list']).toHaveBeenLastCalledWith({
       offset: 0,
+      limit: 20,
       category: undefined,
     });
+    expect(page.offset()).toBe(10);
     expect(root.querySelectorAll('.notification')).toHaveLength(2);
+  });
+
+  it('asks again for the same page when it comes back on a desktop page', async () => {
+    await render(() => Promise.resolve([notification('n1', 'request_received')]));
+    const page = fixture.componentInstance;
+    page.ionViewWillEnter();
+
+    await page.handleOffset(NOTIFICATIONS_PAGE_SIZE);
+    page.ionViewWillEnter();
+
+    await vi.waitFor(() =>
+      expect(service['list']).toHaveBeenLastCalledWith({
+        offset: NOTIFICATIONS_PAGE_SIZE,
+        category: undefined,
+      }),
+    );
+    expect(page.offset()).toBe(NOTIFICATIONS_PAGE_SIZE);
+  });
+
+  it('asks for at most 100 when it comes back after many «Ver más»', async () => {
+    await render(() => Promise.resolve([notification('n1', 'request_received')]));
+    const page = fixture.componentInstance;
+    page.ionViewWillEnter();
+
+    page.offset.set(150);
+    page.ionViewWillEnter();
+
+    await vi.waitFor(() =>
+      expect(service['list']).toHaveBeenLastCalledWith({
+        offset: 0,
+        limit: 100,
+        category: undefined,
+      }),
+    );
+    expect(page.offset()).toBe(90);
   });
 
   it('shows a minor change of a legal document and opens the document', async () => {

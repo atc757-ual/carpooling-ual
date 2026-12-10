@@ -22,13 +22,19 @@ export class NotificationsService {
   readonly unreadCount = this.unread.asReadonly();
   readonly arrivalVersion = this.arrivalVersionState.asReadonly();
 
-  // Mis avisos, los más recientes primero
+  // Mis avisos, los más recientes primero. Por defecto, una página; con
+  // limit, más de una de golpe (p. ej. para recargar lo que ya se veía)
   list(
-    options: { offset?: number; category?: NotificationCategory; isRead?: boolean } = {},
+    options: {
+      offset?: number;
+      limit?: number;
+      category?: NotificationCategory;
+      isRead?: boolean;
+    } = {},
   ): Promise<{ items: AppNotification[]; total: number }> {
     const params: Record<string, string | number | boolean> = {
       offset: options.offset ?? 0,
-      limit: NOTIFICATIONS_PAGE_SIZE,
+      limit: options.limit ?? NOTIFICATIONS_PAGE_SIZE,
     };
     if (options.category) params['category'] = options.category;
     if (options.isRead !== undefined) params['isRead'] = options.isRead;
