@@ -9,7 +9,8 @@ import { AuthService } from '../../../core/services/auth/auth.service';
 import { DriverService } from '../../../core/services/drivers/driver.service';
 import { ConfirmService } from '../../../core/services/ui/confirm.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
-import { DEFAULT_VEHICLE_KEY, VehiclePicker, VehiclePickerControls } from './vehicle-picker';
+import { DEFAULT_VEHICLE_KEY } from '../../../core/services/auth/user-device-data';
+import { VehiclePicker, VehiclePickerControls } from './vehicle-picker';
 
 function vehicle(id: string, capacity = 3): Vehicle {
   return {

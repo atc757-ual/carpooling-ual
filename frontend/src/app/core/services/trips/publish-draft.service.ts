@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
 import { AuthService } from '../auth/auth.service';
+import { PUBLISH_DRAFT_KEY } from '../auth/user-device-data';
 
-const PUBLISH_DRAFT_KEY = 'trips.publish-draft';
 // Un borrador más antiguo ya no sirve (la fecha y la hora habrán pasado)
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 

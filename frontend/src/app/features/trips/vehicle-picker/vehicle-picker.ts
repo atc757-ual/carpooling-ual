@@ -18,6 +18,8 @@ import { startWith, switchMap } from 'rxjs';
 import { Vehicle } from '../../../core/models/driver.model';
 import { PreferencesPlugin } from '../../../core/plugins/preferences-plugin';
 import { AuthService } from '../../../core/services/auth/auth.service';
+// El vehículo predeterminado, en este dispositivo
+import { DEFAULT_VEHICLE_KEY } from '../../../core/services/auth/user-device-data';
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { VehicleCard } from '../../../shared/components/ui/vehicle-card/vehicle-card';
 import { RoundTripSeats } from '../round-trip-seats/round-trip-seats';
@@ -28,8 +30,6 @@ import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Vehículos activos que puede tener un conductor (VEHICLE_LIMIT_REACHED)
 export const MAX_VEHICLES = 3;
-// El vehículo predeterminado, en este dispositivo
-export const DEFAULT_VEHICLE_KEY = 'publish.default-vehicle';
 
 export interface VehiclePickerControls {
   vehicleId: FormControl<string>;

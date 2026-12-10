@@ -21,7 +21,8 @@ import { VehicleCard } from '../../../shared/components/ui/vehicle-card/vehicle-
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { VehicleModal } from '../../trips/vehicle-modal/vehicle-modal';
 import { openVehicleTripsModal } from '../../trips/vehicle-trips-modal/vehicle-trips-modal';
-import { DEFAULT_VEHICLE_KEY, MAX_VEHICLES } from '../../trips/vehicle-picker/vehicle-picker';
+import { DEFAULT_VEHICLE_KEY } from '../../../core/services/auth/user-device-data';
+import { MAX_VEHICLES } from '../../trips/vehicle-picker/vehicle-picker';
 import { CONFIRM_ICONS, ConfirmService } from '../../../core/services/ui/confirm.service';
 import { bestEffort } from '../../../shared/utils/best-effort.util';
 

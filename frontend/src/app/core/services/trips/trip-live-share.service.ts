@@ -6,9 +6,8 @@ import { publicWebOrigin } from '../../../shared/utils/public-url.util';
 import { ApiError, rethrowUnlessApiError } from '../../models/api-error.model';
 import { SharedTrip, TripShareLink } from '../../models/trip-share.model';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
+import { SHARED_LINK_KEY_PREFIX } from '../auth/user-device-data';
 import { TripShareService } from './trip-share.service';
-
-const SHARED_LINK_KEY_PREFIX = 'trip-live-share:';
 
 // Compartir el viaje en directo (pasajero): genera el enlace secreto y lee el
 // viaje compartido (sin cuenta). El enlace se apaga solo al terminar el viaje
