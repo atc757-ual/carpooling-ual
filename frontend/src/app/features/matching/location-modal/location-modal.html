@@ -28,9 +28,11 @@
         @case ('intro') {
           <app-empty-state
             class="location__state"
+            [hasArt]="true"
             [icon]="locateIcon"
             [heading]="'location.introTitle' | transloco"
           >
+            <app-illustration emptyStateArt kind="location" />
             <ul class="bullet-list text-body-s location__list">
               <li>{{ 'location.introPermission' | transloco }}</li>
               <li>{{ 'location.introOnlyAddress' | transloco }}</li>

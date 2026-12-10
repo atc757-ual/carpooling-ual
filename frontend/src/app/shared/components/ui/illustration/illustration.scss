@@ -49,6 +49,11 @@
   opacity: 0.5;
 }
 
+.art__window {
+  fill: var(--color-surface-raised);
+  opacity: 0.85;
+}
+
 .art__pulse {
   fill: var(--color-accent);
   opacity: 0.25;
@@ -69,6 +74,37 @@
 // Un aro de la superficie, para separar una insignia de lo que tiene debajo
 .art__ring {
   stroke: var(--color-surface-raised);
+  stroke-width: 3;
+}
+
+.art__ring--wide {
+  stroke-width: 4;
+}
+
+// Las ruedas, con un aro del fondo: separa la rueda de la carrocería también
+// en el modo oscuro (ahí las dos son claras). Dentro de la lupa, el aro es de
+// la lente
+.art__wheel {
+  fill: var(--color-text);
+  stroke: var(--color-primary-subtle);
+  stroke-width: 2;
+}
+
+.art__wheel--lens {
+  stroke: var(--color-surface-raised);
+}
+
+.art__lens {
+  stroke: var(--color-text);
+  stroke-width: 5;
+}
+
+// El hueco de un coche, en discontinuo
+.art__slot {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-primary);
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
   stroke-width: 3;
 }
 
@@ -97,9 +133,75 @@
   stroke-width: 6;
 }
 
+.art__ground {
+  @extend %art-stroke;
+
+  stroke: var(--color-border);
+  stroke-width: 3;
+}
+
+.art__stall {
+  @extend %art-stroke;
+
+  stroke: var(--color-border-strong);
+  stroke-width: 3;
+}
+
+.art__pole {
+  @extend %art-stroke;
+
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+}
+
 .art__wave {
   @extend %art-stroke;
 
   stroke: var(--color-accent);
   stroke-width: 3;
+}
+
+.art__strike {
+  @extend %art-stroke;
+
+  stroke: var(--color-accent);
+  stroke-width: 5;
+}
+
+.art__cut {
+  @extend %art-stroke;
+
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.art__handle {
+  @extend %art-stroke;
+
+  stroke: var(--color-text);
+  stroke-width: 9;
+}
+
+.art__shine {
+  @extend %art-stroke;
+
+  stroke: var(--color-primary-subtle);
+  stroke-width: 3;
+}
+
+.art__check,
+.art__plus {
+  @extend %art-stroke;
+
+  stroke-linejoin: round;
+}
+
+.art__check {
+  stroke: var(--color-on-eco);
+  stroke-width: 3;
+}
+
+.art__plus {
+  stroke: var(--color-on-primary);
+  stroke-width: 4;
 }

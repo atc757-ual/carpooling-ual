@@ -23,7 +23,7 @@
       @if (vehicles().length === 0) {
         <!-- Sin vehículos: qué falta y, arriba a la derecha, «Añadir vehículo» -->
         <div class="vehicle-picker__empty">
-          <ion-icon class="vehicle-picker__empty-icon" [icon]="icons.car" aria-hidden="true" />
+          <app-illustration class="vehicle-picker__empty-art" kind="add-vehicle" />
           <p class="vehicle-picker__empty-title">{{ 'publish.aunTienesVehiculos' | transloco }}</p>
           <p class="text-body-s text-color-muted">{{ 'publish.anadeTuyoParaPoder' | transloco }}</p>
         </div>

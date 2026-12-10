@@ -1,10 +1,12 @@
 <div class="offline-session">
   <app-empty-state
+    [hasArt]="true"
     [icon]="offlineIcon"
     [heading]="'offlineSession.title' | transloco"
     [hint]="'offlineSession.description' | transloco"
     [headingLevel]="2"
   >
+    <app-illustration emptyStateArt kind="offline" />
     <ion-button [attr.aria-busy]="isRetrying()" (click)="handleRetry()">
       {{ (isRetrying() ? 'offlineSession.retrying' : 'offlineSession.retry') | transloco }}
     </ion-button>

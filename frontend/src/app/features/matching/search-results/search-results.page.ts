@@ -54,6 +54,7 @@ import { TripSearchForm } from '../trip-search-form/trip-search-form';
 import { TripSearchStateService } from '../trip-search-state.service';
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
+import { Illustration } from '../../../shared/components/ui/illustration/illustration';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
 type SearchSortOrder = 'arrival' | 'detour';
@@ -113,6 +114,7 @@ export function timeWindowText(trips: TripResult[], direction: TripDirection): s
 @Component({
   selector: 'app-search-results',
   imports: [
+    Illustration,
     EmptyState,
     LoadingState,
     RouterLink,

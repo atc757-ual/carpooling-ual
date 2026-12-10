@@ -222,9 +222,11 @@
         <app-empty-state
           class="search-results__state"
           [isCard]="true"
+          [hasArt]="true"
           [icon]="emptyIcon"
           [heading]="'searchResults.noSearch' | transloco"
         >
+          <app-illustration emptyStateArt kind="search-start" />
           <ion-button routerLink="/tabs/search" routerDirection="back">{{
             'search.submit' | transloco
           }}</ion-button>
