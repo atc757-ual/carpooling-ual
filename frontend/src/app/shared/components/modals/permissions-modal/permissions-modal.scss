@@ -29,7 +29,10 @@
 
 // El aviso, a todo el ancho y con el texto a la izquierda; vacío no ocupa
 // sitio
+// <output> (role status implícito): se anuncia al aparecer el aviso; es en
+// línea por defecto
 .permissions__outcome {
+  display: block;
   width: 100%;
   text-align: left;
 
