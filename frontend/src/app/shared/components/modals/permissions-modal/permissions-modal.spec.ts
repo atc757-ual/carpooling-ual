@@ -9,6 +9,17 @@ import { LegalDocumentsService } from '../../../../core/services/users/legal-doc
 import { PushNotificationsService } from '../../../../core/services/push/push-notifications.service';
 import { PermissionsModal } from './permissions-modal';
 
+// El texto de cada elemento al que se ha llamado focus(): el botón de dentro de
+// ion-button cuenta como el propio ion-button. Se mira si llegó, no si fue el
+// último: Ionic puede llamar después a focus() en otros elementos
+function focusedTexts(focus: { mock: { contexts: unknown[] } }): string[] {
+  return focus.mock.contexts.map((context) => {
+    const target = context as HTMLElement;
+    const host = (target.getRootNode() as ShadowRoot).host ?? target;
+    return host.textContent?.trim() ?? '';
+  });
+}
+
 describe('PermissionsModal', () => {
   let fixture: ComponentFixture<PermissionsModal>;
   const enable = vi.fn();
@@ -58,9 +69,17 @@ describe('PermissionsModal', () => {
     );
   }
 
+  // La página con el foco, como al pulsar «Activar» (en el CI no lo tiene)
+  let hasFocus: ReturnType<typeof vi.spyOn>;
+
   beforeEach(() => {
     vi.clearAllMocks();
     requestDevicePermission.mockResolvedValue('granted');
+    hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    hasFocus.mockRestore();
   });
 
   it('asks for the notifications first and the location after', () => {
@@ -104,9 +123,7 @@ describe('PermissionsModal', () => {
     fixture.detectChanges();
 
     await vi.waitFor(() => {
-      expect((focus.mock.contexts.at(-1) as HTMLElement | undefined)?.textContent?.trim()).toBe(
-        '¿Usamos tu ubicación?',
-      );
+      expect(focusedTexts(focus)).toContain('¿Usamos tu ubicación?');
     });
     focus.mockRestore();
   });
@@ -133,6 +150,23 @@ describe('PermissionsModal', () => {
     expect(buttons()).toEqual(['Continuar']);
   });
 
+  // Tras responder al aviso del navegador, el foco sigue en él: NVDA solo
+  // anuncia el aviso y «Continuar» si se ponen cuando vuelve a la página
+  it('waits for the page to get the focus back before showing the outcome', async () => {
+    const modal = render({ canAskPush: true, canAskLocation: true });
+    enable.mockResolvedValue(false);
+    hasFocus.mockReturnValue(false);
+
+    const enabling = modal.handleEnable();
+    await vi.waitFor(() => expect(enable).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(modal.state()).toBe('busy');
+
+    window.dispatchEvent(new Event('focus'));
+    await enabling;
+    expect(modal.state()).toBe('blocked');
+  });
+
   it('shows the error in red when the notifications fail', async () => {
     const report = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     const modal = render({ canAskPush: true });
@@ -156,10 +190,7 @@ describe('PermissionsModal', () => {
     fixture.detectChanges();
 
     await vi.waitFor(() => {
-      const target = focus.mock.contexts.at(-1) as HTMLElement | undefined;
-      // El botón de dentro de ion-button o, sin Ionic cargado, el propio ion-button
-      const host = (target?.getRootNode() as ShadowRoot | undefined)?.host ?? target;
-      expect(host?.textContent?.trim()).toBe('Continuar');
+      expect(focusedTexts(focus)).toContain('Continuar');
     });
     focus.mockRestore();
   });
