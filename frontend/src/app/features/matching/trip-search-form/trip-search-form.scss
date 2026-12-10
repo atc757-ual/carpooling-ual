@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 // El formulario se coloca según su propio ancho (container queries), no el
 // de la pantalla: va en la tarjeta ancha de Inicio y en la columna estrecha
 // de Buscar. Desde 600px de ancho, el trayecto en una fila y los cuatro
@@ -135,44 +137,6 @@
 }
 
 @container (min-width: 600px) {
-  // En escritorio, la ilustración acompaña a la izquierda, en una franja
-  // estrecha, y los campos ocupan el resto; en el móvil no sale.
-  .search-form__content {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr); // 120px
-    align-items: start;
-    gap: var(--space-l);
-  }
-
-  // La franja mide de alto lo que los campos: con height 0 no decide el alto
-  // de la fila y con min-height la llena. El dibujo va arriba, entero
-  .search-form__illustration {
-    display: block;
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-    height: 0;
-    min-height: 100%;
-    object-fit: contain;
-    object-position: center top;
-    border-radius: var(--radius-base);
-    background: var(--color-primary-subtle);
-  }
-
-  .search-form__fields {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .search-form__content--plain {
-    display: flex;
-    align-items: stretch;
-
-    .search-form__fields {
-      grid-column: auto;
-    }
-  }
-
   // Botón corto alineado abajo a la derecha; «Nueva búsqueda» queda a su
   // izquierda cuando aparece.
   .search-form__actions {
@@ -189,5 +153,20 @@
       width: auto;
       min-width: 10rem;
     }
+  }
+}
+
+// La franja de la ruta encima de los campos, a todo el ancho (la ruta va de
+// izquierda a derecha, como Origen → Destino): en tableta y escritorio, por el
+// ancho de la pantalla y no del formulario, que en Buscar es estrecho; en el
+// móvil no sale
+@include bp.up(md) {
+  // A 8px de los campos: la franja ya lleva aire abajo dentro del dibujo
+  .search-form__content {
+    gap: var(--space-s);
+  }
+
+  .search-form__illustration {
+    display: block;
   }
 }
