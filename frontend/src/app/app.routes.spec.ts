@@ -54,6 +54,7 @@ describe('application routes', () => {
         'digital-twin',
         'digital-twin/calibration',
         'digital-twin/diagram',
+        'digital-twin/suggestions',
         'users',
         'users/:id',
         'incidents',

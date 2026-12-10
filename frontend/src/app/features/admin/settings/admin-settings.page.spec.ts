@@ -23,6 +23,7 @@ const NEVER_CHANGED: AdminPlatformSettings = {
   externalMailRecipients: [],
   dailySimulation: false,
   dailySimulationScenario: 'S1',
+  dailySimulationTimeWindowMin: 0,
   updatedAt: null,
   updatedBy: null,
 };
@@ -189,22 +190,44 @@ describe('AdminSettingsPage', () => {
     expect(root.textContent).toContain('No son datos de uso real');
 
     update.mockResolvedValue({ ...NEVER_CHANGED, dailySimulation: true });
-    await fixture.componentInstance.handleDaily(true);
+    await fixture.componentInstance.daily.handleToggle(true);
     expect(update).toHaveBeenCalledWith({ dailySimulation: true });
     expect(showSuccess).toHaveBeenCalledWith(
       'Simulación diaria encendida: se simulan los días que faltan.',
     );
 
     update.mockResolvedValue({ ...NEVER_CHANGED, dailySimulationScenario: 'S3' });
-    await fixture.componentInstance.handleDailyScenario('S3');
+    await fixture.componentInstance.daily.handleScenario('S3');
     expect(update).toHaveBeenLastCalledWith({ dailySimulationScenario: 'S3' });
-    expect(fixture.componentInstance.dailyScenario()).toBe('S3');
+    expect(fixture.componentInstance.daily.scenario()).toBe('S3');
 
     update.mockRejectedValue(new Error('down'));
-    await fixture.componentInstance.handleDaily(true);
-    expect(fixture.componentInstance.isDailyChecked()).toBe(false);
-    await fixture.componentInstance.handleDailyScenario('S5');
-    expect(fixture.componentInstance.dailyScenario()).toBe('S3');
+    await fixture.componentInstance.daily.handleToggle(true);
+    expect(fixture.componentInstance.daily.isChecked()).toBe(false);
+    await fixture.componentInstance.daily.handleScenario('S5');
+    expect(fixture.componentInstance.daily.scenario()).toBe('S3');
+  });
+
+  // El margen de la simulación diaria: lo puede cambiar una sugerencia del
+  // gemelo; aquí se deshace a mano
+  it('changes the time window of the daily simulation, with the saved one among the options', async () => {
+    await render('daily');
+    const { daily } = fixture.componentInstance;
+    expect(daily.timeWindowOptions()).toEqual([0, 15, 25, 35, 45, 60]);
+
+    update.mockResolvedValue({ ...NEVER_CHANGED, dailySimulationTimeWindowMin: 25 });
+    await daily.handleTimeWindow(25);
+    expect(update).toHaveBeenCalledWith({ dailySimulationTimeWindowMin: 25 });
+    expect(showSuccess).toHaveBeenCalledWith('Los días nuevos se simulan con un margen de 25 min.');
+
+    update.mockResolvedValue({ ...NEVER_CHANGED, dailySimulationTimeWindowMin: 0 });
+    await daily.handleTimeWindow(0);
+    expect(showSuccess).toHaveBeenLastCalledWith('Los días nuevos usan el margen del escenario.');
+
+    update.mockRejectedValue(new Error('down'));
+    await daily.handleTimeWindow(70);
+    expect(daily.timeWindow()).toBe(0);
+    expect(daily.timeWindowOptions()).toContain(0);
   });
 
   it('shows one card at a time, the first without a section in the URL', async () => {

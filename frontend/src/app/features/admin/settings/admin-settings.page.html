@@ -166,9 +166,9 @@
               <ion-toggle
                 mode="ios"
                 aria-label="Simular un día por fecha (sintético)"
-                [checked]="isDailyChecked()"
+                [checked]="daily.isChecked()"
                 [disabled]="isSaving()"
-                (ionChange)="handleDaily($event.detail.checked)"
+                (ionChange)="daily.handleToggle($event.detail.checked)"
               />
             </div>
             <div class="settings__row">
@@ -184,11 +184,11 @@
                 interface="popover"
                 fill="outline"
                 aria-label="Escenario de cada día"
-                [value]="dailyScenario()"
+                [value]="daily.scenario()"
                 [disabled]="isSaving()"
-                (ionChange)="handleDailyScenario($event.detail.value)"
+                (ionChange)="daily.handleScenario($event.detail.value)"
               >
-                @for (scenario of dailyScenarioOptions; track scenario) {
+                @for (scenario of daily.scenarioOptions; track scenario) {
                   <ion-select-option [value]="scenario">{{ scenario }}</ion-select-option>
                 }
               </ion-select>
@@ -207,11 +207,11 @@
                 interface="popover"
                 fill="outline"
                 aria-label="Margen horario de la simulación"
-                [value]="dailyTimeWindow()"
+                [value]="daily.timeWindow()"
                 [disabled]="isSaving()"
-                (ionChange)="handleDailyTimeWindow($event.detail.value)"
+                (ionChange)="daily.handleTimeWindow($event.detail.value)"
               >
-                @for (minutes of dailyTimeWindowOptions(); track minutes) {
+                @for (minutes of daily.timeWindowOptions(); track minutes) {
                   <ion-select-option [value]="minutes">
                     {{ minutes === 0 ? 'El del escenario' : minutes + ' min' }}
                   </ion-select-option>

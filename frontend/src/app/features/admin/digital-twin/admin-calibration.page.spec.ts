@@ -93,6 +93,13 @@ describe('AdminCalibrationPage', () => {
   it('shows the tabs of Gemelo digital', async () => {
     await render();
 
-    expect(headingTabs()).toEqual(['En vivo', 'Esquema', 'Simulación', 'Día a día', 'Calibración']);
+    expect(headingTabs()).toEqual([
+      'En vivo',
+      'Esquema',
+      'Simulación',
+      'Día a día',
+      'Sugerencias',
+      'Calibración',
+    ]);
   });
 });
