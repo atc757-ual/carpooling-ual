@@ -44,6 +44,15 @@ describe('NotificationsService', () => {
     expect(await list).toEqual({ items: [], total: 12 });
   });
 
+  it('asks for more than one page when given a limit', async () => {
+    const list = notifications.list({ offset: 0, limit: 20 });
+    http
+      .expectOne('/api/users/me/notifications?offset=0&limit=20')
+      .flush([], { headers: { 'X-Total-Count': '19' } });
+
+    expect(await list).toEqual({ items: [], total: 19 });
+  });
+
   it('filters by read state when requested', async () => {
     const list = notifications.list({ isRead: false });
     http

@@ -1038,7 +1038,7 @@
     "layout": {
       "verifiedCommunity": "Comunidad UAL · Perfiles verificados",
       "trustNoticeWelcome": "Verificamos tu correo UAL para conectar con tu comunidad.",
-      "trustNoticeForm": "Verificamos tu correo institucional para que este sea un espacio seguro para la comunidad universitaria.",
+      "trustNoticeForm": "Verificamos tu correo UAL para que este sea un espacio seguro para la comunidad universitaria.",
       "eyebrow": "Movilidad compartida",
       "visualTitle": "El campus nos une. El camino, también.",
       "visualDescription": "Viaja con personas de tu universidad y haz del trayecto algo más que un desplazamiento.",
@@ -1047,16 +1047,16 @@
     },
     "welcome": {
       "title": "Te damos la bienvenida",
-      "subtitle": "Comparte camino con tu comunidad. Entra con tu correo de la UAL o crea tu cuenta en un minuto.",
+      "subtitle": "Comparte camino con tu comunidad. Entra con tu correo UAL o crea tu cuenta en un minuto.",
       "createAccount": "Crear mi cuenta",
       "alreadyHaveAccount": "Ya tengo cuenta"
     },
     "login": {
       "title": "Iniciar sesión",
-      "subtitle": "Usa tu correo institucional para acceder a tus viajes.",
-      "emailLabel": "Correo electrónico",
-      "emailPlaceholder": "tu_usuario@ual.es",
-      "emailHelper": "Usa tu correo institucional (@ual.es o @inlumine.ual.es).",
+      "subtitle": "Entra con tu correo UAL para ver tus viajes.",
+      "emailLabel": "Correo UAL",
+      "emailPlaceholder": "nombre@inlumine.ual.es",
+      "emailHelper": "Usa tu correo UAL.",
       "passwordLabel": "Contraseña",
       "forgotPassword": "¿Has olvidado tu contraseña?",
       "submit": "Entrar",
@@ -1101,7 +1101,7 @@
       "phoneHelper": "Solo para que quien viaje contigo te llame, si decides compartirlo.",
       "emailLabel": "Correo UAL",
       "emailPlaceholder": "nombre@inlumine.ual.es",
-      "emailHelper": "Usa tu correo de la UAL. Lo verificarás después.",
+      "emailHelper": "Usa tu correo UAL. Lo verificarás después.",
       "passwordLabel": "Contraseña",
       "passwordHelper": "Al menos 8 caracteres. No compartas tu contraseña.",
       "termsPrefix": "He leído y acepto las ",
@@ -1137,10 +1137,10 @@
     "forgotPassword": {
       "title": "Recuperar contraseña",
       "heading": "Introduce tu correo",
-      "subtitle": "Introduce tu correo institucional y te enviaremos un código para restablecerla.",
-      "emailLabel": "Correo electrónico",
-      "emailPlaceholder": "usuario@ual.es",
-      "emailHelper": "Usa tu correo institucional (@ual.es o @inlumine.ual.es).",
+      "subtitle": "Introduce tu correo UAL y te enviaremos un código para restablecerla.",
+      "emailLabel": "Correo UAL",
+      "emailPlaceholder": "nombre@inlumine.ual.es",
+      "emailHelper": "Usa tu correo UAL.",
       "submit": "Enviar código",
       "submitting": "Enviando",
       "backToLogin": "Volver a iniciar sesión"
@@ -1185,12 +1185,12 @@
       "stepExplore": "Busca viajes hacia el campus o publica el tuyo en segundos.",
       "exploreButton": "Empezar a explorar",
       "laterButton": "Entrar más tarde",
-      "laterNote": "Si prefieres dejarlo para luego, entra cuando quieras con tu correo de la UAL y tu contraseña."
+      "laterNote": "Si prefieres dejarlo para luego, entra cuando quieras con tu correo UAL y tu contraseña."
     },
     "validation": {
       "emailRequired": "Introduce tu correo electrónico.",
       "emailInvalid": "Introduce un correo válido.",
-      "emailDomain": "Usa tu correo de la Universidad de Almería.",
+      "emailDomain": "Usa tu correo UAL (@ual.es o @inlumine.ual.es).",
       "passwordRequired": "Introduce tu contraseña.",
       "passwordLength": "Usa entre 8 y 72 caracteres.",
       "firstNameRequired": "Escribe tus nombres.",
@@ -1218,7 +1218,7 @@
       "tooManyAttempts": "Has fallado demasiadas veces. Pide un código nuevo.",
       "tooManyLogins": "Demasiados intentos fallidos. Vuelve a probar en 5 minutos.",
       "emailRegistered": "Ya hay una cuenta con este correo.",
-      "emailDomain": "Usa tu correo de la Universidad de Almería.",
+      "emailDomain": "Usa tu correo UAL (@ual.es o @inlumine.ual.es).",
       "internal": "Ha ocurrido un error en el servidor{{ reference }}. Inténtalo de nuevo.",
       "reference": " (referencia: {{ requestId }})"
     },

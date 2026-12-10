@@ -6,6 +6,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { IonApp } from '@ionic/angular/ion-app';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { filter } from 'rxjs';
+import { BackButtonPlugin } from './core/plugins/back-button-plugin';
 import { DialogNameService } from './core/services/ui/dialog-name.service';
 import { ScreenFocusService } from './core/services/ui/screen-focus.service';
 import { SelectFocusService } from './core/services/ui/select-focus.service';
@@ -37,6 +38,8 @@ export class App implements OnInit {
     inject(SelectFocusService).start();
     // Y toda ventana que se abre, con su nombre para el lector de pantalla
     inject(DialogNameService).start();
+    // Y el botón atrás del sistema en Android, que en la pantalla inicial sale
+    inject(BackButtonPlugin).exitAtRoot();
   }
 
   // El modo claro u oscuro que eligió el usuario en Perfil, si eligió alguno

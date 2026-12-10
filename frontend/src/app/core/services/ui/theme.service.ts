@@ -1,5 +1,6 @@
 import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
+import { SystemBarsPlugin } from '../../plugins/system-bars-plugin';
 
 const THEME_KEY = 'theme';
 const DARK_CLASS = 'theme-dark';
@@ -12,6 +13,7 @@ const LIGHT_CLASS = 'theme-light';
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly preferences = inject(PreferencesPlugin);
+  private readonly systemBars = inject(SystemBarsPlugin);
 
   readonly isDark = signal(this.prefersDark());
 
@@ -41,6 +43,9 @@ export class ThemeService {
     root.toggle(DARK_CLASS, isDark);
     root.toggle(LIGHT_CLASS, !isDark);
     this.isDark.set(isDark);
+    // Los iconos de las barras de Android siguen al modo elegido, no al del
+    // móvil. Sin elegir modo, los dos coinciden y no hace falta
+    void this.systemBars.matchTheme(isDark);
   }
 
   private prefersDark(): boolean {

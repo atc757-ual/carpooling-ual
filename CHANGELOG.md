@@ -7,6 +7,20 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-10
+
+Arreglos de la app Android y del acceso: los iconos de las barras del sistema siguen al modo claro u oscuro de la app, el botón atrás del sistema vuelve a la pantalla anterior o cierra la ventana abierta en vez de salir de la app, la lista de notificaciones conserva lo cargado con «Ver más» al volver de un aviso y las pantallas de acceso dicen siempre «correo UAL». Es la primera APK con estos arreglos.
+
+### Changed
+
+- **El correo, igual en las pantallas de acceso:** el acceso decía unas veces «correo institucional», otras «correo de la UAL» y otras «correo UAL», y la ayuda repetía los dominios aunque el ejemplo del campo ya los enseña. Ahora dice siempre «correo UAL»: la etiqueta del campo en el login y al recuperar la contraseña (como ya decía el registro), el mismo ejemplo en las tres (`nombre@inlumine.ual.es`) y la ayuda corta («Usa tu correo UAL.»). Los dos dominios salen solo en el error, cuando hacen falta: «Usa tu correo UAL (@ual.es o @inlumine.ual.es).». En los dos idiomas (#602).
+
+### Fixed
+
+- **Android, los iconos de las barras del sistema con el modo de la app:** con el móvil en modo oscuro y la app en claro, la hora, la batería y la barra de navegación salían en blanco sobre fondo blanco (y al revés, negros sobre oscuro), porque seguían al modo del móvil. Ahora, al elegir el modo en Mi perfil, la app se lo dice a Android (`SystemBars.setStyle` de Capacitor, envuelto en `SystemBarsPlugin`); sin elegir modo, los dos coinciden y no cambia nada. En la web no hace nada (#602).
+- **Android, el botón atrás del sistema:** sacaba de la app desde cualquier pantalla, porque sin el plugin `@capacitor/app` Ionic no lo recibe. Con él (dependencia nueva, oficial de Capacitor 9), vuelve a la pantalla anterior o cierra la ventana abierta, como la flecha de la pantalla; solo en la pantalla inicial sale de la app (`BackButtonPlugin`, con la prioridad más baja de Ionic) (#602).
+- **Notificaciones, «Ver más» al volver:** tras cargar más avisos con «Ver más» (p. ej. 19 de 19), abrir uno y volver dejaba la lista otra vez en los 10 primeros. Ahora, al volver, se piden de nuevo todos los que se veían desde el primero (hasta 100), así siguen ahí y salen arriba los nuevos; en escritorio, la misma página. El servicio acepta un `limit` (#602).
+
 ## [0.11.0] - 2026-12-10
 
 El gemelo propone y la app se deja usar mejor: la simulación diaria simula cada día del curso desde el 02/12/2026 con el calendario académico de la UAL y el tiempo de AEMET, el panel enseña su serie como actividad sintética y el gemelo propone cambios de ajustes con su evidencia, que un administrador acepta o descarta. La app pide los permisos de uno en uno, con dibujos nuevos en varias pantallas y avisos que el lector de pantalla anuncia; al cerrar sesión borra del dispositivo los datos de la persona, y el enlace de «Compartir viaje» se apaga al terminar el viaje. La app Android pasa a Capacitor 9, ya no se cierra al activar las notificaciones y la APK de pruebas usa el túnel de Tailscale. El inglés de la app está revisado. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5 y lo que se acuerde con el director.
