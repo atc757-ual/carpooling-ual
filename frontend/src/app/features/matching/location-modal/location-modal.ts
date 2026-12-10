@@ -26,6 +26,7 @@ import { LegalDocumentText } from '../../../shared/components/ui/legal-document/
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
 import { translateMapAttribution } from '../../../shared/utils/map-attribution.util';
+import { Illustration } from '../../../shared/components/ui/illustration/illustration';
 import { zoomControlOptions } from '../../../shared/utils/map-zoom.util';
 
 // Acercamiento del mapa: el de una calle al ajustar un punto, y uno menos
@@ -60,6 +61,7 @@ export type LocationModalResult = [number, number] | Place;
   // ion-page: así Ionic reparte el alto entre la cabecera y el contenido
   host: { class: 'ion-page' },
   imports: [
+    Illustration,
     LoadingState,
     EmptyState,
     ModalHeader,

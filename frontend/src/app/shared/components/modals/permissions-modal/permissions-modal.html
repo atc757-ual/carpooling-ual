@@ -43,22 +43,22 @@
     <!-- Lo que ha pasado al pedirlo, también para el lector de pantalla: en
          amarillo si no se ha dado (lo decide la persona) y en rojo si ha
          fallado, cada uno con su icono (no solo el color) -->
-    <div class="permissions__outcome" role="status">
+    <output class="permissions__outcome">
       @switch (state()) {
         @case ('blocked') {
-          <p class="notice notice--warning notice--icon">
+          <span class="notice notice--warning notice--icon">
             <ion-icon [icon]="warningIcon" aria-hidden="true" />
             <span>{{ 'permissions.notEnabled' | transloco }}</span>
-          </p>
+          </span>
         }
         @case ('failed') {
-          <p class="notice notice--danger notice--icon">
+          <span class="notice notice--danger notice--icon">
             <ion-icon [icon]="errorIcon" aria-hidden="true" />
             <span>{{ 'permissions.enableError' | transloco }}</span>
-          </p>
+          </span>
         }
       }
-    </div>
+    </output>
 
     <div class="confirm__actions">
       @if (isAnswered()) {

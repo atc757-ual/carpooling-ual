@@ -38,6 +38,7 @@ import {
   isPositionStale,
   routeEnds,
 } from './shared-trip.utils';
+import { Illustration } from '../../../shared/components/ui/illustration/illustration';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
 const POLL_MS = 10_000;
@@ -53,6 +54,7 @@ const OPEN_STATUSES = new Set(['confirmed', 'in_progress']);
 @Component({
   selector: 'app-shared-trip-page',
   imports: [
+    Illustration,
     EmptyState,
     LoadingState,
     NgTemplateOutlet,

@@ -1,4 +1,10 @@
-<svg class="art" viewBox="0 0 240 150" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<svg
+  class="art"
+  viewBox="0 0 240 150"
+  aria-hidden="true"
+  focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+>
   @switch (kind()) {
     @case ('push') {
       <ellipse class="art__backdrop" cx="120" cy="80" rx="104" ry="64" />
@@ -69,6 +75,134 @@
       <circle class="art__surface" cx="150" cy="38" r="6" />
       <circle class="art__eco" cx="34" cy="48" r="3" />
       <circle class="art__accent" cx="210" cy="40" r="2.5" />
+    }
+    @case ('trip-end') {
+      <!-- Fondo y suelo -->
+      <ellipse class="art__backdrop" cx="120" cy="80" rx="100" ry="60" />
+      <path class="art__ground" d="M20 124 C 70 116, 170 132, 222 122" />
+
+      <!-- La ruta ya recorrida, del origen hasta el campus -->
+      <path class="art__route" d="M30 108 C 54 80, 80 118, 108 98" />
+      <circle class="art__surface art__outline--primary" cx="30" cy="108" r="6" />
+      <circle class="art__primary" cx="30" cy="108" r="2.5" />
+
+      <!-- El campus -->
+      <rect class="art__surface art__outline" x="138" y="46" width="70" height="72" rx="6" />
+      <rect class="art__backdrop" x="149" y="58" width="14" height="11" rx="2" />
+      <rect class="art__backdrop" x="183" y="58" width="14" height="11" rx="2" />
+      <rect class="art__backdrop" x="149" y="78" width="14" height="11" rx="2" />
+      <rect class="art__backdrop" x="183" y="78" width="14" height="11" rx="2" />
+      <rect class="art__primary" x="166" y="96" width="14" height="22" rx="2" />
+      <path class="art__pole" d="M173 46 V26" />
+      <path class="art__eco" d="M173 26 h16 l-4 5 l4 5 h-16 z" />
+
+      <!-- El coche, aparcado delante -->
+      <path class="art__primary" d="M100 104 l6 -10 h20 l6 10 z" />
+      <rect class="art__primary" x="90" y="102" width="54" height="16" rx="5" />
+      <path class="art__window" d="M107 102 l3 -6 h6 v6 z" />
+      <path class="art__window" d="M120 102 v-6 h6 l3 6 z" />
+      <circle class="art__wheel" cx="103" cy="119" r="5.5" />
+      <circle class="art__wheel" cx="131" cy="119" r="5.5" />
+
+      <!-- Hecho: el ✓ sobre el coche -->
+      <circle class="art__eco art__ring" cx="140" cy="88" r="11" />
+      <path class="art__check" d="M135 88 l4 4 l7 -8" />
+
+      <!-- Detalles -->
+      <circle class="art__accent" cx="52" cy="54" r="3" />
+      <circle class="art__eco" cx="214" cy="40" r="3" />
+      <circle class="art__primary" cx="76" cy="40" r="2" />
+    }
+    @case ('search-start') {
+      <!-- Fondo -->
+      <ellipse class="art__backdrop" cx="120" cy="78" rx="100" ry="60" />
+
+      <!-- La ruta, del origen al campus -->
+      <path class="art__route" d="M30 112 C 70 120, 80 70, 120 76 S 176 108, 204 72" />
+      <circle class="art__surface art__outline--primary" cx="30" cy="112" r="6" />
+      <circle class="art__primary" cx="30" cy="112" r="2.5" />
+
+      <!-- El campus, pequeño al final -->
+      <rect class="art__surface art__outline" x="190" y="44" width="32" height="30" rx="4" />
+      <rect class="art__backdrop" x="196" y="50" width="7" height="6" rx="1" />
+      <rect class="art__backdrop" x="209" y="50" width="7" height="6" rx="1" />
+      <rect class="art__primary" x="202" y="62" width="8" height="12" rx="1" />
+      <path class="art__pole" d="M206 44 V32" />
+      <path class="art__eco" d="M206 32 h10 l-3 4 l3 4 h-10 z" />
+
+      <!-- La lupa, con el coche en la lente -->
+      <path class="art__handle" d="M140 96 L162 118" />
+      <circle class="art__surface art__lens" cx="118" cy="74" r="30" />
+      <path class="art__primary" d="M108 76 l5 -8 h14 l5 8 z" />
+      <rect class="art__primary" x="100" y="74" width="40" height="13" rx="4" />
+      <path class="art__window" d="M114 74 l3 -5 h4 v5 z" />
+      <path class="art__window" d="M124 74 v-5 h4 l3 5 z" />
+      <circle class="art__wheel art__wheel--lens" cx="110" cy="88" r="4.5" />
+      <circle class="art__wheel art__wheel--lens" cx="130" cy="88" r="4.5" />
+      <path class="art__shine" d="M100 58 a24 24 0 0 1 14 -10" />
+
+      <!-- Detalles -->
+      <circle class="art__accent" cx="52" cy="52" r="3" />
+      <circle class="art__eco" cx="168" cy="36" r="2.5" />
+      <circle class="art__primary" cx="74" cy="34" r="2" />
+    }
+    @case ('add-vehicle') {
+      <!-- Fondo y la plaza de aparcamiento -->
+      <ellipse class="art__backdrop" cx="120" cy="78" rx="100" ry="60" />
+      <path class="art__stall" d="M50 120 V60" />
+      <path class="art__stall" d="M190 120 V60" />
+      <path class="art__stall" d="M40 120 H200" />
+
+      <!-- El hueco del coche, en discontinuo -->
+      <path class="art__slot" d="M86 82 l12 -20 h44 l12 20" />
+      <rect class="art__slot" x="66" y="80" width="108" height="30" rx="9" />
+      <circle class="art__slot" cx="92" cy="112" r="9" />
+      <circle class="art__slot" cx="148" cy="112" r="9" />
+
+      <!-- El «+» para añadirlo -->
+      <circle class="art__primary art__ring art__ring--wide" cx="172" cy="56" r="17" />
+      <path class="art__plus" d="M172 47 v18 M163 56 h18" />
+
+      <!-- Detalles -->
+      <circle class="art__accent" cx="40" cy="44" r="3" />
+      <circle class="art__eco" cx="206" cy="94" r="3" />
+      <circle class="art__primary" cx="70" cy="34" r="2" />
+    }
+    @case ('offline') {
+      <!-- Fondo y suelo -->
+      <ellipse class="art__backdrop" cx="120" cy="80" rx="100" ry="60" />
+      <path class="art__ground" d="M24 124 C 80 116, 160 132, 216 122" />
+
+      <!-- La ruta, cortada a la mitad -->
+      <path class="art__route" d="M34 110 C 60 92, 84 112, 104 104" />
+      <path class="art__route art__route--faint" d="M150 102 C 172 92, 192 110, 210 96" />
+      <circle class="art__surface art__outline--primary" cx="34" cy="110" r="6" />
+      <circle class="art__primary" cx="34" cy="110" r="2.5" />
+      <path class="art__accent" d="M210 98 c0 0 -9 -10 -9 -16 a9 9 0 0 1 18 0 c0 6 -9 16 -9 16 z" />
+      <circle class="art__surface" cx="210" cy="82" r="3.5" />
+
+      <!-- El corte: dos marcas entre los tramos -->
+      <path class="art__cut" d="M118 96 l8 12 M134 94 l8 12" />
+
+      <!-- El coche, esperando -->
+      <path class="art__primary" d="M72 98 l5 -8 h16 l5 8 z" />
+      <rect class="art__primary" x="64" y="96" width="42" height="13" rx="4" />
+      <path class="art__window" d="M79 96 l3 -5 h4 v5 z" />
+      <path class="art__window" d="M89 96 v-5 h4 l3 5 z" />
+      <circle class="art__wheel" cx="74" cy="110" r="4.5" />
+      <circle class="art__wheel" cx="96" cy="110" r="4.5" />
+
+      <!-- La nube tachada -->
+      <path
+        class="art__surface art__outline"
+        d="M92 66 a16 16 0 0 1 4 -31 a22 22 0 0 1 42 -6 a18 18 0 0 1 14 37 z"
+      />
+      <path class="art__strike" d="M104 26 L146 70" />
+
+      <!-- Detalles -->
+      <circle class="art__accent" cx="52" cy="54" r="3" />
+      <circle class="art__eco" cx="190" cy="44" r="3" />
+      <circle class="art__primary" cx="176" cy="30" r="2" />
     }
   }
 </svg>

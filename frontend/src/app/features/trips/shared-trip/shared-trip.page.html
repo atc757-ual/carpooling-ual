@@ -165,13 +165,17 @@
         <app-live-trip-sheet [sheet]="sheet" [content]="details" />
       }
     } @else if (errorMessage(); as message) {
+      <!-- Lo ve quien no conoce la app: con el dibujo del viaje ya terminado -->
       <app-empty-state
         class="shared-trip__empty"
+        [hasArt]="true"
         [icon]="linkIcon"
         [heading]="'sharedTrip.esteEnlaceEstaDisponible' | transloco"
         [headingLevel]="1"
         [hint]="message"
-      />
+      >
+        <app-illustration emptyStateArt kind="trip-end" />
+      </app-empty-state>
     } @else {
       <app-loading-state
         class="shared-trip__loading"

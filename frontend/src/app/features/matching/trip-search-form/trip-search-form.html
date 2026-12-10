@@ -14,16 +14,10 @@
   }
 
   <div class="search-form__content" [class.search-form__content--plain]="!showIllustration()">
-    <!-- Ilustración a la izquierda solo en escritorio y fuera de una ventana -->
+    <!-- La franja de la ruta encima de los campos, solo en escritorio y fuera
+         de una ventana -->
     @if (showIllustration()) {
-      <img
-        class="search-form__illustration"
-        [src]="illustration()"
-        alt=""
-        aria-hidden="true"
-        width="120"
-        height="420"
-      />
+      <app-route-banner class="search-form__illustration" />
     }
 
     <div class="search-form__fields">
