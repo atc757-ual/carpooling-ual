@@ -2301,6 +2301,8 @@
     "SIMULATION_NOT_FOUND": "We couldn't find this simulation.",
     "SIMULATION_SWEEP_NOT_FOUND": "We couldn't find this sensitivity analysis.",
     "DAILY_SIMULATION_DAY_NOT_FOUND": "That day is not in the daily simulation.",
+    "TWIN_SUGGESTION_NOT_FOUND": "We couldn't find this twin suggestion.",
+    "TWIN_SUGGESTION_NOT_PENDING": "This suggestion was already decided or expired.",
     "FAQ_NOT_FOUND": "We couldn't find this FAQ.",
     "FAQ_TOPIC_NOT_FOUND": "We couldn't find this help topic.",
     "INVALID_FAQ_TRANSITION": "The question has changed in the meantime. Refresh the screen.",

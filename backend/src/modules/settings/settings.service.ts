@@ -29,6 +29,10 @@ export interface PlatformSettings {
   dailySimulation: boolean;
   // El escenario que se simula cada día, con su S0 emparejado
   dailySimulationScenario: string;
+  // Margen horario de la simulación diaria, en minutos (0: el del escenario).
+  // Lo puede proponer una sugerencia del gemelo sin tocar los escenarios
+  // S0–S5 (sus réplicas no cambian)
+  dailySimulationTimeWindowMin: number;
 }
 
 // Cuántas direcciones admite la lista (las valida el DTO): es para probar
@@ -45,6 +49,10 @@ export const MAX_SEATS_PER_REQUEST = 4;
 
 // Los escenarios que puede simular la simulación diaria (S0 es su base)
 export const DAILY_SIMULATION_SCENARIOS = ['S1', 'S2', 'S3', 'S4', 'S5'];
+
+// El margen horario de la simulación diaria (lo valida el DTO); 0: el del
+// escenario
+export const MAX_DAILY_TIME_WINDOW_MIN = 120;
 
 // Los ajustes y su último cambio (el más reciente de cualquiera de ellos;
 // sin fecha si nadie los ha cambiado desde la migración, y sin quién si su
@@ -66,6 +74,7 @@ const SETTING_KEYS: Record<SettingName, string> = {
   externalMailRecipients: 'external_mail_recipients',
   dailySimulation: 'daily_simulation',
   dailySimulationScenario: 'daily_simulation_scenario',
+  dailySimulationTimeWindowMin: 'daily_simulation_time_window_min',
 };
 
 // El valor si la fila falta o no es del tipo esperado: el más prudente
@@ -77,6 +86,7 @@ const DEFAULTS: PlatformSettings = {
   externalMailRecipients: [],
   dailySimulation: false,
   dailySimulationScenario: 'S1',
+  dailySimulationTimeWindowMin: 0,
 };
 
 const SETTING_NAMES = Object.keys(SETTING_KEYS) as SettingName[];
@@ -116,6 +126,18 @@ export class SettingsService {
     adminId: string,
     change: Partial<PlatformSettings>,
   ): Promise<PlatformSettingsState> {
+    await this.settingsRepository.manager.transaction((manager) =>
+      this.updateWithin(manager, { adminId, change }),
+    );
+    return this.getState();
+  }
+
+  // Lo mismo dentro de una transacción de quien llama (p. ej. aceptar una
+  // sugerencia del gemelo y registrar su evento a la vez)
+  async updateWithin(
+    manager: EntityManager,
+    { adminId, change }: { adminId: string; change: Partial<PlatformSettings> },
+  ): Promise<void> {
     if (change.externalMailDelivery && !this.isExternalMailAvailable()) {
       throw new ExternalMailNotConfiguredError();
     }
@@ -127,23 +149,20 @@ export class SettingsService {
         ),
       }),
     };
-    await this.settingsRepository.manager.transaction(async (manager) => {
-      const names = SETTING_NAMES.filter(
-        (name) => normalized[name] !== undefined,
-      );
-      await names.reduce<Promise<void>>(
-        (chain, name) =>
-          chain.then(() =>
-            this.updateOne(manager, {
-              adminId,
-              name,
-              value: normalized[name] as SettingValue,
-            }),
-          ),
-        Promise.resolve(),
-      );
-    });
-    return this.getState();
+    const names = SETTING_NAMES.filter(
+      (name) => normalized[name] !== undefined,
+    );
+    await names.reduce<Promise<void>>(
+      (chain, name) =>
+        chain.then(() =>
+          this.updateOne(manager, {
+            adminId,
+            name,
+            value: normalized[name] as SettingValue,
+          }),
+        ),
+      Promise.resolve(),
+    );
   }
 
   private async updateOne(

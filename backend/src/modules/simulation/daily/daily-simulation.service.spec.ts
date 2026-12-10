@@ -17,6 +17,7 @@ const SETTINGS = {
   externalMailRecipients: [],
   dailySimulation: true,
   dailySimulationScenario: 'S1',
+  dailySimulationTimeWindowMin: 0,
 };
 
 function scenarioRow(code: string): Scenario {
@@ -282,6 +283,44 @@ describe('DailySimulationService', () => {
         service.runMissingDays(new Date('2026-12-03T10:00:00Z')),
       ).resolves.toBe(0);
     });
+  });
+
+  it('simulates with its own time window and keeps the one used', async () => {
+    settings.get.mockResolvedValue({
+      ...SETTINGS,
+      dailySimulationTimeWindowMin: 25,
+    });
+
+    await service.runMissingDays(NOW);
+
+    expect(runner.runDaily.mock.calls[0][0].scenario.timeWindowMin).toBe(25);
+    expect(manager.update).toHaveBeenCalledWith(
+      expect.anything(),
+      '2026-12-09',
+      expect.objectContaining({
+        settings: expect.objectContaining({ timeWindowMin: 25 }) as unknown,
+      }),
+    );
+  });
+
+  it('keeps the window of the scenario without its own', async () => {
+    await service.runMissingDays(NOW);
+
+    expect(runner.runDaily.mock.calls[0][0].scenario.timeWindowMin).toBe(15);
+  });
+
+  it('tells its listeners about new days, even when one fails', async () => {
+    const failing = jest.fn().mockRejectedValue(new Error('boom'));
+    const listener = jest.fn().mockResolvedValue(undefined);
+    service.onDaysSimulated(failing);
+    service.onDaysSimulated(listener);
+
+    await service.runMissingDays(NOW);
+    days.find.mockResolvedValue([]);
+    await service.runMissingDays(new Date('2026-12-02T10:00:00Z'));
+
+    expect(failing).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it('clears the synthetic history', async () => {

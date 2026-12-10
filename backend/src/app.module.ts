@@ -19,6 +19,7 @@ import { ReputationModule } from './modules/reputation/reputation.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { RequestsModule } from './modules/requests/requests.module';
 import { SimulationModule } from './modules/simulation/simulation.module';
+import { TwinSuggestionsModule } from './modules/digital-twin/suggestions/twin-suggestions.module';
 import { SupportModule } from './modules/support/support.module';
 import { TrackingModule } from './modules/tracking/tracking.module';
 import { TripsModule } from './modules/trips/trips.module';
@@ -61,6 +62,7 @@ import { DataExportModule } from './modules/data-export/data-export.module';
     SettingsModule,
     DigitalTwinModule,
     SimulationModule,
+    TwinSuggestionsModule,
     AdminModule,
     MetricsModule,
     DataExportModule,

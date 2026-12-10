@@ -108,6 +108,7 @@ describe('Platform settings (e2e)', () => {
       externalMailRecipients: [],
       dailySimulation: false,
       dailySimulationScenario: 'S1',
+      dailySimulationTimeWindowMin: 0,
       updatedAt: null,
       updatedBy: null,
     });

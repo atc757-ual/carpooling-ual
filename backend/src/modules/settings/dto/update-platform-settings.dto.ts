@@ -12,6 +12,7 @@ import {
 } from 'class-validator';
 import {
   DAILY_SIMULATION_SCENARIOS,
+  MAX_DAILY_TIME_WINDOW_MIN,
   MAX_DELAY_THRESHOLD_MIN,
   MAX_EXTERNAL_MAIL_RECIPIENTS,
   MAX_SEATS_PER_REQUEST,
@@ -94,4 +95,17 @@ export class UpdatePlatformSettingsDto {
   @IsOptional()
   @IsIn(DAILY_SIMULATION_SCENARIOS)
   dailySimulationScenario?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Time window of the daily simulation, in minutes (0: the one of the scenario). The S0-S5 scenarios do not change',
+    example: 25,
+    minimum: 0,
+    maximum: MAX_DAILY_TIME_WINDOW_MIN,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MAX_DAILY_TIME_WINDOW_MIN)
+  dailySimulationTimeWindowMin?: number;
 }
