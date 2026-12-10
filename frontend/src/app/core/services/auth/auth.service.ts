@@ -13,6 +13,7 @@ import { Profile, User } from '../../models/user.model';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
 import { appLanguage } from '../../i18n/app-locale';
 import { bestEffort } from '../../../shared/utils/best-effort.util';
+import { clearUserDeviceData } from './user-device-data';
 
 const REFRESH_TOKEN_KEY = 'auth.refresh-token';
 const REFRESH_LOCK_NAME = 'carpooling-ual.auth-refresh';
@@ -229,6 +230,8 @@ export class AuthService {
     // del registro no se abre con un estado viejo
     sessionStorage.removeItem(PENDING_EMAIL_KEY);
     sessionStorage.removeItem(NEW_ACCOUNT_KEY);
+    // Los datos de la persona en el dispositivo (borrador, enlaces…)
+    await clearUserDeviceData(this.preferences);
   }
 
   private async send<T>(request: Observable<T>): Promise<T> {

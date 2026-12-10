@@ -2,9 +2,8 @@ import { inject, Injectable, signal } from '@angular/core';
 import { UsualTrip } from '../../../core/models/usual-trip.model';
 import { PreferencesPlugin } from '../../../core/plugins/preferences-plugin';
 import { AuthService } from '../../../core/services/auth/auth.service';
+import { USUAL_TRIP_KEY } from '../../../core/services/auth/user-device-data';
 import { parseUsualTrip } from './usual-trip';
-
-const USUAL_TRIP_KEY = 'matching.usual-trip';
 
 // «Mi trayecto habitual» del pasajero, guardado solo en este dispositivo
 // (Capacitor Preferences): no se envía al servidor. Se borra al cerrar la

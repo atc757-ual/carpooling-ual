@@ -18,6 +18,13 @@ describe('PreferencesPlugin', () => {
     expect(await preferences.get('auth.refresh-token')).toBeNull();
   });
 
+  it('lists the stored keys', async () => {
+    await preferences.set('theme', 'dark');
+    await preferences.set('trip-live-share:trip-1', 'link');
+
+    expect((await preferences.keys()).sort()).toEqual(['theme', 'trip-live-share:trip-1']);
+  });
+
   it('returns null for a key that was never stored', async () => {
     expect(await preferences.get('missing')).toBeNull();
   });
