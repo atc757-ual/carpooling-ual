@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
 import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
+import { SettingsModule } from '../settings/settings.module';
+import { DailySimulationService } from './daily/daily-simulation.service';
 import { DailySimulationDay } from './entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from './entities/daily-simulation-trip.entity';
 import { Scenario } from './entities/scenario.entity';
@@ -38,11 +40,13 @@ import { SimulationsService } from './simulations.service';
     ]),
     EventsModule,
     DigitalTwinModule,
+    SettingsModule,
   ],
   controllers: [SimulationsController, SimulationSweepsController],
   providers: [
     SimulationsService,
     SimulationSweepsService,
+    DailySimulationService,
     {
       provide: SIMULATION_RUNNER,
       // En un hilo aparte si está compilado (dist/); si no (tests con

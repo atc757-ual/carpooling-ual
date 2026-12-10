@@ -4,6 +4,7 @@ import { App } from 'supertest/types';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { DailySimulationService } from '../src/modules/simulation/daily/daily-simulation.service';
 import { DailySimulationDay } from '../src/modules/simulation/entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from '../src/modules/simulation/entities/daily-simulation-trip.entity';
 import { FakeSimulationRunner } from '../src/modules/simulation/runner/fake-simulation-runner';
@@ -11,6 +12,7 @@ import { SIMULATION_RUNNER } from '../src/modules/simulation/runner/simulation-r
 
 // Una fecha fuera del curso: nunca la simula el relleno de días
 const TEST_DATE = '2000-01-03';
+const FIRST_DATE = '2026-12-02';
 
 function dayAt(date: string): Partial<DailySimulationDay> {
   return {
@@ -98,5 +100,54 @@ describe('Daily simulation tables (e2e)', () => {
         .getRepository(DailySimulationTrip)
         .insert({ ...tripAt(TEST_DATE, 'd-1'), occupiedSeats: 4 }),
     ).rejects.toThrow(QueryFailedError);
+  });
+
+  // El primer día del historial, con S1 y S0 de la base de datos (con menos
+  // personas para que vaya rápido) y el interruptor encendido
+  it('simulates the first day and saves it with its trips', async () => {
+    const scenarios = await dataSource.query<{ code: string; n: number }[]>(
+      "SELECT code, user_count AS n FROM scenarios WHERE code IN ('S0', 'S1')",
+    );
+    await dataSource.query(
+      "UPDATE scenarios SET user_count = 1500 WHERE code IN ('S0', 'S1')",
+    );
+    await dataSource.query(
+      "UPDATE platform_settings SET value = 'true' WHERE key = 'daily_simulation'",
+    );
+    try {
+      const done = await app
+        .get(DailySimulationService)
+        .runMissingDays(new Date('2026-12-03T10:00:00Z'));
+
+      const day = await dataSource
+        .getRepository(DailySimulationDay)
+        .findOneByOrFail({ date: FIRST_DATE });
+      const trips = await dataSource
+        .getRepository(DailySimulationTrip)
+        .countBy({ date: FIRST_DATE });
+      expect(done).toBe(1);
+      expect(day).toMatchObject({
+        status: 'no_weather',
+        dayType: 'teaching',
+        scenarioCode: 'S1',
+        settings: { delayThresholdMin: 5, maxSeatsPerRequest: 1 },
+      });
+      expect(day.summary?.vehiclesUsed).toBeGreaterThan(0);
+      expect(trips).toBeGreaterThan(0);
+    } finally {
+      await dataSource.query(
+        "UPDATE platform_settings SET value = 'false' WHERE key = 'daily_simulation'",
+      );
+      for (const { code, n } of scenarios) {
+        await dataSource.query(
+          'UPDATE scenarios SET user_count = $1 WHERE code = $2',
+          [n, code],
+        );
+      }
+      await dataSource.query(
+        'DELETE FROM daily_simulation_days WHERE date = $1',
+        [FIRST_DATE],
+      );
+    }
   });
 });

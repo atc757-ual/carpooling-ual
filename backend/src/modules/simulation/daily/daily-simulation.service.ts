@@ -1,0 +1,224 @@
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnApplicationBootstrap,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Between, DataSource, In, Repository } from 'typeorm';
+import { SettingsService } from '../../settings/settings.service';
+import type { PlatformSettings } from '../../settings/settings.service';
+import { DailySimulationDay } from '../entities/daily-simulation-day.entity';
+import { DailySimulationTrip } from '../entities/daily-simulation-trip.entity';
+import { Scenario } from '../entities/scenario.entity';
+import { DAILY_RUNNER, type DailyRunner } from '../runner/daily-runner';
+import { type ScenarioConfig, toScenarioConfig } from '../scenario-config';
+import { COURSE_LAST_DAY } from './data/calendar-2026-2027';
+import { type DayProfile, dayProfileOf } from './day-profile';
+import { datesBetween, yesterdayInMadrid } from './madrid-date';
+
+// Primer día del historial: cuando llegaron los datos de la UAL (el .json del
+// wifi); decidido con el autor el 09/12/2026
+export const DAILY_START_DATE = '2026-12-02';
+// Un día que sigue «en curso» pasado este tiempo se quedó a medias (p. ej.
+// se reinició el servidor): se repite
+export const STALE_RUNNING_MS = 60 * 60 * 1000;
+// Cada cuánto mira si falta algún día
+export const DAILY_CHECK_MS = 60 * 60 * 1000;
+const BASELINE_CODE = 'S0';
+const TRIPS_PER_INSERT = 500;
+const DONE_STATUSES = new Set(['ok', 'no_weather', 'empty']);
+
+type DayState = Pick<DailySimulationDay, 'date' | 'status' | 'updatedAt'>;
+
+function needsRun(day: DayState | undefined, now: Date): boolean {
+  if (day === undefined || day.status === 'failed') return true;
+  if (DONE_STATUSES.has(day.status)) return false;
+  return now.getTime() - day.updatedAt.getTime() > STALE_RUNNING_MS;
+}
+
+function chunksOf<T>(items: readonly T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let start = 0; start < items.length; start += size) {
+    chunks.push(items.slice(start, start + size));
+  }
+  return chunks;
+}
+
+// Simulación diaria (sintética, no son datos de uso real): con el interruptor
+// encendido, simula cada fecha que falte desde DAILY_START_DATE hasta ayer
+// (hora de Madrid), ninguna dos veces, al arrancar y cada hora. No toca la
+// plataforma: solo sus tablas y los ajustes, que lee
+@Injectable()
+export class DailySimulationService
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
+  private readonly logger = new Logger(DailySimulationService.name);
+  private isFilling = false;
+  private timer: NodeJS.Timeout | null = null;
+
+  constructor(
+    private readonly dataSource: DataSource,
+    @InjectRepository(DailySimulationDay)
+    private readonly daysRepository: Repository<DailySimulationDay>,
+    @InjectRepository(Scenario)
+    private readonly scenariosRepository: Repository<Scenario>,
+    private readonly settingsService: SettingsService,
+    @Inject(DAILY_RUNNER) private readonly runner: DailyRunner,
+  ) {}
+
+  onApplicationBootstrap(): void {
+    this.timer = setInterval(() => void this.fillSafely(), DAILY_CHECK_MS);
+    this.timer.unref();
+    void this.fillSafely();
+  }
+
+  onModuleDestroy(): void {
+    if (this.timer !== null) clearInterval(this.timer);
+  }
+
+  // Devuelve cuántos días ha hecho; si ya hay una pasada en curso, ninguno
+  async runMissingDays(now: Date = new Date()): Promise<number> {
+    if (this.isFilling) return 0;
+    this.isFilling = true;
+    try {
+      return await this.fill(now);
+    } finally {
+      this.isFilling = false;
+    }
+  }
+
+  async clearHistory(): Promise<void> {
+    await this.daysRepository.deleteAll();
+  }
+
+  private async fillSafely(): Promise<void> {
+    try {
+      await this.runMissingDays();
+    } catch (error: unknown) {
+      this.logger.error(
+        'Daily simulation could not fill the missing days',
+        error,
+      );
+    }
+  }
+
+  private async fill(now: Date): Promise<number> {
+    const last = [yesterdayInMadrid(now), COURSE_LAST_DAY].sort()[0];
+    const dates = datesBetween(DAILY_START_DATE, last);
+    if (dates.length === 0) return 0;
+    const existing = await this.daysRepository.find({
+      select: { date: true, status: true, updatedAt: true },
+      where: { date: Between(DAILY_START_DATE, last) },
+    });
+    const byDate = new Map(existing.map((day) => [day.date, day]));
+    let done = 0;
+    for (const date of dates.filter((d) => needsRun(byDate.get(d), now))) {
+      // Se mira antes de cada día: apagarlo termina el día en curso y para
+      const settings = await this.settingsService.get();
+      if (!settings.dailySimulation) break;
+      await this.runDay(dayProfileOf(date), settings);
+      done += 1;
+    }
+    return done;
+  }
+
+  private async runDay(
+    profile: DayProfile,
+    settings: PlatformSettings,
+  ): Promise<void> {
+    const { date } = profile;
+    await this.daysRepository.upsert(
+      {
+        date,
+        seed: profile.seed,
+        dayType: profile.dayType,
+        factors: { attendance: profile.attendance, note: profile.note },
+        calendarVersion: profile.calendarVersion,
+        scenarioCode: settings.dailySimulationScenario,
+        settings: {
+          delayThresholdMin: settings.delayThresholdMin,
+          maxSeatsPerRequest: settings.maxSeatsPerRequest,
+        },
+        status: profile.isSimulated ? 'running' : 'empty',
+        summary: null,
+        unmatchedByReason: null,
+        delays: null,
+        durationMs: null,
+        // Para ver si se quedó a medias (STALE_RUNNING_MS)
+        updatedAt: new Date(),
+      },
+      ['date'],
+    );
+    if (profile.isSimulated) {
+      await this.simulate(profile, settings);
+    }
+  }
+
+  private async simulate(
+    profile: DayProfile,
+    settings: PlatformSettings,
+  ): Promise<void> {
+    const { date } = profile;
+    const startedAt = Date.now();
+    try {
+      const { scenario, baseline } = await this.scenariosOf(
+        settings.dailySimulationScenario,
+      );
+      const output = await this.runner.runDaily({
+        profile,
+        scenario,
+        baseline,
+        settings: {
+          delayThresholdMin: settings.delayThresholdMin,
+          maxSeatsPerRequest: settings.maxSeatsPerRequest,
+        },
+        // Sin la clave de AEMET (PR del tiempo), el día queda sin tiempo
+        weather: null,
+        // Los días simulados ya han pasado: una copia del gemelo de ahora no
+        // es la de ese día
+        twinSnapshot: null,
+      });
+      await this.dataSource.transaction(async (manager) => {
+        await manager.delete(DailySimulationTrip, { date });
+        for (const chunk of chunksOf(output.trips, TRIPS_PER_INSERT)) {
+          await manager.insert(
+            DailySimulationTrip,
+            chunk.map((trip) => ({ ...trip, date })),
+          );
+        }
+        await manager.update(DailySimulationDay, date, {
+          status: 'no_weather',
+          summary: output.metrics,
+          unmatchedByReason: output.unmatchedByReason,
+          delays: output.delays,
+          durationMs: Date.now() - startedAt,
+        });
+      });
+    } catch (error: unknown) {
+      this.logger.error(`Daily simulation of ${date} failed`, error);
+      await this.daysRepository.update(date, {
+        status: 'failed',
+        durationMs: Date.now() - startedAt,
+      });
+    }
+  }
+
+  private async scenariosOf(
+    code: string,
+  ): Promise<{ scenario: ScenarioConfig; baseline: ScenarioConfig }> {
+    const rows = await this.scenariosRepository.findBy({
+      code: In([code, BASELINE_CODE]),
+    });
+    const scenario = rows.find((row) => row.code === code);
+    const baseline = rows.find((row) => row.code === BASELINE_CODE);
+    if (scenario === undefined || baseline === undefined) {
+      throw new Error(`Scenario ${code} or ${BASELINE_CODE} not found`);
+    }
+    return {
+      scenario: toScenarioConfig(scenario),
+      baseline: toScenarioConfig(baseline),
+    };
+  }
+}

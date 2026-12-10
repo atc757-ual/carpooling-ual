@@ -24,6 +24,11 @@ export interface PlatformSettings {
   // Las únicas direcciones que reciben por el servidor real, en minúsculas y
   // sin repetir (así un aviso a una cuenta del seed no llega a nadie real)
   externalMailRecipients: string[];
+  // Simulación diaria (sintética): un día simulado por fecha en el worker,
+  // apagada por defecto; se apaga antes de las pruebas con usuarios reales
+  dailySimulation: boolean;
+  // El escenario que se simula cada día, con su S0 emparejado
+  dailySimulationScenario: string;
 }
 
 // Cuántas direcciones admite la lista (las valida el DTO): es para probar
@@ -56,6 +61,8 @@ const SETTING_KEYS: Record<SettingName, string> = {
   maxSeatsPerRequest: 'max_seats_per_request',
   externalMailDelivery: 'external_mail_delivery',
   externalMailRecipients: 'external_mail_recipients',
+  dailySimulation: 'daily_simulation',
+  dailySimulationScenario: 'daily_simulation_scenario',
 };
 
 // El valor si la fila falta o no es del tipo esperado: el más prudente
@@ -65,6 +72,8 @@ const DEFAULTS: PlatformSettings = {
   maxSeatsPerRequest: 1,
   externalMailDelivery: false,
   externalMailRecipients: [],
+  dailySimulation: false,
+  dailySimulationScenario: 'S1',
 };
 
 const SETTING_NAMES = Object.keys(SETTING_KEYS) as SettingName[];
