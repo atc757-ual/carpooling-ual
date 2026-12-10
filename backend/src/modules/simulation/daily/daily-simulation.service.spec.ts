@@ -57,7 +57,12 @@ describe('DailySimulationService', () => {
     update: jest.Mock;
     deleteAll: jest.Mock;
   };
-  let manager: { delete: jest.Mock; insert: jest.Mock; update: jest.Mock };
+  let manager: {
+    delete: jest.Mock;
+    save: jest.Mock;
+    create: jest.Mock;
+    update: jest.Mock;
+  };
   let settings: { get: jest.Mock };
   let runner: { runDaily: jest.Mock<Promise<DailyOutput>, [DailyJob]> };
   let service: DailySimulationService;
@@ -71,7 +76,8 @@ describe('DailySimulationService', () => {
     };
     manager = {
       delete: jest.fn().mockResolvedValue(undefined),
-      insert: jest.fn().mockResolvedValue(undefined),
+      save: jest.fn().mockResolvedValue(undefined),
+      create: jest.fn((_entity: unknown, row: object) => row),
       update: jest.fn().mockResolvedValue(undefined),
     };
     settings = { get: jest.fn().mockResolvedValue(SETTINGS) };
@@ -141,7 +147,14 @@ describe('DailySimulationService', () => {
     expect(manager.delete).toHaveBeenCalledWith(expect.anything(), {
       date: '2026-12-09',
     });
-    expect(manager.insert).toHaveBeenCalledTimes(3);
+    const [, rows, options] = manager.save.mock.calls[0] as [
+      unknown,
+      { date: string }[],
+      { chunk: number },
+    ];
+    expect(rows).toHaveLength(1200);
+    expect(rows[0].date).toBe('2026-12-09');
+    expect(options).toEqual({ chunk: 500 });
   });
 
   it('runs once per date when two fills overlap', async () => {

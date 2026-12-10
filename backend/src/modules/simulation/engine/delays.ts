@@ -84,7 +84,9 @@ export function applyDelays(
     if (delayMin <= settings.thresholdMin) {
       continue;
     }
-    for (const passengerId of [...offer.passengerIds]) {
+    // leave() cambia offer.passengerIds por una lista nueva: se recorre la de
+    // antes sin copiarla
+    for (const passengerId of offer.passengerIds) {
       tally.alerts += 1;
       if (random() >= settings.leaveRate.value) {
         continue;

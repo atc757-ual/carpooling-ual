@@ -38,14 +38,6 @@ function needsRun(day: DayState | undefined, now: Date): boolean {
   return now.getTime() - day.updatedAt.getTime() > STALE_RUNNING_MS;
 }
 
-function chunksOf<T>(items: readonly T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let start = 0; start < items.length; start += size) {
-    chunks.push(items.slice(start, start + size));
-  }
-  return chunks;
-}
-
 // Simulación diaria (sintética, no son datos de uso real): con el interruptor
 // encendido, simula cada fecha que falte desde DAILY_START_DATE hasta ayer
 // (hora de Madrid), ninguna dos veces, al arrancar y cada hora. No toca la
@@ -114,15 +106,22 @@ export class DailySimulationService
       where: { date: Between(DAILY_START_DATE, last) },
     });
     const byDate = new Map(existing.map((day) => [day.date, day]));
-    let done = 0;
-    for (const date of dates.filter((d) => needsRun(byDate.get(d), now))) {
-      // Se mira antes de cada día: apagarlo termina el día en curso y para
-      const settings = await this.settingsService.get();
-      if (!settings.dailySimulation) break;
-      await this.runDay(dayProfileOf(date), settings);
-      done += 1;
-    }
-    return done;
+    return this.runInOrder(
+      dates.filter((date) => needsRun(byDate.get(date), now)),
+      0,
+    );
+  }
+
+  // Los días van uno tras otro (cada uno ocupa el hilo de la simulación). Se
+  // mira el interruptor antes de cada día: apagarlo termina el día en curso y
+  // para. Devuelve cuántos días ha hecho
+  private async runInOrder(dates: string[], done: number): Promise<number> {
+    const [date, ...rest] = dates;
+    if (date === undefined) return done;
+    const settings = await this.settingsService.get();
+    if (!settings.dailySimulation) return done;
+    await this.runDay(dayProfileOf(date), settings);
+    return this.runInOrder(rest, done + 1);
   }
 
   private async runDay(
@@ -183,12 +182,14 @@ export class DailySimulationService
       });
       await this.dataSource.transaction(async (manager) => {
         await manager.delete(DailySimulationTrip, { date });
-        for (const chunk of chunksOf(output.trips, TRIPS_PER_INSERT)) {
-          await manager.insert(
-            DailySimulationTrip,
-            chunk.map((trip) => ({ ...trip, date })),
-          );
-        }
+        // En tandas: un día puede tener miles de viajes
+        await manager.save(
+          DailySimulationTrip,
+          output.trips.map((trip) =>
+            manager.create(DailySimulationTrip, { ...trip, date }),
+          ),
+          { chunk: TRIPS_PER_INSERT },
+        );
         await manager.update(DailySimulationDay, date, {
           status: 'no_weather',
           summary: output.metrics,
