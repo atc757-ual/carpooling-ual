@@ -1038,7 +1038,7 @@
     "layout": {
       "verifiedCommunity": "UAL Community · Verified Profiles",
       "trustNoticeWelcome": "We verify your UAL email so you can travel with your community.",
-      "trustNoticeForm": "We verify your institutional email to help keep our university community safe.",
+      "trustNoticeForm": "We verify your UAL email to help keep our university community safe.",
       "eyebrow": "Shared mobility",
       "visualTitle": "Campus brings us together. So does the way there.",
       "visualDescription": "Ride with people from your university and make the trip more than a commute.",
@@ -1053,10 +1053,10 @@
     },
     "login": {
       "title": "Sign in",
-      "subtitle": "Use your institutional email to access your trips.",
-      "emailLabel": "Email address",
-      "emailPlaceholder": "user@ual.es",
-      "emailHelper": "Use your institutional email (@ual.es or @inlumine.ual.es).",
+      "subtitle": "Sign in with your UAL email to see your trips.",
+      "emailLabel": "UAL email",
+      "emailPlaceholder": "name@inlumine.ual.es",
+      "emailHelper": "Use your UAL email.",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot your password?",
       "submit": "Sign in",
@@ -1137,10 +1137,10 @@
     "forgotPassword": {
       "title": "Reset password",
       "heading": "Enter your email",
-      "subtitle": "Enter your institutional email and we will send you a code to reset your password.",
-      "emailLabel": "Email address",
-      "emailPlaceholder": "user@ual.es",
-      "emailHelper": "Use your institutional email (@ual.es or @inlumine.ual.es).",
+      "subtitle": "Enter your UAL email and we will send you a code to reset your password.",
+      "emailLabel": "UAL email",
+      "emailPlaceholder": "name@inlumine.ual.es",
+      "emailHelper": "Use your UAL email.",
       "submit": "Send code",
       "submitting": "Sending",
       "backToLogin": "Back to sign in"
@@ -1190,7 +1190,7 @@
     "validation": {
       "emailRequired": "Enter your email address.",
       "emailInvalid": "Enter a valid email address.",
-      "emailDomain": "Use your University of Almería email address.",
+      "emailDomain": "Use your UAL email (@ual.es or @inlumine.ual.es).",
       "passwordRequired": "Enter your password.",
       "passwordLength": "Use 8–72 characters.",
       "firstNameRequired": "Enter your first name.",
@@ -1218,7 +1218,7 @@
       "tooManyAttempts": "Too many failed attempts. Request a new code.",
       "tooManyLogins": "Too many failed attempts. Try again in 5 minutes.",
       "emailRegistered": "An account with this email already exists.",
-      "emailDomain": "Use your University of Almería email address.",
+      "emailDomain": "Use your UAL email (@ual.es or @inlumine.ual.es).",
       "internal": "A server error occurred{{ reference }}. Please try again.",
       "reference": " (reference: {{ requestId }})"
     },
