@@ -25,6 +25,7 @@ import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { ngrokInterceptor } from './core/interceptors/ngrok.interceptor';
 import { SplashScreenPlugin } from './core/plugins/splash-screen-plugin';
 import { AuthService } from './core/services/auth/auth.service';
 import { UsualTripService } from './features/matching/usual-trip/usual-trip.service';
@@ -66,7 +67,7 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     // HttpClient (en Angular 22 usa la API fetch del navegador por defecto),
     // con el token de acceso en cada petición a la API
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([ngrokInterceptor, authInterceptor])),
     // Configuración de i18n con Transloco (español por defecto; inglés alternativo)
     provideTransloco({
       config: {
