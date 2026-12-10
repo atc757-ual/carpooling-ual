@@ -47,12 +47,13 @@ export function lastChangeText(settings: AdminPlatformSettings): string {
 
 // Las tarjetas de Ajustes, como los catálogos: una pastilla por tarjeta y se
 // ve solo la elegida (en la URL, ?section=)
-export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'mail';
+export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'mail' | 'daily';
 export const SETTINGS_SECTIONS: FilterChipOption[] = [
   { value: 'recurring', label: 'Viajes recurrentes' },
   { value: 'delay', label: 'Avisos del viaje' },
   { value: 'seats', label: 'Plazas máximas' },
   { value: 'mail', label: 'Correos' },
+  { value: 'daily', label: 'Simulación diaria' },
 ];
 const SECTION_VALUES: ReadonlySet<string> = new Set(SETTINGS_SECTIONS.map(({ value }) => value));
 
@@ -146,6 +147,45 @@ export class AdminSettingsPage {
   // Las plazas por solicitud elegidas (de 1 a 4); si falla al guardar, las guardadas
   readonly maxSeatsPerRequest = linkedSignal(() => this.settings.value()?.maxSeatsPerRequest ?? 1);
   protected readonly maxSeatsOptions = [1, 2, 3, 4];
+
+  // La simulación diaria (sintética) y su escenario; si falla al guardar,
+  // vuelven a como estaban
+  readonly isDailyChecked = linkedSignal(() => this.settings.value()?.dailySimulation ?? false);
+  readonly dailyScenario = linkedSignal(
+    () => this.settings.value()?.dailySimulationScenario ?? 'S1',
+  );
+  protected readonly dailyScenarioOptions = ['S1', 'S2', 'S3', 'S4', 'S5'];
+
+  async handleDaily(isChecked: boolean): Promise<void> {
+    if (isChecked === this.settings.value()?.dailySimulation || this.isSaving()) {
+      return;
+    }
+    this.isDailyChecked.set(isChecked);
+    const isSaved = await this.save(
+      { dailySimulation: isChecked },
+      isChecked
+        ? 'Simulación diaria encendida: se simulan los días que faltan.'
+        : 'Simulación diaria apagada: los días ya simulados se quedan.',
+    );
+    if (!isSaved) {
+      this.isDailyChecked.set(!isChecked);
+    }
+  }
+
+  async handleDailyScenario(scenario: string): Promise<void> {
+    const saved = this.settings.value()?.dailySimulationScenario;
+    if (scenario === saved || this.isSaving()) {
+      return;
+    }
+    this.dailyScenario.set(scenario);
+    const isSaved = await this.save(
+      { dailySimulationScenario: scenario },
+      `Los días nuevos se simulan con ${scenario}.`,
+    );
+    if (!isSaved && saved !== undefined) {
+      this.dailyScenario.set(saved);
+    }
+  }
 
   // Los correos reales: como el resto de interruptores, vuelve a como estaba
   // si falla al guardar
