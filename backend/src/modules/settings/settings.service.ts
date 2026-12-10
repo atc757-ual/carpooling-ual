@@ -43,6 +43,9 @@ export const MAX_DELAY_THRESHOLD_MIN = 30;
 export const MIN_SEATS_PER_REQUEST = 1;
 export const MAX_SEATS_PER_REQUEST = 4;
 
+// Los escenarios que puede simular la simulación diaria (S0 es su base)
+export const DAILY_SIMULATION_SCENARIOS = ['S1', 'S2', 'S3', 'S4', 'S5'];
+
 // Los ajustes y su último cambio (el más reciente de cualquiera de ellos;
 // sin fecha si nadie los ha cambiado desde la migración, y sin quién si su
 // cuenta ya no existe)

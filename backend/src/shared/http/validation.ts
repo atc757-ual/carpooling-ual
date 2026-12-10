@@ -37,6 +37,26 @@ export function uuidParam(field: string): ParseUUIDPipe {
   });
 }
 
+// Valida que un parámetro de la ruta sea una fecha AAAA-MM-DD que existe (p. ej.
+// /days/2026-12-09). Si no, 400 VALIDATION_FAILED
+export function dateParam(field: string): PipeTransform<string, string> {
+  return {
+    transform(value: string): string {
+      const parsed = new Date(value + 'T12:00:00Z');
+      const isValid =
+        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        !Number.isNaN(parsed.getTime()) &&
+        parsed.toISOString().startsWith(value);
+      if (!isValid) {
+        throw new RequestValidationError([
+          { field, reason: `${field} must be a date (YYYY-MM-DD)` },
+        ]);
+      }
+      return value;
+    },
+  };
+}
+
 // Valida que un parámetro de la ruta sea uno de los valores permitidos (p. ej.
 // /users/:id/profiles/:profile). Si no, 400 VALIDATION_FAILED
 export function allowedParam<T extends string>(

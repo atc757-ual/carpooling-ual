@@ -106,6 +106,8 @@ describe('Platform settings (e2e)', () => {
       // Depende del .env de quien ejecuta los tests (EXTERNAL_SMTP_*)
       externalMailAvailable: expect.any(Boolean) as unknown,
       externalMailRecipients: [],
+      dailySimulation: false,
+      dailySimulationScenario: 'S1',
       updatedAt: null,
       updatedBy: null,
     });

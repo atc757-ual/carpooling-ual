@@ -7,11 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, In, Repository } from 'typeorm';
+import type { Page, PageRequest } from '../../../shared/pagination/page';
 import { SettingsService } from '../../settings/settings.service';
 import type { PlatformSettings } from '../../settings/settings.service';
 import { DailySimulationDay } from '../entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from '../entities/daily-simulation-trip.entity';
 import { Scenario } from '../entities/scenario.entity';
+import { DailySimulationDayNotFoundError } from '../errors/daily-simulation-day-not-found.error';
 import { DAILY_RUNNER, type DailyRunner } from '../runner/daily-runner';
 import { type ScenarioConfig, toScenarioConfig } from '../scenario-config';
 import { COURSE_LAST_DAY } from './data/calendar-2026-2027';
@@ -54,6 +56,8 @@ export class DailySimulationService
     private readonly dataSource: DataSource,
     @InjectRepository(DailySimulationDay)
     private readonly daysRepository: Repository<DailySimulationDay>,
+    @InjectRepository(DailySimulationTrip)
+    private readonly tripsRepository: Repository<DailySimulationTrip>,
     @InjectRepository(Scenario)
     private readonly scenariosRepository: Repository<Scenario>,
     private readonly settingsService: SettingsService,
@@ -83,6 +87,39 @@ export class DailySimulationService
 
   async clearHistory(): Promise<void> {
     await this.daysRepository.deleteAll();
+  }
+
+  // Los días, el más reciente primero
+  async listDays(page: PageRequest): Promise<Page<DailySimulationDay>> {
+    const [items, total] = await this.daysRepository.findAndCount({
+      order: { date: 'DESC' },
+      skip: page.offset,
+      take: page.limit,
+    });
+    return { items, total };
+  }
+
+  async getDay(date: string): Promise<DailySimulationDay> {
+    const day = await this.daysRepository.findOneBy({ date });
+    if (day === null) {
+      throw new DailySimulationDayNotFoundError(date);
+    }
+    return day;
+  }
+
+  // Los viajes de un día por hora de salida
+  async listTrips(
+    date: string,
+    page: PageRequest,
+  ): Promise<Page<DailySimulationTrip>> {
+    await this.getDay(date);
+    const [items, total] = await this.tripsRepository.findAndCount({
+      where: { date },
+      order: { plannedDepartureMin: 'ASC', id: 'ASC' },
+      skip: page.offset,
+      take: page.limit,
+    });
+    return { items, total };
   }
 
   private async fillSafely(): Promise<void> {

@@ -16,6 +16,8 @@ const MIGRATION_VALUES: Record<string, string> = {
   max_seats_per_request: '1',
   external_mail_delivery: 'false',
   external_mail_recipients: '[]',
+  daily_simulation: 'false',
+  daily_simulation_scenario: '"S1"',
 };
 const SETTING_KEYS = Object.keys(MIGRATION_VALUES);
 

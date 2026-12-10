@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
 import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
 import { SettingsModule } from '../settings/settings.module';
+import { DailySimulationController } from './daily-simulation.controller';
 import { DailySimulationService } from './daily/daily-simulation.service';
 import { DailySimulationDay } from './entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from './entities/daily-simulation-trip.entity';
@@ -42,7 +43,11 @@ import { SimulationsService } from './simulations.service';
     DigitalTwinModule,
     SettingsModule,
   ],
-  controllers: [SimulationsController, SimulationSweepsController],
+  controllers: [
+    SimulationsController,
+    SimulationSweepsController,
+    DailySimulationController,
+  ],
   providers: [
     SimulationsService,
     SimulationSweepsService,
