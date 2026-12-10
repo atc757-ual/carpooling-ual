@@ -164,5 +164,6 @@ El workflow `.github/workflows/release.yml` compila el backend, la web y la app 
 1. En el ordenador: la base de datos, el backend (`npm run dev`), el frontend (`npm start`) y el túnel de ngrok al 4200.
 2. En el móvil: descargar la APK (desde la release o el artefacto) y abrirla; Android pide permitir instalar apps de ese origen.
 3. Funciona con wifi o con datos móviles, sin cable.
+4. ngrok contesta a lo que parece un navegador con su página de aviso (HTML) en vez de pasar la petición. La app manda la cabecera `ngrok-skip-browser-warning` a la API cuando esta va por ngrok (`core/interceptors/ngrok.interceptor.ts`); en la web y con un servidor propio no se manda. Si una APK no carga nada del backend, comprobarlo primero con `curl -A "Mozilla/5.0" https://…ngrok-free.dev/api/settings`: devuelve `text/html`.
 
 Es la APK de **depuración**: lleva el `google-services.json` del secreto `GOOGLE_SERVICES_JSON` (sin él, sale sin notificaciones push) y no tiene firma de publicación, por eso Android avisa de que la app es de un desarrollador desconocido al instalarla. Publicarla en Google Play exige firmarla y una dirección HTTPS propia del servidor (trabajo futuro).

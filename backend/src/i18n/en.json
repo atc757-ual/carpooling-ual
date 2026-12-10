@@ -103,24 +103,24 @@
       "body": "Follow the car on the map."
     },
     "trip_completed": {
-      "title": "Your trip is over",
+      "title": "Your trip is complete",
       "body": "Rate your driver: it helps the community."
     },
     "trip_auto_finished": {
-      "title": "We closed your trip",
-      "body": "An hour had passed since arrival: rate your passengers."
+      "title": "Your trip was closed automatically",
+      "body": "It closed one hour after arrival: rate your passengers."
     },
     "trip_vehicle_changed": {
-      "title": "Your driver is using a different car",
-      "body": "Check the new car so you can spot it at pick-up."
+      "title": "Your driver is using a different vehicle",
+      "body": "Check the new vehicle so you can spot it at pick-up."
     },
     "trip_delayed": {
       "title": "Your driver will be late",
       "body": "Follow the trip to see where they are and how long they need."
     },
     "pending_requests_reminder": {
-      "title": "You have requests to answer",
-      "body": "Answer them up to 10 min before departure or they will expire."
+      "title": "You have pending requests to respond to",
+      "body": "Respond to them up to 10 min before departure or they will expire."
     },
     "trip_expired": {
       "title": "Your trip ended up with no passengers",
