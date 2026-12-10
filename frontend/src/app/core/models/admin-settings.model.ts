@@ -15,6 +15,10 @@ export interface AdminPlatformSettings {
   externalMailAvailable: boolean;
   // Las únicas direcciones que reciben por el servidor real (se cambian aquí)
   externalMailRecipients: string[];
+  // Simulación diaria (sintética): un día simulado por fecha en el worker
+  dailySimulation: boolean;
+  // El escenario que simula cada día (S1 a S5), frente a S0
+  dailySimulationScenario: string;
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
@@ -28,5 +32,7 @@ export type PlatformSettingsChange = Partial<
     | 'maxSeatsPerRequest'
     | 'externalMailDelivery'
     | 'externalMailRecipients'
+    | 'dailySimulation'
+    | 'dailySimulationScenario'
   >
 >;

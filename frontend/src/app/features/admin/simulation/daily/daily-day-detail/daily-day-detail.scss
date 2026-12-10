@@ -1,0 +1,56 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.detail__title {
+  margin: 0;
+  font-size: var(--font-size-subtitle-s);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.detail__facts {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+// «Supuesto»: se ve que no tiene fuente, sin depender del color
+.detail__assumption {
+  font-style: italic;
+}
+
+.detail__subtitle {
+  margin: var(--space-s) 0 0;
+}
+
+.detail__table {
+  overflow-x: auto;
+}
+
+.detail__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.detail__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}

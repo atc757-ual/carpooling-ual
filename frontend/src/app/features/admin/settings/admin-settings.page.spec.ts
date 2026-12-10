@@ -21,6 +21,8 @@ const NEVER_CHANGED: AdminPlatformSettings = {
   externalMailDelivery: false,
   externalMailAvailable: true,
   externalMailRecipients: [],
+  dailySimulation: false,
+  dailySimulationScenario: 'S1',
   updatedAt: null,
   updatedBy: null,
 };
@@ -178,6 +180,33 @@ describe('AdminSettingsPage', () => {
     expect(fixture.componentInstance.maxSeatsPerRequest()).toBe(1);
   });
 
+  // La simulación diaria (sintética): apagada por defecto, con su escenario
+  it('turns the daily simulation on and off and picks its scenario', async () => {
+    const root = await render('daily');
+    expect(root.querySelector('ion-toggle')?.getAttribute('aria-label')).toBe(
+      'Simular un día por fecha (sintético)',
+    );
+    expect(root.textContent).toContain('No son datos de uso real');
+
+    update.mockResolvedValue({ ...NEVER_CHANGED, dailySimulation: true });
+    await fixture.componentInstance.handleDaily(true);
+    expect(update).toHaveBeenCalledWith({ dailySimulation: true });
+    expect(showSuccess).toHaveBeenCalledWith(
+      'Simulación diaria encendida: se simulan los días que faltan.',
+    );
+
+    update.mockResolvedValue({ ...NEVER_CHANGED, dailySimulationScenario: 'S3' });
+    await fixture.componentInstance.handleDailyScenario('S3');
+    expect(update).toHaveBeenLastCalledWith({ dailySimulationScenario: 'S3' });
+    expect(fixture.componentInstance.dailyScenario()).toBe('S3');
+
+    update.mockRejectedValue(new Error('down'));
+    await fixture.componentInstance.handleDaily(true);
+    expect(fixture.componentInstance.isDailyChecked()).toBe(false);
+    await fixture.componentInstance.handleDailyScenario('S5');
+    expect(fixture.componentInstance.dailyScenario()).toBe('S3');
+  });
+
   it('shows one card at a time, the first without a section in the URL', async () => {
     expect(toSettingsSection(undefined)).toBe('recurring');
     expect(toSettingsSection('unknown')).toBe('recurring');
@@ -186,7 +215,7 @@ describe('AdminSettingsPage', () => {
     const root = await render('seats');
     const titles = [...root.querySelectorAll('.settings__main h2')].map((h) => h.textContent);
     expect(titles).toEqual(['Plazas máximas']);
-    expect(root.querySelectorAll('app-filter-chips ion-chip')).toHaveLength(4);
+    expect(root.querySelectorAll('app-filter-chips ion-chip')).toHaveLength(5);
   });
 
   it('puts the chosen card in the URL', async () => {

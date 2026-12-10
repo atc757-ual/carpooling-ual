@@ -152,6 +152,49 @@
             />
           </ion-card>
         }
+        @case ('daily') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Simulación diaria</h2>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span class="text-body">Simular un día por fecha (sintético)</span>
+                <span class="text-body-s text-color-muted">
+                  Cada día se simula con el calendario de la UAL, el tiempo de AEMET y estos
+                  ajustes. No son datos de uso real: apágala antes de las pruebas con usuarios.
+                </span>
+              </span>
+              <ion-toggle
+                mode="ios"
+                aria-label="Simular un día por fecha (sintético)"
+                [checked]="isDailyChecked()"
+                [disabled]="isSaving()"
+                (ionChange)="handleDaily($event.detail.checked)"
+              />
+            </div>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span class="text-body">Escenario de cada día</span>
+                <span class="text-body-s text-color-muted">
+                  Se compara con S0 con la misma semilla. Cambiarlo solo afecta a los días nuevos.
+                </span>
+              </span>
+              <ion-select
+                class="settings__select"
+                justify="space-between"
+                interface="popover"
+                fill="outline"
+                aria-label="Escenario de cada día"
+                [value]="dailyScenario()"
+                [disabled]="isSaving()"
+                (ionChange)="handleDailyScenario($event.detail.value)"
+              >
+                @for (scenario of dailyScenarioOptions; track scenario) {
+                  <ion-select-option [value]="scenario">{{ scenario }}</ion-select-option>
+                }
+              </ion-select>
+            </div>
+          </ion-card>
+        }
       }
     }
   </section>

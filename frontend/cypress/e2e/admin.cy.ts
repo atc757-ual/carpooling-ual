@@ -157,7 +157,7 @@ for (const viewport of VIEWPORTS) {
         cy.get('.admin-mobile-header__menu-button').click();
       }
       cy.contains('h1', 'Simulación de escenarios');
-      cy.get('.section-tabs__link').should('have.length', 4);
+      cy.get('.section-tabs__link').should('have.length', 5);
       cy.contains('.section-tabs__link', 'Simulación').should('have.attr', 'aria-current', 'page');
     });
 

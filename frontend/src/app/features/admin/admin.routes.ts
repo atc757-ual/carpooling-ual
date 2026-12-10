@@ -19,6 +19,14 @@ export const ADMIN_ROUTES: Routes = [
       import('./simulation/admin-simulation.page').then((m) => m.AdminSimulationPage),
   },
   {
+    path: `${SIMULATION_PATH}/daily`,
+    title: 'Simulación día a día · Admin',
+    loadComponent: () =>
+      import('./simulation/daily/admin-daily-simulation.page').then(
+        (m) => m.AdminDailySimulationPage,
+      ),
+  },
+  {
     path: DIGITAL_TWIN_PATH,
     title: 'Gemelo digital · Admin',
     loadComponent: () =>

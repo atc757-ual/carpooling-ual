@@ -1,0 +1,108 @@
+<section class="detail" aria-labelledby="daily-day-title" aria-live="polite">
+  <h2 id="daily-day-title" class="text-title detail__title">{{ title() }}</h2>
+  @if (view(); as view) {
+    <dl class="detail__facts">
+      <div>
+        <dt>Tipo de día</dt>
+        <dd>{{ view.type }} · {{ view.status }}</dd>
+      </div>
+      <div>
+        <dt>Asistencia de estudiantes</dt>
+        <dd>
+          {{ view.attendance }} respecto al miércoles del wifi ·
+          @if (view.day.attendance.source; as source) {
+            <a class="admin-table__link" [href]="source" target="_blank" rel="noopener">
+              {{ view.origin }}
+            </a>
+          } @else {
+            <span class="detail__assumption">{{ view.origin }}</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Ajustes con que se simuló</dt>
+        <dd>
+          Aviso de retraso a los {{ view.day.settings.delayThresholdMin }} min ·
+          {{ view.day.settings.maxSeatsPerRequest }} plaza por solicitud ·
+          {{ view.day.scenarioCode }} frente a S0
+        </dd>
+      </div>
+      <div>
+        <dt>Tiempo (AEMET, Almería Aeropuerto)</dt>
+        <dd>
+          {{ view.weather }}
+          @if (view.day.isRerun) {
+            · rehecho al llegar el dato
+          }
+        </dd>
+      </div>
+      @if (view.day.delays; as delays) {
+        <div>
+          <dt>Retrasos</dt>
+          <dd>
+            {{ delays.alerts }} avisos · {{ delays.left }} dejaron el viaje ·
+            {{ delays.relocated }} reubicados · {{ delays.stranded }} sin plaza
+          </dd>
+        </div>
+      }
+      @if (view.unmatched.length > 0) {
+        <div>
+          <dt>Solicitudes sin plaza</dt>
+          <dd>
+            @for (share of view.unmatched; track share.label; let last = $last) {
+              {{ share.pct }} % {{ share.label }}{{ last ? '' : ' · ' }}
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+
+    @if (tripRows().length > 0) {
+      <h3 class="text-label detail__subtitle">Viajes</h3>
+      <table class="admin-table detail__table">
+        <thead>
+          <tr>
+            <th scope="col">Salida</th>
+            <th scope="col">Llegada</th>
+            <th scope="col">Origen</th>
+            <th scope="col">Tramo</th>
+            <th scope="col">Plazas</th>
+            <th scope="col">Retraso</th>
+            <th scope="col">Desvío</th>
+            <th scope="col">Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (trip of tripRows(); track trip.id) {
+            <tr>
+              <td>{{ trip.departure }}</td>
+              <td>{{ trip.arrival }}</td>
+              <td>{{ trip.origin }}</td>
+              <td>{{ trip.leg }}</td>
+              <td>{{ trip.seats }}</td>
+              <td>{{ trip.delay }}</td>
+              <td>{{ trip.detour }}</td>
+              <td>{{ trip.outcome }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="detail__pager">
+        <span class="text-caption">{{ pageLabel() }}</span>
+        <ion-button
+          size="small"
+          fill="clear"
+          [disabled]="!hasPrevious()"
+          (click)="handlePrevious()"
+        >
+          Anteriores
+        </ion-button>
+        <ion-button size="small" fill="clear" [disabled]="!hasNext()" (click)="handleNext()">
+          Siguientes
+        </ion-button>
+      </div>
+    } @else if (view.day.summary === null) {
+      <p class="text-body-s detail__empty">Este día no se simula: no hay viajes.</p>
+    }
+  }
+</section>

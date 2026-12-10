@@ -1,0 +1,108 @@
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Simulación día a día</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Un día simulado por fecha con el calendario de la UAL, el tiempo de AEMET y los ajustes reales
+      de la plataforma.
+    </p>
+  </div>
+  <app-admin-section-tabs label="Pantallas de Gemelo digital" [tabs]="sectionTabs" />
+</ng-template>
+
+<div class="daily">
+  <div class="notice notice--warning" role="note">
+    <span>
+      <b>Actividad sintética: no son datos de uso real.</b>
+      Sirve para ver cómo evolucionaría la plataforma día a día; no prueba la hipótesis (eso son las
+      30 réplicas de S0–S5).
+    </span>
+  </div>
+
+  <section class="daily__card" aria-labelledby="daily-status">
+    <h2 id="daily-status" class="text-title">Simulación diaria</h2>
+    @if (settings.value(); as settings) {
+      <p class="text-body-s daily__status">
+        @if (settings.dailySimulation) {
+          <b>Encendida</b> · {{ settings.dailySimulationScenario }} frente a S0 · desde el
+          {{ startDate }}
+        } @else {
+          <b>Apagada</b>: no se simulan días nuevos.
+        }
+        · {{ simulatedCount() }} días simulados
+        @if (withoutWeatherCount() > 0) {
+          · {{ withoutWeatherCount() }} sin tiempo
+        }
+        · <a class="admin-table__link" routerLink="/admin/settings">Cambiar en Ajustes</a>
+      </p>
+    }
+  </section>
+
+  @if (items().length > 0) {
+    <section class="daily__card" aria-labelledby="daily-chart">
+      <h2 id="daily-chart" class="text-title">Evolución diaria</h2>
+      <app-daily-chart [days]="items()" />
+    </section>
+
+    <section aria-labelledby="daily-days">
+      <ion-card class="admin-list admin-list--padded">
+        <div class="admin-list__head">
+          <h2 id="daily-days" class="admin-list__title">Días</h2>
+        </div>
+        <table class="admin-table daily__table">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Tiempo</th>
+              <th scope="col">Evitados</th>
+              <th scope="col">Cubiertas</th>
+              <th scope="col">Ocupación</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.day.date) {
+              <tr [class.daily__row--open]="row.day.date === selectedDate()">
+                <td>{{ row.date }}</td>
+                <td>{{ row.type }}</td>
+                <td>{{ row.weather }}</td>
+                <td>{{ row.avoided }}</td>
+                <td>{{ row.covered }}</td>
+                <td>{{ row.occupancy }}</td>
+                <td>{{ row.status }}</td>
+                <td>
+                  <ion-button
+                    size="small"
+                    fill="clear"
+                    [attr.aria-label]="'Ver el ' + row.date"
+                    (click)="handleSelect(row.day)"
+                  >
+                    Ver
+                  </ion-button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </ion-card>
+    </section>
+
+    @if (selectedDate(); as date) {
+      <div class="daily__card">
+        <app-daily-day-detail [date]="date" />
+      </div>
+    }
+
+    <div class="daily__actions">
+      <ion-button fill="outline" color="danger" [disabled]="isClearing()" (click)="handleClear()">
+        Borrar el historial sintético
+      </ion-button>
+    </div>
+  } @else if (days.hasValue()) {
+    <p class="text-body-s daily__empty">
+      Aún no hay días simulados. Enciende la simulación diaria en Ajustes y se simularán desde el
+      {{ startDate }}.
+    </p>
+  }
+</div>

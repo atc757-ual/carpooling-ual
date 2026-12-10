@@ -1587,6 +1587,7 @@
         </ul>
       </li>
       <li><b>Gráfica de barras agrupadas</b> (<code>app-slot-chart</code>): SVG propio, sin librerías. La base, hueca con borde; el escenario, relleno en <code>--color-admin</code> (se distinguen sin color y en modo oscuro). Eje con tres marcas redondas, leyenda, <code>role="img"</code> y un <code>aria-label</code> con todos los datos.</li>
+      <li><b>Serie diaria</b> (<code>app-daily-chart</code>, Simulación día a día): SVG propio con una línea por métrica de 0 a 100&nbsp;%. Las solicitudes cubiertas, gruesas en <code>--color-admin</code>; los vehículos evitados, finos en <code>--color-link</code> con un punto por día (se distinguen sin color), y sus objetivos (70&nbsp;% y 15&nbsp;%) en discontinua. Un día sin simular (fin de semana o festivo) corta la línea con una banda <code>--color-surface-subtle</code>, nunca un cero; la lluvia, con una gota vectorial. Fechas «dd/mm» debajo, leyenda con <code>water-outline</code>, <code>role="img"</code> y un <code>aria-label</code> con los rangos; las cifras, también en la tabla de días. La pantalla lleva siempre el aviso <code>notice--warning</code> «Actividad sintética: no son datos de uso real».</li>
     </ul>
     <h4>Gemelo digital</h4>
     <ul class="rules">
