@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, OnInit, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 // Entradas sueltas de Ionic, como en app.config.ts: el índice de
@@ -21,6 +21,7 @@ import { ThemeService } from './core/services/ui/theme.service';
 })
 export class App implements OnInit {
   private readonly theme = inject(ThemeService);
+  private readonly outlet = viewChild.required(IonRouterOutlet);
 
   constructor() {
     // Al cambiar de pantalla se quita el foco (p. ej. de la flecha «Volver»):
@@ -38,8 +39,12 @@ export class App implements OnInit {
     inject(SelectFocusService).start();
     // Y toda ventana que se abre, con su nombre para el lector de pantalla
     inject(DialogNameService).start();
-    // Y el botón atrás del sistema en Android, que en la pantalla inicial sale
-    inject(BackButtonPlugin).exitAtRoot();
+    // Y el botón atrás del sistema en Android, que en la pantalla inicial sale.
+    // Necesita saber si esta pantalla puede volver atrás
+    const backButton = inject(BackButtonPlugin);
+    backButton.exitAtRoot();
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => backButton.trackOutlet(this.outlet(), destroyRef));
   }
 
   // El modo claro u oscuro que eligió el usuario en Perfil, si eligió alguno
