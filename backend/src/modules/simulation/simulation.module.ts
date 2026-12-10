@@ -3,11 +3,20 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsModule } from '../../events/events.module';
 import { DigitalTwinModule } from '../digital-twin/digital-twin.module';
+import { SettingsModule } from '../settings/settings.module';
+import { DailySimulationService } from './daily/daily-simulation.service';
+import { DailySimulationDay } from './entities/daily-simulation-day.entity';
+import { DailySimulationTrip } from './entities/daily-simulation-trip.entity';
 import { Scenario } from './entities/scenario.entity';
 import { SimulationResult } from './entities/simulation-result.entity';
 import { SimulationRun } from './entities/simulation-run.entity';
 import { agentReplica } from './engine/agent-replica';
 import { FakeSimulationRunner } from './runner/fake-simulation-runner';
+import {
+  DAILY_RUNNER,
+  InProcessDailyRunner,
+  WorkerDailyRunner,
+} from './runner/daily-runner';
 import { SIMULATION_RUNNER } from './runner/simulation-runner';
 import {
   WORKER_FILE,
@@ -22,14 +31,22 @@ import { SimulationsService } from './simulations.service';
 // real (motor de agentes y gemelo por réplica) se conectará en SIMULATION_RUNNER
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Scenario, SimulationRun, SimulationResult]),
+    TypeOrmModule.forFeature([
+      Scenario,
+      SimulationRun,
+      SimulationResult,
+      DailySimulationDay,
+      DailySimulationTrip,
+    ]),
     EventsModule,
     DigitalTwinModule,
+    SettingsModule,
   ],
   controllers: [SimulationsController, SimulationSweepsController],
   providers: [
     SimulationsService,
     SimulationSweepsService,
+    DailySimulationService,
     {
       provide: SIMULATION_RUNNER,
       // En un hilo aparte si está compilado (dist/); si no (tests con
@@ -38,6 +55,13 @@ import { SimulationsService } from './simulations.service';
         existsSync(WORKER_FILE)
           ? new WorkerSimulationRunner()
           : new FakeSimulationRunner(0, agentReplica),
+    },
+    {
+      provide: DAILY_RUNNER,
+      useFactory: () =>
+        existsSync(WORKER_FILE)
+          ? new WorkerDailyRunner()
+          : new InProcessDailyRunner(),
     },
   ],
 })
