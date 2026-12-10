@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
+El gemelo propone y la app se deja usar mejor: la simulación diaria simula cada día del curso desde el 02/12/2026 con el calendario académico de la UAL y el tiempo de AEMET, el panel enseña su serie como actividad sintética y el gemelo propone cambios de ajustes con su evidencia, que un administrador acepta o descarta. La app pide los permisos de uno en uno, con dibujos nuevos en varias pantallas y avisos que el lector de pantalla anuncia; al cerrar sesión borra del dispositivo los datos de la persona, y el enlace de «Compartir viaje» se apaga al terminar el viaje. La app Android pasa a Capacitor 9, ya no se cierra al activar las notificaciones y la APK de pruebas usa el túnel de Tailscale. El inglés de la app está revisado. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5 y lo que se acuerde con el director.
+
 ### Added
 
 - **Simulación diaria, el perfil de cada fecha:** primer paso de la simulación de un día por fecha (diseño y plan en `docs/superpowers/`). Cada fecha del curso 2026/27 tiene su tipo de día (docencia, exámenes, no lectivo, festivo o fin de semana), transcrito del calendario académico de grados de la UAL y de los festivos del BOJA, su asistencia de estudiantes respecto al miércoles del wifi (04/11/2026) y su semilla (`20261209`). Los factores de asistencia son supuestos declarados, para probarlos en la sensibilidad. Un test fija el resultado actual de las réplicas de S0–S5, para que los cambios del motor que vienen no las muevan (#584).
