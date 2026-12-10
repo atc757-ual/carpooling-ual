@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-10
+
+Arreglos de la app Android y del acceso: los iconos de las barras del sistema siguen al modo claro u oscuro de la app, el botón atrás del sistema vuelve a la pantalla anterior o cierra la ventana abierta en vez de salir de la app, la lista de notificaciones conserva lo cargado con «Ver más» al volver de un aviso y las pantallas de acceso dicen siempre «correo UAL». Es la primera APK con estos arreglos.
+
 ### Changed
 
 - **El correo, igual en las pantallas de acceso:** el acceso decía unas veces «correo institucional», otras «correo de la UAL» y otras «correo UAL», y la ayuda repetía los dominios aunque el ejemplo del campo ya los enseña. Ahora dice siempre «correo UAL»: la etiqueta del campo en el login y al recuperar la contraseña (como ya decía el registro), el mismo ejemplo en las tres (`nombre@inlumine.ual.es`) y la ayuda corta («Usa tu correo UAL.»). Los dos dominios salen solo en el error, cuando hacen falta: «Usa tu correo UAL (@ual.es o @inlumine.ual.es).». En los dos idiomas (#602).
