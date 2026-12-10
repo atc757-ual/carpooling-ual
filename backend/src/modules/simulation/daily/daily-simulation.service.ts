@@ -98,13 +98,15 @@ export class DailySimulationService
     this.daysSimulatedListeners.push(listener);
   }
 
+  // A la vez (no dependen unos de otros); uno que falla no deshace los días
+  // ya guardados ni impide avisar a los demás
   private async notifyDaysSimulated(): Promise<void> {
-    for (const listener of this.daysSimulatedListeners) {
-      try {
-        await listener();
-      } catch (error: unknown) {
-        // Un oyente que falla no deshace los días ya guardados
-        this.logger.error('A daily simulation listener failed', error);
+    const results = await Promise.allSettled(
+      this.daysSimulatedListeners.map((listener) => listener()),
+    );
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        this.logger.error('A daily simulation listener failed', result.reason);
       }
     }
   }

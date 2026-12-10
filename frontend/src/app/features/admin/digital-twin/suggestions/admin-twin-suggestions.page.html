@@ -1,0 +1,89 @@
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Sugerencias del gemelo</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Lo que propone el gemelo tras cada día simulado, con su evidencia. Nada cambia hasta que lo
+      aceptas.
+    </p>
+  </div>
+  <app-admin-section-tabs label="Pantallas de Gemelo digital" [tabs]="sectionTabs" />
+</ng-template>
+
+<div class="suggestions">
+  <div class="notice notice--warning" role="note">
+    <span>
+      <b>Salen de la simulación diaria: actividad sintética.</b>
+      Úsalas como orientación; las que cambian la app real lo dicen y piden confirmación.
+    </span>
+  </div>
+
+  <section aria-labelledby="suggestions-pending">
+    <h2 id="suggestions-pending" class="text-title suggestions__title">Pendientes</h2>
+    @for (view of pending(); track view.suggestion.id) {
+      <ion-card class="suggestions__card">
+        <div class="suggestions__head">
+          <h3 class="text-label suggestions__setting">{{ view.title }}</h3>
+          <span class="suggestions__scope" [class.suggestions__scope--real]="view.isRealApp">{{
+            view.scope
+          }}</span>
+        </div>
+        <p class="suggestions__change" [attr.aria-label]="'De ' + view.change">
+          {{ view.change }}
+        </p>
+        <p class="text-body-s suggestions__evidence">{{ view.suggestion.evidence.text }}</p>
+        <div class="suggestions__actions">
+          <ion-button
+            fill="clear"
+            [disabled]="decidingId() === view.suggestion.id"
+            (click)="handleDismiss(view.suggestion)"
+          >
+            Descartar
+          </ion-button>
+          <ion-button
+            [disabled]="decidingId() === view.suggestion.id"
+            (click)="handleAccept(view.suggestion)"
+          >
+            Aceptar
+          </ion-button>
+        </div>
+      </ion-card>
+    } @empty {
+      @if (list.hasValue()) {
+        <p class="text-body-s suggestions__empty">
+          No hay sugerencias pendientes. Aparecen cuando la simulación diaria tiene suficientes días
+          para proponer algo (al menos 5).
+        </p>
+      }
+    }
+  </section>
+
+  @if (history().length > 0) {
+    <section aria-labelledby="suggestions-history">
+      <ion-card class="admin-list admin-list--padded">
+        <div class="admin-list__head">
+          <h2 id="suggestions-history" class="admin-list__title">Historial</h2>
+        </div>
+        <table class="admin-table suggestions__table">
+          <thead>
+            <tr>
+              <th scope="col">Ajuste</th>
+              <th scope="col">Cambio</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Cuándo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (view of history(); track view.suggestion.id) {
+              <tr>
+                <td>{{ view.title }}</td>
+                <td>{{ view.change }}</td>
+                <td>{{ view.status }}</td>
+                <td>{{ view.decided ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </ion-card>
+    </section>
+  }
+</div>

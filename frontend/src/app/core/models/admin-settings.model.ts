@@ -19,6 +19,9 @@ export interface AdminPlatformSettings {
   dailySimulation: boolean;
   // El escenario que simula cada día (S1 a S5), frente a S0
   dailySimulationScenario: string;
+  // Margen horario de la simulación diaria (0: el del escenario); lo puede
+  // cambiar una sugerencia del gemelo aceptada
+  dailySimulationTimeWindowMin: number;
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
@@ -34,5 +37,6 @@ export type PlatformSettingsChange = Partial<
     | 'externalMailRecipients'
     | 'dailySimulation'
     | 'dailySimulationScenario'
+    | 'dailySimulationTimeWindowMin'
   >
 >;
