@@ -35,11 +35,6 @@ export const LEG_LABELS: Record<DailySimulationTrip['leg'], string> = {
   'from-campus': 'Vuelta',
 };
 
-const SHORT_DATE = new Intl.DateTimeFormat('es-ES', {
-  day: '2-digit',
-  month: '2-digit',
-  timeZone: 'UTC',
-});
 const LONG_DATE = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long',
   day: 'numeric',
@@ -55,7 +50,9 @@ function atNoon(date: string): Date {
 
 // 2026-12-09 → «09/12»
 export function shortDate(date: string): string {
-  return SHORT_DATE.format(atNoon(date));
+  // A mano, sin Intl: así sale igual en todos los navegadores
+  const [, month, day] = date.split('-');
+  return `${day}/${month}`;
 }
 
 // 2026-12-09 → «miércoles, 9 de diciembre de 2026»
