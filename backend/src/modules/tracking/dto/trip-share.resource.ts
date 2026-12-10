@@ -7,7 +7,6 @@ import type { TripStatus } from '../../trips/trip-status';
 import type { CreatedTripShare, SharedTripView } from '../trip-shares.service';
 import {
   estimateSharedArrival,
-  SHAREABLE_TRIP_STATUSES,
   toSharedPassengerState,
 } from '../trip-share-rules';
 import type { SharedPassengerState } from '../trip-share-rules';
@@ -132,9 +131,9 @@ export class TripShareResource {
   tripStatus: TripStatus;
 
   @ApiProperty({
-    enum: ['waiting', 'on_board', 'finished'],
+    enum: ['waiting', 'on_board'],
     description:
-      'waiting: before the pickup; on_board: the driver validated the pickup; finished: the trip is over',
+      'waiting: before the pickup; on_board: the driver validated the pickup (the link stops working when the trip ends or the passenger gets off)',
   })
   passengerState: SharedPassengerState;
 
@@ -182,15 +181,13 @@ export class TripShareResource {
 
 export function toTripShareResource(view: SharedTripView): TripShareResource {
   const { share, token, trip, request, position } = view;
-  const arrival = SHAREABLE_TRIP_STATUSES.has(trip.status)
-    ? estimateSharedArrival(trip, position, view.routeDurationMin)
-    : null;
+  const arrival = estimateSharedArrival(trip, position, view.routeDurationMin);
   return {
     '@type': 'TripShare',
     id: share.id,
     href: tripShareHref(token),
     tripStatus: trip.status,
-    passengerState: toSharedPassengerState(trip.status, request.boardedAt),
+    passengerState: toSharedPassengerState(request.boardedAt),
     pickupName: request.pickupName,
     pickupAt: request.pickupAt?.toISOString() ?? null,
     destinationName: trip.destinationName,

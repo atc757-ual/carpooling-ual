@@ -3,7 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import {
   IonItem,
   IonItemDivider,
-  IonItemGroup,
   IonLabel,
   IonList,
   IonSearchbar,
@@ -22,7 +21,6 @@ import { ModalHeader } from '../modal-header/modal-header';
   imports: [
     IonItem,
     IonItemDivider,
-    IonItemGroup,
     IonLabel,
     IonList,
     IonSearchbar,

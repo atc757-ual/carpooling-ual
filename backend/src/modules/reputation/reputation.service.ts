@@ -303,37 +303,27 @@ export class ReputationService implements OnModuleInit {
     manager: EntityManager,
     scope: { userId?: string; tripId?: string },
   ): Promise<void> {
-    const cutoff = new Date(Date.now() - REVIEW_WINDOW_MS);
-    const params: unknown[] = [cutoff];
-    let filterSql = '';
-    if (scope.tripId !== undefined) {
-      params.push(scope.tripId);
-      filterSql = `AND r.trip_id = $${params.length}`;
-    } else if (scope.userId !== undefined) {
-      params.push(scope.userId);
-      filterSql = `AND (r.author_id = $${params.length} OR r.target_id = $${params.length})`;
-    }
-    const rows = await manager.query<{ id: string }[]>(
-      `SELECT r.id
-         FROM reviews r
-         JOIN trips t ON t.id = r.trip_id
-        WHERE r.published_at IS NULL
-          AND t.status = 'finished'
-          AND COALESCE(t.finished_at, t.updated_at) <= $1
-          ${filterSql}
-        ORDER BY r.id ASC
-        FOR UPDATE OF r`,
-      params,
-    );
-    if (rows.length === 0) {
+    // Las reseñas sin publicar se bloquean en orden de id; el estado de sus
+    // viajes lo da el módulo de viajes (este módulo no lee la tabla trips)
+    const pending = await manager.find(Review, {
+      where: pendingReviewsWhere(scope),
+      order: { id: 'ASC' },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (pending.length === 0) {
       return;
     }
-    const reviews = await manager.find(Review, {
-      where: { id: In(rows.map(({ id }) => id)), publishedAt: IsNull() },
-      order: { createdAt: 'ASC', id: 'ASC' },
-    });
-    if (reviews.length > 0) {
-      await this.publishReviews(manager, reviews, new Date());
+    const trips = await this.tripsService.getByIds(
+      pending.map((review) => review.tripId),
+    );
+    const cutoff = Date.now() - REVIEW_WINDOW_MS;
+    const due = pending
+      .filter((review) =>
+        isReviewWindowClosed(trips.get(review.tripId), cutoff),
+      )
+      .sort(byCreationOrder);
+    if (due.length > 0) {
+      await this.publishReviews(manager, due, new Date());
     }
   }
 
@@ -530,6 +520,38 @@ export class ReputationService implements OnModuleInit {
 
 function tripFinishedAt(trip: Pick<Trip, 'finishedAt' | 'updatedAt'>): Date {
   return trip.finishedAt ?? trip.updatedAt;
+}
+
+// Reseñas sin publicar de un viaje, de un usuario (como autor o destinatario)
+// o todas
+function pendingReviewsWhere(scope: {
+  userId?: string;
+  tripId?: string;
+}): FindOptionsWhere<Review> | FindOptionsWhere<Review>[] {
+  if (scope.tripId !== undefined) {
+    return { tripId: scope.tripId, publishedAt: IsNull() };
+  }
+  if (scope.userId !== undefined) {
+    return [
+      { authorId: scope.userId, publishedAt: IsNull() },
+      { targetId: scope.userId, publishedAt: IsNull() },
+    ];
+  }
+  return { publishedAt: IsNull() };
+}
+
+// La ventana de 7 días se cierra cuando el viaje terminó hace más de 7 días
+function isReviewWindowClosed(trip: Trip | undefined, cutoff: number): boolean {
+  return (
+    trip?.status === 'finished' && tripFinishedAt(trip).getTime() <= cutoff
+  );
+}
+
+function byCreationOrder(first: Review, second: Review): number {
+  return (
+    first.createdAt.getTime() - second.createdAt.getTime() ||
+    first.id.localeCompare(second.id)
+  );
 }
 
 // A quién puede valorar en un viaje: el conductor, a sus pasajeros aceptados;

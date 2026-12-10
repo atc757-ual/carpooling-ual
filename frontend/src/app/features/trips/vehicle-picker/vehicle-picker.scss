@@ -68,14 +68,10 @@
   text-align: center;
 }
 
-.vehicle-picker__empty-icon {
-  box-sizing: content-box;
+// Más pequeño que en otras pantallas: va dentro de un paso del formulario
+.vehicle-picker__empty-art {
+  max-width: 10rem; // 160px
   margin-bottom: var(--space-xs);
-  padding: var(--space-s);
-  border-radius: var(--radius-full);
-  background: var(--color-primary-subtle);
-  color: var(--color-link);
-  font-size: var(--icon-size-l);
 }
 
 .vehicle-picker__empty-title {

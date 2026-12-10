@@ -19,4 +19,11 @@ export class PreferencesPlugin {
   async remove(key: string): Promise<void> {
     await Preferences.remove({ key });
   }
+
+  // Todas las claves guardadas (para borrar las de una persona al cerrar su
+  // sesión)
+  async keys(): Promise<string[]> {
+    const { keys } = await Preferences.keys();
+    return keys;
+  }
 }

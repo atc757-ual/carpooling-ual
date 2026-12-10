@@ -1,0 +1,75 @@
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+}
+
+.suggestions__title {
+  margin: 0;
+  font-size: var(--font-size-subtitle-s);
+}
+
+.suggestions__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: var(--space-base);
+}
+
+.suggestions__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.suggestions__setting {
+  margin: 0;
+}
+
+// Dónde se aplica, con texto (no solo color): la app real o la simulación
+.suggestions__scope {
+  padding: var(--space-xxs) var(--space-s);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.suggestions__scope--real {
+  border-color: var(--color-warning);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning-text);
+}
+
+.suggestions__change {
+  margin: 0;
+  font-size: var(--font-size-subtitle-s);
+  font-weight: var(--font-weight-semibold);
+}
+
+.suggestions__evidence,
+.suggestions__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.suggestions__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.suggestions__table {
+  overflow-x: auto;
+}

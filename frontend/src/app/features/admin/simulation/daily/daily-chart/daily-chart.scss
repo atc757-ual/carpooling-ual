@@ -1,0 +1,104 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.daily-chart__svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+// Las cubiertas van con una línea gruesa y los evitados con una fina y un
+// punto por día, así se distinguen sin color y en modo oscuro
+.daily-chart__line {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.daily-chart__line--covered {
+  stroke: var(--color-admin);
+  stroke-width: 3;
+}
+
+.daily-chart__line--avoided {
+  stroke: var(--color-link);
+  stroke-width: 2;
+}
+
+.daily-chart__dot {
+  fill: var(--color-link);
+}
+
+.daily-chart__target {
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.daily-chart__target--covered {
+  stroke: var(--color-admin);
+}
+
+.daily-chart__target--avoided {
+  stroke: var(--color-link);
+}
+
+// Día sin simular: una banda suave, no un cero
+.daily-chart__gap {
+  fill: var(--color-surface-subtle);
+}
+
+.daily-chart__rain {
+  fill: var(--color-link);
+}
+
+.daily-chart__date {
+  fill: var(--color-text-muted);
+  font-size: 0.6875rem; // 11px
+}
+
+.daily-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-base);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+}
+
+.daily-chart__key {
+  display: inline-block;
+  width: 1rem; // 16px
+  height: 0.1875rem; // 3px
+  border-radius: var(--radius-xs);
+}
+
+.daily-chart__key--covered {
+  background: var(--color-admin);
+}
+
+.daily-chart__key--avoided {
+  height: 0.125rem; // 2px
+  background: var(--color-link);
+}
+
+.daily-chart__key--gap {
+  height: 0.75rem; // 12px
+  width: 0.75rem;
+  background: var(--color-surface-subtle);
+  border: var(--border-width-s) solid var(--color-border);
+}
+
+.daily-chart__rain-icon {
+  color: var(--color-link);
+}

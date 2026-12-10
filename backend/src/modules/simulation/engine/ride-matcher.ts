@@ -123,6 +123,24 @@ function cheapestInsertion(
   return best;
 }
 
+// Duración del viaje con sus recogidas y su desvío (con las paradas), en
+// minutos: lo guarda el registro de viajes de la simulación diaria
+export function routeOf(offer: RideOffer): {
+  durationMin: number;
+  detourMin: number;
+} {
+  const { driver, pickups } = offer;
+  const durationMin = routeMin([driver.origin, ...pickups, CAMPUS]);
+  return {
+    durationMin,
+    detourMin: usedDetourMin({
+      durationMin,
+      directDurationMin: travelMin(driver.origin, CAMPUS),
+      stops: pickups.filter((pickup) => isStop(driver, pickup)).length,
+    }),
+  };
+}
+
 // Desvío de todo el viaje si también recoge (o deja) en este punto
 export function detourWith(offer: RideOffer, point: PlanePoint): number {
   const { pickups } = cheapestInsertion(offer, point);

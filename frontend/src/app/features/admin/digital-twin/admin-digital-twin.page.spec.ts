@@ -114,7 +114,14 @@ describe('AdminDigitalTwinPage', () => {
   it('shows the tabs of Gemelo digital in the title strip', async () => {
     await render();
 
-    expect(headingTabs()).toEqual(['En vivo', 'Esquema', 'Simulación', 'Calibración']);
+    expect(headingTabs()).toEqual([
+      'En vivo',
+      'Esquema',
+      'Simulación',
+      'Día a día',
+      'Sugerencias',
+      'Calibración',
+    ]);
   });
 
   it('reads a known type and the page from the URL', async () => {

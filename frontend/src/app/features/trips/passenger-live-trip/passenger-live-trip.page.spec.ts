@@ -13,7 +13,6 @@ import { SeatRequestsService } from '../../../core/services/requests/seat-reques
 import { TrackingService } from '../../../core/services/tracking/tracking.service';
 import { TripCallService } from '../../../core/services/trips/trip-call.service';
 import { TripLiveShareService } from '../../../core/services/trips/trip-live-share.service';
-import { TripShareService } from '../../../core/services/trips/trip-share.service';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { GivenReview, TripReviewsService } from '../../../core/services/users/trip-reviews.service';
@@ -119,9 +118,7 @@ describe('PassengerLiveTripPage', () => {
         { provide: ModalController, useValue: { create: createModal } },
         {
           provide: TripLiveShareService,
-          useValue: {
-            start: vi.fn().mockResolvedValue('https://carpooling.example/seguir/tok1'),
-          },
+          useValue: { shareTrip: vi.fn().mockResolvedValue(undefined) },
         },
       ],
     });
@@ -346,14 +343,14 @@ describe('PassengerLiveTripPage', () => {
 
   it('shares the trip with someone they trust', async () => {
     await render();
-    const share = vi.spyOn(TestBed.inject(TripShareService), 'share').mockResolvedValue('shared');
+    const shareTrip = TestBed.inject(TripLiveShareService).shareTrip;
 
     await page.handleShareTrip();
 
-    expect(share).toHaveBeenCalledWith({
+    expect(shareTrip).toHaveBeenCalledWith({
+      tripId: TRIP.id,
       title: 'Mi viaje en Carpooling UAL',
       text: page.safetyShareText(),
-      url: 'https://carpooling.example/seguir/tok1',
     });
     expect(page.safetyShareText()).toContain('Roquetas de Mar');
   });
@@ -453,19 +450,15 @@ describe('PassengerLiveTripPage', () => {
     page.ionViewWillEnter();
     expect(page.isPageVisible()).toBe(true);
 
-    // LiveShare failure still shares text without url
-    const liveShare = TestBed.inject(TripLiveShareService);
-    vi.spyOn(liveShare, 'start').mockRejectedValueOnce(new Error('share err'));
-    const share = vi.spyOn(TestBed.inject(TripShareService), 'share').mockResolvedValue('shared');
-    await page.handleShareTrip();
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: undefined }));
-
     // When trip and request are cleared
     page.tripResource.set(undefined as never);
     expect(page.safetyShareText()).toBe('');
     expect(page.canCallDriver()).toBe(false);
     page.handleCallDriver();
     await page.handleShareTrip();
+    expect(TestBed.inject(TripLiveShareService).shareTrip).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tripId: null }),
+    );
 
     page.requestResource.set(undefined as never);
     await (page as unknown as { arrive: () => Promise<void> }).arrive();

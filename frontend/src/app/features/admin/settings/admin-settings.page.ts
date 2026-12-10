@@ -17,6 +17,7 @@ import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
+import { DailySimulationControls } from './daily-simulation-controls';
 import { ExternalMailRecipients } from './external-mail-recipients/external-mail-recipients';
 import {
   FilterChipOption,
@@ -47,12 +48,13 @@ export function lastChangeText(settings: AdminPlatformSettings): string {
 
 // Las tarjetas de Ajustes, como los catálogos: una pastilla por tarjeta y se
 // ve solo la elegida (en la URL, ?section=)
-export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'mail';
+export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'mail' | 'daily';
 export const SETTINGS_SECTIONS: FilterChipOption[] = [
   { value: 'recurring', label: 'Viajes recurrentes' },
   { value: 'delay', label: 'Avisos del viaje' },
   { value: 'seats', label: 'Plazas máximas' },
   { value: 'mail', label: 'Correos' },
+  { value: 'daily', label: 'Simulación diaria' },
 ];
 const SECTION_VALUES: ReadonlySet<string> = new Set(SETTINGS_SECTIONS.map(({ value }) => value));
 
@@ -146,6 +148,13 @@ export class AdminSettingsPage {
   // Las plazas por solicitud elegidas (de 1 a 4); si falla al guardar, las guardadas
   readonly maxSeatsPerRequest = linkedSignal(() => this.settings.value()?.maxSeatsPerRequest ?? 1);
   protected readonly maxSeatsOptions = [1, 2, 3, 4];
+
+  // La simulación diaria (sintética): su lógica, aparte
+  readonly daily = new DailySimulationControls({
+    settings: () => this.settings.value(),
+    isSaving: () => this.isSaving(),
+    save: (change, message) => this.save(change, message),
+  });
 
   // Los correos reales: como el resto de interruptores, vuelve a como estaba
   // si falla al guardar

@@ -1,0 +1,207 @@
+// Hasta 15rem (240px) y centrado. Los colores, siempre por rol: el modo
+// oscuro los redefine y el dibujo cambia solo
+:host {
+  display: block;
+  width: 100%;
+  max-width: 15rem; // 240px
+  margin-inline: auto;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// Rellenos
+
+.art__backdrop {
+  fill: var(--color-primary-subtle);
+}
+
+.art__surface {
+  fill: var(--color-surface-raised);
+}
+
+.art__primary {
+  fill: var(--color-primary);
+}
+
+.art__on-primary {
+  fill: var(--color-on-primary);
+}
+
+.art__accent {
+  fill: var(--color-accent);
+}
+
+.art__eco {
+  fill: var(--color-eco);
+}
+
+.art__text {
+  fill: var(--color-text);
+}
+
+.art__muted,
+.art__line {
+  fill: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.art__window {
+  fill: var(--color-surface-raised);
+  opacity: 0.85;
+}
+
+.art__pulse {
+  fill: var(--color-accent);
+  opacity: 0.25;
+}
+
+// Bordes
+
+.art__outline {
+  stroke: var(--color-border-strong);
+  stroke-width: 3;
+}
+
+.art__outline--primary {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+// Un aro de la superficie, para separar una insignia de lo que tiene debajo
+.art__ring {
+  stroke: var(--color-surface-raised);
+  stroke-width: 3;
+}
+
+.art__ring--wide {
+  stroke-width: 4;
+}
+
+// Las ruedas, con un aro del fondo: separa la rueda de la carrocería también
+// en el modo oscuro (ahí las dos son claras). Dentro de la lupa, el aro es de
+// la lente
+.art__wheel {
+  fill: var(--color-text);
+  stroke: var(--color-primary-subtle);
+  stroke-width: 2;
+}
+
+.art__wheel--lens {
+  stroke: var(--color-surface-raised);
+}
+
+.art__lens {
+  stroke: var(--color-text);
+  stroke-width: 5;
+}
+
+// El hueco de un coche, en discontinuo
+.art__slot {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-primary);
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+// Trazos sin relleno
+
+%art-stroke {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.art__route {
+  @extend %art-stroke;
+
+  stroke: var(--color-primary);
+  stroke-dasharray: 2 7;
+  stroke-width: 4;
+}
+
+.art__route--faint {
+  opacity: 0.35;
+}
+
+.art__street {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 6;
+}
+
+.art__ground {
+  @extend %art-stroke;
+
+  stroke: var(--color-border);
+  stroke-width: 3;
+}
+
+.art__stall {
+  @extend %art-stroke;
+
+  stroke: var(--color-border-strong);
+  stroke-width: 3;
+}
+
+.art__pole {
+  @extend %art-stroke;
+
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+}
+
+.art__wave {
+  @extend %art-stroke;
+
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.art__strike {
+  @extend %art-stroke;
+
+  stroke: var(--color-accent);
+  stroke-width: 5;
+}
+
+.art__cut {
+  @extend %art-stroke;
+
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.art__handle {
+  @extend %art-stroke;
+
+  stroke: var(--color-text);
+  stroke-width: 9;
+}
+
+.art__shine {
+  @extend %art-stroke;
+
+  stroke: var(--color-primary-subtle);
+  stroke-width: 3;
+}
+
+.art__check,
+.art__plus {
+  @extend %art-stroke;
+
+  stroke-linejoin: round;
+}
+
+.art__check {
+  stroke: var(--color-on-eco);
+  stroke-width: 3;
+}
+
+.art__plus {
+  stroke: var(--color-on-primary);
+  stroke-width: 4;
+}

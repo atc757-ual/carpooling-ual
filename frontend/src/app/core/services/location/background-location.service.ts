@@ -2,6 +2,7 @@ import { translate } from '@jsverse/transloco';
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { BackgroundGeolocation } from '@capgo/background-geolocation';
 import type { BackgroundGeolocationPlugin } from '@capgo/background-geolocation';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Lo que se usa del plugin de ubicación en segundo plano
 export type BackgroundGeolocationApi = Pick<BackgroundGeolocationPlugin, 'start' | 'stop'>;
@@ -55,6 +56,6 @@ export class BackgroundLocationService {
 
   async stop(): Promise<void> {
     // Ya parado o sin el plugin (web): no hay nada que parar
-    await this.plugin.stop().catch(() => undefined);
+    await bestEffort(this.plugin.stop(), undefined);
   }
 }

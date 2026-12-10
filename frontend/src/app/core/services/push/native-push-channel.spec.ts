@@ -2,7 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { vi } from 'vitest';
 import { initAppTranslations } from '../../i18n/testing-transloco';
-import { ANDROID_CHANNEL_ID, NativePushChannel, NativePushPlugin } from './native-push-channel';
+import {
+  ANDROID_CHANNEL_ID,
+  NativePushChannel,
+  NativePushPlugin,
+  PushSupportPlugin,
+} from './native-push-channel';
 
 type Listener = (event: unknown) => void;
 
@@ -10,6 +15,7 @@ describe('NativePushChannel', () => {
   let listeners: Record<string, Listener>;
   let plugin: Record<keyof NativePushPlugin, ReturnType<typeof vi.fn>>;
   let channel: NativePushChannel;
+  let support: { isConfigured: ReturnType<typeof vi.fn<PushSupportPlugin['isConfigured']>> };
 
   beforeEach(() => {
     initAppTranslations();
@@ -28,10 +34,18 @@ describe('NativePushChannel', () => {
       }),
       createChannel: vi.fn().mockResolvedValue(undefined),
     };
-    channel = new NativePushChannel(plugin as unknown as NativePushPlugin);
+    support = { isConfigured: vi.fn().mockResolvedValue({ configured: true }) };
+    channel = new NativePushChannel(plugin as unknown as NativePushPlugin, support);
   });
 
-  it('is an android channel, always available, with the system permission', async () => {
+  it('is unavailable when the build has no Firebase configuration', async () => {
+    support.isConfigured.mockResolvedValue({ configured: false });
+
+    await expect(channel.isAvailable()).resolves.toBe(false);
+    expect(plugin.register).not.toHaveBeenCalled();
+  });
+
+  it('is an android channel, available with Firebase, with the system permission', async () => {
     expect(channel.platform).toBe('android');
     await expect(channel.isAvailable()).resolves.toBe(true);
     await expect(channel.checkPermission()).resolves.toBe('prompt');

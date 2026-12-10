@@ -862,7 +862,7 @@
           <li>El parking empieza vacío («Elige un parking del campus») en Buscar y en Publicar; el botón de seguir espera a la dirección y al parking.</li>
         </ul>
       </li>
-      <li><b>Cambiar sentido:</b> en escritorio, un botón gris entre los dos campos, en una fila; en el móvil, campos apilados y el enlace «Cambiar sentido» a la derecha de la etiqueta «Trayecto». La fila depende del ancho del propio componente, no del de la pantalla (consulta de contenedor): desde 28&nbsp;rem (448&nbsp;px), también en la tarjeta de Inicio junto a la ilustración. Esa ilustración es una franja de 7,5&nbsp;rem (120&nbsp;px) a la izquierda, tan alta como los campos, con fondo <code>--color-primary-subtle</code> y esquinas <code>--radius-base</code>; el dibujo (origen, ruta de puntos, coche y destino) va arriba, entero, y tiene su fichero para el modo oscuro.
+      <li><b>Cambiar sentido:</b> en escritorio, un botón gris entre los dos campos, en una fila; en el móvil, campos apilados y el enlace «Cambiar sentido» a la derecha de la etiqueta «Trayecto». La fila depende del ancho del propio componente, no del de la pantalla (consulta de contenedor): desde 28&nbsp;rem (448&nbsp;px), también en la tarjeta de Inicio. Encima de los campos, en tableta y escritorio (desde 768&nbsp;px de pantalla; en el móvil no sale), la franja de la ruta (<code>app-route-banner</code>): 4,5&nbsp;rem (72&nbsp;px) de alto, a todo el ancho, fondo <code>--color-primary-subtle</code>, esquinas <code>--radius-s</code> (8&nbsp;px) y a 8&nbsp;px de Origen y Destino. El dibujo va de izquierda a derecha, como Origen → Destino: el origen, la ruta de puntos, el coche y el punto junto al campus. Es un SVG en la plantilla con los colores del tema, así que el modo oscuro no necesita otro fichero; decorativo (<code>aria-hidden</code>). En la ventana de «Editar búsqueda» no sale.
         <ul>
           <li>Cambia también la hora: «Hora de llegada» al ir y «Hora de salida» al volver.</li>
           <li>En Publicar, al ir, debajo de la hora va la salida aproximada («Saldrás hacia las 08:18 para llegar a tiempo aunque recojas a alguien»): la llegada menos el trayecto y el desvío máximo. La exacta la calcula el backend con la ruta.</li>
@@ -1213,18 +1213,7 @@
     </ul>
 
     <h3 id="compartir-viaje">Compartir el viaje en directo (pasajero)</h3>
-    <p class="note"><code>app-trip-live-share</code>, en la tarjeta «Tu seguridad» de «En curso» y en una sección «Tu seguridad» del detalle de la plaza aceptada (viaje confirmado o en curso).</p>
-    <h4>Antes de compartir</h4>
-    <ul class="rules">
-      <li>Un botón con borde a todo el ancho, «Compartir mi viaje en directo» (<code>radio-outline</code>), con una línea gris debajo («Se abre sin cuenta…»).</li>
-      <li>Al pulsarlo se genera el enlace y se envía con el menú del sistema o WhatsApp (<code>TripShareService</code>).</li>
-    </ul>
-    <h4>Mientras se comparte</h4>
-    <ul class="rules">
-      <li>Una etiqueta verde «En directo» (píldora verde claro con el punto que late; sin latido si el sistema pide menos movimiento), con «Quien tenga el enlace ve tu viaje hasta que termine» en gris debajo.</li>
-      <li>«Enviar el enlace» como botón principal y «Dejar de compartir» con borde: en escritorio, a la par mitad y mitad; en el móvil, apilados.</li>
-      <li>Al dejarlo, un aviso verde.</li>
-    </ul>
+    <p class="note"><code>app-live-trip-safety</code>, la tarjeta «Viaje seguro» de «En curso» (desde el 17/11/2026 sustituye al botón «Compartir mi viaje en directo», que se retiró). Genera el enlace con <code>TripLiveShareService</code> y lo envía con el menú del sistema (<code>TripShareService</code>).</p>
     <h4>«Viaje seguro» en «En curso»</h4>
     <ul class="rules">
       <li>El título «Viaje seguro» y dos filas, cada una con su texto en gris a la izquierda y su botón de icono a la derecha (16&nbsp;px entre ellos).</li>
@@ -1598,6 +1587,8 @@
         </ul>
       </li>
       <li><b>Gráfica de barras agrupadas</b> (<code>app-slot-chart</code>): SVG propio, sin librerías. La base, hueca con borde; el escenario, relleno en <code>--color-admin</code> (se distinguen sin color y en modo oscuro). Eje con tres marcas redondas, leyenda, <code>role="img"</code> y un <code>aria-label</code> con todos los datos.</li>
+      <li><b>Serie diaria</b> (<code>app-daily-chart</code>, Simulación día a día): SVG propio con una línea por métrica de 0 a 100&nbsp;%. Las solicitudes cubiertas, gruesas en <code>--color-admin</code>; los vehículos evitados, finos en <code>--color-link</code> con un punto por día (se distinguen sin color), y sus objetivos (70&nbsp;% y 15&nbsp;%) en discontinua. Un día sin simular (fin de semana o festivo) corta la línea con una banda <code>--color-surface-subtle</code>, nunca un cero; la lluvia, con una gota vectorial. Fechas «dd/mm» debajo, leyenda con <code>water-outline</code>, <code>role="img"</code> y un <code>aria-label</code> con los rangos; las cifras, también en la tabla de días. La pantalla lleva siempre el aviso <code>notice--warning</code> «Actividad sintética: no son datos de uso real».</li>
+      <li><b>Tarjeta de sugerencia del gemelo</b> (Sugerencias del gemelo): título del ajuste, una etiqueta de alcance con texto («Cambia la app real» en <code>--color-warning-subtle</code> con borde <code>--color-warning</code>, o «Solo la simulación diaria» neutra), el cambio «5 min → 7 min» en grande, la evidencia en <code>--color-text-muted</code> y, a la derecha, «Descartar» (sin relleno) y «Aceptar». Aceptar un cambio de la app real pide confirmación con <code>ConfirmService</code>. Las decididas pasan a una tabla de historial. La pantalla lleva el aviso <code>notice--warning</code> «Salen de la simulación diaria: actividad sintética».</li>
     </ul>
     <h4>Gemelo digital</h4>
     <ul class="rules">
@@ -1835,6 +1826,24 @@
       <li>El icono, en un círculo ámbar claro (<code>isWarning</code>). La acción primero, en azul («Terminar igualmente»), y «Seguir en el viaje» debajo, en blanco, como en todas las ventanas.</li>
       <li>El mensaje dice qué no cuadra, con el dato («Aún estás a 2,3&nbsp;km del destino»), y qué pasará si sigue.</li>
       <li>Avisa, no impide: el GPS puede fallar.</li>
+    </ul>
+
+    <h3 id="permisos-por-pasos">Permisos del dispositivo, uno por paso</h3>
+    <ul class="note">
+      <li><b>Cuándo:</b> al entrar, solo con lo que aún no se ha preguntado (<code>PermissionPromptsService.offerOnEntry</code>). Primero las notificaciones, que hacen funcionar la app, y después la ubicación. Si solo falta uno, un único paso sin puntos.</li>
+      <li><b>Cada paso:</b> el dibujo del permiso (<code>app-illustration</code>), la pregunta como título («¿Te avisamos de tus viajes?», «¿Usamos tu ubicación?»), para qué sirve en gris y dos botones a todo el ancho, separados 16&nbsp;px: <b>Activar</b> (relleno) y <b>Ahora no</b> (contorno). En la ubicación, el enlace «Leer cómo se usa» abre el texto legal en la misma ventana, con la flecha y «Entendido» para volver.</li>
+      <li><b>Activar:</b> abre el diálogo del sistema. Si se concede, pasa al paso siguiente o cierra. Si no, un aviso amarillo (<code>notice--warning</code>, «No se ha activado…»); si falla, uno rojo (<code>notice--danger</code>). Los dos con su icono, no solo el color, y en un <code>role="status"</code>. Los dos botones se cambian por <b>Continuar</b>, que recibe el foco.</li>
+      <li><b>Progreso:</b> dos puntos bajo los botones, a 24&nbsp;px: el actual relleno y alargado, el otro en hueco (se distinguen por la forma). El lector de pantalla oye «Paso 1 de 2». Al cambiar de paso, el foco va al título nuevo.</li>
+      <li><b>Sin cerrar al pulsar fuera</b> (<code>backdropDismiss: false</code>): se sale con «Ahora no» o «Continuar», para no saltarse un permiso sin querer.</li>
+    </ul>
+
+    <h3 id="ilustraciones">Ilustraciones</h3>
+    <ul class="note">
+      <li><b>Un componente:</b> <code>app-illustration</code> con <code>kind</code>: <code>push</code> y <code>location</code> (los pasos de los permisos; <code>location</code>, también en «Usar mi ubicación»), <code>trip-end</code> (el enlace de un viaje compartido que ya no sirve), <code>search-start</code> (Resultados antes de buscar), <code>add-vehicle</code> (Publicar sin vehículo, a 10&nbsp;rem, 160&nbsp;px) y <code>offline</code> («Sin conexión con el servidor»). En un estado vacío, en vez del icono: <code>[hasArt]="true"</code> y el dibujo con el atributo <code>emptyStateArt</code>. El SVG va en la plantilla, no como <code>&lt;img&gt;</code>: se pinta con los colores del tema por rol (<code>--color-primary</code>, <code>--color-primary-subtle</code>, <code>--color-accent</code>, <code>--color-eco</code>, <code>--color-surface-raised</code>, <code>--color-border-strong</code>), así que el modo oscuro no necesita otro fichero. Lienzo de 240 × 150, hasta 15&nbsp;rem (240&nbsp;px) de ancho y centrado; quien lo usa puede hacerlo más pequeño con su clase.</li>
+      <li><b>Estilo:</b> el de la bienvenida y Buscar: un óvalo de fondo suave, el hilo de la ruta en puntos y formas planas con bordes redondeados. Estático: sin animación.</li>
+      <li><b>Decorativo:</b> <code>aria-hidden="true"</code> y <code>focusable="false"</code>; el texto de al lado ya dice lo mismo. Su contraste no es obligatorio, pero las piezas que dibujan algo (ruta, coche, punto) quedan por encima de 3:1 en los dos temas.</li>
+      <li><b>Coches:</b> las ruedas llevan un aro del color del fondo, que las separa de la carrocería también en el modo oscuro (ahí las dos son claras).</li>
+      <li><b>Dónde no:</b> en los errores («No hemos podido cargar…») ni sobre el mapa de «En curso»: ahí, el icono y un mensaje corto.</li>
     </ul>
 
     <h3>Confirmar la identidad con un código (modales del Perfil)</h3>

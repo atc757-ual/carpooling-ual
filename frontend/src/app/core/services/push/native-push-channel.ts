@@ -1,3 +1,4 @@
+import { registerPlugin } from '@capacitor/core';
 import { translate } from '@jsverse/transloco';
 import { type Channel, PushNotifications } from '@capacitor/push-notifications';
 import type { PushChannel, PushPermission, PushTarget } from './push-channel';
@@ -12,6 +13,14 @@ export type NativePushPlugin = Pick<
   | 'addListener'
   | 'createChannel'
 >;
+
+// El plugin propio de la app (PushSupportPlugin.java): dice si esta
+// compilación lleva el google-services.json de Firebase
+export interface PushSupportPlugin {
+  isConfigured(): Promise<{ configured: boolean }>;
+}
+
+const PushSupport = registerPlugin<PushSupportPlugin>('PushSupport');
 
 // El canal de Android de los avisos: el mismo id que manda el backend
 // (ANDROID_CHANNEL_ID en fcm-push-sender.ts)
@@ -36,14 +45,18 @@ const TOKEN_TIMEOUT_MS = 15_000;
 // el permiso del sistema (Android 13+), el canal «Viajes y mensajes» y el
 // token, que llega en el evento registration. Al pulsar una push, el plugin
 // entrega sus datos para abrir la pantalla. Necesita el google-services.json
-// del proyecto de Firebase en android/app/
+// del proyecto de Firebase en android/app/: sin él, registrarse cierra la app
+// (el plugin llama a Firebase sin inicializar), así que no está disponible
 export class NativePushChannel implements PushChannel {
   readonly platform = 'android' as const;
 
-  constructor(private readonly plugin: NativePushPlugin = PushNotifications) {}
+  constructor(
+    private readonly plugin: NativePushPlugin = PushNotifications,
+    private readonly support: PushSupportPlugin = PushSupport,
+  ) {}
 
-  isAvailable(): Promise<boolean> {
-    return Promise.resolve(true);
+  async isAvailable(): Promise<boolean> {
+    return (await this.support.isConfigured()).configured;
   }
 
   async checkPermission(): Promise<PushPermission> {

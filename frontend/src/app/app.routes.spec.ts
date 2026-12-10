@@ -50,9 +50,11 @@ describe('application routes', () => {
     expect(sections.map(({ path }) => path).sort()).toEqual(
       [
         'simulation',
+        'simulation/daily',
         'digital-twin',
         'digital-twin/calibration',
         'digital-twin/diagram',
+        'digital-twin/suggestions',
         'users',
         'users/:id',
         'incidents',

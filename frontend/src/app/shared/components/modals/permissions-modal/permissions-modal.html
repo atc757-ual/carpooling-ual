@@ -16,7 +16,7 @@
     >
       <app-legal-document type="location" />
     </section>
-    <!-- «Entendido» vuelve a los permisos, como la flecha -->
+    <!-- «Entendido» vuelve al paso, como la flecha -->
     <form class="permissions__understood" (submit)="$event.preventDefault(); handleCloseTerms()">
       <ion-button type="submit" expand="block">{{
         'common.legal.understood' | transloco
@@ -25,75 +25,76 @@
   </div>
 } @else {
   <!-- Sin ion-content: así la ventana toma el alto de su contenido -->
-  <div class="modal-body confirm">
-    <h2 class="text-subtitle">{{ 'permissions.title' | transloco }}</h2>
-    <p class="text-body-s text-color-muted">{{ 'permissions.description' | transloco }}</p>
+  <div class="modal-body confirm permissions">
+    <app-illustration class="permissions__art" [kind]="step" />
 
-    <ul class="permissions">
-      @if (canAskPush) {
-        <li class="permissions__row">
-          <span class="permissions__icon" aria-hidden="true"><ion-icon [icon]="pushIcon" /></span>
-          <span class="permissions__text">
-            <span class="text-body permissions__title">{{
-              'permissions.push.title' | transloco
-            }}</span>
-            <span class="text-body-s text-color-muted">{{
-              'permissions.push.description' | transloco
-            }}</span>
-          </span>
-          <ng-container
-            [ngTemplateOutlet]="action"
-            [ngTemplateOutletContext]="{ state: pushState(), target: 'push' }"
-          />
-        </li>
-      }
-      @if (canAskLocation) {
-        <li class="permissions__row">
-          <span class="permissions__icon" aria-hidden="true"
-            ><ion-icon [icon]="locationIcon"
-          /></span>
-          <span class="permissions__text">
-            <span class="text-body permissions__title">{{
-              'permissions.location.title' | transloco
-            }}</span>
-            <span class="text-body-s text-color-muted">{{
-              'permissions.location.description' | transloco
-            }}</span>
-            <button #termsLink type="button" class="permissions__terms" (click)="handleReadTerms()">
-              {{ 'permissions.location.terms' | transloco }}
-            </button>
-          </span>
-          <ng-container
-            [ngTemplateOutlet]="action"
-            [ngTemplateOutletContext]="{ state: locationState(), target: 'location' }"
-          />
-        </li>
-      }
-    </ul>
+    <h2 #stepTitle class="text-subtitle permissions__title" tabindex="-1">
+      {{ 'permissions.' + step + '.question' | transloco }}
+    </h2>
+    <p class="text-body text-color-muted">
+      {{ 'permissions.' + step + '.description' | transloco }}
+    </p>
+    @if (step === 'location') {
+      <button #termsLink type="button" class="permissions__terms" (click)="handleReadTerms()">
+        {{ 'permissions.location.terms' | transloco }}
+      </button>
+    }
 
-    <ion-button class="permissions__close" expand="block" fill="outline" (click)="handleClose()">
-      {{ (isAnswered() ? 'permissions.continue' : 'permissions.later') | transloco }}
-    </ion-button>
+    <!-- Lo que ha pasado al pedirlo, también para el lector de pantalla: en
+         amarillo si no se ha dado (lo decide la persona) y en rojo si ha
+         fallado, cada uno con su icono (no solo el color) -->
+    <output class="permissions__outcome">
+      @switch (state()) {
+        @case ('blocked') {
+          <span class="notice notice--warning notice--icon">
+            <ion-icon [icon]="warningIcon" aria-hidden="true" />
+            <span>{{ 'permissions.notEnabled' | transloco }}</span>
+          </span>
+        }
+        @case ('failed') {
+          <span class="notice notice--danger notice--icon">
+            <ion-icon [icon]="errorIcon" aria-hidden="true" />
+            <span>{{ 'permissions.enableError' | transloco }}</span>
+          </span>
+        }
+      }
+    </output>
+
+    <div class="confirm__actions">
+      @if (isAnswered()) {
+        <ion-button #continueButton expand="block" (click)="handleNext()">{{
+          'permissions.continue' | transloco
+        }}</ion-button>
+      } @else {
+        <ion-button expand="block" [disabled]="state() === 'busy'" (click)="handleEnable()">{{
+          'permissions.enable' | transloco
+        }}</ion-button>
+        <ion-button
+          class="confirm__cancel"
+          expand="block"
+          fill="outline"
+          [disabled]="state() === 'busy'"
+          (click)="handleNext()"
+          >{{ 'permissions.notNow' | transloco }}</ion-button
+        >
+      }
+    </div>
+
+    <!-- Con dos pasos, en cuál está: el relleno y el hueco se distinguen por
+         la forma (no solo el color); el lector lee «Paso 1 de 2» -->
+    @if (steps.length > 1) {
+      <div class="permissions__progress">
+        <span class="visually-hidden">{{
+          'permissions.step' | transloco: { current: stepIndex() + 1, total: steps.length }
+        }}</span>
+        @for (item of steps; track item; let index = $index) {
+          <span
+            class="permissions__dot"
+            [class.permissions__dot--current]="index === stepIndex()"
+            aria-hidden="true"
+          ></span>
+        }
+      </div>
+    }
   </div>
 }
-
-<!-- El botón de cada permiso o, ya respondido, cómo ha quedado -->
-<ng-template #action let-state="state" let-target="target">
-  @switch (state) {
-    @case ('done') {
-      <span class="status status--accepted">{{ 'permissions.done' | transloco }}</span>
-    }
-    @case ('blocked') {
-      <span class="status">{{ 'permissions.blocked' | transloco }}</span>
-    }
-    @default {
-      <ion-button
-        size="small"
-        [disabled]="state === 'busy'"
-        (click)="target === 'push' ? handleEnablePush() : handleEnableLocation()"
-      >
-        {{ 'permissions.enable' | transloco }}
-      </ion-button>
-    }
-  }
-</ng-template>

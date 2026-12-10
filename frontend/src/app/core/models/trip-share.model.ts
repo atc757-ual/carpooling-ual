@@ -12,7 +12,7 @@ export interface TripShareLink {
   createdAt: string;
 }
 
-export type SharedPassengerState = 'waiting' | 'on_board' | 'finished';
+export type SharedPassengerState = 'waiting' | 'on_board';
 
 // Lo que ve quien abre el enlace, sin cuenta (GET /shares/{token})
 export interface SharedTrip {

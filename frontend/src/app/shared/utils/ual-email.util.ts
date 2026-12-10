@@ -1,4 +1,3 @@
-import { translate } from '@jsverse/transloco';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 
@@ -19,14 +18,6 @@ export function ualEmailValidator(
     const domain = email.slice(at + 1).toLowerCase();
     return allowedDomains.includes(domain) ? null : { ualEmail: true };
   };
-}
-
-// Mensaje de error de un campo de correo de la UAL según lo que falle: el
-// dominio (ualEmailValidator) o el formato
-export function getUalEmailErrorText(control: AbstractControl): string {
-  return control.hasError('ualEmail')
-    ? translate('screens.ualEmail.usaCorreoUniversidadAlmeria')
-    : translate('screens.ualEmail.introduceCorreoValido');
 }
 
 export function getUalEmailErrorKey(control: AbstractControl): string {

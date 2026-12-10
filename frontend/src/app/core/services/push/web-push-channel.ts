@@ -10,6 +10,7 @@ import {
 } from '@firebase/messaging';
 import { environment } from '../../../../environments/environment';
 import type { PushChannel, PushPermission, PushTarget } from './push-channel';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Lo que se usa de Firebase en el navegador
 const FIREBASE = {
@@ -44,7 +45,7 @@ export class WebPushChannel implements PushChannel {
       return false;
     }
     // Navegadores sin IndexedDB o en modo privado: sin push
-    return this.firebase.isSupported().catch(() => false);
+    return bestEffort(this.firebase.isSupported(), false);
   }
 
   checkPermission(): Promise<PushPermission> {

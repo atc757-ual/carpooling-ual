@@ -62,6 +62,8 @@ El `payload` de cada tipo lo construye el fichero indicado.
 | `trip.position_updated`    | Nueva posición del conductor durante el viaje (RF-12, RNF-07)                                      | `tracking/trip-positions.service.ts`   |
 | `trip_share.created`       | Un pasajero comparte el viaje en directo (`tripId`, `passengerId`; nunca el enlace)                | `tracking/trip-shares.service.ts`      |
 | `trip_share.revoked`       | Deja de compartirlo o lo sustituye por otro enlace (`tripId`, `passengerId`)                       | `tracking/trip-shares.service.ts`      |
+| `twin_suggestion.accepted` | Un administrador acepta una sugerencia del gemelo y se aplica el ajuste (`rule`, `settingName`, `currentValue`, `proposedValue`) | `digital-twin/suggestions/twin-suggestions.service.ts` |
+| `twin_suggestion.dismissed` | Un administrador la descarta; no cambia nada (`rule`, `settingName`, `proposedValue`) | `digital-twin/suggestions/twin-suggestions.service.ts` |
 | `request.created` (v3)     | Un pasajero pide plaza                                                                             | `requests/request-changes.ts`          |
 | `request.accepted` (v3)    | El conductor la acepta                                                                             | `requests/request-changes.ts`          |
 | `request.rejected` (v3)    | La rechaza                                                                                         | `requests/request-changes.ts`          |

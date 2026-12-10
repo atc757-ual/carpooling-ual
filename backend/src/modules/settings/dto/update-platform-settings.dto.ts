@@ -4,12 +4,15 @@ import {
   IsArray,
   IsBoolean,
   IsEmail,
+  IsIn,
   IsInt,
   IsOptional,
   Max,
   Min,
 } from 'class-validator';
 import {
+  DAILY_SIMULATION_SCENARIOS,
+  MAX_DAILY_TIME_WINDOW_MIN,
   MAX_DELAY_THRESHOLD_MIN,
   MAX_EXTERNAL_MAIL_RECIPIENTS,
   MAX_SEATS_PER_REQUEST,
@@ -74,4 +77,35 @@ export class UpdatePlatformSettingsDto {
   @ArrayMaxSize(MAX_EXTERNAL_MAIL_RECIPIENTS)
   @IsEmail({}, { each: true })
   externalMailRecipients?: string[];
+
+  @ApiPropertyOptional({
+    description:
+      'Daily simulation (synthetic): one simulated day per date in the simulation worker. Turn it off before testing with real users',
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  dailySimulation?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Scenario of the daily simulation, paired with S0',
+    enum: DAILY_SIMULATION_SCENARIOS,
+    example: 'S1',
+  })
+  @IsOptional()
+  @IsIn(DAILY_SIMULATION_SCENARIOS)
+  dailySimulationScenario?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Time window of the daily simulation, in minutes (0: the one of the scenario). The S0-S5 scenarios do not change',
+    example: 25,
+    minimum: 0,
+    maximum: MAX_DAILY_TIME_WINDOW_MIN,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MAX_DAILY_TIME_WINDOW_MIN)
+  dailySimulationTimeWindowMin?: number;
 }

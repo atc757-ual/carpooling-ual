@@ -9,7 +9,8 @@ export type EmptyStateTone = 'info' | 'success';
 // icono de 24px en un círculo azul claro, el título, la explicación en gris y,
 // debajo, la acción que se proyecte (p. ej. «Reintentar» en su <form>). Encima
 // del icono, lo que se proyecte con el atributo emptyStateTop (un aviso). Con
-// isCard, dentro de su propia tarjeta; con tone="success", el icono en verde.
+// isCard, dentro de su propia tarjeta; con hasArt, en vez del icono, el dibujo
+// que se proyecte con el atributo emptyStateArt; con tone="success", el icono en verde.
 // Con role="alert" se anuncia al aparecer (los errores); con role="status",
 // cuando cambia. La altura mínima y el relleno los pone quien lo usa con
 // --empty-state-min-height y --empty-state-padding
@@ -23,6 +24,8 @@ export type EmptyStateTone = 'info' | 'success';
         <div class="empty-state__top"><ng-content select="[emptyStateTop]" /></div>
         @if (illustration(); as image) {
           <img class="empty-state__illustration" [src]="image" alt="" aria-hidden="true" />
+        } @else if (hasArt()) {
+          <div class="empty-state__art"><ng-content select="[emptyStateArt]" /></div>
         } @else {
           <ion-icon
             class="empty-state__icon"
@@ -86,6 +89,12 @@ export type EmptyStateTone = 'info' | 'success';
       font-size: 1.5rem; // 24px
     }
 
+    // Un dibujo hecho con los colores del tema (un componente con su SVG)
+    .empty-state__art {
+      width: min(var(--empty-state-illustration-width, 240px), 100%);
+      margin-bottom: var(--space-xs);
+    }
+
     .empty-state__illustration {
       display: block;
       width: min(var(--empty-state-illustration-width, 240px), 100%);
@@ -147,6 +156,7 @@ export type EmptyStateTone = 'info' | 'success';
 export class EmptyState {
   readonly icon = input.required<string>();
   readonly illustration = input<string | null>(null);
+  readonly hasArt = input(false);
   readonly heading = input.required<string>();
   readonly hint = input<string | null>(null);
   readonly role = input<EmptyStateRole | null>(null);

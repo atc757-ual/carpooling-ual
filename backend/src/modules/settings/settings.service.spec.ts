@@ -34,6 +34,9 @@ describe('SettingsService', () => {
     maxSeatsPerRequest: 1,
     externalMailDelivery: false,
     externalMailRecipients: [],
+    dailySimulation: false,
+    dailySimulationScenario: 'S1',
+    dailySimulationTimeWindowMin: 0,
   };
 
   function row(value: unknown, updatedAt: Date | null = null): PlatformSetting {

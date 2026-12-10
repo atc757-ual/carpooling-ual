@@ -1,65 +1,69 @@
-// Cada permiso en una fila: su icono, para qué sirve y su botón
-.permissions {
-  display: flex;
-  flex-direction: column;
+// Un permiso por paso: el dibujo, la pregunta, para qué sirve y los dos
+// botones, centrado como las demás ventanas de confirmación
+.permissions__art {
+  margin-bottom: var(--space-xs);
+}
+
+// Más aire entre «Activar» y «Ahora no» que en otras confirmaciones (16px):
+// son dos decisiones y no deben pulsarse por error
+.permissions .confirm__actions {
   gap: var(--space-base);
-  width: 100%;
-  margin: var(--space-s) 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-
-  ion-button {
-    flex: none;
-    margin: 0;
-  }
 }
 
-.permissions__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-}
-
-.permissions__icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--box-size-l);
-  height: var(--box-size-l);
-  border-radius: var(--radius-full);
-  background: var(--color-primary-subtle);
-  color: var(--color-link);
-  font-size: var(--icon-size-base);
-}
-
-.permissions__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
+// Recibe el foco al cambiar de paso (por código, sin contorno: no es un
+// control)
 .permissions__title {
-  font-weight: var(--font-weight-semibold);
+  outline: none;
 }
 
 .permissions__terms {
-  align-self: flex-start;
   padding: 0;
   border: 0;
   background: none;
   color: var(--color-link);
   font: inherit;
-  font-size: var(--font-size-caption);
+  font-size: var(--font-size-body-s);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
-.permissions__close {
+// El aviso, a todo el ancho y con el texto a la izquierda; vacío no ocupa
+// sitio
+// <output> (role status implícito): se anuncia al aparecer el aviso; es en
+// línea por defecto
+.permissions__outcome {
+  display: block;
   width: 100%;
-  margin: 0;
+  text-align: left;
+
+  &:empty {
+    display: none;
+  }
+
+  .notice {
+    margin: 0;
+  }
+}
+
+// Los puntos del paso: el actual relleno y alargado, el otro en hueco
+.permissions__progress {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: center;
+  // Separados de los botones: con el hueco de la ventana, 24px
+  margin-top: var(--space-base);
+}
+
+.permissions__dot {
+  width: var(--space-s);
+  height: var(--space-s);
+  border: var(--border-width-m) solid var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+.permissions__dot--current {
+  width: var(--space-l);
+  background: var(--color-primary);
 }
 
 // «Uso de la ubicación» dentro de la ventana: recibe el foco al abrirse (por

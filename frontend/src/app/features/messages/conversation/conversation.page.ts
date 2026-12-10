@@ -415,7 +415,8 @@ export class ConversationPage {
     this.hasError.set(false);
     try {
       const [conversation, messages] = await Promise.all([
-        this.chat.getConversation(ref).catch(async () => {
+        this.chat.getConversation(ref).catch(async (error: unknown) => {
+          rethrowUnlessApiError(error);
           const conversations = await this.chat.listConversations();
           return conversations.find((item) => isSameConversation(item, ref)) ?? null;
         }),

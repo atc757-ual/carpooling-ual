@@ -13,21 +13,23 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonIcon, ModalController } from '@ionic/angular';
-import { addOutline, carOutline } from 'ionicons/icons';
+import { addOutline } from 'ionicons/icons';
 import { startWith, switchMap } from 'rxjs';
 import { Vehicle } from '../../../core/models/driver.model';
 import { PreferencesPlugin } from '../../../core/plugins/preferences-plugin';
 import { AuthService } from '../../../core/services/auth/auth.service';
+// El vehículo predeterminado, en este dispositivo
+import { DEFAULT_VEHICLE_KEY } from '../../../core/services/auth/user-device-data';
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { VehicleCard } from '../../../shared/components/ui/vehicle-card/vehicle-card';
 import { RoundTripSeats } from '../round-trip-seats/round-trip-seats';
 import { VehicleModal } from '../vehicle-modal/vehicle-modal';
 import { rethrowUnlessApiError } from '../../../core/models/api-error.model';
+import { Illustration } from '../../../shared/components/ui/illustration/illustration';
+import { bestEffort } from '../../../shared/utils/best-effort.util';
 
 // Vehículos activos que puede tener un conductor (VEHICLE_LIMIT_REACHED)
 export const MAX_VEHICLES = 3;
-// El vehículo predeterminado, en este dispositivo
-export const DEFAULT_VEHICLE_KEY = 'publish.default-vehicle';
 
 export interface VehiclePickerControls {
   vehicleId: FormControl<string>;
@@ -43,7 +45,15 @@ export interface VehiclePickerControls {
 // proyecte (el botón para seguir)
 @Component({
   selector: 'app-vehicle-picker',
-  imports: [ReactiveFormsModule, IonIcon, RoundTripSeats, SeatStepper, VehicleCard, TranslocoPipe],
+  imports: [
+    Illustration,
+    ReactiveFormsModule,
+    IonIcon,
+    RoundTripSeats,
+    SeatStepper,
+    VehicleCard,
+    TranslocoPipe,
+  ],
   templateUrl: './vehicle-picker.html',
   styleUrl: './vehicle-picker.scss',
 })
@@ -84,7 +94,6 @@ export class VehiclePicker implements OnInit {
 
   protected readonly icons = {
     add: addOutline,
-    car: carOutline,
   };
 
   constructor() {
@@ -126,7 +135,7 @@ export class VehiclePicker implements OnInit {
   handleSelect(vehicle: Vehicle): void {
     this.controls().vehicleId.setValue(vehicle.id);
     // Sin almacenamiento: se elige, pero no se recuerda
-    void this.preferences.set(DEFAULT_VEHICLE_KEY, vehicle.id).catch(() => undefined);
+    void bestEffort(this.preferences.set(DEFAULT_VEHICLE_KEY, vehicle.id), undefined);
   }
 
   // Registrar otro: al guardarlo queda elegido y como predeterminado. El
@@ -146,7 +155,7 @@ export class VehiclePicker implements OnInit {
 
   // El predeterminado de este dispositivo (null si no hay o no se puede leer)
   private async loadDefault(): Promise<void> {
-    this.defaultId.set(await this.preferences.get(DEFAULT_VEHICLE_KEY).catch(() => null));
+    this.defaultId.set(await bestEffort(this.preferences.get(DEFAULT_VEHICLE_KEY), null));
   }
 
   private async openModal(vehicle: Vehicle | null) {

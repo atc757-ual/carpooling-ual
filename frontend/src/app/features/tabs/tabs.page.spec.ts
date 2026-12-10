@@ -19,6 +19,7 @@ import { PushNotificationsService } from '../../core/services/push/push-notifica
 import { NotificationsService } from '../../core/services/notifications/notifications.service';
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { TabHeading } from '../../core/models/tab-heading.model';
+import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
 import { MESSAGES_REFRESH_MS, TabsPage } from './tabs.page';
 
 @Component({ template: '' })
@@ -130,6 +131,10 @@ describe('TabsPage', () => {
           useValue: { listMyTripEntries },
         },
         { provide: DriverTrackingService, useValue: { resume } },
+        {
+          provide: PermissionPromptsService,
+          useValue: { offerOnEntry: vi.fn().mockResolvedValue(undefined) },
+        },
         provideTranslocoTestingSupport({ en: TABS_EN }),
       ],
     });

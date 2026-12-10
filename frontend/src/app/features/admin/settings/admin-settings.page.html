@@ -47,8 +47,9 @@
         @case ('recurring') {
           <ion-card class="settings__card">
             <h2 class="settings__card-title">Viajes recurrentes</h2>
-            <!-- El texto, a la izquierda y unido al interruptor: su nombre
-                 (aria-labelledby) y lo que hace (aria-describedby) -->
+            <!-- El texto, a la izquierda; el interruptor lleva su nombre en
+                 aria-label: Ionic pasa aria-labelledby a su Shadow DOM, donde
+                 el id del título no existe y se queda sin nombre -->
             <div class="settings__row">
               <span class="settings__text">
                 <span id="multi-day-title" class="text-body">Publicar varios días a la vez</span>
@@ -59,8 +60,7 @@
               </span>
               <ion-toggle
                 mode="ios"
-                aria-labelledby="multi-day-title"
-                aria-describedby="multi-day-hint"
+                aria-label="Publicar varios días a la vez"
                 [checked]="isMultiDayChecked()"
                 [disabled]="isSaving()"
                 (ionChange)="handleMultiDay($event.detail.checked)"
@@ -86,8 +86,7 @@
                 justify="space-between"
                 interface="popover"
                 fill="outline"
-                aria-labelledby="delay-threshold-title"
-                aria-describedby="delay-threshold-hint"
+                aria-label="Avisar de que el conductor llega tarde"
                 [value]="delayThresholdMin()"
                 [disabled]="isSaving()"
                 (ionChange)="handleDelayThreshold($event.detail.value)"
@@ -115,8 +114,7 @@
                 justify="space-between"
                 interface="popover"
                 fill="outline"
-                aria-labelledby="max-seats-title"
-                aria-describedby="max-seats-hint"
+                aria-label="Plazas máximas por solicitud"
                 [value]="maxSeatsPerRequest()"
                 [disabled]="isSaving()"
                 (ionChange)="handleMaxSeats($event.detail.value)"
@@ -140,8 +138,7 @@
               </span>
               <ion-toggle
                 mode="ios"
-                aria-labelledby="external-mail-title"
-                aria-describedby="external-mail-hint"
+                aria-label="Correos reales (SMTP)"
                 [checked]="isExternalMailChecked()"
                 [disabled]="isSaving() || !settings.value()?.externalMailAvailable"
                 (ionChange)="handleExternalMail($event.detail.checked)"
@@ -153,6 +150,74 @@
               [isDisabled]="isSaving()"
               (recipientsChange)="handleRecipients($event)"
             />
+          </ion-card>
+        }
+        @case ('daily') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Simulación diaria</h2>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span class="text-body">Simular un día por fecha (sintético)</span>
+                <span class="text-body-s text-color-muted">
+                  Cada día se simula con el calendario de la UAL, el tiempo de AEMET y estos
+                  ajustes. No son datos de uso real: apágala antes de las pruebas con usuarios.
+                </span>
+              </span>
+              <ion-toggle
+                mode="ios"
+                aria-label="Simular un día por fecha (sintético)"
+                [checked]="daily.isChecked()"
+                [disabled]="isSaving()"
+                (ionChange)="daily.handleToggle($event.detail.checked)"
+              />
+            </div>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span class="text-body">Escenario de cada día</span>
+                <span class="text-body-s text-color-muted">
+                  Se compara con S0 con la misma semilla. Cambiarlo solo afecta a los días nuevos.
+                </span>
+              </span>
+              <ion-select
+                class="settings__select"
+                justify="space-between"
+                interface="popover"
+                fill="outline"
+                aria-label="Escenario de cada día"
+                [value]="daily.scenario()"
+                [disabled]="isSaving()"
+                (ionChange)="daily.handleScenario($event.detail.value)"
+              >
+                @for (scenario of daily.scenarioOptions; track scenario) {
+                  <ion-select-option [value]="scenario">{{ scenario }}</ion-select-option>
+                }
+              </ion-select>
+            </div>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span class="text-body">Margen horario de la simulación</span>
+                <span class="text-body-s text-color-muted">
+                  Solo para la simulación diaria (los escenarios S0–S5 no cambian). Lo puede
+                  proponer una sugerencia del gemelo.
+                </span>
+              </span>
+              <ion-select
+                class="settings__select"
+                justify="space-between"
+                interface="popover"
+                fill="outline"
+                aria-label="Margen horario de la simulación"
+                [value]="daily.timeWindow()"
+                [disabled]="isSaving()"
+                (ionChange)="daily.handleTimeWindow($event.detail.value)"
+              >
+                @for (minutes of daily.timeWindowOptions(); track minutes) {
+                  <ion-select-option [value]="minutes">
+                    {{ minutes === 0 ? 'El del escenario' : minutes + ' min' }}
+                  </ion-select-option>
+                }
+              </ion-select>
+            </div>
           </ion-card>
         }
       }

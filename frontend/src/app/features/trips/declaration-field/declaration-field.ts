@@ -20,8 +20,12 @@ export class DeclarationField {
   readonly document = input<DeclarationDocument>('driver_declaration');
   readonly isInline = input(false);
   readonly readRequested = output();
-  // Cada casilla con su texto (en Publicar puede haber las dos)
-  protected readonly labelId = computed(() => `${this.document()}-label`);
+  // El nombre de la casilla: la frase entera que se ve a su lado
+  protected readonly labelKey = computed(() =>
+    this.document() === 'vehicle_declaration'
+      ? 'publish.vehicleDeclarationCheckbox'
+      : 'publish.driverDeclarationCheckbox',
+  );
 
   async handleRead(): Promise<void> {
     if (this.isInline()) {

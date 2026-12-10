@@ -41,6 +41,10 @@ export type DomainEventType =
   // deja de hacerlo (sin el enlace: minimización)
   | 'trip_share.created'
   | 'trip_share.revoked'
+  // Un administrador acepta o descarta una sugerencia del gemelo (sale de la
+  // simulación diaria; aceptarla cambia un ajuste)
+  | 'twin_suggestion.accepted'
+  | 'twin_suggestion.dismissed'
   // Solicitudes de plaza
   | 'request.created'
   | 'request.accepted'

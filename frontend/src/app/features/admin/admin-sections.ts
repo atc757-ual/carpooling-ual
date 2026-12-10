@@ -26,6 +26,8 @@ export const DIGITAL_TWIN_TABS: readonly AdminTab[] = [
   { path: 'digital-twin', label: 'En vivo' },
   { path: 'digital-twin/diagram', label: 'Esquema' },
   { path: 'simulation', label: 'Simulación' },
+  { path: 'simulation/daily', label: 'Día a día' },
+  { path: 'digital-twin/suggestions', label: 'Sugerencias' },
   { path: 'digital-twin/calibration', label: 'Calibración' },
 ];
 

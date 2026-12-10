@@ -50,6 +50,9 @@ class FakePreferences {
   async remove(key: string): Promise<void> {
     this.values.delete(key);
   }
+  async keys(): Promise<string[]> {
+    return [...this.values.keys()];
+  }
 }
 
 describe('AuthService', () => {
@@ -208,6 +211,29 @@ describe('AuthService', () => {
       expect(preferences.values.has(REFRESH_TOKEN_KEY)).toBe(false);
     });
 
+    // En un dispositivo compartido no queda nada de la persona, aunque no haya
+    // abierto las pantallas que lo guardan; lo del dispositivo se conserva
+    it("removes the user's data from the device and keeps the device's own", async () => {
+      preferences.values.set(REFRESH_TOKEN_KEY, 'refresh-1');
+      preferences.values.set('trips.publish-draft', '{}');
+      preferences.values.set('matching.usual-trip', '{}');
+      preferences.values.set('publish.default-vehicle', 'vehicle-1');
+      preferences.values.set('trip-live-share:trip-1', 'https://example.test/seguir/abc');
+      preferences.values.set('theme', 'dark');
+      preferences.values.set('permissions.intro-shown', 'true');
+      sessionStorage.setItem('matching.trip-search', '{}');
+
+      const logout = auth.logout();
+      (await expectRequest('/api/auth/logout')).flush(null, {
+        status: 204,
+        statusText: 'No Content',
+      });
+      await logout;
+
+      expect([...preferences.values.keys()]).toEqual(['theme', 'permissions.intro-shown']);
+      expect(sessionStorage.getItem('matching.trip-search')).toBeNull();
+    });
+
     it('ends the local session even if the server cannot be reached', async () => {
       preferences.values.set(REFRESH_TOKEN_KEY, 'refresh-1');
       const logout = auth.logout();
@@ -224,6 +250,7 @@ describe('AuthService', () => {
     });
 
     it('runs the tasks registered before logging out, even if one fails', async () => {
+      const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
       const order: string[] = [];
       auth.onBeforeLogout(() => {
         order.push('push');
@@ -237,6 +264,8 @@ describe('AuthService', () => {
       await expect(auth.logout()).resolves.toBeUndefined();
 
       expect(order).toEqual(['push', 'other']);
+      expect(reportError).toHaveBeenCalledWith(new Error('offline'));
+      reportError.mockRestore();
       expect(auth.isLoggedIn()).toBe(false);
     });
   });
@@ -274,6 +303,19 @@ describe('AuthService', () => {
       expect(auth.isLoggedIn()).toBe(false);
       expect(auth.isSessionUnreachable()).toBe(false);
       expect(preferences.values.has(REFRESH_TOKEN_KEY)).toBe(false);
+    });
+
+    it("also removes the user's data from the device when the session expires", async () => {
+      preferences.values.set(REFRESH_TOKEN_KEY, 'refresh-1');
+      preferences.values.set('trips.publish-draft', '{}');
+      const restore = auth.restoreSession();
+      (await expectRequest('/api/auth/refresh')).flush(
+        { code: 'INVALID_REFRESH_TOKEN' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+      await restore;
+
+      expect(preferences.values.has('trips.publish-draft')).toBe(false);
     });
 
     it('keeps the stored session when offline, to try again later', async () => {

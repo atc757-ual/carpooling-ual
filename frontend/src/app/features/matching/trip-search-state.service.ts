@@ -2,9 +2,8 @@ import { Injectable, signal } from '@angular/core';
 import { TripResult } from '../../core/models/trip-result.model';
 import { TripSearch } from '../../core/models/trip-search.model';
 import { toIsoDate } from '../../shared/utils/date.util';
+import { TRIP_SEARCH_KEY as STORAGE_KEY } from '../../core/services/auth/user-device-data';
 import { parseTripSearch } from './trip-search';
-
-const STORAGE_KEY = 'matching.trip-search';
 
 // La búsqueda guardada al recargar la página, si la hay y vale. sessionStorage
 // puede no estar disponible (modo privado, almacenamiento bloqueado): entonces

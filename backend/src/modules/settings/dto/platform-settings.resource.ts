@@ -68,6 +68,28 @@ export class AdminPlatformSettingsResource extends PlatformSettingsResource {
   externalMailRecipients: string[];
 
   @ApiProperty({
+    description:
+      'Daily simulation (synthetic): one simulated day per date in the simulation worker',
+    example: false,
+  })
+  dailySimulation: boolean;
+
+  @ApiProperty({
+    description: 'Scenario of the daily simulation, paired with S0',
+    example: 'S1',
+  })
+  dailySimulationScenario: string;
+
+  @ApiProperty({
+    description:
+      'Time window of the daily simulation, in minutes (0: the one of the scenario)',
+    example: 0,
+    minimum: 0,
+    maximum: 120,
+  })
+  dailySimulationTimeWindowMin: number;
+
+  @ApiProperty({
     type: String,
     format: 'date-time',
     nullable: true,
@@ -106,6 +128,9 @@ export function toAdminPlatformSettingsResource(
     externalMailDelivery: settings.externalMailDelivery,
     externalMailAvailable: isExternalMailAvailable,
     externalMailRecipients: settings.externalMailRecipients,
+    dailySimulation: settings.dailySimulation,
+    dailySimulationScenario: settings.dailySimulationScenario,
+    dailySimulationTimeWindowMin: settings.dailySimulationTimeWindowMin,
     updatedAt: change.updatedAt?.toISOString() ?? null,
     updatedBy: change.updatedBy,
   };

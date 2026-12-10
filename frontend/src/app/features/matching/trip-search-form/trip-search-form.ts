@@ -24,7 +24,6 @@ import { SearchPlace, TripSearch } from '../../../core/models/trip-search.model'
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { PlacesService } from '../../../core/services/places/places.service';
 import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
-import { ThemeService } from '../../../core/services/ui/theme.service';
 import { DatetimeField } from '../../../shared/components/ui/datetime-field/datetime-field';
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { toIsoDate } from '../../../shared/utils/date.util';
@@ -33,6 +32,7 @@ import { MARGINS, MAX_SEATS, MIN_SEATS } from '../trip-search';
 import { TripSearchStateService } from '../trip-search-state.service';
 import { estimateTripImpact } from '../trip-impact';
 import { appLocale } from '../../../core/i18n/app-locale';
+import { RouteBanner } from '../../../shared/components/ui/route-banner/route-banner';
 
 // La hora por defecto: dentro de media hora, de 5 en 5 minutos como el
 // selector
@@ -86,6 +86,7 @@ export function shiftTime(time: string, minutes: number): string {
 @Component({
   selector: 'app-trip-search-form',
   imports: [
+    RouteBanner,
     Co2Source,
     ReactiveFormsModule,
     IonButton,
@@ -113,14 +114,9 @@ export class TripSearchForm {
   // «Nueva búsqueda» junto a «Buscar viaje»: solo donde se pide (Buscar) y
   // con una búsqueda guardada que borrar
   readonly showNewSearch = input(false);
-  // La ilustración junto a los campos (escritorio); en la ventana de «Editar
-  // búsqueda» sobra: los campos usan todo el ancho
-  private readonly theme = inject(ThemeService);
+  // La franja de la ruta encima de los campos (escritorio); en la ventana de
+  // «Editar búsqueda» sobra
   readonly showIllustration = input(true);
-  // El dibujo tiene su versión para el modo oscuro
-  protected readonly illustration = computed(
-    () => `/images/search-route-illustration${this.theme.isDark() ? '-dark' : ''}.svg`,
-  );
   readonly canStartOver = computed(
     () => this.showNewSearch() && this.searchState.search() !== null,
   );

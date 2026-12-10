@@ -66,9 +66,14 @@
 }
 
 // Los desplegables ocupan su columna entera, con la flecha pegada a la
-// derecha (justify="space-between")
+// derecha. justify="space-between" solo separa una etiqueta interior de su
+// valor; sin ella (la etiqueta va fuera), es el valor el que tiene que crecer
 .settings__select {
   width: 100%;
+}
+
+.settings__select::part(container) {
+  flex: 1;
 }
 
 // Los interruptores, a la derecha de su columna, como en Mi perfil

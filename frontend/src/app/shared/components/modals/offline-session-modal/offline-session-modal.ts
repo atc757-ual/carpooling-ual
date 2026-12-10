@@ -4,6 +4,7 @@ import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { cloudOfflineOutline } from 'ionicons/icons';
 import { AuthService } from '../../../../core/services/auth/auth.service';
 import { EmptyState } from '../../ui/empty-state/empty-state';
+import { Illustration } from '../../ui/illustration/illustration';
 import { nameDialog } from '../modal-header/modal-header';
 
 // Cómo se cierra la ventana: con la sesión recuperada o porque ya no vale
@@ -16,7 +17,7 @@ export const SESSION_ENDED = 'ended';
 // conexión; si el servidor dice que ya no vale, se sigue sin sesión
 @Component({
   selector: 'app-offline-session-modal',
-  imports: [IonButton, EmptyState, TranslocoPipe],
+  imports: [IonButton, EmptyState, Illustration, TranslocoPipe],
   templateUrl: './offline-session-modal.html',
   styleUrl: './offline-session-modal.scss',
 })

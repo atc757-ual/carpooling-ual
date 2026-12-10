@@ -19,6 +19,14 @@ export const ADMIN_ROUTES: Routes = [
       import('./simulation/admin-simulation.page').then((m) => m.AdminSimulationPage),
   },
   {
+    path: `${SIMULATION_PATH}/daily`,
+    title: 'Simulación día a día · Admin',
+    loadComponent: () =>
+      import('./simulation/daily/admin-daily-simulation.page').then(
+        (m) => m.AdminDailySimulationPage,
+      ),
+  },
+  {
     path: DIGITAL_TWIN_PATH,
     title: 'Gemelo digital · Admin',
     loadComponent: () =>
@@ -29,6 +37,14 @@ export const ADMIN_ROUTES: Routes = [
     title: 'Esquema del gemelo · Admin',
     loadComponent: () =>
       import('./digital-twin/diagram/admin-twin-diagram.page').then((m) => m.AdminTwinDiagramPage),
+  },
+  {
+    path: `${DIGITAL_TWIN_PATH}/suggestions`,
+    title: 'Sugerencias del gemelo · Admin',
+    loadComponent: () =>
+      import('./digital-twin/suggestions/admin-twin-suggestions.page').then(
+        (m) => m.AdminTwinSuggestionsPage,
+      ),
   },
   {
     path: `${DIGITAL_TWIN_PATH}/calibration`,
