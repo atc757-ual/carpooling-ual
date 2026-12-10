@@ -105,7 +105,8 @@ export class DailySimulationService
   }
 
   private async fill(now: Date): Promise<number> {
-    const last = [yesterdayInMadrid(now), COURSE_LAST_DAY].sort()[0];
+    const yesterday = yesterdayInMadrid(now);
+    const last = yesterday < COURSE_LAST_DAY ? yesterday : COURSE_LAST_DAY;
     const dates = datesBetween(DAILY_START_DATE, last);
     if (dates.length === 0) return 0;
     const existing = await this.daysRepository.find({
