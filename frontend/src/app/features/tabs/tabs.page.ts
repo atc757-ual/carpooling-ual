@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
@@ -45,6 +46,7 @@ import {
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { BackButtonPlugin } from '../../core/plugins/back-button-plugin';
 import { WELCOME_PATH } from '../../core/guards/redirect-paths';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { confirmLogout } from '../../core/services/auth/confirm-logout';
@@ -162,6 +164,7 @@ export class TabsPage implements OnInit {
   private readonly permissionPrompts = inject(PermissionPromptsService);
   private readonly driverTracking = inject(DriverTrackingService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly backButton = inject(BackButtonPlugin);
   private readonly chrome = viewChild.required<ElementRef<HTMLElement>>('chrome');
   private readonly ionTabs = viewChild.required(IonTabs);
   private readonly tabsElement = viewChild.required('tabsEl', { read: ElementRef<HTMLElement> });
@@ -243,6 +246,8 @@ export class TabsPage implements OnInit {
       tabsElement: this.tabsElement,
       destroyRef: this.destroyRef,
     });
+    // El botón atrás del sistema (Android) pregunta también a las pestañas
+    afterNextRender(() => this.backButton.trackOutlet(this.ionTabs().outlet, this.destroyRef));
     let previousVersion = this.notifications.arrivalVersion();
     effect(() => {
       const version = this.notifications.arrivalVersion();
