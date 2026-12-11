@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-11
+
+Arreglos de la app Android probados en un móvil: el botón atrás del sistema vuelve a la pantalla anterior y solo sale de la app cuando no hay nada atrás (con la v0.11.1 seguía cerrándola desde cualquier pantalla), y el coche del arranque se ve nítido, dibujado en vectorial.
+
 ### Fixed
 
 - **Android, el botón atrás del sistema ya no cierra la app:** con el #602 seguía saliendo desde cualquier pantalla, porque Ionic, tras volver atrás, pasa siempre la pulsación al siguiente manejador sin esperar a saber si pudo volver, y el siguiente era el que salía de la app. Ahora la app decide antes que Ionic: si la pantalla de la app o la de las pestañas puede volver atrás (`canGoBack()` de cada `ion-router-outlet`), deja que Ionic vuelva; solo si no hay nada atrás, sale. El test junta ya los dos manejadores, el de Ionic y el de la app (#605).
