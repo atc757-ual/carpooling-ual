@@ -1066,6 +1066,20 @@
       "securityTitle": "Your access, protected",
       "securityDescription": "Never share your password or verification code. We will never ask for them in chat."
     },
+    "totp": {
+      "title": "Code from your authenticator app",
+      "subtitle": "Open the app on your phone and enter the 6-digit code for Carpooling UAL.",
+      "codeLabel": "6-digit code",
+      "checking": "Checking the code…",
+      "useRecovery": "Use a recovery code",
+      "recoveryTitle": "Recovery code",
+      "recoverySubtitle": "One of the codes you saved when you turned on two-factor authentication. Each one works only once.",
+      "recoveryLabel": "Recovery code",
+      "recoveryError": "Enter the full code, like ABCDE-FGHIJ.",
+      "recoveryInvalid": "That recovery code is not valid or you have already used it.",
+      "useApp": "Use my authenticator app",
+      "back": "Back to password"
+    },
     "biometric": {
       "loginButton": "Sign in with fingerprint",
       "account": "As {{ email }}",
@@ -2181,6 +2195,11 @@
     "PASSWORD_UNCHANGED": "Your new password must be different from your current one.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Please request a new code.",
     "OTP_SEND_RATE_LIMITED": "You've requested too many codes. Access is locked for {{time}}. Wait for it to end before trying again.",
+    "INVALID_TOTP_CODE": "That code isn't valid. Use the one showing now or wait for the next one.",
+    "TOTP_CHALLENGE_EXPIRED": "That took too long. Sign in with your password again.",
+    "PASSWORD_CONFIRMATION_REQUIRED": "Confirm your password to turn on two-factor authentication.",
+    "TOTP_ALREADY_ENABLED": "Two-factor authentication is already on.",
+    "TOTP_NOT_ENABLED": "Two-factor authentication isn't on. Start again.",
     "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed attempts. Try again in 5 minutes.",
     "EMAIL_ALREADY_REGISTERED": "An account already exists with this email.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Use your University of Almería email address.",

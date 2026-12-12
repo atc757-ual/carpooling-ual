@@ -35,6 +35,7 @@ function accessToken(suffix: string): AccessToken {
     refreshToken: `refresh-${suffix}`,
     refreshTokenExpiresAt: '2026-11-01T00:00:00.000Z',
     user: USER,
+    isTotpSetupRequired: false,
   };
 }
 
@@ -81,6 +82,72 @@ describe('AuthService', () => {
     sessionStorage.clear();
     http.verify();
     vi.unstubAllGlobals();
+  });
+
+  describe('two-factor authentication', () => {
+    async function loginWithTotp(): Promise<void> {
+      const login = auth.login({ email: 'ana@ual.es', password: 'secret' });
+      (await expectRequest('/api/auth/login')).flush({
+        '@type': 'TotpChallenge',
+        challengeToken: 'challenge-1',
+        expiresIn: 300,
+      });
+      await expect(login).resolves.toBeNull();
+    }
+
+    it('waits for the code without opening the session', async () => {
+      await loginWithTotp();
+
+      expect(auth.isTotpPending()).toBe(true);
+      expect(auth.isLoggedIn()).toBe(false);
+      expect(preferences.values.has(REFRESH_TOKEN_KEY)).toBe(false);
+
+      auth.cancelTotpLogin();
+      expect(auth.isTotpPending()).toBe(false);
+    });
+
+    it('opens the session with the code', async () => {
+      await loginWithTotp();
+
+      const completed = auth.completeTotpLogin({ code: '123456' });
+      const request = await expectRequest('/api/auth/login/totp');
+      expect(request.request.body).toEqual({ challengeToken: 'challenge-1', code: '123456' });
+      request.flush(accessToken('1'));
+
+      await expect(completed).resolves.toEqual(USER);
+      expect(auth.isLoggedIn()).toBe(true);
+      expect(auth.isTotpPending()).toBe(false);
+    });
+
+    it('can try another code after a wrong one', async () => {
+      await loginWithTotp();
+
+      const completed = auth.completeTotpLogin({ code: '000000' });
+      (await expectRequest('/api/auth/login/totp')).flush(
+        { '@type': 'Error', code: 'INVALID_TOTP_CODE' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+
+      await expect(completed).rejects.toMatchObject({ code: 'INVALID_TOTP_CODE' });
+      expect(auth.isTotpPending()).toBe(true);
+      expect(auth.isLoggedIn()).toBe(false);
+    });
+
+    it('knows that it has to be set up until the session is renewed', async () => {
+      const login = auth.login({ email: 'ana@ual.es', password: 'secret' });
+      (await expectRequest('/api/auth/login')).flush({
+        ...accessToken('1'),
+        isTotpSetupRequired: true,
+      });
+      await login;
+      expect(auth.isTotpSetupRequired()).toBe(true);
+
+      const renewed = auth.renewRefreshToken();
+      (await expectRequest('/api/auth/refresh')).flush(accessToken('2'));
+
+      await expect(renewed).resolves.toBe('refresh-2');
+      expect(auth.isTotpSetupRequired()).toBe(false);
+    });
   });
 
   describe('login', () => {

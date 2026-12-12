@@ -7,6 +7,7 @@ const DIGITAL_TWIN_PATH = 'digital-twin';
 const TRIPS_PATH = 'trips';
 const CATALOGS_PATH = 'catalogs';
 const SETTINGS_PATH = 'settings';
+const SECURITY_PATH = 'security';
 
 // Rutas del panel (hijas de /admin), una pantalla por pestaña (con su detalle
 // en Usuarios, Incidencias y Viajes). Se entra por la Simulación
@@ -95,5 +96,10 @@ export const ADMIN_ROUTES: Routes = [
     path: SETTINGS_PATH,
     title: 'Ajustes · Admin',
     loadComponent: () => import('./settings/admin-settings.page').then((m) => m.AdminSettingsPage),
+  },
+  {
+    path: SECURITY_PATH,
+    title: 'Seguridad · Admin',
+    loadComponent: () => import('./security/admin-security.page').then((m) => m.AdminSecurityPage),
   },
 ];

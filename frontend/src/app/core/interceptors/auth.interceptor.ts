@@ -13,6 +13,7 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/verify-email',
   '/auth/verify-email/resend',
   '/auth/login',
+  '/auth/login/totp',
   '/auth/refresh',
   '/auth/logout',
   '/auth/password-reset',

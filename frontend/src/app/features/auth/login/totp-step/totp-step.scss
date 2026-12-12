@@ -1,0 +1,23 @@
+// Lo común a los formularios de acceso está en ../../auth-form.scss. Los mismos
+// 24px entre bloques que pone auth-layout a lo que va directamente dentro
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.totp-step__checking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.totp-step__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  ion-button {
+    margin: 0;
+  }
+}

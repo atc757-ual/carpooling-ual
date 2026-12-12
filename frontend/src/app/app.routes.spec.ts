@@ -63,6 +63,7 @@ describe('application routes', () => {
         'trips/:id',
         'catalogs',
         'settings',
+        'security',
       ].sort(),
     );
   });
