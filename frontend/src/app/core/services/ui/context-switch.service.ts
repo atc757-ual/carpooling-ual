@@ -1,5 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { NavController } from '@ionic/angular';
+// Por su entrada suelta, como en app.ts: se usa en el arranque, y el índice de
+// '@ionic/angular' metería todos los componentes en el paquete inicial
+import { NavController } from '@ionic/angular/nav-controller';
 import { ADMIN_PATH, HOME_PATH } from '../../guards/redirect-paths';
 import { AppContext } from './app-context.service';
 
