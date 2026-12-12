@@ -43,10 +43,10 @@
   </div>
 </details>
 <!-- Siempre presente, para que el lector de pantalla anuncie el aviso al salir -->
-<div role="status">
+<output>
   @if (changes() > 0) {
-    <p class="notice notice--info adjustments__text">
+    <span class="notice notice--info">
       Ejecución exploratoria: sirve para probar, no para contrastar la hipótesis.
-    </p>
+    </span>
   }
-</div>
+</output>

@@ -42,7 +42,7 @@ describe('ScenarioAdjustmentsForm', () => {
     expect(toggle()).toBe('Ajustar supuestos · 1 cambio');
     type(3, '30');
     expect(toggle()).toBe('Ajustar supuestos · 2 cambios');
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('Ejecución exploratoria');
+    expect(root.querySelector('output')?.textContent).toContain('Ejecución exploratoria');
     expect(fixture.componentInstance.drafts()).toMatchObject({
       adoptionRate: '50',
       timeWindowMin: '30',
