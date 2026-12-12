@@ -20,11 +20,11 @@ const SETTINGS = {
   dailySimulationTimeWindowMin: 0,
 };
 
-function scenarioRow(code: string): Scenario {
+function scenarioRow(code: string, userCount = 100): Scenario {
   return {
     code,
     name: code,
-    userCount: 100,
+    userCount,
     adoptionRate: code === 'S0' ? 0 : 0.3,
     modalSplit: { own_car: 0.4, public_transport: 0.6 },
     timeWindowMin: 15,
@@ -104,7 +104,7 @@ describe('DailySimulationService', () => {
     const scenarios = {
       findBy: jest
         .fn()
-        .mockResolvedValue([scenarioRow('S1'), scenarioRow('S0')]),
+        .mockResolvedValue([scenarioRow('S1', 150), scenarioRow('S0')]),
     } as unknown as Repository<Scenario>;
     service = new DailySimulationService(
       dataSource,
@@ -136,8 +136,9 @@ describe('DailySimulationService', () => {
     const [job] = runner.runDaily.mock.calls[0];
     expect(job).toMatchObject({
       profile: { date: '2026-12-09', seed: 20261209 },
-      scenario: { code: 'S1' },
-      baseline: { code: 'S0' },
+      scenario: { code: 'S1', users: 150 },
+      // La misma población que el escenario
+      baseline: { code: 'S0', users: 150, adoptionRate: 0 },
       settings: { delayThresholdMin: 5, maxSeatsPerRequest: 1 },
       weather: null,
     });

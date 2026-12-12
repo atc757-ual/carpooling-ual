@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Simulación, S2 se compara con su misma población:** la base (S0) tenía siempre sus 15 825 estudiantes, aunque S2 simula 23 738, así que S2 parecía añadir coches (alrededor de un 29 % más) en lugar de evitarlos. Ahora la base de cada ejecución toma la población del escenario (usuarios, reparto modal y personal), también en la simulación diaria. Los demás escenarios dan las mismas cifras; las ejecuciones de S2 anteriores hay que repetirlas.
+
 ## [0.11.2] - 2026-12-11
 
 Arreglos de la app Android probados en un móvil: el botón atrás del sistema vuelve a la pantalla anterior y solo sale de la app cuando no hay nada atrás (con la v0.11.1 seguía cerrándola desde cualquier pantalla), y el coche del arranque se ve nítido, dibujado en vectorial.

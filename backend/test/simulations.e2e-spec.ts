@@ -27,7 +27,10 @@ interface RunBody {
   href: string;
   status: string;
   progress: number;
-  scenarioConfig: { scenario: { name: string } };
+  scenarioConfig: {
+    scenario: { name: string; users: number };
+    baseline: { users: number; adoptionRate: number };
+  };
   criterionMet: boolean | null;
   snapshotAt: string;
   twinSummary: { takenAt: string; openTrips: number } | null;
@@ -183,6 +186,12 @@ describe('Simulations API (e2e)', () => {
     const run = created.body as RunBody;
     expect(created.headers.location).toBe(run.href);
     expect(run.scenarioConfig.scenario.name).toBe('Test carpooling');
+    // La base tiene 200 usuarios: se compara con los 1 000 del escenario
+    expect(run.scenarioConfig.scenario.users).toBe(1000);
+    expect(run.scenarioConfig.baseline).toMatchObject({
+      users: 1000,
+      adoptionRate: 0,
+    });
 
     const finished = await waitForStatus(run.id, 'finished');
     expect(finished.progress).toBe(3);
