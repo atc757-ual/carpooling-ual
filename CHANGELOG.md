@@ -9,7 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
-- **Simulación, ajustar los supuestos al lanzar (API):** una ejecución admite valores propios de usuarios, coche propio, adopción, margen horario, plazas por coche y cancelaciones, con límites (`adjustments` en `POST /admin/simulations`). El escenario de referencia no cambia, la base usa la misma población y la ejecución guarda qué se cambió, para tratarla como exploratoria y poder repetirla.
+- **Simulación, ajustar los supuestos al lanzar (API):** una ejecución admite valores propios de usuarios, coche propio, adopción, margen horario, plazas por coche y cancelaciones, con límites (`adjustments` en `POST /admin/simulations`). El escenario de referencia no cambia, la base usa la misma población y la ejecución guarda qué se cambió, para tratarla como exploratoria y poder repetirla (#610).
 
 ### Fixed
 
