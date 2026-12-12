@@ -48,13 +48,20 @@
       "logoutShort": "Salir",
       "liveTrip": "En curso",
       "liveTripOpen": "Abrir el viaje en curso",
-      "liveTripNone": "Sin viaje en curso",
+      "liveTripNone": "En curso, sin viaje ahora. Ver para qué sirve",
+      "nextTripOpen": "{{ when }}, abrir tu próximo viaje",
       "newMessages": "(mensajes nuevos)",
       "notifications": "Notificaciones",
       "notificationsWithCount": {
         "one": "Notificaciones, 1 sin leer",
         "other": "Notificaciones, {{ count }} sin leer"
       }
+    },
+    "liveTripIntro": {
+      "title": "Tu viaje, en directo",
+      "description": "Aquí verás la hora de tu próximo viaje y, cuando empiece, el mapa en directo. Para empezar, busca un viaje o publica el tuyo.",
+      "search": "Buscar un viaje",
+      "publish": "Publicar un viaje"
     },
     "logoutConfirm": {
       "title": "¿Cerrar sesión?",

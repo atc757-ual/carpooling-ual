@@ -66,14 +66,24 @@ for (const viewport of VIEWPORTS) {
       logIn(['passenger']);
 
       cy.location('pathname').should('eq', '/tabs/search');
-      // En medio, el coche del viaje en curso (en escritorio, «En curso»)
+      // En medio, el coche («En curso»)
       destinationLabels().should(
         'deep.equal',
         isDesktop
           ? ['Buscar', 'Publicar', 'En curso', 'Tus viajes', 'Mensajes']
           : ['Buscar', 'Publicar', 'Tus viajes', 'Mensajes'],
       );
-      cy.get('app-tabs .live-tab').filter(':visible').should('be.disabled');
+    });
+
+    it('explains what the car is for without trips and leads to publishing one', () => {
+      cy.intercept('GET', '/api/users/me/trip-entries*', []);
+      logIn(['passenger']);
+
+      cy.get('app-tabs .live-tab').filter(':visible').should('contain', 'En curso').click();
+      cy.contains('app-live-trip-intro-modal', 'Tu viaje, en directo').should('be.visible');
+      cy.contains('app-live-trip-intro-modal ion-button', 'Publicar un viaje').click();
+
+      cy.location('pathname').should('eq', '/tabs/publish');
     });
 
     it('opens Buscar even when the driver side was last used', () => {
@@ -140,7 +150,8 @@ for (const viewport of VIEWPORTS) {
         // En escritorio no se repite en Mi perfil
         goTo('Mi perfil');
         cy.get('.profile__logout').should('not.be.visible');
-        cy.get('app-tabs .top-nav .logout-button').click();
+        // Como en goTo: mientras Ionic cambia de página puede quedar otra oculta
+        cy.get('app-tabs .top-nav .logout-button').filter(':visible').click();
         cy.contains('app-confirm-modal ion-button', 'Cerrar sesión').click();
 
         cy.wait('@logout');

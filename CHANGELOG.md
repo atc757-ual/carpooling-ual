@@ -19,6 +19,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **El panel de administración se abre desde Mi perfil:** es su primera tarjeta, solo para los administradores, en el móvil y en escritorio. Arriba quedan Ayuda, Mi perfil y Notificaciones (y Salir en escritorio). Al cambiar entre la app y el panel, una pantalla de carga cubre toda la ventana: «Abriendo el panel…» o «Volviendo a la app…» (#613).
 - **Panel, se entra por Viajes** en lugar de la Simulación. Las acciones de la cuenta dicen solo el modo: «Modo oscuro» o «Modo claro» y «Modo usuario» (#613).
 - **Notificaciones, solo el destino del viaje** («Hacia Campus UAL · Parking P1 (Sur)»), con el día y la hora de salida, en lugar de la ruta entera (#613).
+- **El botón del coche siempre sirve:** con un próximo viaje enseña cuándo sale («Hoy 07:40») y lo abre; sin viajes, explica para qué es y lleva a buscar o publicar. Antes estaba apagado hasta que empezaba un viaje. Con un viaje en curso sigue igual, ahora con el texto «En curso» también en el móvil (#614).
 
 ### Fixed
 
