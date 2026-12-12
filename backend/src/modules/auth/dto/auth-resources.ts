@@ -40,6 +40,14 @@ export class AccessTokenResource {
 
   @ApiProperty({ type: UserResource })
   user: UserResource;
+
+  @ApiProperty({
+    description:
+      'The user is an administrator without the mandatory two-factor ' +
+      'authentication: the access token does not include the admin profile ' +
+      'until it is enabled (/api/users/me/totp) and the session is renewed',
+  })
+  isTotpSetupRequired: boolean;
 }
 
 export function toAccessTokenResource(
@@ -53,5 +61,6 @@ export function toAccessTokenResource(
     refreshToken: session.refreshToken,
     refreshTokenExpiresAt: session.refreshTokenExpiresAt.toISOString(),
     user: toUserResource(session.user),
+    isTotpSetupRequired: session.isTotpSetupRequired,
   };
 }

@@ -7,6 +7,9 @@ import type { ProfileType } from '../../modules/users/profile-type';
 export interface AccessTokenPayload {
   sub: string;
   profiles: ProfileType[];
+  // Solo en el token que da el login: acaba de escribir la contraseña. El de
+  // las renovaciones no lo lleva, así que dura lo que ese token (15 min)
+  isPasswordRecent?: true;
 }
 
 // Petición ya autenticada: el guard JWT deja en "user" el contenido del token

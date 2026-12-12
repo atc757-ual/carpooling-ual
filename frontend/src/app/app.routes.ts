@@ -6,6 +6,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { legalAcceptanceGuard } from './core/guards/legal-acceptance.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { profileGuard } from './core/guards/profile.guard';
+import { totpSetupGuard, totpSetupOnlyGuard } from './core/guards/totp-setup.guard';
 import { HOME_PATH, PUBLISH_PATH, SEARCH_PATH, WELCOME_PATH } from './core/guards/redirect-paths';
 import { AuthService } from './core/services/auth/auth.service';
 import { LegalDocumentsService } from './core/services/users/legal-documents.service';
@@ -383,10 +384,19 @@ export const routes: Routes = [
     // (sin él, profileGuard lleva al Perfil). Sus secciones, en
     // features/admin/admin.routes.ts
     path: 'admin',
-    canActivate: [profileGuard('admin'), legalAcceptanceGuard],
+    canActivate: [profileGuard('admin'), legalAcceptanceGuard, totpSetupGuard],
     loadComponent: () =>
       import('./shared/components/layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: ADMIN_ROUTES,
+  },
+  {
+    // Administrador sin el doble factor obligatorio: lo activa antes de entrar
+    // en el panel (totpSetupGuard)
+    path: 'protect-account',
+    title: 'Protege tu cuenta',
+    canActivate: [profileGuard('admin'), totpSetupOnlyGuard],
+    loadComponent: () =>
+      import('./features/admin/totp-required/totp-required.page').then((m) => m.TotpRequiredPage),
   },
   {
     // Final del registro: fuera de las dos áreas porque la sesión ya está

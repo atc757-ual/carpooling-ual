@@ -6,7 +6,7 @@ import { User } from '../users/entities/user.entity';
 import { EmailAlreadyRegisteredError } from '../users/errors/email-already-registered.error';
 import { UsersService } from '../users/users.service';
 import { AccessTokenPayload } from '../../shared/auth/access-token-payload';
-import { AuthService } from './auth.service';
+import { AuthService, AuthSession } from './auth.service';
 import { AccountDisabledError } from './errors/account-disabled.error';
 import { EmailVerificationService } from './email-verification.service';
 import { EmailNotVerifiedError } from './errors/email-not-verified.error';
@@ -18,6 +18,8 @@ import { InvalidRefreshTokenError } from './errors/invalid-refresh-token.error';
 import { TooManyLoginAttemptsError } from './errors/too-many-login-attempts.error';
 import { LoginAttemptsService } from './login-attempts.service';
 import { RefreshTokensService } from './refresh-tokens.service';
+import { TotpLoginService } from './totp/totp-login.service';
+import { TotpService } from './totp/totp.service';
 
 const JWT_SECRET = 'test-only-secret-with-at-least-32-chars';
 const CONFIG: Record<string, unknown> = {
@@ -49,12 +51,15 @@ describe('AuthService', () => {
     resendCode: jest.fn(),
     verify: jest.fn(),
   };
-  // Sin bloqueo salvo en sus tests (resetAllMocks deja isLocked en undefined)
+  // Sin bloqueo salvo en sus tests
   const loginAttempts = {
-    isLocked: jest.fn(),
+    assertNotLocked: jest.fn(),
     recordFailure: jest.fn(),
     clear: jest.fn(),
   };
+  // Sin doble factor salvo en sus tests
+  const totpLogin = { createChallenge: jest.fn(), complete: jest.fn() };
+  const totp = { isSetupRequired: jest.fn() };
   const ISSUED_REFRESH_TOKEN = {
     token: 'refresh-token-1',
     expiresAt: new Date('2030-01-08T00:00:00Z'),
@@ -76,9 +81,20 @@ describe('AuthService', () => {
     });
   }
 
+  // Login con la contraseña correcta y sin doble factor: abre la sesión
+  async function loginToSession(): Promise<AuthSession> {
+    const result = await authService.login('ana@ual.es', 'secret-password');
+    if (!('accessToken' in result)) {
+      throw new Error('Expected a session, not a challenge');
+    }
+    return result;
+  }
+
   beforeEach(async () => {
     jest.resetAllMocks();
     usersService.getActiveProfiles.mockReturnValue(['driver']);
+    totpLogin.createChallenge.mockResolvedValue(null);
+    totp.isSetupRequired.mockResolvedValue(false);
     const moduleRef = await Test.createTestingModule({
       providers: [
         AuthService,
@@ -86,6 +102,8 @@ describe('AuthService', () => {
         { provide: RefreshTokensService, useValue: refreshTokensService },
         { provide: EmailVerificationService, useValue: emailVerification },
         { provide: LoginAttemptsService, useValue: loginAttempts },
+        { provide: TotpLoginService, useValue: totpLogin },
+        { provide: TotpService, useValue: totp },
         { provide: JwtService, useValue: jwtService },
         {
           provide: ConfigService,
@@ -258,7 +276,7 @@ describe('AuthService', () => {
       );
       refreshTokensService.issue.mockResolvedValue(ISSUED_REFRESH_TOKEN);
 
-      const result = await authService.login('ana@ual.es', 'secret-password');
+      const result = await loginToSession();
 
       const payload = await jwtService.verifyAsync<AccessTokenPayload>(
         result.accessToken,
@@ -376,13 +394,86 @@ describe('AuthService', () => {
     });
 
     it('rejects a locked email without checking the password', async () => {
-      loginAttempts.isLocked.mockResolvedValue(true);
+      loginAttempts.assertNotLocked.mockRejectedValue(
+        new TooManyLoginAttemptsError(),
+      );
 
       await expect(
         authService.login('ana@ual.es', 'secret-password'),
       ).rejects.toBeInstanceOf(TooManyLoginAttemptsError);
       expect(usersService.findByEmailWithPassword).not.toHaveBeenCalled();
       expect(refreshTokensService.issue).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('two-factor authentication', () => {
+    const CHALLENGE = { challengeToken: 'challenge-1', expiresInSeconds: 300 };
+
+    beforeEach(async () => {
+      usersService.findByEmailWithPassword.mockResolvedValue(
+        storedUser(await hash('secret-password', 4)),
+      );
+      usersService.getActiveProfiles.mockReturnValue(['admin', 'driver']);
+      refreshTokensService.issue.mockResolvedValue(ISSUED_REFRESH_TOKEN);
+    });
+
+    it('asks for the code instead of opening the session', async () => {
+      totpLogin.createChallenge.mockResolvedValue(CHALLENGE);
+
+      await expect(
+        authService.login('ana@ual.es', 'secret-password'),
+      ).resolves.toEqual(CHALLENGE);
+      expect(refreshTokensService.issue).not.toHaveBeenCalled();
+      // Los fallos siguen contando hasta que el código sea correcto
+      expect(loginAttempts.clear).not.toHaveBeenCalled();
+    });
+
+    it('does not ask a disabled account for the code', async () => {
+      totpLogin.createChallenge.mockResolvedValue(CHALLENGE);
+      usersService.findByEmailWithPassword.mockResolvedValue(
+        Object.assign(storedUser(await hash('secret-password', 4)), {
+          disabledAt: new Date(),
+        }),
+      );
+
+      await expect(
+        authService.login('ana@ual.es', 'secret-password'),
+      ).rejects.toBeInstanceOf(AccountDisabledError);
+    });
+
+    it('opens the session with the code, without a recent password', async () => {
+      totpLogin.complete.mockResolvedValue(storedUser());
+
+      const session = await authService.completeTotpLogin('challenge-1', {
+        code: '123456',
+      });
+
+      expect(totpLogin.complete).toHaveBeenCalledWith('challenge-1', {
+        code: '123456',
+      });
+      const payload = await jwtService.verifyAsync<AccessTokenPayload>(
+        session.accessToken,
+      );
+      expect(payload.profiles).toEqual(['admin', 'driver']);
+      expect(payload.isPasswordRecent).toBeUndefined();
+      expect(session.isTotpSetupRequired).toBe(false);
+    });
+
+    it('signs a token without the admin profile until it is set up', async () => {
+      totp.isSetupRequired.mockResolvedValue(true);
+
+      const session = await loginToSession();
+
+      const payload = await jwtService.verifyAsync<AccessTokenPayload>(
+        session.accessToken,
+      );
+      expect(payload).toMatchObject({
+        profiles: ['driver'],
+        isPasswordRecent: true,
+      });
+      expect(session.isTotpSetupRequired).toBe(true);
+      // La aplicación sí sabe que es administrador: le lleva a activarlo
+      expect(session.user.profiles).toEqual(['admin', 'driver']);
     });
   });
 

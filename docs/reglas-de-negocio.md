@@ -130,6 +130,11 @@ Las horas son de Madrid. «Salida» es la hora a la que sale el conductor (`trip
 | El código del correo caduca a los 15 min, admite 3 fallos y se reenvía cada 60 s | 15 min, 3, 60 s | `CODE_TTL_MINUTES`, `MAX_FAILED_ATTEMPTS`, `RESEND_COOLDOWN_SECONDS` |
 | Tras 5 fallos seguidos de login con el mismo correo, 5 min bloqueado             | 5 → 5 min       | `MAX_FAILED_LOGINS`, `LOCK_MINUTES` (`TOO_MANY_LOGIN_ATTEMPTS`)      |
 | Los intentos de login sin fallos se borran a las 24 h                            | 24 h            | `RETENTION_HOURS` (`auth/login-attempts.service.ts`)                 |
+| Un administrador no entra en el panel sin doble factor (al resto no se le pide) | obligatorio | `ADMIN_TOTP_REQUIRED` (variable de entorno) |
+| Con él activado, el código se pide en cada inicio de sesión; los fallos cuentan en el mismo límite | 5 → 5 min | `auth/totp/totp-login.service.ts` (`INVALID_TOTP_CODE`) |
+| Cada código vale una vez, y se admite el de 30 s antes o después | ± 30 s | `auth/totp/totp-code.ts` |
+| Plazo para escribir el código tras la contraseña | 5 min | `auth/totp/totp-login.service.ts` (`TOTP_CHALLENGE_EXPIRED`) |
+| Códigos de recuperación, de un solo uso | 8 | `auth/totp/recovery-code.ts` |
 | Mensajes de chat por minuto y usuario                                            | 20              | `CHAT_MAX_MESSAGES_PER_MINUTE`                                       |
 
 ## 9. Limitaciones conocidas (por decidir)

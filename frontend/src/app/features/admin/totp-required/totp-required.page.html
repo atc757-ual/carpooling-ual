@@ -1,0 +1,27 @@
+<ion-content>
+  <app-auth-layout>
+    <div class="auth-intro">
+      <h1 class="text-heading">Protege tu cuenta</h1>
+      <p class="text-body text-color-muted">
+        Para entrar al panel necesitas el doble factor: además de la contraseña, un código de tu
+        móvil. Solo lo configuras una vez.
+      </p>
+    </div>
+
+    <app-totp-setup #setup [isCancellable]="false" (finished)="handleFinished()" />
+
+    <!-- En el último paso no: antes hay que guardar los códigos -->
+    @if (setup.view() !== 'codes') {
+      <div class="totp-required__actions">
+        @if (canUseApp()) {
+          <ion-button type="button" expand="block" fill="outline" (click)="handleGoToApp()">
+            Seguir en la app sin el panel
+          </ion-button>
+        }
+        <ion-button type="button" expand="block" fill="clear" (click)="handleLogout()">
+          Cerrar sesión
+        </ion-button>
+      </div>
+    }
+  </app-auth-layout>
+</ion-content>

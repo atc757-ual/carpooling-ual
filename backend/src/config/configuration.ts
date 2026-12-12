@@ -13,6 +13,8 @@ interface AppConfig {
   port: number;
   databaseUrl: string;
   jwt: { secret: string; accessTtlMinutes: number } & SessionLifetime;
+  totpEncryptionKey: string;
+  adminTotpRequired: boolean;
   allowedEmailDomains: string[];
   apiDocsEnabled: boolean;
   calibrationSynthetic: boolean;
@@ -41,7 +43,7 @@ interface IntegerSetting {
 const DEFAULT_PORT = 3000;
 const MAX_PORT = 65535;
 const POSTGRES_PROTOCOLS = new Set(['postgres:', 'postgresql:']);
-const MIN_JWT_SECRET_LENGTH = 32;
+const MIN_SECRET_LENGTH = 32;
 const ACCESS_TTL_MINUTES: IntegerSetting = {
   name: 'JWT_ACCESS_TTL_MINUTES',
   defaultValue: 15,
@@ -103,12 +105,39 @@ export function parseDatabaseUrl(rawUrl: string | undefined): string {
 // puede fabricar tokens válidos. Es obligatoria (nunca hay una llave conocida
 // escrita en el código) y debe ser larga para que no se pueda adivinar.
 export function parseJwtSecret(rawSecret: string | undefined): string {
-  if (rawSecret === undefined || rawSecret === '') {
-    throw new Error('JWT_SECRET is required');
+  return parseSecret('JWT_SECRET', rawSecret);
+}
+
+// TOTP_ENCRYPTION_KEY cifra los secretos del doble factor en la base de datos.
+// Es otra llave, distinta de JWT_SECRET, para poder cambiar esa sin dejar sin
+// doble factor a los administradores
+export function parseTotpEncryptionKey(rawKey: string | undefined): string {
+  return parseSecret('TOTP_ENCRYPTION_KEY', rawKey);
+}
+
+// ADMIN_TOTP_REQUIRED: un administrador no entra en el panel hasta activar el
+// doble factor. Encendido por defecto: solo se apaga en desarrollo y en los
+// tests. No es un ajuste del panel: quien entrara con una cuenta robada podría
+// apagarlo
+export function parseAdminTotpRequired(rawValue: string | undefined): boolean {
+  if (rawValue === undefined || rawValue === '') {
+    return true;
   }
-  if (rawSecret.length < MIN_JWT_SECRET_LENGTH) {
+  if (rawValue !== 'true' && rawValue !== 'false') {
     throw new Error(
-      `JWT_SECRET is too short: expected at least ${MIN_JWT_SECRET_LENGTH} characters`,
+      `Invalid ADMIN_TOTP_REQUIRED "${rawValue}": expected true or false`,
+    );
+  }
+  return rawValue === 'true';
+}
+
+function parseSecret(name: string, rawSecret: string | undefined): string {
+  if (rawSecret === undefined || rawSecret === '') {
+    throw new Error(`${name} is required`);
+  }
+  if (rawSecret.length < MIN_SECRET_LENGTH) {
+    throw new Error(
+      `${name} is too short: expected at least ${MIN_SECRET_LENGTH} characters`,
     );
   }
   return rawSecret;
@@ -263,6 +292,8 @@ export function loadConfiguration(): AppConfig {
         process.env.JWT_SESSION_MAX_DAYS,
       ),
     },
+    totpEncryptionKey: parseTotpEncryptionKey(process.env.TOTP_ENCRYPTION_KEY),
+    adminTotpRequired: parseAdminTotpRequired(process.env.ADMIN_TOTP_REQUIRED),
     allowedEmailDomains: parseEmailDomains(process.env.ALLOWED_EMAIL_DOMAINS),
     apiDocsEnabled: parseApiDocsEnabled(process.env.API_DOCS_ENABLED),
     calibrationSynthetic: parseCalibrationSynthetic(

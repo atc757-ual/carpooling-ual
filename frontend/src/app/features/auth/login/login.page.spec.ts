@@ -25,6 +25,8 @@ describe('LoginPage', () => {
   let entryPath: ReturnType<typeof vi.fn>;
   let navigateByUrl: ReturnType<typeof vi.spyOn>;
   const ask = vi.fn();
+  const isTotpPending = signal(false);
+  const cancelTotpLogin = vi.fn();
   const enabledEmail = signal<string | null>(null);
   const biometric = {
     load: vi.fn(),
@@ -39,6 +41,7 @@ describe('LoginPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     enabledEmail.set(null);
+    isTotpPending.set(false);
     biometric.shouldOffer.mockResolvedValue(false);
     showError = vi.fn().mockResolvedValue(undefined);
     showSuccess = vi.fn().mockResolvedValue(undefined);
@@ -58,7 +61,13 @@ describe('LoginPage', () => {
         { provide: ConfirmService, useValue: { ask } },
         {
           provide: AuthService,
-          useValue: { login, resendVerificationCode, setPendingVerificationEmail },
+          useValue: {
+            login,
+            resendVerificationCode,
+            setPendingVerificationEmail,
+            isTotpPending,
+            cancelTotpLogin,
+          },
         },
       ],
     });
@@ -103,6 +112,28 @@ describe('LoginPage', () => {
     expect(login).toHaveBeenCalledWith(CREDENTIALS);
     expect(navigateByUrl).toHaveBeenCalledWith('/tabs');
     expect(page.isSubmitting()).toBe(false);
+  });
+
+  it('asks for the code before going in when there is two-factor authentication', async () => {
+    login.mockImplementation(() => {
+      isTotpPending.set(true);
+      return Promise.resolve(null);
+    });
+
+    await submit();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-totp-step')).not.toBeNull();
+    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(biometric.shouldOffer).not.toHaveBeenCalled();
+
+    // Con el código correcto: se ofrece la huella y se entra
+    await page.handleLoggedIn();
+    expect(biometric.shouldOffer).toHaveBeenCalled();
+    expect(navigateByUrl).toHaveBeenCalledWith('/tabs');
+
+    fixture.destroy();
+    expect(cancelTotpLogin).toHaveBeenCalled();
   });
 
   it('keeps «Entrar» enabled, also with the form empty', () => {

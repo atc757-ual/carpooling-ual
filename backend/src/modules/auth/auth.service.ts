@@ -18,12 +18,13 @@ import { EmailNotVerifiedError } from './errors/email-not-verified.error';
 import { InvalidAccessTokenError } from './errors/invalid-access-token.error';
 import { InvalidCredentialsError } from './errors/invalid-credentials.error';
 import { InvalidRefreshTokenError } from './errors/invalid-refresh-token.error';
-import { TooManyLoginAttemptsError } from './errors/too-many-login-attempts.error';
 import { LoginAttemptsService } from './login-attempts.service';
 import {
   IssuedRefreshToken,
   RefreshTokensService,
 } from './refresh-tokens.service';
+import { TotpChallenge, TotpLoginService } from './totp/totp-login.service';
+import { TotpProof, TotpService } from './totp/totp.service';
 
 interface RegisterInput {
   firstName: string;
@@ -59,6 +60,9 @@ export interface AuthSession {
   refreshToken: string;
   refreshTokenExpiresAt: Date;
   user: AuthenticatedUser;
+  // Administrador sin el doble factor obligatorio: el token de acceso no lleva
+  // el perfil admin hasta que lo active y renueve la sesión
+  isTotpSetupRequired: boolean;
 }
 
 // Coste de bcrypt: 2^10 iteraciones (~130 ms por contraseña con bcryptjs).
@@ -95,6 +99,8 @@ export class AuthService {
     private readonly refreshTokensService: RefreshTokensService,
     private readonly emailVerification: EmailVerificationService,
     private readonly loginAttempts: LoginAttemptsService,
+    private readonly totpLogin: TotpLoginService,
+    private readonly totp: TotpService,
     private readonly jwtService: JwtService,
     configService: ConfigService,
   ) {
@@ -130,11 +136,7 @@ export class AuthService {
   // directamente (acaba de demostrar que el correo es suyo), así pasa a
   // elegir su modo sin volver a escribir la contraseña
   async verifyEmail(email: string, code: string): Promise<AuthSession> {
-    const user = await this.emailVerification.verify(email, code);
-    return this.buildSession(
-      user,
-      await this.refreshTokensService.issue(user.id),
-    );
+    return this.openSession(await this.emailVerification.verify(email, code));
   }
 
   resendVerificationCode(email: string): Promise<void> {
@@ -166,12 +168,14 @@ export class AuthService {
 
   // Inicio de sesión (RF-02): comprueba la contraseña y abre una sesión nueva.
   // Una cuenta desactivada responde como credenciales incorrectas para no
-  // revelar que existió
-  async login(email: string, password: string): Promise<AuthSession> {
+  // revelar que existió. Con doble factor no abre la sesión: devuelve el token
+  // con el que completarla (completeTotpLogin)
+  async login(
+    email: string,
+    password: string,
+  ): Promise<AuthSession | TotpChallenge> {
     // Bloqueado tras demasiados fallos: ni se comprueba la contraseña
-    if (await this.loginAttempts.isLocked(email)) {
-      throw new TooManyLoginAttemptsError();
-    }
+    await this.loginAttempts.assertNotLocked(email);
     const user = await this.usersService.findByEmailWithPassword(email);
     const isPasswordValid = await compare(
       password,
@@ -181,7 +185,11 @@ export class AuthService {
       await this.loginAttempts.recordFailure(email);
       throw new InvalidCredentialsError();
     }
-    await this.loginAttempts.clear(email);
+    // Con doble factor, el contador sigue hasta que el código sea correcto
+    const challenge = await this.totpLogin.createChallenge(user.id);
+    if (challenge === null) {
+      await this.loginAttempts.clear(email);
+    }
     // Después de la contraseña: a quien no la sabe no se le dice si el correo
     // existe ni si está verificado
     if (user.emailVerifiedAt === null) {
@@ -193,9 +201,22 @@ export class AuthService {
       throw new AccountDisabledError();
     }
 
-    return this.buildSession(
-      user,
-      await this.refreshTokensService.issue(user.id),
+    return (
+      challenge ??
+      this.buildSession(user, await this.refreshTokensService.issue(user.id), {
+        isPasswordRecent: true,
+      })
+    );
+  }
+
+  // Segundo paso del login con doble factor: el código de la app o uno de
+  // recuperación
+  async completeTotpLogin(
+    challengeToken: string,
+    proof: TotpProof,
+  ): Promise<AuthSession> {
+    return this.openSession(
+      await this.totpLogin.complete(challengeToken, proof),
     );
   }
 
@@ -238,15 +259,33 @@ export class AuthService {
     }
   }
 
-  // Firma el token de acceso y lo junta con el de renovación
+  private async openSession(user: User): Promise<AuthSession> {
+    return this.buildSession(
+      user,
+      await this.refreshTokensService.issue(user.id),
+    );
+  }
+
+  // Firma el token de acceso y lo junta con el de renovación. Sin el doble
+  // factor obligatorio, el token sale sin el perfil admin: así toda la API
+  // rechaza las acciones de administrador, sin comprobarlo en cada una
   private async buildSession(
     user: User,
     refreshToken: IssuedRefreshToken,
+    recentLogin: Pick<AccessTokenPayload, 'isPasswordRecent'> = {},
   ): Promise<AuthSession> {
     const authenticatedUser = this.toAuthenticatedUser(user);
+    const { profiles } = authenticatedUser;
+    const isTotpSetupRequired = await this.totp.isSetupRequired(
+      user.id,
+      profiles,
+    );
     const payload: AccessTokenPayload = {
+      ...recentLogin,
       sub: user.id,
-      profiles: authenticatedUser.profiles,
+      profiles: isTotpSetupRequired
+        ? profiles.filter((profile) => profile !== 'admin')
+        : profiles,
     };
     return {
       accessToken: await this.jwtService.signAsync(payload),
@@ -254,6 +293,7 @@ export class AuthService {
       refreshToken: refreshToken.token,
       refreshTokenExpiresAt: refreshToken.expiresAt,
       user: authenticatedUser,
+      isTotpSetupRequired,
     };
   }
 

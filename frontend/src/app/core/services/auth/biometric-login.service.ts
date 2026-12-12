@@ -73,8 +73,9 @@ export class BiometricLoginService {
     this.email.set(null);
   }
 
-  // Pide la huella y entra. null si se cancela o ya no hay credenciales
-  // guardadas (entonces se desactiva). Si la contraseña guardada ya no vale,
+  // Pide la huella y entra. null si se cancela, si falta el código del doble
+  // factor (AuthService.isTotpPending) o si ya no hay credenciales guardadas
+  // (entonces se desactiva). Si la contraseña guardada ya no vale,
   // se desactiva y se lanza el error del login
   async login(): Promise<User | null> {
     const credentials = await this.biometric.read({

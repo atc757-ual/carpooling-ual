@@ -1,0 +1,61 @@
+<div class="auth-intro">
+  <h1 #heading class="text-heading">
+    {{ (isRecovery() ? 'auth.totp.recoveryTitle' : 'auth.totp.title') | transloco }}
+  </h1>
+  <p class="text-body text-color-muted">
+    {{ (isRecovery() ? 'auth.totp.recoverySubtitle' : 'auth.totp.subtitle') | transloco }}
+  </p>
+</div>
+
+@if (isRecovery()) {
+  <form class="auth-form" (submit)="$event.preventDefault(); handleRecoveryCode()" novalidate>
+    <div class="auth-field">
+      <span class="text-label text-label--strong" aria-hidden="true">
+        {{ 'auth.totp.recoveryLabel' | transloco }}
+      </span>
+      <ion-input
+        [formControl]="recoveryCode"
+        autocomplete="off"
+        autocapitalize="characters"
+        fill="outline"
+        placeholder="ABCDE-FGHIJ"
+        [maxlength]="16"
+        [attr.aria-label]="'auth.totp.recoveryLabel' | transloco"
+        [errorText]="'auth.totp.recoveryError' | transloco"
+      />
+    </div>
+    <ion-button type="submit" expand="block" [attr.aria-busy]="isSubmitting()">
+      @if (isSubmitting()) {
+        <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+      }
+      {{ 'auth.login.submit' | transloco }}
+    </ion-button>
+  </form>
+} @else {
+  <div class="auth-field code-field">
+    <span id="totp-code-label" class="text-label text-label--strong">
+      {{ 'auth.totp.codeLabel' | transloco }}
+    </span>
+    <app-code-input
+      labelledBy="totp-code-label"
+      [formControl]="code"
+      [focusOnStart]="false"
+      (completed)="handleCode()"
+    />
+  </div>
+  @if (isSubmitting()) {
+    <output class="totp-step__checking text-body-s text-color-muted">
+      <ion-spinner name="crescent" aria-hidden="true" />
+      {{ 'auth.totp.checking' | transloco }}
+    </output>
+  }
+}
+
+<div class="totp-step__actions">
+  <ion-button type="button" expand="block" fill="outline" (click)="toggleRecovery()">
+    {{ (isRecovery() ? 'auth.totp.useApp' : 'auth.totp.useRecovery') | transloco }}
+  </ion-button>
+  <ion-button type="button" expand="block" fill="clear" (click)="handleCancel()">
+    {{ 'auth.totp.back' | transloco }}
+  </ion-button>
+</div>
