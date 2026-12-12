@@ -48,13 +48,20 @@
       "logoutShort": "Log out",
       "liveTrip": "Live",
       "liveTripOpen": "Open the live trip",
-      "liveTripNone": "No live trip",
+      "liveTripNone": "Live, no trip now. See what it is for",
+      "nextTripOpen": "{{ when }}, open your next trip",
       "newMessages": "(new messages)",
       "notifications": "Notifications",
       "notificationsWithCount": {
         "one": "Notifications, 1 unread",
         "other": "Notifications, {{ count }} unread"
       }
+    },
+    "liveTripIntro": {
+      "title": "Your trip, live",
+      "description": "Here you will see when your next trip leaves and, once it starts, the live map. To get going, find a trip or publish yours.",
+      "search": "Find a trip",
+      "publish": "Publish a trip"
     },
     "logoutConfirm": {
       "title": "Log out?",

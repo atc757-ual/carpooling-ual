@@ -115,23 +115,23 @@
     <app-brand-greeting class="top-nav__brand" [name]="firstName()" />
     <nav class="top-nav__links" [attr.aria-label]="'common.nav.mainAria' | transloco">
       @for (tab of tabs; track tab.path) {
-        <!-- El viaje en curso, entre Publicar y Tus viajes: el coche en su
-           círculo y «En curso», en gris y sin poder pulsarse hasta que empieza -->
+        <!-- El coche, entre Publicar y Tus viajes: el viaje en curso, la salida
+           del próximo o, sin viajes, para qué sirve -->
         @if ($index === liveTabIndex) {
           <button
             type="button"
             class="top-nav__link live-tab"
             [class.live-tab--on]="liveTrip()"
+            [class.live-tab--next]="nextTrip()"
             [class.live-tab--active]="isOnLiveTrip()"
             [attr.aria-current]="isOnLiveTrip() ? 'page' : null"
-            [disabled]="!liveTrip()"
             [attr.aria-label]="liveTabLabel()"
-            (click)="openLiveTrip()"
+            (click)="handleLiveTab()"
           >
             <span class="live-tab__circle">
               <ion-icon [icon]="carIcon" aria-hidden="true" />
             </span>
-            <span aria-hidden="true">{{ 'common.nav.liveTrip' | transloco }}</span>
+            <span aria-hidden="true">{{ liveTabText() }}</span>
           </button>
         }
         <a
@@ -205,22 +205,23 @@
 <ion-tabs #tabsEl>
   <ion-tab-bar slot="bottom" class="tab-bar ion-hide-md-up" [class.tab-bar--live]="isOnLiveTrip()">
     @for (tab of tabs; track tab.path) {
-      <!-- En medio, el coche del viaje en curso (sin texto) -->
+      <!-- En medio, el coche: en curso, la salida del próximo o para qué sirve -->
       @if ($index === liveTabIndex) {
         <button
           type="button"
           role="tab"
           class="live-tab live-tab--bar"
           [class.live-tab--on]="liveTrip()"
+          [class.live-tab--next]="nextTrip()"
           [class.live-tab--active]="isOnLiveTrip()"
           [attr.aria-selected]="isOnLiveTrip()"
-          [disabled]="!liveTrip()"
           [attr.aria-label]="liveTabLabel()"
-          (click)="openLiveTrip()"
+          (click)="handleLiveTab()"
         >
           <span class="live-tab__circle">
             <ion-icon [icon]="carIcon" aria-hidden="true" />
           </span>
+          <span class="live-tab__text" aria-hidden="true">{{ liveTabText() }}</span>
         </button>
       }
       <ion-tab-button [tab]="tab.path">

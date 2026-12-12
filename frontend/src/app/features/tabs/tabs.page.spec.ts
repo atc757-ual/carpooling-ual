@@ -2,7 +2,7 @@ import { setAppLocale } from '../../core/i18n/app-locale';
 import { Component, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { NavController, provideIonicAngular } from '@ionic/angular';
+import { ModalController, NavController, provideIonicAngular } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { vi } from 'vitest';
 import { Profile, User } from '../../core/models/user.model';
@@ -20,6 +20,7 @@ import { NotificationsService } from '../../core/services/notifications/notifica
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { TabHeading } from '../../core/models/tab-heading.model';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
+import { NextDeparture, NextDepartureService } from './next-departure.service';
 import { MESSAGES_REFRESH_MS, TabsPage } from './tabs.page';
 
 @Component({ template: '' })
@@ -71,6 +72,8 @@ describe('TabsPage', () => {
   const refreshUnreadMessages = vi.fn().mockResolvedValue(undefined);
   const liveTrip = signal<LiveTrip | null>(null);
   const refreshLiveTrip = vi.fn().mockResolvedValue(undefined);
+  const nextDeparture = signal<NextDeparture | null>(null);
+  const refreshNextDeparture = vi.fn().mockResolvedValue(undefined);
   const listMyTripEntries = vi.fn();
   const resume = vi.fn().mockResolvedValue(undefined);
   let fixture: ComponentFixture<TabsPage>;
@@ -128,6 +131,10 @@ describe('TabsPage', () => {
           provide: TripsService,
           useValue: { listMyTripEntries },
         },
+        {
+          provide: NextDepartureService,
+          useValue: { next: nextDeparture, refresh: refreshNextDeparture },
+        },
         { provide: DriverTrackingService, useValue: { resume } },
         {
           provide: PermissionPromptsService,
@@ -155,6 +162,8 @@ describe('TabsPage', () => {
     unreadMessages.set(0);
     refreshUnreadMessages.mockClear();
     liveTrip.set(null);
+    nextDeparture.set(null);
+    refreshNextDeparture.mockClear();
     setMode.mockClear();
   });
 
@@ -191,18 +200,51 @@ describe('TabsPage', () => {
     expect(car.getAttribute('aria-selected')).toBe('false');
   });
 
-  it('keeps the car off and does nothing without a trip in progress', async () => {
+  it('explains what the car is for without trips, and goes where the user chooses', async () => {
     const page = render();
     fixture.detectChanges();
-    const cars = fixture.nativeElement.querySelectorAll(
-      '.live-tab',
-    ) as NodeListOf<HTMLButtonElement>;
+    const onDidDismiss = vi.fn().mockResolvedValue({ role: 'backdrop' });
+    const create = vi
+      .spyOn(TestBed.inject(ModalController), 'create')
+      .mockResolvedValue({ present: vi.fn(), onDidDismiss } as unknown as HTMLIonModalElement);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
-    expect([...cars].every((car) => car.disabled)).toBe(true);
-    expect(page.liveTabLabel()).toBe('Sin viaje en curso');
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
-    await page.openLiveTrip();
+    expect(page.liveTabText()).toBe('En curso');
+    expect(page.liveTabLabel()).toBe('En curso, sin viaje ahora. Ver para qué sirve');
+    await page.handleLiveTab();
+    expect(create).toHaveBeenCalledTimes(1);
     expect(navigate).not.toHaveBeenCalled();
+
+    onDidDismiss.mockResolvedValueOnce({ role: 'search' });
+    await page.handleLiveTab();
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/search');
+
+    onDidDismiss.mockResolvedValueOnce({ role: 'publish' });
+    await page.handleLiveTab();
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/publish');
+  });
+
+  it('shows when the next trip leaves and opens it, unless one is in progress', async () => {
+    const page = render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const today = new Date();
+    today.setHours(7, 40, 0, 0);
+    nextDeparture.set({ departureAt: today.toISOString(), link: '/tabs/trips/published/t9' });
+    fixture.detectChanges();
+
+    expect(refreshNextDeparture).toHaveBeenCalled();
+    const texts = [...fixture.nativeElement.querySelectorAll('.live-tab--next')].map(
+      (car: HTMLElement) => car.textContent?.trim(),
+    );
+    expect(texts).toEqual(['Hoy 07:40', 'Hoy 07:40']);
+    expect(page.liveTabLabel()).toBe('Hoy 07:40, abrir tu próximo viaje');
+    await page.handleLiveTab();
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/trips/published/t9');
+
+    liveTrip.set({ tripId: 't1', myRole: 'driver' });
+    fixture.detectChanges();
+    expect(page.liveTabText()).toBe('En curso');
+    expect(fixture.nativeElement.querySelector('.live-tab--next')).toBeNull();
   });
 
   it('opens the trip in progress: the driver, the trip; the passenger, the seat', async () => {
@@ -213,7 +255,7 @@ describe('TabsPage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.live-tab--on')).not.toBeNull();
     expect(page.liveTabLabel()).toBe('Abrir el viaje en curso');
-    await page.openLiveTrip();
+    await page.handleLiveTab();
     expect(navigate).toHaveBeenLastCalledWith('/tabs/trips/drive/t1');
 
     liveTrip.set({ tripId: 't1', myRole: 'passenger' });
@@ -225,7 +267,7 @@ describe('TabsPage', () => {
       ],
       total: 2,
     });
-    await page.openLiveTrip();
+    await page.handleLiveTab();
     expect(listMyTripEntries).toHaveBeenLastCalledWith('upcoming', 0);
     expect(navigate).toHaveBeenLastCalledWith('/tabs/trips/ride/r1');
 
@@ -236,7 +278,7 @@ describe('TabsPage', () => {
       ],
       total: 1,
     });
-    await page.openLiveTrip();
+    await page.handleLiveTab();
     expect(listMyTripEntries).toHaveBeenLastCalledWith('past', 0);
     expect(navigate).toHaveBeenLastCalledWith('/tabs/trips/ride/r2');
 
@@ -244,11 +286,11 @@ describe('TabsPage', () => {
     listMyTripEntries
       .mockResolvedValueOnce({ items: [], total: 0 })
       .mockResolvedValueOnce({ items: [], total: 0 });
-    await page.openLiveTrip();
+    await page.handleLiveTab();
     expect(navigate).toHaveBeenLastCalledWith('/tabs/trips');
 
     listMyTripEntries.mockRejectedValueOnce(new ApiError('NETWORK_ERROR', 0));
-    await page.openLiveTrip();
+    await page.handleLiveTab();
     expect(navigate).toHaveBeenLastCalledWith('/tabs/trips');
   });
 

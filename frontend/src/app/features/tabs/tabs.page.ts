@@ -27,6 +27,7 @@ import {
   IonTabs,
   IonTitle,
   IonToolbar,
+  ModalController,
   NavController,
 } from '@ionic/angular';
 import { filter, map } from 'rxjs';
@@ -67,6 +68,8 @@ import { NotificationsService } from '../../core/services/notifications/notifica
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-greeting';
 import { findTabHeading } from '../../core/models/tab-heading.model';
+import { LiveTripIntroModal } from './live-trip-intro-modal/live-trip-intro-modal';
+import { NextDepartureService, shortDeparture } from './next-departure.service';
 import { keepChromeInActivePage } from './tabs-chrome';
 import { bestEffort } from '../../shared/utils/best-effort.util';
 
@@ -157,7 +160,9 @@ export class TabsPage implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly trips = inject(TripsService);
   private readonly navController = inject(NavController);
+  private readonly modalController = inject(ModalController);
   private readonly chat = inject(ChatService);
+  private readonly nextDeparture = inject(NextDepartureService);
   protected readonly headingContent = inject(HeadingContentService);
   private readonly push = inject(PushNotificationsService);
   private readonly permissionPrompts = inject(PermissionPromptsService);
@@ -205,10 +210,26 @@ export class TabsPage implements OnInit {
     { initialValue: HELP_URL.test(this.router.url) },
   );
 
-  // El viaje en curso: el coche se enciende y lo abre; sin viaje, no hace nada
+  // El coche siempre sirve: con un viaje en curso se enciende y lo abre; si no,
+  // enseña cuándo sale el próximo y lo abre; y sin viajes, explica para qué es
   readonly liveTrip = this.chat.liveTrip;
+  readonly nextTrip = computed(() => (this.liveTrip() ? null : this.nextDeparture.next()));
+  // El texto de debajo: «Hoy 07:40» con un próximo viaje; si no, «En curso»
+  readonly liveTabText = computed(() => {
+    this.language.currentLanguage();
+    const next = this.nextTrip();
+    return next
+      ? shortDeparture(next.departureAt)
+      : this.transloco.translate('common.nav.liveTrip');
+  });
   readonly liveTabLabel = computed(() => {
     this.language.currentLanguage();
+    const next = this.nextTrip();
+    if (next) {
+      return this.transloco.translate('common.nav.nextTripOpen', {
+        when: shortDeparture(next.departureAt),
+      });
+    }
     return this.transloco.translate(
       this.liveTrip() ? 'common.nav.liveTripOpen' : 'common.nav.liveTripNone',
     );
@@ -265,9 +286,32 @@ export class TabsPage implements OnInit {
   protected readonly helpIcon = helpCircleOutline;
   protected readonly carIcon = carSportOutline;
 
+  async handleLiveTab(): Promise<void> {
+    const next = this.nextTrip();
+    if (next) {
+      await this.router.navigateByUrl(next.link);
+    } else if (this.liveTrip()) {
+      await this.openLiveTrip();
+    } else {
+      await this.explainLiveTrip();
+    }
+  }
+
+  private async explainLiveTrip(): Promise<void> {
+    const modal = await this.modalController.create({
+      component: LiveTripIntroModal,
+      cssClass: ['info-dialog', 'confirm-dialog'],
+    });
+    await modal.present();
+    const { role } = await modal.onDidDismiss();
+    if (role === 'search' || role === 'publish') {
+      await this.router.navigateByUrl(`/tabs/${role}`);
+    }
+  }
+
   // El conductor, a su viaje en curso; el pasajero, a su pantalla En curso
-  // en curso (con el mapa en vivo), que se busca al pulsar
-  async openLiveTrip(): Promise<void> {
+  // (con el mapa en vivo), que se busca al pulsar
+  private async openLiveTrip(): Promise<void> {
     const live = this.liveTrip();
     if (!live) {
       return;
@@ -381,6 +425,7 @@ export class TabsPage implements OnInit {
       void this.notifications.refreshUnread();
       void this.chat.refreshUnread();
       void this.chat.refreshLiveTrip();
+      void this.nextDeparture.refresh();
     }
   }
 
