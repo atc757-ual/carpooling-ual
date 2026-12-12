@@ -28,7 +28,7 @@ import type {
   SimulationRunListener,
   SimulationRunner,
 } from './runner/simulation-runner';
-import { toScenarioConfig } from './scenario-config';
+import { toScenarioPair } from './scenario-config';
 import { applyVariant } from './sensitivity';
 import type { SweepPlan, SweepVariant } from './sensitivity';
 import { aggregate, toCsv } from './simulation-metrics';
@@ -110,10 +110,7 @@ export class SimulationsService implements SimulationRunListener {
     const scenario = await this.findScenario(input.scenarioCode);
     const baseline = await this.findScenario(input.baselineCode);
     await this.failStaleRuns();
-    const configs = {
-      scenario: toScenarioConfig(scenario),
-      baseline: toScenarioConfig(baseline),
-    };
+    const configs = toScenarioPair(scenario, baseline);
     const { sweep } = input;
     // La copia del gemelo vivo de la que parten todas las réplicas (lo
     // acordado con el director el 27/10/2026), ya protegida

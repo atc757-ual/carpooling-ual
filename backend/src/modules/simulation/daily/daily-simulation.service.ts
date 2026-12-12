@@ -15,7 +15,7 @@ import { DailySimulationTrip } from '../entities/daily-simulation-trip.entity';
 import { Scenario } from '../entities/scenario.entity';
 import { DailySimulationDayNotFoundError } from '../errors/daily-simulation-day-not-found.error';
 import { DAILY_RUNNER, type DailyRunner } from '../runner/daily-runner';
-import { type ScenarioConfig, toScenarioConfig } from '../scenario-config';
+import { type ScenarioPair, toScenarioPair } from '../scenario-config';
 import { COURSE_LAST_DAY } from './data/calendar-2026-2027';
 import { type DayProfile, dayProfileOf } from './day-profile';
 import type { DaySettings } from './daily-simulation.types';
@@ -282,9 +282,7 @@ export class DailySimulationService
     }
   }
 
-  private async scenariosOf(
-    code: string,
-  ): Promise<{ scenario: ScenarioConfig; baseline: ScenarioConfig }> {
+  private async scenariosOf(code: string): Promise<ScenarioPair> {
     const rows = await this.scenariosRepository.findBy({
       code: In([code, BASELINE_CODE]),
     });
@@ -293,9 +291,6 @@ export class DailySimulationService
     if (scenario === undefined || baseline === undefined) {
       throw new Error(`Scenario ${code} or ${BASELINE_CODE} not found`);
     }
-    return {
-      scenario: toScenarioConfig(scenario),
-      baseline: toScenarioConfig(baseline),
-    };
+    return toScenarioPair(scenario, baseline);
   }
 }
