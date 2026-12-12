@@ -552,6 +552,35 @@ for (const viewport of VIEWPORTS) {
       cy.contains('.simulation__table', 'S1 frente a S0');
     });
 
+    it('adjusts the assumptions of a run and tells it is exploratory', () => {
+      cy.intercept('GET', '/api/admin/simulations/scenarios', [
+        { ...SCENARIO_S1, '@type': 'SimulationScenario', id: 's1', replicas: 3 },
+      ]);
+      cy.intercept('GET', '/api/admin/simulations?*', { body: [] });
+      cy.intercept('GET', '/api/admin/simulation-sweeps?*', { body: [] });
+      cy.intercept('POST', '/api/admin/simulations', {
+        statusCode: 409,
+        body: { '@type': 'Error', code: 'SIMULATION_ALREADY_RUNNING', status: '409' },
+      }).as('start');
+      visitWithSession('/admin/simulation', ['admin']);
+
+      cy.contains('summary', 'Ajustar supuestos').click();
+      cy.contains('app-scenario-adjustments ion-input', 'Margen (min)').as('margin');
+      cy.get('@margin').find('input').clear().type('90').blur();
+      // El error se queda: Ionic lo quitaba al salir del campo
+      cy.get('@margin').find('.error-text').should('be.visible').and('contain', 'De 5 a 60.');
+      cy.contains('ion-button', 'Ejecutar S1').should('have.attr', 'disabled');
+
+      cy.get('@margin').find('input').clear().type('30').blur();
+      cy.get('@margin').find('.error-text').should('not.be.visible');
+      cy.contains('summary', '1 cambio');
+      cy.contains('app-scenario-adjustments', 'Ejecución exploratoria');
+      cy.contains('ion-button', 'Ejecutar S1 ajustado frente a S0').click();
+      cy.wait('@start')
+        .its('request.body')
+        .should('deep.include', { scenario: 'S1', adjustments: { timeWindowMin: 30 } });
+    });
+
     it('runs a sensitivity analysis and compares its variants', () => {
       const variant = (value: number, avoided: number | null) => ({
         value,

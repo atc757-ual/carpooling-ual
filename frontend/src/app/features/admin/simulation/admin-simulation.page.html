@@ -52,6 +52,10 @@
         </dl>
       </section>
     }
+    <!-- La base no comparte coche: no tiene supuestos que ajustar -->
+    @if (adjustableScenario(); as config) {
+      <app-scenario-adjustments [scenario]="config" [(drafts)]="drafts" />
+    }
     <div class="simulation__numbers">
       <ion-input
         label="Réplicas"
@@ -65,6 +69,8 @@
         [errorText]="isReplicasValid() ? '' : 'Entre 1 y 100.'"
         [class.ion-invalid]="!isReplicasValid()"
         [class.ion-touched]="!isReplicasValid()"
+        [class.ng-invalid]="!isReplicasValid()"
+        [class.ng-touched]="!isReplicasValid()"
         (ionInput)="handleNumber('replicas', $event)"
       />
       <ion-input
@@ -78,6 +84,8 @@
         [errorText]="isSeedValid() ? '' : 'Un número entero positivo.'"
         [class.ion-invalid]="!isSeedValid()"
         [class.ion-touched]="!isSeedValid()"
+        [class.ng-invalid]="!isSeedValid()"
+        [class.ng-touched]="!isSeedValid()"
         (ionInput)="handleNumber('seed', $event)"
       />
     </div>
@@ -87,7 +95,12 @@
     <ion-button
       expand="block"
       [disabled]="
-        isRunning() || isStarting() || !isReplicasValid() || !isSeedValid() || !scenario()
+        isRunning() ||
+        isStarting() ||
+        !isReplicasValid() ||
+        !isSeedValid() ||
+        !isAdjustmentsValid() ||
+        !scenario()
       "
       (click)="handleStart()"
     >
@@ -103,7 +116,7 @@
           <!-- Escritorio: «Cancelar» a la derecha del título; móvil: debajo -->
           <div class="simulation__running">
             <h2 class="text-title simulation__running-title">
-              En curso · {{ run.scenario }} frente a {{ run.baselineScenario }}
+              En curso · {{ text.comparisonLabel(run) }}
             </h2>
             <ion-progress-bar
               class="simulation__running-bar"
@@ -134,7 +147,7 @@
         } @else if (run.status === 'finished') {
           <p class="text-body-s admin-page__subtitle">Cargando los resultados…</p>
         } @else {
-          <h2 class="text-title">{{ run.scenario }} frente a {{ run.baselineScenario }}</h2>
+          <h2 class="text-title">{{ text.comparisonLabel(run) }}</h2>
           <p class="text-body admin-page__subtitle">
             {{
               run.status === 'cancelled'

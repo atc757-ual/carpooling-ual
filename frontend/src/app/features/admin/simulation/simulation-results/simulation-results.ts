@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { SimulationResults, SimulationRun } from '../../../../core/models/admin-simulation.model';
+import { adjustmentsSummary } from '../adjustments/adjustment-fields';
 import { comparisonLabel, resultKpis } from '../simulation-labels';
 import { SlotChart, splitByLeg } from '../slot-chart/slot-chart';
 
@@ -17,6 +18,11 @@ export class SimulationResultsView {
   readonly results = input.required<SimulationResults>();
 
   readonly title = computed(() => `Resultados · ${comparisonLabel(this.run())}`);
+  // Los supuestos que se cambiaron, si los hay
+  readonly adjustments = computed(() => {
+    const { adjustments } = this.run();
+    return adjustments ? adjustmentsSummary(adjustments) : null;
+  });
   readonly legs = computed(() => splitByLeg(this.results().series));
   readonly kpis = computed(() => resultKpis(this.results(), this.run().baselineScenario));
   readonly criterion = computed(() => {
