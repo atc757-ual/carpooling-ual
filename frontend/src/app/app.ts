@@ -11,12 +11,13 @@ import { DialogNameService } from './core/services/ui/dialog-name.service';
 import { ScreenFocusService } from './core/services/ui/screen-focus.service';
 import { SelectFocusService } from './core/services/ui/select-focus.service';
 import { ThemeService } from './core/services/ui/theme.service';
+import { ContextSwitchScreen } from './shared/components/layout/context-switch-screen/context-switch-screen';
 
 // Raíz de la aplicación: el contenedor de Ionic y el router, donde se cargan
 // las pantallas de cada ruta (app.routes.ts)
 @Component({
   selector: 'app-root',
-  imports: [IonApp, IonRouterOutlet],
+  imports: [ContextSwitchScreen, IonApp, IonRouterOutlet],
   templateUrl: './app.html',
 })
 export class App implements OnInit {

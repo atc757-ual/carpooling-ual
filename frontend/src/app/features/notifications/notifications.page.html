@@ -122,8 +122,10 @@
                               <span>· {{ tripDepartureInfo(trip) }}</span>
                             </span>
                             <span class="notification__route">
-                              @let ends = tripRoute(trip);
-                              <app-route-text [from]="ends.origin" [to]="ends.destination" />
+                              {{
+                                'notifications.tripDestination'
+                                  | transloco: { destination: tripDestination(trip) }
+                              }}
                             </span>
                           } @else if (item.notification.type === 'incident_reported') {
                             <span class="notification__detail-label">{{

@@ -85,12 +85,10 @@ const CATEGORIES: NotificationCategory[] = ['travel', 'account', 'incident'];
 const MAX_RELOAD_LIMIT = 100;
 
 import { routeEnds } from '../trips/my-trips/my-trips-summary';
-import { RouteText } from '../../shared/components/ui/route-text/route-text';
 
 @Component({
   selector: 'app-notifications',
   imports: [
-    RouteText,
     SectionHeading,
     EmptyState,
     LoadingState,
@@ -269,8 +267,9 @@ export class NotificationsPage implements OnInit {
     return `${day} · ${formatTime(trip.departureAt)}`;
   }
 
-  protected tripRoute(trip: Trip): { origin: string; destination: string } {
-    return routeEnds(trip);
+  // Solo el destino: con el día y la hora basta para reconocer el viaje
+  protected tripDestination(trip: Trip): string {
+    return routeEnds(trip).destination;
   }
 
   protected elapsed(notification: AppNotification): string {

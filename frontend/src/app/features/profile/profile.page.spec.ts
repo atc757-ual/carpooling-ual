@@ -8,6 +8,7 @@ import { Profile, User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { UsersService } from '../../core/services/users/users.service';
 import { ConfirmService } from '../../core/services/ui/confirm.service';
+import { ContextSwitchService } from '../../core/services/ui/context-switch.service';
 import { ProfileDataExportModal } from './profile-data-export-modal/profile-data-export-modal';
 import { ProfilePage } from './profile.page';
 
@@ -74,6 +75,24 @@ describe('ProfilePage', () => {
     expect(root.textContent).toContain('Ana García');
     expect(root.textContent).toContain('ana@ual.es');
     expect(root.textContent).toContain('Estudiante de informática');
+  });
+
+  it('opens the admin panel from the first card, only for administrators', () => {
+    const { root } = render(['passenger', 'admin']);
+    const switchTo = vi
+      .spyOn(TestBed.inject(ContextSwitchService), 'switchTo')
+      .mockResolvedValue(undefined);
+
+    const firstCard = root.querySelector('ion-card')!;
+    expect(firstCard.textContent).toContain('Panel de administración');
+    firstCard.querySelector<HTMLElement>('ion-item')!.click();
+    expect(switchTo).toHaveBeenCalledWith('admin');
+  });
+
+  it('does not show the admin panel to a driver or a passenger', () => {
+    const { root } = render(['driver', 'passenger']);
+
+    expect(root.textContent).not.toContain('Panel de administración');
   });
 
   it('shows empty bio placeholder when user has no bio', () => {

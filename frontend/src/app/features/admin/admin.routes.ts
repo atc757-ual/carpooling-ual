@@ -10,9 +10,10 @@ const SETTINGS_PATH = 'settings';
 const SECURITY_PATH = 'security';
 
 // Rutas del panel (hijas de /admin), una pantalla por pestaña (con su detalle
-// en Usuarios, Incidencias y Viajes). Se entra por la Simulación
+// en Usuarios, Incidencias y Viajes). Se entra por los Viajes, lo que se mira a
+// diario
 export const ADMIN_ROUTES: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: SIMULATION_PATH },
+  { path: '', pathMatch: 'full', redirectTo: TRIPS_PATH },
   {
     path: SIMULATION_PATH,
     title: 'Simulación · Admin',
