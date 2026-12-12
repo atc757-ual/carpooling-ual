@@ -3,6 +3,7 @@ import { API_PREFIX } from '../../../app.setup';
 import type { SimulationRun } from '../entities/simulation-run.entity';
 import { SIMULATION_RUN_STATUSES } from '../simulation-run-status';
 import type { SimulationRunStatus } from '../simulation-run-status';
+import { ScenarioAdjustmentsDto } from './scenario-adjustments.dto';
 import { ScenarioConfigResource } from './scenario.resource';
 
 class RunScenarioConfigResource {
@@ -63,6 +64,14 @@ export class SimulationRunResource {
     description: 'Copy of both configurations when the run was requested',
   })
   scenarioConfig: RunScenarioConfigResource;
+
+  @ApiProperty({
+    type: ScenarioAdjustmentsDto,
+    nullable: true,
+    description:
+      'Assumptions that differ from the scenario: the run is exploratory. Null in a run of the scenario as it is',
+  })
+  adjustments: ScenarioAdjustmentsDto | null;
 
   @ApiProperty({ example: 30 })
   replicas: number;
@@ -125,6 +134,7 @@ export function toSimulationRunResource(
     scenario: run.scenarioConfig.scenario.code,
     baselineScenario: run.scenarioConfig.baseline.code,
     scenarioConfig: run.scenarioConfig,
+    adjustments: run.scenarioConfig.adjustments ?? null,
     replicas: run.replicas,
     seed: run.seed,
     status: run.status,

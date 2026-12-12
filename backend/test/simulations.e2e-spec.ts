@@ -31,6 +31,7 @@ interface RunBody {
     scenario: { name: string; users: number };
     baseline: { users: number; adoptionRate: number };
   };
+  adjustments: Record<string, number> | null;
   criterionMet: boolean | null;
   snapshotAt: string;
   twinSummary: { takenAt: string; openTrips: number } | null;
@@ -231,6 +232,41 @@ describe('Simulations API (e2e)', () => {
       'simulation.finished',
     ]);
     expect(events[0].payload.adminId).toEqual(expect.any(String));
+  });
+
+  it('runs a scenario with some assumptions changed, without touching it', async () => {
+    const created = await api('post', '')
+      .send({
+        ...PAIR,
+        replicas: 1,
+        seed: 7,
+        // La adopción es la del escenario: no cuenta como ajuste
+        adjustments: { users: 500, adoptionRate: 0.3, timeWindowMin: 30 },
+      })
+      .expect(201);
+    const run = created.body as RunBody;
+    expect(run.adjustments).toEqual({ users: 500, timeWindowMin: 30 });
+    expect(run.scenarioConfig.scenario.users).toBe(500);
+    expect(run.scenarioConfig.baseline.users).toBe(500);
+    await waitForStatus(run.id, 'finished');
+
+    const scenarios = await api('get', '/scenarios').expect(200);
+    const scenario = (
+      scenarios.body as { code: string; users: number; timeWindowMin: number }[]
+    ).find(({ code }) => code === SCENARIO);
+    expect(scenario).toMatchObject({ users: 1000, timeWindowMin: 15 });
+  });
+
+  it('rejects adjustments out of range or unknown (400)', async () => {
+    for (const adjustments of [
+      { users: 50 },
+      { adoptionRate: 1.2 },
+      { modalSplit: { own_car: 1 } },
+    ]) {
+      await api('post', '')
+        .send({ ...PAIR, seed: 1, adjustments })
+        .expect(400);
+    }
   });
 
   it('allows one run at a time and cancels it', async () => {

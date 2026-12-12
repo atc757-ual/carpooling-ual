@@ -1,0 +1,42 @@
+# Ajustar los supuestos de un escenario al lanzarlo
+
+Diseño corto, aprobado por el autor el 12/12/2026 (opción B).
+
+## Para qué
+
+Probar combinaciones de supuestos desde el panel («¿y si la adopción fuera del 50 % con 30 min de margen?») sin tocar los escenarios de referencia. Cubre lo útil de la «parametrización libre de escenarios» (Podría, capítulo 6 de la memoria).
+
+## Qué no hace
+
+- No crea, edita ni borra escenarios: S0–S5 siguen fijos (RF-16).
+- No sirve para contrastar HE1: una ejecución ajustada es **exploratoria**. Probar valores hasta llegar al 15 % no demuestra nada.
+- No se combina con el análisis de sensibilidad, que ya varía un supuesto.
+
+## Opciones
+
+- **A. Dejarlo fuera:** no cuesta nada, pero no deja combinar supuestos.
+- **B. Ajustar al lanzar (elegida):** un objeto `adjustments` opcional al lanzar una ejecución.
+- **C. Escenarios propios guardados:** altas, ediciones, borrados y permisos, y deja cambiar los de referencia. Aporta poco más que B.
+
+## Ajustes y límites
+
+| Ajuste             | Límites                        | A quién afecta                                              |
+| ------------------ | ------------------------------ | ----------------------------------------------------------- |
+| `users`            | 100 a 50 000                   | Escenario y base                                            |
+| `ownCarShare`      | 5 % a 100 %                    | Escenario y base; el resto de modos se reparte lo que queda |
+| `adoptionRate`     | 5 % a 100 %                    | Escenario                                                   |
+| `timeWindowMin`    | 5 a 60 min                     | Escenario; en S3 sustituye a su rango                       |
+| `vehicleCapacity`  | 2 a 9 plazas, con el conductor | Escenario; en S4 sustituye a su lista                       |
+| `cancellationRate` | 0 % a 50 %                     | Escenario                                                   |
+
+## Reglas
+
+- La base tiene siempre la población del escenario ya ajustado.
+- Un ajuste igual al valor del escenario no cuenta: si no queda ninguno, la ejecución es normal.
+- Los ajustes se guardan con la ejecución (`scenario_config.adjustments`, sin migración), salen en la API (`adjustments`, `null` en una ejecución normal) y en el evento `simulation.requested`. Con la semilla y la configuración, la ejecución se puede repetir (RNF-06).
+- Fijar una sola capacidad no consume números aleatorios: la población es la misma que sin el ajuste.
+
+## Partes
+
+1. **API:** DTO con límites, función pura que aplica los ajustes y campo en el recurso.
+2. **Panel:** bloque «Ajustar supuestos» plegado en «Configurar ejecución» (S1–S5), «S1 ajustado» en el historial y, en los resultados, qué se cambió y el aviso de ejecución exploratoria.
