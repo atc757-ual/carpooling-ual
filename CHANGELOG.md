@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **Simulación, ajustar los supuestos al lanzar (API):** una ejecución admite valores propios de usuarios, coche propio, adopción, margen horario, plazas por coche y cancelaciones, con límites (`adjustments` en `POST /admin/simulations`). El escenario de referencia no cambia, la base usa la misma población y la ejecución guarda qué se cambió, para tratarla como exploratoria y poder repetirla (#610).
+
 ### Fixed
 
 - **Simulación, S2 se compara con su misma población:** la base (S0) tenía siempre sus 15 825 estudiantes, aunque S2 simula 23 738, así que S2 parecía añadir coches (alrededor de un 29 % más) en lugar de evitarlos. Ahora la base de cada ejecución toma la población del escenario (usuarios, reparto modal y personal), también en la simulación diaria. Los demás escenarios dan las mismas cifras; las ejecuciones de S2 anteriores hay que repetirlas (#609).

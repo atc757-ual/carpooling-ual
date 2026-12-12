@@ -13856,7 +13856,7 @@
     },
     "/api/admin/simulations": {
       "post": {
-        "description": "RF-15: a scenario against its baseline (S0 by default). Only one run at a time.",
+        "description": "RF-15: a scenario against its baseline (S0 by default), optionally with some assumptions changed only for this run. Only one run at a time.",
         "operationId": "SimulationsController_start",
         "parameters": [],
         "requestBody": {
@@ -23884,6 +23884,53 @@
           "replicas"
         ]
       },
+      "ScenarioAdjustmentsDto": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 50000,
+            "example": 15825,
+            "description": "Users of the scenario and its baseline"
+          },
+          "ownCarShare": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1,
+            "example": 0.5,
+            "description": "Share of users who drive their own car (scenario and baseline); the other modes keep their proportion"
+          },
+          "adoptionRate": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1,
+            "example": 0.5,
+            "description": "Share of car users who carpool"
+          },
+          "timeWindowMin": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 60,
+            "example": 30,
+            "description": "Time tolerance of every user, in minutes (instead of the range of the scenario, if it has one)"
+          },
+          "vehicleCapacity": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 9,
+            "example": 5,
+            "description": "Seats of every car, counting the driver (instead of the list of the scenario, if it has one)"
+          },
+          "cancellationRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5,
+            "example": 0.1,
+            "description": "Share of trips cancelled by the driver"
+          }
+        }
+      },
       "StartSimulationDto": {
         "type": "object",
         "properties": {
@@ -23910,6 +23957,14 @@
             "maximum": 2147483647,
             "example": 20261101,
             "description": "Initial seed; replica i uses seed + i (paired seeds)"
+          },
+          "adjustments": {
+            "description": "Assumptions changed only for this run, which becomes exploratory: the scenario stays the same",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioAdjustmentsDto"
+              }
+            ]
           }
         },
         "required": [
@@ -24075,6 +24130,16 @@
               }
             ]
           },
+          "adjustments": {
+            "nullable": true,
+            "description": "Assumptions that differ from the scenario: the run is exploratory. Null in a run of the scenario as it is",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioAdjustmentsDto"
+              }
+            ]
+          },
           "replicas": {
             "type": "number",
             "example": 30
@@ -24149,6 +24214,7 @@
           "scenario",
           "baselineScenario",
           "scenarioConfig",
+          "adjustments",
           "replicas",
           "seed",
           "status",

@@ -79,7 +79,7 @@ export class SimulationsController {
   @ApiOperation({
     summary: 'Start a simulation run',
     description:
-      'RF-15: a scenario against its baseline (S0 by default). Only one run at a time.',
+      'RF-15: a scenario against its baseline (S0 by default), optionally with some assumptions changed only for this run. Only one run at a time.',
   })
   @ApiCreatedResponse({
     type: SimulationRunResource,
@@ -102,6 +102,7 @@ export class SimulationsController {
         baselineCode: dto.baselineScenario ?? 'S0',
         replicas: dto.replicas,
         seed: dto.seed,
+        adjustments: dto.adjustments,
       }),
     );
     response.setHeader('Location', run.href);
