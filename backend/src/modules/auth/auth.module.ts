@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { EventsModule } from '../../events/events.module';
 import { UsersModule } from '../users/users.module';
 import { AccountDeletionController } from './account-deletion.controller';
 import { AccountDeletionService } from './account-deletion.service';
@@ -26,17 +27,31 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { ProfilesGuard } from './guards/profiles.guard';
 import { RefreshTokensService } from './refresh-tokens.service';
 import { OtpSendLimitsService } from './otp-send-limits.service';
+import { TotpRecoveryCode } from './totp/entities/totp-recovery-code.entity';
+import { UserTotp } from './totp/entities/user-totp.entity';
+import { TotpAccountService } from './totp/totp-account.service';
+import { TotpController } from './totp/totp.controller';
+import { TotpLoginService } from './totp/totp-login.service';
+import { TotpSecretsService } from './totp/totp-secrets.service';
+import { TotpService } from './totp/totp.service';
 
 @Module({
   imports: [
     // Da acceso a UsersService, lo único que exporta el módulo users
     UsersModule,
+    EventsModule,
     // Envío de correos y SMS (códigos de verificación y de recuperación)
     MailModule,
     SmsModule,
-    // Tablas propias de este módulo: sesiones, códigos enviados por correo y
-    // registros pendientes de verificar
-    TypeOrmModule.forFeature([RefreshToken, EmailCode, PendingRegistration]),
+    // Tablas propias de este módulo: sesiones, códigos enviados por correo,
+    // registros pendientes de verificar y doble factor
+    TypeOrmModule.forFeature([
+      RefreshToken,
+      EmailCode,
+      PendingRegistration,
+      UserTotp,
+      TotpRecoveryCode,
+    ]),
     // Configura el JwtService con el secreto y la duración del token del .env
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -54,6 +69,7 @@ import { OtpSendLimitsService } from './otp-send-limits.service';
     PasswordResetController,
     PhoneVerificationController,
     AccountDeletionController,
+    TotpController,
   ],
   providers: [
     AuthService,
@@ -67,6 +83,10 @@ import { OtpSendLimitsService } from './otp-send-limits.service';
     PhoneVerificationService,
     AccountDeletionService,
     DataExportCodesService,
+    TotpSecretsService,
+    TotpService,
+    TotpAccountService,
+    TotpLoginService,
     // Guards globales (se aplican a toda la API, en este orden): primero el
     // token (salvo @Public) y después los perfiles (@Profiles)
     { provide: APP_GUARD, useClass: JwtAuthGuard },

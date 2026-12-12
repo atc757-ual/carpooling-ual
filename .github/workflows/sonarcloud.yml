@@ -53,6 +53,8 @@ jobs:
         env:
           DATABASE_URL: postgresql://carpooling:carpooling_test@localhost:5432/carpooling_test
           JWT_SECRET: ci-test-only-secret-not-used-anywhere-else
+          TOTP_ENCRYPTION_KEY: ci-test-only-totp-key-not-used-anywhere-else
+          ADMIN_TOTP_REQUIRED: 'false'
 
       - name: Frontend coverage
         if: hashFiles('frontend/package.json') != ''
