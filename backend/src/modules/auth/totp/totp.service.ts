@@ -198,7 +198,7 @@ export class TotpService implements OnModuleInit {
     { code, recoveryCode }: TotpProof,
   ): Promise<void> {
     const totp = await this.lock(manager, userId);
-    if (totp === null || totp.enabledAt === null) {
+    if (!totp?.enabledAt) {
       throw new TotpNotEnabledError();
     }
     const isValid =

@@ -23,7 +23,7 @@ export function toBase32(bytes: Buffer): string {
     .map((byte) => byte.toString(2).padStart(8, '0'))
     .join('');
   return (bits.match(/.{1,5}/g) ?? [])
-    .map((chunk) => BASE32_ALPHABET[parseInt(chunk.padEnd(5, '0'), 2)])
+    .map((chunk) => BASE32_ALPHABET[Number.parseInt(chunk.padEnd(5, '0'), 2)])
     .join('');
 }
 
@@ -42,7 +42,7 @@ export function codeOfStep(secret: Buffer, step: number): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
   const digest = createHmac('sha1', secret).update(counter).digest();
-  const offset = digest[digest.length - 1] & 0x0f;
+  const offset = digest.readUInt8(digest.length - 1) & 0x0f;
   const value = digest.readUInt32BE(offset) & 0x7fffffff;
   return String(value % 10 ** DIGITS).padStart(DIGITS, '0');
 }
