@@ -123,10 +123,10 @@ for (const viewport of VIEWPORTS) {
       });
     });
 
-    it('opens the simulation, inside Gemelo digital, with the five sections and the open incidents', () => {
+    it('opens the trips, with the five sections and the open incidents', () => {
       visitWithSession('/admin', ['admin']);
 
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header .admin-header__brand').should('have.text', 'Carpooling UAL');
         cy.get('.admin-mobile-header__menu-button').click();
@@ -151,11 +151,17 @@ for (const viewport of VIEWPORTS) {
         });
       }
       cy.get(adminNavSelector).should('have.length', 5);
-      cy.contains(adminNavSelector, 'Gemelo digital').should('have.attr', 'aria-current', 'page');
+      cy.contains(adminNavSelector, 'Viajes').should('have.attr', 'aria-current', 'page');
       cy.contains(adminNavSelector, 'Incidencias').find('.admin-nav__badge').should('contain', '2');
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header__menu-button').click();
       }
+      cy.contains('h1', 'Viajes');
+    });
+
+    it('opens the simulation inside Gemelo digital, with its tabs', () => {
+      visitWithSession('/admin/simulation', ['admin']);
+
       cy.contains('h1', 'Simulación de escenarios');
       cy.get('.section-tabs__link').should('have.length', 6);
       cy.contains('.section-tabs__link', 'Simulación').should('have.attr', 'aria-current', 'page');
@@ -744,9 +750,9 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
       cy.contains('ion-button', 'Entrar').click();
 
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
       visitWithSession('/tabs/publish', ['admin']);
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
     });
 
     it('shows mobile account actions in the drawer and a direct desktop logout', () => {
@@ -755,7 +761,7 @@ for (const viewport of VIEWPORTS) {
         cy.get('.admin-mobile-header__menu-button').click();
         cy.get('.admin-mobile-menu__footer').should('contain', 'admin@ual.es');
         cy.get('.admin-mobile-menu__action').should('contain', 'Cerrar sesión');
-        cy.get('.admin-mobile-menu__action').should('not.contain', 'Cambiar a versión usuario');
+        cy.get('.admin-mobile-menu__action').should('not.contain', 'Modo usuario');
       } else {
         cy.get('.admin-header__email').should('contain', 'admin@ual.es');
         cy.get('.admin-header__logout').should('contain', 'Cerrar sesión');
@@ -764,9 +770,28 @@ for (const viewport of VIEWPORTS) {
       visitWithSession('/admin', ['passenger', 'admin']);
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header__menu-button').click();
-        cy.contains('.admin-mobile-menu__action', 'Cambiar a versión usuario').click();
+        cy.contains('.admin-mobile-menu__action', 'Modo usuario').click();
         cy.location('pathname').should('match', /^\/tabs/);
       }
+    });
+
+    it('opens the panel from the profile of an administrator, with a loading screen', () => {
+      visitWithSession('/tabs/profile', ['passenger', 'admin']);
+
+      // La carga dura menos de un segundo: se apunta lo que enseña, para no
+      // depender de mirarla a tiempo
+      const messages: string[] = [];
+      cy.get('app-context-switch-screen output').then(([output]) => {
+        new MutationObserver(() => messages.push(output.innerText.trim())).observe(output, {
+          childList: true,
+          subtree: true,
+        });
+      });
+      cy.contains('app-profile ion-card ion-item', 'Panel de administración').click();
+
+      cy.location('pathname').should('eq', '/admin/trips');
+      cy.wrap(messages).should('include', 'Abriendo el panel…');
+      cy.get('.context-switch').should('not.exist');
     });
   });
 }

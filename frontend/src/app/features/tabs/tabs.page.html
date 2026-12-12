@@ -1,7 +1,7 @@
-<!-- Mi perfil, Notificaciones y el panel (administradores), compartidos entre
-     la cabecera móvil (solo iconos) y el menú de escritorio (icono y texto, y
-     además Salir). La sección abierta se queda en azul claro. El nombre accesible es el mismo
-     en los dos -->
+<!-- Ayuda, Mi perfil y Notificaciones, compartidos entre la cabecera móvil
+     (solo iconos) y el menú de escritorio (icono y texto, y además Salir). El
+     panel de los administradores está en Mi perfil. La sección abierta se queda
+     en azul claro. El nombre accesible es el mismo en los dos -->
 <ng-template #headerActions let-isDesktop>
   <ion-button
     class="header-action help-button"
@@ -51,21 +51,6 @@
       'common.nav.notifications' | transloco
     }}</span>
   </ion-button>
-  @if (isAdmin()) {
-    <ion-button
-      class="header-action"
-      fill="clear"
-      routerLink="/admin"
-      [attr.aria-label]="'common.nav.admin' | transloco"
-    >
-      <span class="header-action__icon">
-        <ion-icon [icon]="adminIcon" aria-hidden="true" />
-      </span>
-      <span class="header-action__label" aria-hidden="true">{{
-        'common.nav.adminShort' | transloco
-      }}</span>
-    </ion-button>
-  }
   <!-- Salir, solo en escritorio (en el móvil está en Mi perfil) -->
   @if (isDesktop) {
     <ion-button

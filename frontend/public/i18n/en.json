@@ -1,5 +1,9 @@
 {
   "common": {
+    "contextSwitch": {
+      "toAdmin": "Opening the panel…",
+      "toApp": "Going back to the app…"
+    },
     "quoted": "“{{ text }}”",
     "codeDigit": "Digit {{ position }} of {{ total }}",
     "clearSearch": "Clear the search",
@@ -45,7 +49,6 @@
       "liveTrip": "Live",
       "liveTripOpen": "Open the live trip",
       "liveTripNone": "No live trip",
-      "adminShort": "Admin",
       "newMessages": "(new messages)",
       "notifications": "Notifications",
       "notificationsWithCount": {
@@ -353,6 +356,7 @@
     "readHidden": "(read)",
     "unreadHidden": "(unread)",
     "tripDeparture": "Trip departure",
+    "tripDestination": "To {{ destination }}",
     "incidentLabel": "Incident reported",
     "incidentDetail": "Needs review by the admin team",
     "reviewing": "{{ name }} is reviewing it",
@@ -440,6 +444,7 @@
     "preferencesAndSettings": "Settings & preferences",
     "tripSettingsNav": "Trip preferences",
     "tripSettingsDesc": "On-route preferences, vehicles, and reviews",
+    "adminDesc": "Users, trips, incidents and simulation",
     "appSettingsNav": "Settings and privacy",
     "appSettingsDesc": "Phone, language, theme, alerts, GPS, and consents",
     "editInfo": "Edit my information",

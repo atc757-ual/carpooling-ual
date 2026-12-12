@@ -14,6 +14,12 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Simulación, ajustar los supuestos al lanzar (API):** una ejecución admite valores propios de usuarios, coche propio, adopción, margen horario, plazas por coche y cancelaciones, con límites (`adjustments` en `POST /admin/simulations`). El escenario de referencia no cambia, la base usa la misma población y la ejecución guarda qué se cambió, para tratarla como exploratoria y poder repetirla (#610).
 - **Simulación, «Ajustar supuestos» en el panel:** al configurar una ejecución de S1 a S5 se pueden cambiar sus supuestos solo para ella. Sale como «S1 ajustado» en el botón, el historial y los resultados, con un aviso de que es exploratoria y qué se cambió (#611).
 
+### Changed
+
+- **El panel de administración se abre desde Mi perfil:** es su primera tarjeta, solo para los administradores, en el móvil y en escritorio. Arriba quedan Ayuda, Mi perfil y Notificaciones (y Salir en escritorio). Al cambiar entre la app y el panel, una pantalla de carga cubre toda la ventana: «Abriendo el panel…» o «Volviendo a la app…» (#613).
+- **Panel, se entra por Viajes** en lugar de la Simulación. Las acciones de la cuenta dicen solo el modo: «Modo oscuro» o «Modo claro» y «Modo usuario» (#613).
+- **Notificaciones, solo el destino del viaje** («Hacia Campus UAL · Parking P1 (Sur)»), con el día y la hora de salida, en lugar de la ruta entera (#613).
+
 ### Fixed
 
 - **Simulación, los campos no válidos se ven en rojo:** «Réplicas», «Semilla inicial» y los valores del análisis de sensibilidad bloqueaban el botón sin decir por qué, porque Ionic quitaba el error nada más escribir (#611).

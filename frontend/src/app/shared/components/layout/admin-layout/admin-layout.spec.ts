@@ -6,6 +6,7 @@ import { provideAppTransloco } from '../../../../core/i18n/testing-transloco';
 import { AdminIncidentsService } from '../../../../core/services/admin/admin-incidents.service';
 import { AuthService } from '../../../../core/services/auth/auth.service';
 import { AppContextService } from '../../../../core/services/ui/app-context.service';
+import { ContextSwitchService } from '../../../../core/services/ui/context-switch.service';
 import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { HeadingContentService } from '../../../../core/services/ui/heading-content.service';
 import { ThemeService } from '../../../../core/services/ui/theme.service';
@@ -227,7 +228,7 @@ describe('AdminLayout', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance['canUseApp']()).toBe(false);
     expect(element().querySelector('.admin-mobile-menu__footer')?.textContent).not.toContain(
-      'Cambiar a versión usuario',
+      'Modo usuario',
     );
     expect(element().querySelector('.admin-header__account')?.textContent).not.toContain(
       'Modo usuario',
@@ -237,17 +238,17 @@ describe('AdminLayout', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance['canUseApp']()).toBe(true);
     expect(element().querySelector('.admin-mobile-menu__footer')?.textContent).toContain(
-      'Cambiar a versión usuario',
+      'Modo usuario',
     );
     expect(element().querySelector('.admin-header__account')?.textContent).toContain(
       'Modo usuario',
     );
 
-    const navigateRoot = vi
-      .spyOn(TestBed.inject(NavController), 'navigateRoot')
-      .mockResolvedValue(true);
+    const switchTo = vi
+      .spyOn(TestBed.inject(ContextSwitchService), 'switchTo')
+      .mockResolvedValue(undefined);
     await fixture.componentInstance.handleGoToApp();
-    expect(navigateRoot).toHaveBeenCalledWith('/tabs');
+    expect(switchTo).toHaveBeenCalledWith('app');
   });
 
   it('switches the theme from the header, before the email, and from the mobile menu', () => {
@@ -258,16 +259,16 @@ describe('AdminLayout', () => {
     expect(toggleButton?.nextElementSibling?.classList).toContain('admin-header__email');
     theme.isDark.set(false);
     fixture.detectChanges();
-    expect(toggleButton?.getAttribute('aria-label')).toBe('Cambiar a modo oscuro');
+    expect(toggleButton?.getAttribute('aria-label')).toBe('Modo oscuro');
     toggleButton?.click();
     expect(toggle).toHaveBeenCalledTimes(1);
 
     theme.isDark.set(true);
     element().querySelector<HTMLButtonElement>('.admin-mobile-header__menu-button')?.click();
     fixture.detectChanges();
-    expect(toggleButton?.getAttribute('aria-label')).toBe('Cambiar a modo claro');
+    expect(toggleButton?.getAttribute('aria-label')).toBe('Modo claro');
     const mobileToggle = element().querySelector<HTMLButtonElement>('.admin-mobile-menu__action');
-    expect(mobileToggle?.textContent).toContain('Cambiar a modo claro');
+    expect(mobileToggle?.textContent).toContain('Modo claro');
     mobileToggle?.click();
     expect(toggle).toHaveBeenCalledTimes(2);
   });

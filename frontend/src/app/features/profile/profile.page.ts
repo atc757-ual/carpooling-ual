@@ -21,6 +21,7 @@ import {
   keyOutline,
   logOutOutline,
   settingsOutline,
+  shieldCheckmarkOutline,
   trashOutline,
 } from 'ionicons/icons';
 import { RouterLink } from '@angular/router';
@@ -29,6 +30,7 @@ import { WELCOME_PATH } from '../../core/guards/redirect-paths';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { AvatarsService } from '../../core/services/users/avatars.service';
 import { UsersService } from '../../core/services/users/users.service';
+import { ContextSwitchService } from '../../core/services/ui/context-switch.service';
 import { ConfirmService } from '../../core/services/ui/confirm.service';
 import { confirmLogout } from '../../core/services/auth/confirm-logout';
 import { AvatarArt } from '../../shared/components/ui/avatar-art/avatar-art';
@@ -69,8 +71,10 @@ export class ProfilePage implements OnInit {
   private readonly navController = inject(NavController);
   private readonly confirm = inject(ConfirmService);
   private readonly modalController = inject(ModalController);
+  private readonly contextSwitch = inject(ContextSwitchService);
 
   readonly user = this.auth.currentUser;
+  protected readonly isAdmin = computed(() => this.auth.hasProfile('admin'));
   private readonly fullName = computed(() => {
     const user = this.user();
     return user ? fullName(user) : '';
@@ -83,6 +87,7 @@ export class ProfilePage implements OnInit {
     loader: ({ params }) => this.avatars.getGraphic(params),
   });
 
+  protected readonly adminIcon = shieldCheckmarkOutline;
   protected readonly logoutIcon = logOutOutline;
   protected readonly editIcon = createOutline;
   protected readonly keyIcon = keyOutline;
@@ -103,6 +108,10 @@ export class ProfilePage implements OnInit {
     } catch (error) {
       rethrowUnlessApiError(error);
     }
+  }
+
+  handleOpenAdmin(): void {
+    void this.contextSwitch.switchTo('admin');
   }
 
   async handleEditPublic(): Promise<void> {

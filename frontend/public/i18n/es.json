@@ -1,5 +1,9 @@
 {
   "common": {
+    "contextSwitch": {
+      "toAdmin": "Abriendo el panel…",
+      "toApp": "Volviendo a la app…"
+    },
     "quoted": "«{{ text }}»",
     "codeDigit": "Dígito {{ position }} de {{ total }}",
     "clearSearch": "Borrar la búsqueda",
@@ -45,7 +49,6 @@
       "liveTrip": "En curso",
       "liveTripOpen": "Abrir el viaje en curso",
       "liveTripNone": "Sin viaje en curso",
-      "adminShort": "Administración",
       "newMessages": "(mensajes nuevos)",
       "notifications": "Notificaciones",
       "notificationsWithCount": {
@@ -353,6 +356,7 @@
     "readHidden": "(leída)",
     "unreadHidden": "(sin leer)",
     "tripDeparture": "Salida del viaje",
+    "tripDestination": "Hacia {{ destination }}",
     "incidentLabel": "Incidencia registrada",
     "incidentDetail": "Requiere revisión del equipo administrador",
     "reviewing": "Lo está revisando {{ name }}",
@@ -440,6 +444,7 @@
     "preferencesAndSettings": "Ajustes y preferencias",
     "tripSettingsNav": "Configuración de mis viajes",
     "tripSettingsDesc": "Preferencias en ruta, vehículos y valoraciones",
+    "adminDesc": "Usuarios, viajes, incidencias y simulación",
     "appSettingsNav": "Configuración y privacidad",
     "appSettingsDesc": "Teléfono, idioma, tema, avisos, GPS y consentimientos",
     "editInfo": "Editar mi información",

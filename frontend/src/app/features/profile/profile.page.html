@@ -3,6 +3,37 @@
     <div class="profile__layout">
       <!-- Columna principal en escritorio (col-8): Mi información y Accesos a ajustes -->
       <div class="profile__main">
+        <!-- El panel, lo primero y solo para los administradores -->
+        @if (isAdmin()) {
+          <ion-card class="profile-card">
+            <ion-card-content class="profile-card__content profile-card__content--single">
+              <ion-list class="profile__legal-list" lines="none">
+                <ion-item
+                  class="profile__legal-row profile__nav-row"
+                  button
+                  [detail]="true"
+                  (click)="handleOpenAdmin()"
+                >
+                  <ion-icon
+                    slot="start"
+                    class="profile__legal-icon profile__nav-icon"
+                    [icon]="adminIcon"
+                    aria-hidden="true"
+                  />
+                  <ion-label class="profile__legal-text">
+                    <span class="text-body text-body--strong">{{
+                      'common.nav.admin' | transloco
+                    }}</span>
+                    <span class="text-body-s text-color-muted">{{
+                      'profile.adminDesc' | transloco
+                    }}</span>
+                  </ion-label>
+                </ion-item>
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+        }
+
         @if (user(); as user) {
           <!-- Bloque 1: Identidad (Avatar / Nombre / Editar / Sobre mí) -->
           <ion-card class="profile-card profile-card--identity">

@@ -62,7 +62,7 @@ for (const viewport of VIEWPORTS) {
       cy.contains('code', CODES[0]).should('be.visible');
 
       cy.contains('ion-button', 'Ya los he guardado').click();
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
     });
 
     it('asks an administrator for the code at login', () => {
@@ -80,7 +80,7 @@ for (const viewport of VIEWPORTS) {
       cy.wait('@code')
         .its('request.body')
         .should('deep.equal', { challengeToken: 'challenge-1', code: '123456' });
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
     });
 
     it('does not ask a passenger for anything, nor lets them set it up', () => {

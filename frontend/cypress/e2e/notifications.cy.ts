@@ -102,10 +102,8 @@ for (const viewport of VIEWPORTS) {
       );
       // «Mañana» o, si la prueba cruza la medianoche, «Hoy»
       cy.contains('app-notifications', /(Mañana|Hoy) · 07:40/);
-      cy.contains('app-notifications app-route-text', 'Roquetas de Mar').should(
-        'contain.text',
-        'Campus UAL',
-      );
+      cy.contains('app-notifications .notification__route', 'Hacia Campus UAL');
+      cy.get('app-notifications').should('not.contain', 'Roquetas de Mar');
       cy.contains('app-notifications', 'hace 5 min');
 
       cy.contains('app-notifications .notification', 'Te han pedido plaza').click();

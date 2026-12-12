@@ -43,7 +43,6 @@ import {
   notificationsOutline,
   personOutline,
   searchOutline,
-  shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BackButtonPlugin } from '../../core/plugins/back-button-plugin';
@@ -261,7 +260,6 @@ export class TabsPage implements OnInit {
 
   protected readonly backIcon = arrowBackOutline;
   protected readonly bellIcon = notificationsOutline;
-  protected readonly adminIcon = shieldCheckmarkOutline;
   protected readonly logoutIcon = logOutOutline;
   protected readonly profileIcon = personOutline;
   protected readonly helpIcon = helpCircleOutline;
@@ -323,8 +321,6 @@ export class TabsPage implements OnInit {
     await this.auth.logout();
     await this.navController.navigateRoot(WELCOME_PATH);
   }
-  // Acceso al panel solo con el perfil de administrador
-  protected readonly isAdmin = computed(() => this.auth.hasProfile('admin'));
   protected readonly githubIcon = logoGithub;
   protected readonly linkedinIcon = logoLinkedin;
   protected readonly year = new Date().getFullYear();

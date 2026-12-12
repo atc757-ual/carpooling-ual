@@ -1,0 +1,31 @@
+<output>
+  @if (target(); as target) {
+    <div
+      class="context-switch"
+      [class.context-switch--admin]="target === 'admin'"
+      animate.leave="context-switch--leaving"
+    >
+      <svg class="context-switch__car" viewBox="130 220 764 570" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path
+            stroke-width="32"
+            d="M370,256 L655,256 Q725,256 742,318 L805,507 Q855,530 855,580 L855,660 Q855,710 805,710 L220,710 Q170,710 170,660 L170,580 Q170,530 220,507 L283,318 Q300,256 370,256 Z"
+          />
+          <path stroke-width="26" d="M375,322 L650,322 L722,508 L302,508 Z" />
+          <path
+            stroke-width="26"
+            d="M372,494 L372,474 Q372,446 404,446 L458,446 Q490,446 490,474 L490,494 M532,494 L532,474 Q532,446 564,446 L618,446 Q650,446 650,474 L650,494"
+          />
+          <path stroke-width="44" d="M256,583 L320,583 M704,583 L768,583" />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M397,389 a35,35 0 1,0 70,0 a35,35 0 1,0 -70,0 Z M557,389 a35,35 0 1,0 70,0 a35,35 0 1,0 -70,0 Z M252,668 L290,668 Q320,668 320,698 L320,756 Q320,786 290,786 L252,786 Q222,786 222,756 L222,698 Q222,668 252,668 Z M734,668 L772,668 Q802,668 802,698 L802,756 Q802,786 772,786 L734,786 Q704,786 704,756 L704,698 Q704,668 734,668 Z"
+          />
+        </g>
+      </svg>
+      <span class="context-switch__label">{{ labelKey() | transloco }}</span>
+      <span class="context-switch__bar" aria-hidden="true"></span>
+    </div>
+  }
+</output>

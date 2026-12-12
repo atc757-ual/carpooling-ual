@@ -37,10 +37,8 @@ const TABS_EN = {
       trips: 'Your trips',
       messages: 'Messages',
       profile: 'My profile',
-      admin: 'Admin panel',
       logout: 'Log out',
       logoutShort: 'Log out',
-      adminShort: 'Admin',
       newMessages: '(new messages)',
       notifications: 'Notifications',
       notificationsWithCount: {
@@ -457,12 +455,14 @@ describe('TabsPage', () => {
     expect(navigateRoot).toHaveBeenCalledWith('/auth/welcome');
   });
 
-  it('shows the admin panel button only with the admin profile', () => {
-    profiles.set(['passenger']);
-    const page = render();
-    expect(page['isAdmin']()).toBe(false);
-
+  it('has no button for the admin panel: it is in the profile', () => {
     profiles.set(['passenger', 'admin']);
-    expect(page['isAdmin']()).toBe(true);
+    render();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.profile-button')).not.toBeNull();
+    expect(root.textContent).not.toContain('Administración');
+    expect(root.querySelectorAll('.app-header .header-action')).toHaveLength(3);
   });
 });

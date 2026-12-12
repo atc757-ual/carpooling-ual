@@ -22,11 +22,12 @@ import {
 } from 'ionicons/icons';
 import { TRANSLOCO_TRANSPILER, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, filter, fromEvent, map } from 'rxjs';
-import { HOME_PATH, WELCOME_PATH } from '../../../../core/guards/redirect-paths';
+import { WELCOME_PATH } from '../../../../core/guards/redirect-paths';
 import { AdminIncidentsService } from '../../../../core/services/admin/admin-incidents.service';
 import { AuthService } from '../../../../core/services/auth/auth.service';
 import { confirmLogout } from '../../../../core/services/auth/confirm-logout';
 import { AppContextService, canUseApp } from '../../../../core/services/ui/app-context.service';
+import { ContextSwitchService } from '../../../../core/services/ui/context-switch.service';
 import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { HeadingContentService } from '../../../../core/services/ui/heading-content.service';
 import { ThemeService } from '../../../../core/services/ui/theme.service';
@@ -57,6 +58,7 @@ export class AdminLayout implements OnInit {
   private readonly navController = inject(NavController);
   private readonly router = inject(Router);
   private readonly appContext = inject(AppContextService);
+  private readonly contextSwitch = inject(ContextSwitchService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly theme = inject(ThemeService);
   private readonly transpiler = inject(TRANSLOCO_TRANSPILER, { optional: true });
@@ -105,7 +107,7 @@ export class AdminLayout implements OnInit {
   // El icono y el texto dicen a qué modo se cambia
   protected readonly themeIcon = computed(() => (this.theme.isDark() ? sunny : moon));
   protected readonly themeLabel = computed(() =>
-    this.theme.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+    this.theme.isDark() ? 'Modo claro' : 'Modo oscuro',
   );
 
   protected handleToggleTheme(): void {
@@ -141,7 +143,7 @@ export class AdminLayout implements OnInit {
   // A la app sin cerrar sesión (la app recuerda que se volvió a ella)
   async handleGoToApp(): Promise<void> {
     this.closeMobileMenu();
-    await this.navController.navigateRoot(HOME_PATH);
+    await this.contextSwitch.switchTo('app');
   }
 
   // Con la misma confirmación que en la app
