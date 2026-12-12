@@ -35,6 +35,8 @@
       [errorText]="values() ? '' : 'De 2 a 5 valores distintos entre 5 y 100.'"
       [class.ion-invalid]="!values()"
       [class.ion-touched]="!values()"
+      [class.ng-invalid]="!values()"
+      [class.ng-touched]="!values()"
       (ionInput)="handleValues($event)"
     />
     <ion-button [disabled]="!canStart()" (click)="handleStart()">{{ startLabel() }}</ion-button>

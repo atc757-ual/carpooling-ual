@@ -32,6 +32,7 @@ export const RUN: SimulationRun = {
   scenario: 'S1',
   baselineScenario: 'S0',
   scenarioConfig: { scenario: SCENARIO_CONFIG, baseline: { ...SCENARIO_CONFIG, code: 'S0' } },
+  adjustments: null,
   replicas: 30,
   seed: 7,
   status: 'finished',

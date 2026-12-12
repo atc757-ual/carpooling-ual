@@ -49,9 +49,12 @@ export function isActive(run: Pick<SimulationRun, 'status'>): boolean {
   return run.status === 'queued' || run.status === 'running';
 }
 
-// «S1 frente a S0»
-export function comparisonLabel(run: Pick<SimulationRun, 'scenario' | 'baselineScenario'>): string {
-  return `${run.scenario} frente a ${run.baselineScenario}`;
+// «S1 frente a S0»; «S1 ajustado frente a S0» si se cambió algún supuesto
+export function comparisonLabel(
+  run: Pick<SimulationRun, 'scenario' | 'baselineScenario' | 'adjustments'>,
+): string {
+  const scenario = run.adjustments ? `${run.scenario} ajustado` : run.scenario;
+  return `${scenario} frente a ${run.baselineScenario}`;
 }
 
 function interval(stat: MetricStat, unit = ''): string {

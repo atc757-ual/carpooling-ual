@@ -18,6 +18,17 @@ export interface SimulationScenario extends ScenarioConfig {
   replicas: number;
 }
 
+// Supuestos que se cambian solo para una ejecución. Partes de 0 a 1
+export interface ScenarioAdjustments {
+  users?: number;
+  ownCarShare?: number;
+  adoptionRate?: number;
+  timeWindowMin?: number;
+  // Plazas de cada coche, con la del conductor
+  vehicleCapacity?: number;
+  cancellationRate?: number;
+}
+
 export type SimulationRunStatus = 'queued' | 'running' | 'finished' | 'failed' | 'cancelled';
 
 export interface SimulationRun {
@@ -27,6 +38,9 @@ export interface SimulationRun {
   scenario: string;
   baselineScenario: string;
   scenarioConfig: { scenario: ScenarioConfig; baseline: ScenarioConfig };
+  // Supuestos distintos a los del escenario: ejecución exploratoria. Null si
+  // es el escenario tal cual
+  adjustments: ScenarioAdjustments | null;
   replicas: number;
   seed: number;
   status: SimulationRunStatus;
@@ -105,6 +119,7 @@ export interface StartSimulation {
   baselineScenario?: string;
   replicas?: number;
   seed: number;
+  adjustments?: ScenarioAdjustments;
 }
 
 // Análisis de sensibilidad (API /api/admin/simulation-sweeps, capítulo 11):

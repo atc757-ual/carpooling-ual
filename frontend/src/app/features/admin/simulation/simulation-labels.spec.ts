@@ -140,6 +140,9 @@ describe('simulation labels', () => {
 
   it('writes the run state and comparison', () => {
     expect(comparisonLabel(RUN)).toBe('S1 frente a S0');
+    expect(comparisonLabel({ ...RUN, adjustments: { users: 500 } })).toBe(
+      'S1 ajustado frente a S0',
+    );
     expect(runStatusLabel('running')).toBe('En curso');
     expect(isActive({ status: 'queued' })).toBe(true);
     expect(isActive({ status: 'cancelled' })).toBe(false);

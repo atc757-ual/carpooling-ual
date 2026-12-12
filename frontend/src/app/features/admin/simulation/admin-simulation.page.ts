@@ -26,16 +26,12 @@ import { ConfirmService } from '../../../core/services/ui/confirm.service';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
+import { draftsOf, readAdjustments } from './adjustments/adjustment-fields';
+import { ScenarioAdjustmentsForm } from './adjustments/scenario-adjustments';
 import { SensitivitySweep } from './sensitivity/sensitivity-sweep';
 import { SimulationResultsView } from './simulation-results/simulation-results';
 import { scenarioGuide, scenarioSettings } from './scenario-guide';
-import {
-  comparisonLabel,
-  formatDateTime,
-  formatNumber,
-  isActive,
-  runStatusLabel,
-} from './simulation-labels';
+import { comparisonLabel, formatDateTime, isActive, runStatusLabel } from './simulation-labels';
 import { DIGITAL_TWIN_TABS } from '../admin-sections';
 
 const BASELINE = 'S0';
@@ -64,6 +60,7 @@ function isWholeNumber(value: number, max: number, min = 0): boolean {
     IonProgressBar,
     IonRadio,
     IonRadioGroup,
+    ScenarioAdjustmentsForm,
     SensitivitySweep,
     SimulationResultsView,
   ],
@@ -123,7 +120,26 @@ export class AdminSimulationPage {
   readonly seed = signal(DEFAULT_SEED);
   readonly isReplicasValid = computed(() => isWholeNumber(this.replicas(), MAX_REPLICAS, 1));
   readonly isSeedValid = computed(() => isWholeNumber(this.seed(), MAX_SEED));
-  readonly startLabel = computed(() => `Ejecutar ${this.scenario()} frente a ${BASELINE}`);
+  // «Ajustar supuestos»: lo escrito parte de los valores del escenario elegido
+  readonly adjustableScenario = computed(() => {
+    const selected = this.selectedScenario();
+    return selected && selected.code !== BASELINE ? selected : null;
+  });
+  readonly drafts = linkedSignal(() => draftsOf(this.selectedScenario()));
+  private readonly readDrafts = computed(() => {
+    const config = this.adjustableScenario();
+    return config ? readAdjustments(config, this.drafts()) : { adjustments: null, errors: {} };
+  });
+  readonly adjustments = computed(() => this.readDrafts().adjustments);
+  readonly isAdjustmentsValid = computed(() => Object.keys(this.readDrafts().errors).length === 0);
+  readonly startLabel = computed(
+    () =>
+      `Ejecutar ${comparisonLabel({
+        scenario: this.scenario(),
+        baselineScenario: BASELINE,
+        adjustments: this.adjustments(),
+      })}`,
+  );
   readonly isStarting = signal(false);
   readonly startError = signal<string | null>(null);
 
@@ -149,7 +165,7 @@ export class AdminSimulationPage {
     })),
   );
 
-  protected readonly text = { formatNumber };
+  protected readonly text = { comparisonLabel };
 
   constructor() {
     // Mientras la ejecución abierta está en marcha, se consulta cada 2 s; al
@@ -177,9 +193,15 @@ export class AdminSimulationPage {
   }
 
   async handleStart(): Promise<void> {
-    if (!this.isReplicasValid() || !this.isSeedValid() || this.isStarting()) {
+    if (
+      !this.isReplicasValid() ||
+      !this.isSeedValid() ||
+      !this.isAdjustmentsValid() ||
+      this.isStarting()
+    ) {
       return;
     }
+    const adjustments = this.adjustments();
     this.isStarting.set(true);
     this.startError.set(null);
     try {
@@ -188,6 +210,7 @@ export class AdminSimulationPage {
         baselineScenario: BASELINE,
         replicas: this.replicas(),
         seed: this.seed(),
+        ...(adjustments && { adjustments }),
       });
       this.history.reload();
       await this.openRun(run.id);
@@ -222,7 +245,8 @@ export class AdminSimulationPage {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `simulacion-${run.scenario}-${run.seed}.csv`;
+    const scenario = run.adjustments ? `${run.scenario}-ajustado` : run.scenario;
+    link.download = `simulacion-${scenario}-${run.seed}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

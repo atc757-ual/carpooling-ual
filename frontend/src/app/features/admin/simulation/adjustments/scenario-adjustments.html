@@ -1,0 +1,52 @@
+<details class="adjustments">
+  <summary class="text-body-s adjustments__toggle">
+    Ajustar supuestos
+    @if (changes() > 0) {
+      · {{ countLabel() }}
+    }
+  </summary>
+  <div class="adjustments__body">
+    <p class="text-body-s text-color-muted adjustments__text">
+      Solo para esta ejecución: {{ scenario().code }} no cambia, y la base usa la misma población.
+    </p>
+    <div class="adjustments__fields">
+      <!-- Las clases ng-* también: Ionic copia de ellas las suyas al escribir y al
+           salir del campo, y sin ellas quitaría el error -->
+      @for (field of fields(); track field.name) {
+        <ion-input
+          [label]="field.label"
+          labelPlacement="stacked"
+          fill="outline"
+          inputmode="decimal"
+          [helperText]="field.hint"
+          [value]="field.value"
+          [errorText]="field.error"
+          [class.ion-invalid]="field.error !== ''"
+          [class.ion-touched]="field.error !== ''"
+          [class.ng-invalid]="field.error !== ''"
+          [class.ng-touched]="field.error !== ''"
+          (ionInput)="handleInput(field.name, $event)"
+        />
+      }
+    </div>
+    @if (isTouched()) {
+      <ion-button
+        class="adjustments__reset"
+        type="button"
+        fill="clear"
+        size="small"
+        (click)="handleReset()"
+      >
+        Volver a los valores de {{ scenario().code }}
+      </ion-button>
+    }
+  </div>
+</details>
+<!-- Siempre presente, para que el lector de pantalla anuncie el aviso al salir -->
+<div role="status">
+  @if (changes() > 0) {
+    <p class="notice notice--info adjustments__text">
+      Ejecución exploratoria: sirve para probar, no para contrastar la hipótesis.
+    </p>
+  }
+</div>
