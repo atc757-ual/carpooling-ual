@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-13
+
+El panel queda protegido y la app se explica sola: los administradores entran con doble factor (app autenticadora y códigos de recuperación), un recorrido de bienvenida enseña dónde está cada parte la primera vez y el botón del coche dice cuándo sale el próximo viaje. El panel se abre desde Mi perfil. En la simulación se pueden ajustar los supuestos de una ejecución, S5 compara cómo se recuperan los pasajeros de un retraso con y sin gemelo digital (HE2, exploratoria) y S2 se compara con su misma población: sus ejecuciones anteriores hay que repetirlas. Mejora también la accesibilidad del doble factor y de los móviles estrechos. Al actualizar el servidor: definir `TOTP_ENCRYPTION_KEY`, sin la que no arranca, y ejecutar las migraciones. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5 y lo que se acuerde con el director.
+
 ### Added
 
 - **Recorrido de bienvenida:** la primera vez que se entra a la app, tres pasos explican dónde está cada parte (Buscar, Publicar, En curso y Tus viajes; Notificaciones y Mensajes; Mi perfil y Ayuda), con la app dibujada en pequeño y lo de cada paso resaltado, como es en el móvil y en escritorio. Se pasa con «Siguiente» y «Atrás» o deslizando, se cierra con «Omitir» o «Entendido» y después sale el aviso de permisos. Una vez por dispositivo y no en las cuentas solo de administrador; se vuelve a ver desde Ayuda y soporte, «Ver el recorrido» (#616).
