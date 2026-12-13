@@ -111,13 +111,11 @@ export function applyDelays(
     if (delayMin <= settings.thresholdMin) {
       continue;
     }
+    exposure.affected += offer.passengerIds.length;
+    tally.alerts += hasTwin ? offer.passengerIds.length : 0;
     // leave() cambia offer.passengerIds por una lista nueva: se recorre la de
     // antes sin copiarla
     for (const passengerId of offer.passengerIds) {
-      exposure.affected += 1;
-      if (hasTwin) {
-        tally.alerts += 1;
-      }
       if (random() >= settings.leaveRate.value) {
         exposure.waitMin += delayMin;
         continue;

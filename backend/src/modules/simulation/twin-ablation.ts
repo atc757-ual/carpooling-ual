@@ -1,9 +1,5 @@
 import type { DelayExposure, DelayTally } from './engine/delays';
-import {
-  pairedTest,
-  type PairedTest,
-  SINGLE_COMPARISON_ALPHA,
-} from './paired-test';
+import { pairedTest, type PairedTest, SINGLE_COMPARISON } from './paired-test';
 import type { MetricStat, ReplicaMetrics } from './simulation-metrics';
 
 // HE2 (exploratoria, no cuenta para el criterio de éxito): ¿se recuperan mejor
@@ -134,7 +130,7 @@ export function describeTwinAblation(
       known.map(
         (value) => value.withTwin.recoveryPct - value.withoutTwin.recoveryPct,
       ),
-      SINGLE_COMPARISON_ALPHA,
+      SINGLE_COMPARISON,
     ),
     waitSaved: describe(
       known.map(

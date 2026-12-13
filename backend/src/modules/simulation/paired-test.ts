@@ -28,7 +28,6 @@ const T_CRITICAL_ONE_SIDED_99 = [
 const Z_CRITICAL_ONE_SIDED_99 = 2.326;
 
 // Lo mismo con alfa = 0,05, para una comparación sola (HE2, exploratoria)
-export const SINGLE_COMPARISON_ALPHA = FAMILY_ALPHA;
 const T_CRITICAL_ONE_SIDED_95 = [
   6.314, 2.92, 2.353, 2.132, 2.015, 1.943, 1.895, 1.86, 1.833, 1.812, 1.796,
   1.782, 1.771, 1.761, 1.753, 1.746, 1.74, 1.734, 1.729, 1.725, 1.721, 1.717,
@@ -36,16 +35,25 @@ const T_CRITICAL_ONE_SIDED_95 = [
 ];
 const Z_CRITICAL_ONE_SIDED_95 = 1.645;
 
-interface CriticalValues {
+// Un nivel de significación con sus valores críticos: van juntos para no
+// contrastar con un alfa y anunciar otro
+interface SignificanceLevel {
+  alpha: number;
   t: readonly number[];
   z: number;
 }
 
-function criticalValuesOf(alpha: number): CriticalValues {
-  return alpha === SINGLE_COMPARISON_ALPHA
-    ? { t: T_CRITICAL_ONE_SIDED_95, z: Z_CRITICAL_ONE_SIDED_95 }
-    : { t: T_CRITICAL_ONE_SIDED_99, z: Z_CRITICAL_ONE_SIDED_99 };
-}
+const CORRECTED_COMPARISON: SignificanceLevel = {
+  alpha: ALPHA,
+  t: T_CRITICAL_ONE_SIDED_99,
+  z: Z_CRITICAL_ONE_SIDED_99,
+};
+
+export const SINGLE_COMPARISON: SignificanceLevel = {
+  alpha: FAMILY_ALPHA,
+  t: T_CRITICAL_ONE_SIDED_95,
+  z: Z_CRITICAL_ONE_SIDED_95,
+};
 
 interface WilcoxonResult {
   // Pares con diferencia distinta de cero (los que cuentan)
@@ -73,7 +81,10 @@ function round(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-function criticalT(degreesOfFreedom: number, { t, z }: CriticalValues): number {
+function criticalT(
+  degreesOfFreedom: number,
+  { t, z }: SignificanceLevel,
+): number {
   return t[degreesOfFreedom - 1] ?? z;
 }
 
@@ -143,12 +154,11 @@ export function wilcoxonSignedRank(
 }
 
 // t pareado unilateral sobre las diferencias (base - escenario)
-// alpha: el de HE1 (Bonferroni) salvo que se indique SINGLE_COMPARISON_ALPHA
+// level: el de HE1 (Bonferroni) salvo que se indique SINGLE_COMPARISON
 export function pairedTest(
   differences: readonly number[],
-  alpha: number = ALPHA,
+  level: SignificanceLevel = CORRECTED_COMPARISON,
 ): PairedTest {
-  const critical = criticalValuesOf(alpha);
   const n = differences.length;
   const mean = n > 0 ? differences.reduce((sum, d) => sum + d, 0) / n : 0;
   const variance =
@@ -158,9 +168,9 @@ export function pairedTest(
   const sd = Math.sqrt(variance);
   const standardError = n > 0 ? sd / Math.sqrt(n) : 0;
   const lowerBound =
-    n > 1 ? mean - criticalT(n - 1, critical) * standardError : mean;
+    n > 1 ? mean - criticalT(n - 1, level) * standardError : mean;
   return {
-    alpha: alpha === SINGLE_COMPARISON_ALPHA ? alpha : ALPHA,
+    alpha: level.alpha,
     replicas: n,
     meanDifference: round(mean),
     sdDifference: round(sd),
@@ -168,6 +178,6 @@ export function pairedTest(
     tStatistic: standardError > 0 ? round(mean / standardError) : null,
     // Con una sola réplica no hay contraste posible
     rejectsNull: n > 1 && lowerBound > 0,
-    wilcoxon: wilcoxonSignedRank(differences, critical.z),
+    wilcoxon: wilcoxonSignedRank(differences, level.z),
   };
 }

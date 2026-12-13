@@ -1,7 +1,7 @@
 import {
   ALPHA,
   pairedTest,
-  SINGLE_COMPARISON_ALPHA,
+  SINGLE_COMPARISON,
   wilcoxonSignedRank,
 } from './paired-test';
 
@@ -113,12 +113,12 @@ describe('pairedTest with a single comparison (HE2)', () => {
   ];
 
   it('uses alpha = 0.05', () => {
-    expect(SINGLE_COMPARISON_ALPHA).toBe(0.05);
-    expect(pairedTest(differences, SINGLE_COMPARISON_ALPHA).alpha).toBe(0.05);
+    expect(SINGLE_COMPARISON.alpha).toBe(0.05);
+    expect(pairedTest(differences, SINGLE_COMPARISON).alpha).toBe(0.05);
   });
 
   it('rejects at 0.05 what it does not reject at 0.01', () => {
-    const single = pairedTest(differences, SINGLE_COMPARISON_ALPHA);
+    const single = pairedTest(differences, SINGLE_COMPARISON);
     const family = pairedTest(differences);
 
     expect(single.tStatistic).toBeCloseTo(1.8, 1);
