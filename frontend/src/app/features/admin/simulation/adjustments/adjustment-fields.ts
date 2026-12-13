@@ -97,7 +97,7 @@ export const ADJUSTMENT_FIELDS: readonly AdjustmentField[] = [
     label: 'Conducen, de quienes se apuntan (%)',
     isPercent: true,
     min: 10,
-    max: 90,
+    max: 60,
     step: 5,
     isWide: true,
     valueOf: (config) => Number(config.parameters['driverShare'] ?? DEFAULT_DRIVER_SHARE),

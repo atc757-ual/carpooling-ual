@@ -32,7 +32,7 @@ describe('StartSimulationDto', () => {
     );
   });
 
-  it.each([0.1, 0.2, 0.35, 0.5, 0.9])(
+  it.each([0.1, 0.2, 0.35, 0.5, 0.6])(
     'accepts %d of drivers among the adopters',
     async (driverShare) => {
       const adjusted = { ...RUN, adjustments: { driverShare } };
@@ -62,7 +62,7 @@ describe('StartSimulationDto', () => {
     { vehicleCapacity: 1 },
     { cancellationRate: 0.6 },
     { driverShare: 0.05 },
-    { driverShare: 0.95 },
+    { driverShare: 0.65 },
     { driverShare: 0.33 },
     { staffMorningShare: 0.45 },
     { staffMorningShare: 1.05 },

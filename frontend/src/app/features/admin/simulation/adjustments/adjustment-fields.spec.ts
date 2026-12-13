@@ -66,9 +66,9 @@ describe('adjustment fields', () => {
 
   it('reads the share of drivers in steps of 5', () => {
     expect(read(S1, { driverShare: '35' }).adjustments).toEqual({ driverShare: 0.35 });
-    for (const text of ['33', '5', '95']) {
+    for (const text of ['33', '5', '65']) {
       expect(read(S1, { driverShare: text }).errors).toEqual({
-        driverShare: 'De 10 a 90, de 5 en 5.',
+        driverShare: 'De 10 a 60, de 5 en 5.',
       });
     }
     expect(adjustmentsSummary({ driverShare: 0.35 })).toBe(
