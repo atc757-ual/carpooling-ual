@@ -1,0 +1,33 @@
+<section class="ablation" aria-labelledby="ablation-title">
+  <header class="ablation__header">
+    <h3 id="ablation-title" class="text-subtitle">Si un conductor se retrasa: con y sin gemelo</h3>
+    <span [class]="'status ablation__chip--' + verdict().tone">{{ verdict().label }}</span>
+  </header>
+  <p class="text-body-s ablation__muted">
+    Con el gemelo, el aviso llega antes de la recogida. Sin él, el pasajero espera y busca otro
+    viaje con menos margen. {{ verdict().summary }}
+  </p>
+  <table class="ablation__table">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Medida</span></th>
+        <th scope="col">Con gemelo</th>
+        <th scope="col">Sin gemelo</th>
+        <th scope="col">Diferencia</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.label) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td class="ablation__twin">{{ row.withTwin }}</td>
+          <td>{{ row.withoutTwin }}</td>
+          <td>{{ row.difference }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="text-caption ablation__muted">
+    Exploratoria: no cuenta para el criterio de éxito. {{ verdict().detail }}
+  </p>
+</section>

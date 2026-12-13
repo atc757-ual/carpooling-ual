@@ -3,12 +3,13 @@ import { SimulationResults, SimulationRun } from '../../../../core/models/admin-
 import { adjustmentsSummary } from '../adjustments/adjustment-fields';
 import { comparisonLabel, resultKpis } from '../simulation-labels';
 import { SlotChart, splitByLeg } from '../slot-chart/slot-chart';
+import { TwinAblationCard } from '../twin-ablation/twin-ablation-card';
 
 // Resultados de una ejecución terminada: si cumple el criterio, las tarjetas
 // de KPI y la gráfica por franja (RF-18, RF-20)
 @Component({
   selector: 'app-simulation-results',
-  imports: [SlotChart],
+  imports: [SlotChart, TwinAblationCard],
   templateUrl: './simulation-results.html',
   styleUrl: './simulation-results.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

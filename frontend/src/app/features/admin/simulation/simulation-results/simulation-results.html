@@ -23,6 +23,10 @@
     }
   </div>
 
+  @if (results().summary.twinAblation; as ablation) {
+    <app-twin-ablation-card [ablation]="ablation" />
+  }
+
   <!-- Llegadas y salidas en dos gráficas: cubren casi las mismas horas -->
   @if (legs().departures.length > 0) {
     <app-slot-chart

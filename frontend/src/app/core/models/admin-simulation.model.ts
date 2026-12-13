@@ -62,6 +62,31 @@ export interface MetricStat {
   ciHigh: number;
 }
 
+// Una variante de HE2: el mismo día con retrasos, con o sin gemelo digital
+export interface TwinVariantStats {
+  relocated: MetricStat;
+  stranded: MetricStat;
+  recoveryPct: MetricStat;
+  waitMinPerAffected: MetricStat;
+}
+
+// HE2 (exploratoria): lo que aporta el gemelo cuando un conductor se retrasa
+export interface TwinAblation {
+  affectedPassengers: MetricStat;
+  leftPassengers: MetricStat;
+  withTwin: TwinVariantStats;
+  withoutTwin: TwinVariantStats;
+  // Recuperación con gemelo menos sin él, pareada por réplica
+  recoveryGain: {
+    alpha: number;
+    replicas: number;
+    meanDifference: number;
+    lowerBound: number;
+    rejectsNull: boolean;
+  };
+  waitSaved: MetricStat;
+}
+
 export interface ComparedStat {
   scenario: MetricStat;
   baseline: MetricStat;
@@ -110,6 +135,8 @@ export interface SimulationResults {
       coveredTrips: MetricStat;
       coveredSharePct: MetricStat;
     } | null;
+    // Solo en S5; null en los demás y en las ejecuciones de antes
+    twinAblation?: TwinAblation | null;
   };
   series: SlotSeries[];
 }

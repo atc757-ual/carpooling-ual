@@ -3,6 +3,7 @@ import {
   SimulationResults,
   SimulationRun,
   SimulationScenario,
+  TwinAblation,
 } from '../../../core/models/admin-simulation.model';
 
 // Datos de ejemplo para los tests de la simulación del panel
@@ -10,6 +11,32 @@ import {
 function stat(mean: number): MetricStat {
   return { mean, sd: 1, ciLow: mean - 0.5, ciHigh: mean + 0.5 };
 }
+
+// HE2: S5 con retrasos, con y sin gemelo
+export const TWIN_ABLATION: TwinAblation = {
+  affectedPassengers: stat(214),
+  leftPassengers: stat(64),
+  withTwin: {
+    relocated: stat(51),
+    stranded: stat(13.2),
+    recoveryPct: stat(79.4),
+    waitMinPerAffected: stat(0),
+  },
+  withoutTwin: {
+    relocated: stat(46),
+    stranded: stat(18.1),
+    recoveryPct: stat(71.7),
+    waitMinPerAffected: stat(5),
+  },
+  recoveryGain: {
+    alpha: 0.05,
+    replicas: 30,
+    meanDifference: 7.7,
+    lowerBound: 6.9,
+    rejectsNull: true,
+  },
+  waitSaved: stat(5),
+};
 
 export const SCENARIO_CONFIG = {
   code: 'S1',
