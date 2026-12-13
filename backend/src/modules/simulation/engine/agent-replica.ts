@@ -30,7 +30,18 @@ import {
 import { TwinFeed } from './twin-feed';
 import { legDriversOf, TwinTrip, twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
-import type { DelayTally } from './delays';
+import {
+  DELAY_SEED_MASK,
+  type DelayTally,
+  emptyDelayExposure,
+  emptyDelayTally,
+  LEAVE_RATE,
+} from './delays';
+import {
+  DEFAULT_DELAY_THRESHOLD_MIN,
+  type DelayedDay,
+  twinAblationOf,
+} from '../twin-ablation';
 import {
   type DayOptions,
   recordLeg,
@@ -459,6 +470,47 @@ function avoidedPct(base: number, scenario: number): number {
   return base > 0 ? round(((base - scenario) / base) * 100) : 0;
 }
 
+// S5 (con incidencias): el escenario con cancelaciones
+function hasIncidents(config: ScenarioConfig): boolean {
+  return Number(config.parameters.cancellationRate) > 0;
+}
+
+// El umbral del aviso de retraso de HE2 (parameters.delayThresholdMin; si no,
+// el inicial de la plataforma)
+function delayThresholdOf(config: ScenarioConfig): number {
+  const threshold = Number(config.parameters.delayThresholdMin);
+  return Number.isFinite(threshold) && threshold > 0
+    ? threshold
+    : DEFAULT_DELAY_THRESHOLD_MIN;
+}
+
+// HE2: el día de S5 con retrasos, con o sin gemelo. La misma semilla para la
+// población y para los retrasos en las dos variantes (emparejadas)
+function delayedDayOf(
+  job: SimulationJob,
+  { seed, hasTwin }: { seed: number; hasTwin: boolean },
+): DelayedDay {
+  const exposure = emptyDelayExposure();
+  const day = simulateDay(
+    job.scenario,
+    createRandom(seed),
+    job.twinSnapshot ?? null,
+    {
+      delays: {
+        settings: {
+          thresholdMin: delayThresholdOf(job.scenario),
+          isRainy: false,
+          leaveRate: LEAVE_RATE,
+          hasTwin,
+        },
+        random: createRandom(seed ^ DELAY_SEED_MASK),
+      },
+      delayExposure: exposure,
+    },
+  );
+  return { tally: day.delays ?? emptyDelayTally(), exposure };
+}
+
 // Una réplica: el escenario y la base (S0) con la misma semilla, es decir,
 // con la misma población (semillas emparejadas). Los vehículos y la ocupación
 // son los del día entero (ida y vuelta); cada persona que iba en coche hace
@@ -471,11 +523,21 @@ export function agentReplica(
   const snapshot = job.twinSnapshot ?? null;
   const day = simulateDay(job.scenario, createRandom(seed), snapshot);
   const base = simulateDay(job.baseline, createRandom(seed), snapshot);
-  return replicaMetricsOf(day, base, {
+  const metrics = replicaMetricsOf(day, base, {
     replica: index + 1,
     seed,
     scenario: job.scenario,
   });
+  if (!hasIncidents(job.scenario)) {
+    return metrics;
+  }
+  return {
+    ...metrics,
+    twinAblation: twinAblationOf(
+      delayedDayOf(job, { seed, hasTwin: true }),
+      delayedDayOf(job, { seed, hasTwin: false }),
+    ),
+  };
 }
 
 // Las métricas de un día frente a su base con la misma semilla (también las
@@ -489,7 +551,6 @@ export function replicaMetricsOf(
     scenario,
   }: { replica: number; seed: number; scenario: ScenarioConfig },
 ): ReplicaMetrics {
-  const hasIncidents = Number(scenario.parameters.cancellationRate) > 0;
   const personTrips = (result: DayResult): number =>
     result.people * 2 + result.otherModeCovered + result.addedVehicles;
   return {
@@ -509,7 +570,7 @@ export function replicaMetricsOf(
     baselineAverageOccupancy:
       base.vehicles > 0 ? round(personTrips(base) / base.vehicles) : 0,
     matchingP95Ms: round(day.matchingP95Ms),
-    recoveryPct: hasIncidents ? recoveryPctOf(day) : null,
+    recoveryPct: hasIncidents(scenario) ? recoveryPctOf(day) : null,
     trips: day.trips,
     vehiclesBySlot: day.vehiclesBySlot.map(Math.round),
     baselineVehiclesBySlot: base.vehiclesBySlot.map(Math.round),
@@ -525,5 +586,7 @@ export function replicaMetricsOf(
       minutesSavedPerTrip:
         day.timedTrips > 0 ? round(day.minutesSaved / day.timedTrips) : 0,
     },
+    // HE2 la añade agentReplica en S5 (la simulación diaria no la mide)
+    twinAblation: null,
   };
 }

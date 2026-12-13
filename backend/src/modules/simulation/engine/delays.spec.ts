@@ -124,6 +124,59 @@ describe('applyDelays', () => {
     expect(hooks.left).toEqual(['p-1', 'p-2']);
   });
 
+  it('counts the wait of those who stay and of those who leave', () => {
+    // p-1 se queda (espera todo el retraso) y p-2 lo deja con el aviso
+    const outcome = applyDelays([offerWith('d-1', ['p-1', 'p-2'])], {
+      settings: settingsWith(5, 0.5),
+      random: sequence(LATE, drawFor(10), 0.9, 0),
+      hooks: hooksThat(true),
+    });
+
+    expect(outcome.exposure).toEqual({ affected: 2, waitMin: 10 });
+    expect(outcome.tally).toMatchObject({ alerts: 2, left: 1 });
+  });
+
+  it('without the twin, waits up to the threshold and searches with less margin', () => {
+    const lostMinutes: number[] = [];
+    const outcome = applyDelays([offerWith('d-1', ['p-1', 'p-2'])], {
+      settings: { ...settingsWith(5, 0.5), hasTwin: false },
+      random: sequence(LATE, drawFor(10), 0.9, 0),
+      hooks: {
+        leave: () => undefined,
+        rebook: (_passengerId, _from, lostMin) => {
+          lostMinutes.push(lostMin);
+          return false;
+        },
+      },
+    });
+
+    expect(outcome.tally).toEqual({
+      alerts: 0,
+      left: 1,
+      relocated: 0,
+      stranded: 1,
+    });
+    expect(outcome.exposure).toEqual({ affected: 2, waitMin: 15 });
+    expect(lostMinutes).toEqual([5]);
+  });
+
+  it('with the twin, searches with the whole margin', () => {
+    const lostMinutes: number[] = [];
+    applyDelays([offerWith('d-1', ['p-1'])], {
+      settings: settingsWith(5, 1),
+      random: sequence(LATE, drawFor(10), 0),
+      hooks: {
+        leave: () => undefined,
+        rebook: (_passengerId, _from, lostMin) => {
+          lostMinutes.push(lostMin);
+          return true;
+        },
+      },
+    });
+
+    expect(lostMinutes).toEqual([0]);
+  });
+
   it('skips cancelled trips and trips without passengers', () => {
     const cancelled = { ...offerWith('d-1', ['p-1']), isCancelled: true };
 

@@ -128,7 +128,8 @@ describe('agentReplica (reference result of S0–S5)', () => {
   it.each(GOLDEN)(
     'keeps the figures of $scenario.code',
     ({ scenario, figures, fingerprint }) => {
-      const { matchingP95Ms, ...metrics } = agentReplica(
+      // HE2 va aparte: sus días con retrasos no cambian las cifras de HE1
+      const { matchingP95Ms, twinAblation, ...metrics } = agentReplica(
         {
           runId: 'golden',
           replicas: 1,
@@ -141,6 +142,7 @@ describe('agentReplica (reference result of S0–S5)', () => {
       );
 
       expect(matchingP95Ms).toBeGreaterThanOrEqual(0);
+      expect(twinAblation === null).toBe(scenario.code !== 'S5');
       expect(metrics).toMatchObject(figures);
       expect(
         createHash('sha256')

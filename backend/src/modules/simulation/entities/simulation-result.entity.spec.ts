@@ -42,6 +42,22 @@ const METRICS: ReplicaMetrics = {
     coveredTrips: 9,
     coveredSharePct: 12.5,
   },
+  twinAblation: {
+    affectedPassengers: 20,
+    leftPassengers: 6,
+    withTwin: {
+      relocated: 5,
+      stranded: 1,
+      recoveryPct: 83.33,
+      waitMinPerAffected: 6.4,
+    },
+    withoutTwin: {
+      relocated: 3,
+      stranded: 3,
+      recoveryPct: 50,
+      waitMinPerAffected: 7.9,
+    },
+  },
 };
 
 describe('simulation result rows', () => {
