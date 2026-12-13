@@ -14,7 +14,7 @@
 @switch (view()) {
   @case ('starting') {
     @if (errorMessage()) {
-      <ion-button expand="block" fill="outline" (click)="start()">Reintentar</ion-button>
+      <ion-button expand="block" fill="outline" (click)="handleRetry()">Reintentar</ion-button>
     } @else {
       <output class="text-body-s text-color-muted">Preparando el código QR…</output>
     }

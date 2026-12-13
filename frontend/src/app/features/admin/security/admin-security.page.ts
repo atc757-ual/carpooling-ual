@@ -1,4 +1,14 @@
-import { Component, computed, inject, resource, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonButton, IonCard, IonInput, IonSkeletonText } from '@ionic/angular';
@@ -13,8 +23,11 @@ import { AdminSectionTabs } from '../../../shared/components/layout/admin-sectio
 import { CodeInput } from '../../../shared/components/ui/code-input/code-input';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
+import { focusStatic } from '../../../shared/utils/lost-focus.util';
 import { CONFIGURATION_TABS } from '../admin-sections';
 import { TotpSetup } from './totp-setup/totp-setup';
+
+type SecurityView = 'status' | 'setup' | 'disable';
 
 // «Activado el 12 dic 2026. Te quedan 8 códigos de recuperación.»
 export function totpStatusText({ enabledAt, recoveryCodesLeft }: TotpStatus): string {
@@ -54,6 +67,8 @@ export class AdminSecurityPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly injector = inject(Injector);
+  private readonly title = viewChild<ElementRef<HTMLElement>>('title');
 
   protected readonly sectionTabs = CONFIGURATION_TABS;
   readonly status = resource({ loader: () => this.totp.getStatus() });
@@ -65,7 +80,7 @@ export class AdminSecurityPage {
     this.status.hasValue() ? totpStatusText(this.status.value()) : '',
   );
 
-  readonly view = signal<'status' | 'setup' | 'disable'>('status');
+  readonly view = signal<SecurityView>('status');
   readonly isDisabling = signal(false);
   readonly disableError = signal<string | null>(null);
   readonly code = inject(NonNullableFormBuilder).control('', [
@@ -80,22 +95,37 @@ export class AdminSecurityPage {
   readonly isRecovery = signal(false);
   private readonly codeInput = viewChild(CodeInput);
 
+  // El botón pulsado desaparece con la vista anterior: el foco va al título de
+  // la tarjeta, para que el lector siga desde ahí
+  show(view: SecurityView): void {
+    this.view.set(view);
+    afterNextRender(
+      () => {
+        const title = this.title();
+        if (title) {
+          focusStatic(title.nativeElement);
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
   openDisable(): void {
     this.code.reset();
     this.recoveryCode.reset();
     this.isRecovery.set(false);
     this.disableError.set(null);
-    this.view.set('disable');
+    this.show('disable');
   }
 
   handleFinished(): void {
-    this.view.set('status');
+    this.show('status');
     this.status.reload();
     void this.toast.showSuccess('Doble factor activado.');
   }
 
   handleCancelled(): void {
-    this.view.set('status');
+    this.show('status');
   }
 
   toggleRecovery(): void {
@@ -132,7 +162,7 @@ export class AdminSecurityPage {
         await this.setUpNewPhone();
         return;
       }
-      this.view.set('status');
+      this.show('status');
       this.status.reload();
       void this.toast.showSuccess('Doble factor desactivado.');
     } catch (error) {

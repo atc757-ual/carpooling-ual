@@ -73,7 +73,8 @@ describe('TotpSetup', () => {
     expect(totp.start).toHaveBeenLastCalledWith('secret-password');
     expect(setup.view()).toBe('app');
     expect(setup.password.value).toBe('');
-    expect(element.querySelector('app-step-indicator')).not.toBeNull();
+    // «Continuar» ha desaparecido: el foco va al paso
+    expect(document.activeElement).toBe(element.querySelector('[aria-current="step"]'));
   });
 
   it('only talks about the password when it is wrong', async () => {
@@ -92,14 +93,16 @@ describe('TotpSetup', () => {
   it('can be retried when the QR code does not load', async () => {
     totp.start.mockRejectedValueOnce(new ApiError('INTERNAL_ERROR', 500));
     await open();
-    const element = await render();
+    let element = await render();
     expect(setup.view()).toBe('starting');
     expect(element.querySelector('[role=alert]')).not.toBeNull();
 
-    await setup.start();
+    await setup.handleRetry();
+    element = await render();
 
     expect(setup.view()).toBe('app');
     expect(setup.errorMessage()).toBeNull();
+    expect(document.activeElement).toBe(element.querySelector('[aria-current="step"]'));
   });
 
   it('shows the recovery codes after the first code, and downloads them', async () => {

@@ -95,6 +95,18 @@ describe('AdminSecurityPage', () => {
     expect(showSuccess).toHaveBeenCalledWith('Doble factor activado.');
   });
 
+  it.each(['setup', 'disable', 'status'] as const)(
+    'moves the focus to the title when opening «%s»',
+    async (view) => {
+      await open(ENABLED);
+
+      page.show(view);
+      const element = await render();
+
+      expect(document.activeElement).toBe(element.querySelector('.security__title'));
+    },
+  );
+
   it('changes the phone: removes the old one and goes to set up the new one', async () => {
     await open(ENABLED);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

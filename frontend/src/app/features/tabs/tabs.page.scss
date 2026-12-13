@@ -62,6 +62,9 @@ ion-tabs {
 }
 
 ion-tab-button {
+  // Sin relleno a los lados: a 320px caben los cinco destinos con su texto
+  --padding-start: 0;
+  --padding-end: 0;
   --background: transparent;
   --background-focused: var(--color-primary-subtle);
   --ripple-color: transparent;

@@ -26,6 +26,9 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Accesibilidad, el foco no se pierde en el doble factor:** en Seguridad, «Protege tu cuenta» y el código del inicio de sesión, el botón pulsado desaparecía y el lector de pantalla se quedaba callado. Ahora el foco va al título o al paso siguiente (#619).
+- **La barra de abajo cabe entera en los móviles estrechos:** a 320 y 360 px, «Buscar» y «Mensajes» se cortaban por los lados (#619).
+- **Accesibilidad, una sola zona principal por pantalla:** el panel, «En curso» y el viaje compartido tenían una dentro de otra (#619).
 - **Sin el aviso de Chrome por la etiqueta de Apple:** la página declara también la etiqueta estándar `mobile-web-app-capable`; la de Apple, obsoleta, se mantiene para los iPhone antiguos (#615).
 - **Simulación, los campos no válidos se ven en rojo:** «Réplicas», «Semilla inicial» y los valores del análisis de sensibilidad bloqueaban el botón sin decir por qué, porque Ionic quitaba el error nada más escribir (#611).
 - **Simulación, S2 se compara con su misma población:** la base (S0) tenía siempre sus 15 825 estudiantes, aunque S2 simula 23 738, así que S2 parecía añadir coches (alrededor de un 29 % más) en lugar de evitarlos. Ahora la base de cada ejecución toma la población del escenario (usuarios, reparto modal y personal), también en la simulación diaria. Los demás escenarios dan las mismas cifras; las ejecuciones de S2 anteriores hay que repetirlas (#609).

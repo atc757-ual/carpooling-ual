@@ -1,7 +1,9 @@
 import {
+  afterNextRender,
   Component,
   computed,
   inject,
+  Injector,
   input,
   OnInit,
   output,
@@ -36,6 +38,8 @@ export class TotpSetup implements OnInit {
   private readonly totp = inject(TotpService);
   private readonly files = inject(FileSavePlugin);
   private readonly toast = inject(ToastService);
+  private readonly injector = inject(Injector);
+  private readonly stepIndicator = viewChild(StepIndicator);
 
   // Al ser obligatorio no se cancela: la salida la pone la pantalla
   readonly isCancellable = input(true);
@@ -90,6 +94,11 @@ export class TotpSetup implements OnInit {
     });
   }
 
+  async handleRetry(): Promise<void> {
+    await this.start();
+    this.focusStep();
+  }
+
   async handlePassword(): Promise<void> {
     if (this.password.invalid) {
       this.password.markAsTouched();
@@ -99,6 +108,7 @@ export class TotpSetup implements OnInit {
       this.enrollment.set(await this.totp.start(this.password.value));
       this.password.reset();
     });
+    this.focusStep();
   }
 
   // Lo lanza el propio campo al completar las seis cifras
@@ -129,6 +139,12 @@ export class TotpSetup implements OnInit {
       shareTitle: 'Códigos de recuperación',
     });
     void this.toast.showSuccess('Códigos descargados.');
+  }
+
+  // El botón pulsado ha desaparecido y el paso sigue siendo el mismo, así que
+  // el indicador no recoge el foco solo
+  private focusStep(): void {
+    afterNextRender(() => this.stepIndicator()?.focusCurrentIfLost(), { injector: this.injector });
   }
 
   private async run(task: () => Promise<void>): Promise<boolean> {
