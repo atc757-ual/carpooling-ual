@@ -1,7 +1,7 @@
 // Estilos comunes de las pantallas de acceso con formulario (login, registro,
 // verificar el correo…). Cada pantalla los incluye en styleUrls junto a los
 // suyos. Espaciado: 4px entre un título y su texto, 8px entre una etiqueta y
-// su campo y 20px dentro del formulario (entre bloques, 24px: ver auth-layout)
+// su campo y 16px dentro del formulario (entre bloques, 24px: ver auth-layout)
 
 .auth-intro {
   display: flex;
@@ -35,10 +35,12 @@
   font-size: var(--icon-size-xl);
 }
 
+// 16px y no 24: ion-input reserva 8px más debajo para la ayuda o el error, así
+// que entre un campo y el siguiente se ven 24
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-l);
+  gap: var(--space-base);
 
   ion-button {
     margin: 0;

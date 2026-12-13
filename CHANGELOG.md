@@ -7,6 +7,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Pantallas de acceso, espacios:** 16px entre los elementos de un formulario (antes, 24, que con los 8 que reserva cada campo se veían 32). En la bienvenida, 32px entre el texto y los botones y sobre el logotipo en el móvil (#628).
+
+### Fixed
+
+- **App Android, bienvenida:** el logotipo deja sitio a la barra de estado; antes podía quedar en parte debajo (#628).
+
 ## [0.12.1] - 2026-12-13
 
 Retoques del panel y de accesibilidad tras la 0.12.0. Seguridad, Sugerencias y Calibración se reparten en dos columnas, como el resto del panel. Al fallar un código, el foco vuelve a la primera casilla, y en modo oscuro las tablas del panel y la etiqueta «Publicado» se leen mejor. En la ruta del viaje, la hora de cada recogida queda junto a su parada. Al actualizar el servidor desde la 0.12.0 no hay migraciones ni variables nuevas.
