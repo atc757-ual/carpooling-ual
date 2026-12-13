@@ -11,7 +11,8 @@
 </ion-header>
 
 <ion-content [class.shared-trip-content--live]="isLive()">
-  <main class="shared-trip" [class.shared-trip--live]="isLive()">
+  <!-- div y no main: Ionic ya pone role="main" al ion-content -->
+  <div class="shared-trip" [class.shared-trip--live]="isLive()">
     @if (trip(); as trip) {
       <h1 class="visually-hidden">{{ 'sharedTrip.viajeDirecto' | transloco }}</h1>
 
@@ -183,5 +184,5 @@
         [isCentered]="true"
       />
     }
-  </main>
+  </div>
 </ion-content>

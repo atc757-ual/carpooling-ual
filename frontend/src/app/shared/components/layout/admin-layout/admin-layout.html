@@ -150,9 +150,10 @@
   @if (!isHeadingInHeader()) {
     <ng-container [ngTemplateOutlet]="heading" />
   }
-  <main class="admin-main">
+  <!-- div y no main: Ionic ya pone role="main" al ion-content -->
+  <div class="admin-main">
     <router-outlet />
-  </main>
+  </div>
 </ion-content>
 
 <ng-template #heading>
