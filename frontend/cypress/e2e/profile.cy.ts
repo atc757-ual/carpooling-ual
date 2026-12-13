@@ -161,7 +161,8 @@ for (const viewport of VIEWPORTS) {
       // Las de pasajero; las de conductor, en su pestaña
       cy.contains('.help-topic-card', 'Buscar y pedir plaza').should('be.visible');
       cy.contains('.help-topic-card', 'Publicar y conducir').should('not.exist');
-      cy.contains('.audience-picker__option', 'Conductor').click();
+      // La cabecera es fija: centrado, para que no lo tape al hacer scroll
+      cy.contains('.audience-picker__option', 'Conductor').click({ scrollBehavior: 'center' });
       cy.contains('.help-topic-card', 'Publicar y conducir').should('be.visible');
 
       cy.get('.help-heading__search input:visible').type('margen');
