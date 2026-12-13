@@ -1039,7 +1039,10 @@
         "inReview": "Under review",
         "reviewed": "Resolved"
       }
-    }
+    },
+    "tourTitle": "New to the app?",
+    "tourText": "Take a quick look at how to search, publish and travel with peace of mind.",
+    "tourButton": "See the tour"
   },
   "auth": {
     "bar": {
@@ -2363,5 +2366,27 @@
     "removeAction": "Delete",
     "saved": "We have saved your route.",
     "removed": "We have deleted your route."
+  },
+  "tour": {
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Got it",
+    "step": "Step {{ current }} of {{ total }}",
+    "steps": {
+      "main": "Getting to campus, one tap away",
+      "updates": "Always in the loop",
+      "account": "Your account and help"
+    },
+    "items": {
+      "search": "Find a car passing nearby and request a seat.",
+      "publish": "Driving? Offer your free seats.",
+      "liveTrip": "The time of your next trip and, once it starts, the live map.",
+      "trips": "The ones you publish and the ones you have a seat on.",
+      "notifications": "Requests, accepted seats, changes and delays.",
+      "messages": "Talk to the driver or to the people travelling with you.",
+      "profile": "Your details, your vehicle, your preferences and your privacy.",
+      "help": "FAQs, support and this tour, in case you want to see it again."
+    }
   }
 }

@@ -1853,6 +1853,14 @@
       <li><b>Sin cerrar al pulsar fuera</b> (<code>backdropDismiss: false</code>): se sale con «Ahora no» o «Continuar», para no saltarse un permiso sin querer.</li>
     </ul>
 
+    <h3 id="recorrido-bienvenida">Recorrido de bienvenida</h3>
+    <ul class="note">
+      <li><b>Cuándo:</b> la primera vez que se entra a la app en el dispositivo (<code>WelcomeTourService.offerOnEntry</code>), antes del aviso de permisos, que espera a que se cierre. No en las cuentas solo de administrador. Se vuelve a abrir desde Ayuda y soporte, en la tarjeta «¿Primera vez en la app?» de la columna de 4.</li>
+      <li><b>La ventana:</b> la de información (<code>info-dialog</code>): la hoja de abajo en el móvil y centrada en escritorio, con el alto de su contenido y sin cerrar al pulsar fuera. Arriba, «Paso 1 de 3» y <b>Omitir</b> (<code>ion-button fill="clear"</code>, con su margen, no pegado a la esquina).</li>
+      <li><b>Cada paso:</b> la app en pequeño (decorativa, <code>aria-hidden</code>) con lo de ese paso resaltado como en la app de verdad: en el móvil, la cabecera con iconos y la barra de abajo con icono y nombre (el activo en un recuadro <code>--color-primary-subtle</code>, el coche en su círculo); en escritorio, la cabecera con icono y nombre y el menú con los nombres, subrayado. Debajo, el título (<code>text-card-title</code>) y la lista (<code>ion-list</code>) con el icono de la navegación en su círculo, el nombre y para qué sirve, en el orden de la pantalla.</li>
+      <li><b>Abajo:</b> los puntos del progreso (como en los permisos) y <b>Atrás</b> (contorno, desde el paso 2) y <b>Siguiente</b>, que en el último es <b>Entendido</b> (vale también al volver a verlo desde Ayuda). En el móvil se pasa también deslizando. Al cambiar de paso, el foco va al título.</li>
+    </ul>
+
     <h3 id="ilustraciones">Ilustraciones</h3>
     <ul class="note">
       <li><b>Un componente:</b> <code>app-illustration</code> con <code>kind</code>: <code>push</code> y <code>location</code> (los pasos de los permisos; <code>location</code>, también en «Usar mi ubicación»), <code>trip-end</code> (el enlace de un viaje compartido que ya no sirve), <code>search-start</code> (Resultados antes de buscar), <code>add-vehicle</code> (Publicar sin vehículo, a 10&nbsp;rem, 160&nbsp;px) y <code>offline</code> («Sin conexión con el servidor»). En un estado vacío, en vez del icono: <code>[hasArt]="true"</code> y el dibujo con el atributo <code>emptyStateArt</code>. El SVG va en la plantilla, no como <code>&lt;img&gt;</code>: se pinta con los colores del tema por rol (<code>--color-primary</code>, <code>--color-primary-subtle</code>, <code>--color-accent</code>, <code>--color-eco</code>, <code>--color-surface-raised</code>, <code>--color-border-strong</code>), así que el modo oscuro no necesita otro fichero. Lienzo de 240 × 150, hasta 15&nbsp;rem (240&nbsp;px) de ancho y centrado; quien lo usa puede hacerlo más pequeño con su clase.</li>

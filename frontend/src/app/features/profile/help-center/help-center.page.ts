@@ -28,6 +28,7 @@ import { groupByTopic, HELP_CENTER_PATH } from './help-center.util';
 import { injectFaqLang, showHeadingWhileVisible } from './help-page.util';
 import { HelpAudiencePicker } from './help-audience-picker/help-audience-picker';
 import { HelpSupportCard } from './help-support-card/help-support-card';
+import { HelpTourCard } from './help-tour-card/help-tour-card';
 import { HelpIncidentsCard } from './help-incidents/help-incidents-card';
 import {
   injectHelpIncidentLink,
@@ -51,6 +52,7 @@ const MAX_SEARCH_ITEMS = 8;
     SearchbarLabels,
     HelpAudiencePicker,
     HelpSupportCard,
+    HelpTourCard,
     HelpIncidentsCard,
     IonButton,
     IonCard,

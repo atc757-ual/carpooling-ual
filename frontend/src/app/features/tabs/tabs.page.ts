@@ -62,6 +62,7 @@ import { NavigationHistoryService } from '../../core/services/ui/navigation-hist
 import { DriverTrackingService } from '../../core/services/drivers/driver-tracking.service';
 import { ChatService } from '../../core/services/chat/chat.service';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
+import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { PushNotificationsService } from '../../core/services/push/push-notifications.service';
 import { openNotificationTarget } from '../notifications/notification-target';
 import { NotificationsService } from '../../core/services/notifications/notifications.service';
@@ -166,6 +167,7 @@ export class TabsPage implements OnInit {
   protected readonly headingContent = inject(HeadingContentService);
   private readonly push = inject(PushNotificationsService);
   private readonly permissionPrompts = inject(PermissionPromptsService);
+  private readonly welcomeTour = inject(WelcomeTourService);
   private readonly driverTracking = inject(DriverTrackingService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly backButton = inject(BackButtonPlugin);
@@ -413,9 +415,11 @@ export class TabsPage implements OnInit {
 
   // Solo con la sesión abierta: al cerrarla (o caducar) también se navega, y
   // sin token la API respondería 401
-  // Con el estado de este dispositivo ya leído, los permisos de la primera vez
+  // Con el estado de este dispositivo ya leído, el recorrido de bienvenida y,
+  // al cerrarlo, los permisos de la primera vez
   private async startPush(): Promise<void> {
     await this.push.start();
+    await bestEffort(this.welcomeTour.offerOnEntry(), undefined);
     // Ofrecerlo es opcional: si el dispositivo falla, se ofrece otro día
     await bestEffort(this.permissionPrompts.offerOnEntry(), undefined);
   }
