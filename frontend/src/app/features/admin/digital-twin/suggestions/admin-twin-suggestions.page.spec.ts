@@ -77,8 +77,17 @@ describe('AdminTwinSuggestionsPage', () => {
     const card = element.querySelector('.suggestions__card');
     expect(card?.textContent).toContain('5 min → 7 min');
     expect(card?.textContent).toContain('Cambia la app real');
+    const names = [...(card?.querySelectorAll('ion-button') ?? [])].map((button) =>
+      // Ionic pasa el nombre a su botón interno
+      (button.shadowRoot?.querySelector('button') ?? button).getAttribute('aria-label'),
+    );
+    expect(names).toEqual([
+      'Descartar: Aviso de retraso del conductor',
+      'Aceptar: Aviso de retraso del conductor',
+    ]);
     expect(card?.textContent).toContain('Sale de la simulación diaria');
     expect(element.querySelector('tbody')?.textContent).toContain('Descartada');
+    expect(element.querySelector('aside')?.textContent).toContain('Qué pasa al aceptar');
   });
 
   it('asks before changing the real app, and does nothing if cancelled', async () => {

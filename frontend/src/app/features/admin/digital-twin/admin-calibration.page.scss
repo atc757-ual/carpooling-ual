@@ -1,17 +1,48 @@
-// Las cifras en fila cuando hay sitio (la tarjeta va a todo el ancho): de
-// dos en dos en el móvil y las cuatro juntas en escritorio
-.twin__kpis {
+@use 'breakpoints' as bp;
+
+// Como En vivo. Móvil: las cifras arriba y debajo el detalle. Escritorio: el
+// detalle por días en la columna de 8 y las cifras en la de 4
+.calibration {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); // 224px
-  column-gap: var(--space-l);
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
 }
 
-// En fila, sin la línea de separación entre cifras (solo en la lista)
-.twin__kpi + .twin__kpi {
-  border-top: 0;
+.calibration__main {
+  grid-area: main;
+  min-width: 0;
 }
 
-// La tabla se desplaza de lado si no cabe (en el móvil): sin cortar columnas
+.calibration__aside {
+  grid-area: aside;
+  min-width: 0;
+}
+
+// Sin informe no hay columnas: el aviso, a todo el ancho
+.calibration__error {
+  grid-column: 1 / -1;
+}
+
+.calibration__card,
+.calibration__text {
+  margin: 0;
+}
+
+// Estas cifras no llevan icono: sin su columna, quedan bajo el título
+.twin__kpi {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label value'
+    'hint value';
+}
+
+// La tabla se desplaza de lado si no cabe: sin cortar columnas
 .calibration__table-scroll {
   overflow-x: auto;
 }

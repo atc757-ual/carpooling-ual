@@ -66,6 +66,8 @@
   // Panel de administración
   --color-admin: #{$indigo-500};
   --color-on-admin: #{$neutral-0};
+  // Como texto, también sobre un tinte de ese color
+  --color-admin-text: #{$indigo-500};
   // La pantalla de carga hacia el panel, igual en los dos modos (en oscuro, el
   // índigo claro a pantalla completa deslumbraba)
   --color-admin-cover: #{$indigo-500};
@@ -147,6 +149,7 @@
 
   --color-admin: #{$indigo-300};
   --color-on-admin: #{$neutral-950};
+  --color-admin-text: #{$indigo-200};
 
   --color-danger: #{$red-300};
   // $red-200: ≥ 4,5:1 también sobre la superficie suave y el aviso rojo

@@ -1,7 +1,35 @@
+@use 'breakpoints' as bp;
+
+// Como En vivo: el aviso a todo el ancho y, en escritorio, las sugerencias en la
+// columna de 8 y la ayuda en la de 4; en el móvil, la ayuda al final
 .suggestions {
+  display: grid;
+  grid-template-areas: 'notice' 'main' 'aside';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas:
+      'notice notice'
+      'main aside';
+    align-items: start;
+  }
+
+  > .notice {
+    grid-area: notice;
+  }
+}
+
+.suggestions__aside {
+  grid-area: aside;
+  min-width: 0;
+}
+
+.suggestions__main {
   display: flex;
   flex-direction: column;
   gap: var(--space-base);
+  grid-area: main;
   min-width: 0;
 
   section {

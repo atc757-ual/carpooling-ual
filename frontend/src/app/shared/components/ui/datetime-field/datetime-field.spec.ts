@@ -27,6 +27,17 @@ class Host {
   readonly min = signal<string | undefined>(undefined);
 }
 
+// Ionic mueve al body el selector abierto y ahí se queda al acabar el test: en
+// los specs que corren después atraparía el foco (con las casillas de un código,
+// en bucle). Se cierra y no solo se quita: dismiss espera a que acabe de abrirse
+afterEach(async () => {
+  const overlays = document.querySelectorAll<HTMLIonPopoverElement>('body > ion-popover');
+  for (const overlay of overlays) {
+    await overlay.dismiss();
+    overlay.remove();
+  }
+});
+
 describe('DatetimeField', () => {
   let host: Host;
   let field: DatetimeField;

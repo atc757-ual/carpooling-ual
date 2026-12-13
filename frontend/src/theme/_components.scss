@@ -1082,11 +1082,12 @@ ion-card-header + ion-card-content[class] {
 }
 
 // Publicado (aún sin plazas confirmadas): en índigo, el color de la guía que
-// no usa ningún otro estado (el del panel; en oscuro, índigo-300), con el
+// no usa ningún otro estado (el del panel; en oscuro, índigo-300 y su texto,
+// índigo-200), con el
 // mismo tinte suave de fondo
 .status-card-frame--published {
   --status-card-tone: var(--color-admin);
-  --status-card-text: var(--color-admin);
+  --status-card-text: var(--color-admin-text);
 }
 
 // La etiqueta: sin pastilla. La línea se corta a su paso con el fondo de la
@@ -1507,7 +1508,7 @@ ion-searchbar.admin-heading__search {
     z-index: var(--z-raised);
     border-bottom: var(--border-width-m) solid var(--color-admin);
     background: color-mix(in srgb, var(--color-admin) 10%, var(--color-surface));
-    color: var(--color-admin);
+    color: var(--color-admin-text);
     font-size: var(--font-size-caption);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--letter-spacing-wide);
