@@ -275,6 +275,23 @@ describe('agentReplica', () => {
     expect(metrics.recoveryPct).toBeLessThanOrEqual(100);
   });
 
+  it('runs the delayed day with and without the twin only with incidents (HE2)', () => {
+    const s5 = agentReplica(job({ parameters: { cancellationRate: 0.1 } }), 0);
+    const ablation = s5.twinAblation;
+
+    expect(agentReplica(job(), 0).twinAblation).toBeNull();
+    expect(ablation).not.toBeNull();
+    // Los mismos retrasos y abandonos en las dos variantes
+    for (const variant of [ablation?.withTwin, ablation?.withoutTwin]) {
+      expect((variant?.relocated ?? 0) + (variant?.stranded ?? 0)).toBe(
+        ablation?.leftPassengers,
+      );
+    }
+    expect(ablation?.leftPassengers).toBeLessThanOrEqual(
+      ablation?.affectedPassengers ?? 0,
+    );
+  });
+
   it('counts a full recovery when nobody is affected', () => {
     const metrics = agentReplica(
       job({ adoptionRate: 0, parameters: { cancellationRate: 0.1 } }),

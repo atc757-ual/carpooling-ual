@@ -105,6 +105,50 @@ describe('runDelays', () => {
     expect(board.mock.calls[0][1].offer).toBe(other);
   });
 
+  it('without the twin, searches with the margin lost waiting', () => {
+    // Otro viaje que llega 12 min después: cabe en los 15 min de margen, no
+    // en los 10 que quedan tras esperar los 5 del umbral
+    const relocate = (hasTwin: boolean) => {
+      const other = { ...lateTrip(), passengerIds: [], free: 2 };
+      other.driver = { ...other.driver, id: 'd-2', desiredArrivalMin: 552 };
+      const delayExposure = { affected: 0, waitMin: 0 };
+      const { settings } = delaysWith(5, 1);
+      const delayed = runDelays(
+        {
+          delays: {
+            settings: { ...settings, hasTwin },
+            random: lateRandom,
+          },
+          delayExposure,
+        },
+        {
+          offers: [lateTrip(), other],
+          passengers: [
+            {
+              id: 'p-1',
+              origin: { x: 5, y: 0 },
+              desiredArrivalMin: 540,
+              desiredDepartureMin: 840,
+              windowMin: 15,
+            },
+          ],
+          detourWeight: 1,
+          board: jest.fn(),
+          unboard: jest.fn(),
+        },
+      );
+      return { tally: delayed.tally, delayExposure };
+    };
+
+    const withTwin = relocate(true);
+    const withoutTwin = relocate(false);
+
+    expect(withTwin.tally).toMatchObject({ alerts: 1, relocated: 1 });
+    expect(withTwin.delayExposure).toEqual({ affected: 1, waitMin: 0 });
+    expect(withoutTwin.tally).toMatchObject({ alerts: 0, stranded: 1 });
+    expect(withoutTwin.delayExposure).toEqual({ affected: 1, waitMin: 5 });
+  });
+
   it('cannot move a passenger it does not know', () => {
     const delayed = runDelays(
       { delays: { ...delaysWith(0, 1), random: lateRandom } },

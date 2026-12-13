@@ -137,5 +137,7 @@ export function fakeReplica(job: SimulationJob, index: number): ReplicaMetrics {
       coveredTrips: 0,
       coveredSharePct: 0,
     },
+    // Ni los retrasos (HE2)
+    twinAblation: null,
   };
 }

@@ -25116,7 +25116,7 @@
           "alpha": {
             "type": "number",
             "example": 0.01,
-            "description": "Bonferroni: 0.05 / 5 comparisons, one-sided"
+            "description": "One-sided; HE1: Bonferroni 0.05 / 5 comparisons; HE2: 0.05, a single comparison"
           },
           "replicas": {
             "type": "number",
@@ -25166,6 +25166,110 @@
           "tStatistic",
           "rejectsNull",
           "wilcoxon"
+        ]
+      },
+      "TwinVariantStatsResource": {
+        "type": "object",
+        "properties": {
+          "relocated": {
+            "description": "Passengers who left a delayed trip and found another one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "stranded": {
+            "description": "Passengers who left a delayed trip and found no other one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "recoveryPct": {
+            "description": "Relocated over those who left, in % (100 if nobody left)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "waitMinPerAffected": {
+            "description": "Minutes waiting at the pick-up per affected passenger",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "relocated",
+          "stranded",
+          "recoveryPct",
+          "waitMinPerAffected"
+        ]
+      },
+      "TwinAblationStatsResource": {
+        "type": "object",
+        "properties": {
+          "affectedPassengers": {
+            "description": "Passengers of trips delayed beyond the alert threshold",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "leftPassengers": {
+            "description": "Affected passengers who leave the trip (both variants)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          },
+          "withTwin": {
+            "description": "The twin alerts before the pick-up",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TwinVariantStatsResource"
+              }
+            ]
+          },
+          "withoutTwin": {
+            "description": "No alert: the passenger waits up to the threshold and searches with that much less margin",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TwinVariantStatsResource"
+              }
+            ]
+          },
+          "recoveryGain": {
+            "description": "HE2 test on recoveryPct, with twin minus without (alpha 0.05, one-sided)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PairedTestResource"
+              }
+            ]
+          },
+          "waitSaved": {
+            "description": "Wait minutes per affected passenger, without twin minus with (descriptive)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "affectedPassengers",
+          "leftPassengers",
+          "withTwin",
+          "withoutTwin",
+          "recoveryGain",
+          "waitSaved"
         ]
       },
       "SimulationSummaryResource": {
@@ -25255,6 +25359,16 @@
                 "$ref": "#/components/schemas/PairedTestResource"
               }
             ]
+          },
+          "twinAblation": {
+            "nullable": true,
+            "description": "HE2 (exploratory): S5 with delays, with and without the digital twin; null in other scenarios and in runs saved before it was measured",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TwinAblationStatsResource"
+              }
+            ]
           }
         },
         "required": [
@@ -25268,7 +25382,8 @@
           "tripStates",
           "otherMode",
           "realTrips",
-          "vehiclesReduction"
+          "vehiclesReduction",
+          "twinAblation"
         ]
       },
       "SlotSeriesResource": {
