@@ -23,12 +23,23 @@ describe('StartSimulationDto', () => {
         timeWindowMin: 60,
         vehicleCapacity: 9,
         cancellationRate: 0,
+        staffMorningShare: 0.55,
       },
     };
     await expect(validate(StartSimulationDto, adjusted)).resolves.toMatchObject(
       adjusted,
     );
   });
+
+  it.each([0.5, 0.7, 0.8, 0.9, 1])(
+    'accepts %d of the staff in the morning',
+    async (staffMorningShare) => {
+      const adjusted = { ...RUN, adjustments: { staffMorningShare } };
+      await expect(
+        validate(StartSimulationDto, adjusted),
+      ).resolves.toMatchObject(adjusted);
+    },
+  );
 
   it.each([
     { users: 99 },
@@ -39,6 +50,10 @@ describe('StartSimulationDto', () => {
     { timeWindowMin: 10.5 },
     { vehicleCapacity: 1 },
     { cancellationRate: 0.6 },
+    { staffMorningShare: 0.45 },
+    { staffMorningShare: 1.05 },
+    { staffMorningShare: 0.72 },
+    { staffMorningShare: '0.7' },
     { unknown: 1 },
   ])('rejects %j', async (adjustments) => {
     await expect(

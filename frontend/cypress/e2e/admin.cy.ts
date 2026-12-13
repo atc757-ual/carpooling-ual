@@ -580,11 +580,24 @@ for (const viewport of VIEWPORTS) {
       cy.get('@margin').find('input').clear().type('30').blur();
       cy.get('@margin').find('.error-text').should('not.be.visible');
       cy.contains('summary', '1 cambio');
+
+      // Los turnos del personal, de 5 en 5
+      cy.contains('app-scenario-adjustments ion-input', 'Personal de mañana (%)').as('shifts');
+      cy.get('@shifts').find('input').should('have.value', '80').clear().type('72').blur();
+      cy.get('@shifts')
+        .find('.error-text')
+        .should('be.visible')
+        .and('contain', 'De 50 a 100, de 5 en 5.');
+      cy.get('@shifts').find('input').clear().type('70').blur();
+      cy.contains('summary', '2 cambios');
       cy.contains('app-scenario-adjustments', 'Ejecución exploratoria');
       cy.contains('ion-button', 'Ejecutar S1 ajustado frente a S0').click();
       cy.wait('@start')
         .its('request.body')
-        .should('deep.include', { scenario: 'S1', adjustments: { timeWindowMin: 30 } });
+        .should('deep.include', {
+          scenario: 'S1',
+          adjustments: { timeWindowMin: 30, staffMorningShare: 0.7 },
+        });
     });
 
     it('runs a sensitivity analysis and compares its variants', () => {

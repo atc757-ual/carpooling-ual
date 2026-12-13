@@ -20,14 +20,17 @@ Probar combinaciones de supuestos desde el panel («¿y si la adopción fuera de
 
 ## Ajustes y límites
 
-| Ajuste             | Límites                        | A quién afecta                                              |
-| ------------------ | ------------------------------ | ----------------------------------------------------------- |
-| `users`            | 100 a 50 000                   | Escenario y base                                            |
-| `ownCarShare`      | 5 % a 100 %                    | Escenario y base; el resto de modos se reparte lo que queda |
-| `adoptionRate`     | 5 % a 100 %                    | Escenario                                                   |
-| `timeWindowMin`    | 5 a 60 min                     | Escenario; en S3 sustituye a su rango                       |
-| `vehicleCapacity`  | 2 a 9 plazas, con el conductor | Escenario; en S4 sustituye a su lista                       |
-| `cancellationRate` | 0 % a 50 %                     | Escenario                                                   |
+| Ajuste              | Límites                        | A quién afecta                                              |
+| ------------------- | ------------------------------ | ----------------------------------------------------------- |
+| `users`             | 100 a 50 000                   | Escenario y base                                            |
+| `ownCarShare`       | 5 % a 100 %                    | Escenario y base; el resto de modos se reparte lo que queda |
+| `adoptionRate`      | 5 % a 100 %                    | Escenario                                                   |
+| `timeWindowMin`     | 5 a 60 min                     | Escenario; en S3 sustituye a su rango                       |
+| `vehicleCapacity`   | 2 a 9 plazas, con el conductor | Escenario; en S4 sustituye a su lista                       |
+| `cancellationRate`  | 0 % a 50 %                     | Escenario                                                   |
+| `staffMorningShare` | 50 % a 100 %, de 5 en 5        | Escenario y base; el resto del personal va de tarde         |
+
+`staffMorningShare` se añadió el 13/12/2026 para la sensibilidad 70/30 y 90/10 de los turnos del personal (el 80 % de mañana es un supuesto declarado).
 
 ## Reglas
 

@@ -1,6 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
 import type { ScenarioAdjustments } from '../scenario-adjustments';
+
+// De 0,5 a 1, de 0,05 en 0,05. Se dividen enteros para que cada valor sea el
+// mismo número que llega escrito (0.55, no 0.5500000000000001)
+const STAFF_MORNING_SHARES: readonly number[] = Array.from(
+  { length: 11 },
+  (_, step) => (50 + step * 5) / 100,
+);
 
 // Supuestos que se cambian al lanzar una ejecución, con sus límites. También
 // es la forma en que salen en la ejecución (los que cambiaron algo)
@@ -85,4 +92,17 @@ export class ScenarioAdjustmentsDto implements ScenarioAdjustments {
   @Min(0)
   @Max(0.5)
   cancellationRate?: number;
+
+  @ApiProperty({
+    required: false,
+    minimum: 0.5,
+    maximum: 1,
+    multipleOf: 0.05,
+    example: 0.7,
+    description:
+      'Share of the staff who work the morning shift (scenario and baseline); the rest work the afternoon one',
+  })
+  @IsOptional()
+  @IsIn(STAFF_MORNING_SHARES)
+  staffMorningShare?: number;
 }

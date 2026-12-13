@@ -24594,6 +24594,14 @@
             "maximum": 0.5,
             "example": 0.1,
             "description": "Share of trips cancelled by the driver"
+          },
+          "staffMorningShare": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1,
+            "multipleOf": 0.05,
+            "example": 0.7,
+            "description": "Share of the staff who work the morning shift (scenario and baseline); the rest work the afternoon one"
           }
         }
       },

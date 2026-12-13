@@ -1,4 +1,5 @@
 import { DEFAULT_CAPACITY } from './engine/population';
+import { STAFF_MORNING_SHARE } from './engine/staff';
 import type { ScenarioConfig, ScenarioPair } from './scenario-config';
 import { withOwnCarShare } from './sensitivity';
 
@@ -13,6 +14,8 @@ export interface ScenarioAdjustments {
   // Plazas de cada coche, con la del conductor
   vehicleCapacity?: number;
   cancellationRate?: number;
+  // Parte del personal con turno de mañana; el resto, de tarde
+  staffMorningShare?: number;
 }
 
 const ADJUSTMENT_NAMES = [
@@ -22,6 +25,7 @@ const ADJUSTMENT_NAMES = [
   'timeWindowMin',
   'vehicleCapacity',
   'cancellationRate',
+  'staffMorningShare',
 ] as const satisfies readonly (keyof ScenarioAdjustments)[];
 
 // Los valores del escenario. Sin valor, los que sortea para cada persona (la
@@ -39,6 +43,9 @@ function currentValuesOf(config: ScenarioConfig): ScenarioAdjustments {
     vehicleCapacity:
       parameters.vehicleCapacities === undefined ? DEFAULT_CAPACITY : undefined,
     cancellationRate: Number(parameters.cancellationRate ?? 0),
+    staffMorningShare: Number(
+      parameters.staffMorningShare ?? STAFF_MORNING_SHARE,
+    ),
   };
 }
 
@@ -61,12 +68,20 @@ export function effectiveAdjustments(
     : Object.fromEntries(changed.map((name) => [name, adjustments[name]]));
 }
 
-// Usuarios y coche propio: la población, la misma en el escenario y la base
+// Usuarios, coche propio y turnos del personal: la población, la misma en el
+// escenario y la base
 function withPopulation(
   config: ScenarioConfig,
-  { users, ownCarShare }: ScenarioAdjustments,
+  { users, ownCarShare, staffMorningShare }: ScenarioAdjustments,
 ): ScenarioConfig {
-  const sized = { ...config, users: users ?? config.users };
+  const sized = {
+    ...config,
+    users: users ?? config.users,
+    parameters:
+      staffMorningShare === undefined
+        ? config.parameters
+        : { ...config.parameters, staffMorningShare },
+  };
   return ownCarShare === undefined
     ? sized
     : withOwnCarShare(sized, ownCarShare);
