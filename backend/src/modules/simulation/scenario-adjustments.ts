@@ -1,4 +1,4 @@
-import { DEFAULT_CAPACITY } from './engine/population';
+import { DEFAULT_CAPACITY, DRIVER_SHARE } from './engine/population';
 import { STAFF_MORNING_SHARE } from './engine/staff';
 import type { ScenarioConfig, ScenarioPair } from './scenario-config';
 import { withOwnCarShare } from './sensitivity';
@@ -14,6 +14,8 @@ export interface ScenarioAdjustments {
   // Plazas de cada coche, con la del conductor
   vehicleCapacity?: number;
   cancellationRate?: number;
+  // Parte de quienes se apuntan que conduce; el resto, pasajeros
+  driverShare?: number;
   // Parte del personal con turno de mañana; el resto, de tarde
   staffMorningShare?: number;
 }
@@ -25,6 +27,7 @@ const ADJUSTMENT_NAMES = [
   'timeWindowMin',
   'vehicleCapacity',
   'cancellationRate',
+  'driverShare',
   'staffMorningShare',
 ] as const satisfies readonly (keyof ScenarioAdjustments)[];
 
@@ -43,6 +46,7 @@ function currentValuesOf(config: ScenarioConfig): ScenarioAdjustments {
     vehicleCapacity:
       parameters.vehicleCapacities === undefined ? DEFAULT_CAPACITY : undefined,
     cancellationRate: Number(parameters.cancellationRate ?? 0),
+    driverShare: Number(parameters.driverShare ?? DRIVER_SHARE),
     staffMorningShare: Number(
       parameters.staffMorningShare ?? STAFF_MORNING_SHARE,
     ),
@@ -94,6 +98,7 @@ function withCarpooling(
     timeWindowMin,
     vehicleCapacity,
     cancellationRate,
+    driverShare,
   }: ScenarioAdjustments,
 ): ScenarioConfig {
   const parameters = { ...config.parameters };
@@ -106,6 +111,9 @@ function withCarpooling(
   }
   if (cancellationRate !== undefined) {
     parameters.cancellationRate = cancellationRate;
+  }
+  if (driverShare !== undefined) {
+    parameters.driverShare = driverShare;
   }
   return {
     ...config,

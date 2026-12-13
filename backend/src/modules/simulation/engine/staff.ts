@@ -42,7 +42,7 @@ export const AFTERNOON_SHIFT: Shift = {
 };
 
 // Un valor del escenario o, si no lo trae (o no vale), el de por defecto
-function parameterOf(
+export function parameterOf(
   config: ScenarioConfig,
   { name, fallback, max }: { name: string; fallback: number; max: number },
 ): number {

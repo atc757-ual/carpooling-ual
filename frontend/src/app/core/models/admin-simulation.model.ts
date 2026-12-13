@@ -27,6 +27,8 @@ export interface ScenarioAdjustments {
   // Plazas de cada coche, con la del conductor
   vehicleCapacity?: number;
   cancellationRate?: number;
+  // Parte de quienes se apuntan que conduce; el resto, pasajeros
+  driverShare?: number;
   // Parte del personal con turno de mañana; el resto, de tarde
   staffMorningShare?: number;
 }

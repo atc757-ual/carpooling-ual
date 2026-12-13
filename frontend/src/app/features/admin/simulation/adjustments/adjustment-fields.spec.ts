@@ -32,6 +32,7 @@ describe('adjustment fields', () => {
       timeWindowMin: '15',
       vehicleCapacity: '4',
       cancellationRate: '0',
+      driverShare: '40',
       staffMorningShare: '80',
     });
     expect(draftsOf(RANDOM)).toMatchObject({ timeWindowMin: '', vehicleCapacity: '' });
@@ -61,6 +62,18 @@ describe('adjustment fields', () => {
       timeWindowMin: 30,
       cancellationRate: 0.075,
     });
+  });
+
+  it('reads the share of drivers in steps of 5', () => {
+    expect(read(S1, { driverShare: '35' }).adjustments).toEqual({ driverShare: 0.35 });
+    for (const text of ['33', '5', '95']) {
+      expect(read(S1, { driverShare: text }).errors).toEqual({
+        driverShare: 'De 10 a 90, de 5 en 5.',
+      });
+    }
+    expect(adjustmentsSummary({ driverShare: 0.35 })).toBe(
+      '35 % de conductores entre quienes se apuntan',
+    );
   });
 
   it('reads the staff shifts in steps of 5', () => {

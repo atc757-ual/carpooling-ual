@@ -70,12 +70,17 @@ describe('applyAdjustments', () => {
       timeWindowMin: 30,
       vehicleCapacity: 5,
       cancellationRate: 0.2,
+      driverShare: 0.5,
     });
 
     expect(scenario).toMatchObject({
       adoptionRate: 0.5,
       timeWindowMin: 30,
-      parameters: { vehicleCapacities: [5], cancellationRate: 0.2 },
+      parameters: {
+        vehicleCapacities: [5],
+        cancellationRate: 0.2,
+        driverShare: 0.5,
+      },
     });
     expect(baseline).toEqual(S0);
   });
@@ -121,6 +126,7 @@ describe('effectiveAdjustments', () => {
         timeWindowMin: 15,
         vehicleCapacity: 4,
         cancellationRate: 0,
+        driverShare: 0.4,
         staffMorningShare: 0.8,
       }),
     ).toBeNull();

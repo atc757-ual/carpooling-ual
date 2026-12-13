@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- **Simulación, ajustar el reparto entre conductores y pasajeros:** al lanzar S1–S5 se puede cambiar la parte de quienes se apuntan que conduce (40 % por defecto; de 10 a 90 %, de 5 en 5), en la API (`driverShare` en `adjustments`) y en «Ajustar supuestos» del panel. La base no cambia, porque en ella nadie comparte, y la ejecución queda como exploratoria (#632).
 - **Simulación, ajustar los turnos del personal:** al lanzar S1–S5 se puede cambiar la parte del personal que va de mañana (80 % por defecto; de 50 a 100 %, de 5 en 5), en la API (`staffMorningShare` en `adjustments`) y en «Ajustar supuestos» del panel. La base usa el mismo reparto, y la ejecución queda como exploratoria (#631).
 
 ### Changed

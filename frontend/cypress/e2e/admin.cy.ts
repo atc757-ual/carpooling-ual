@@ -590,13 +590,22 @@ for (const viewport of VIEWPORTS) {
         .and('contain', 'De 50 a 100, de 5 en 5.');
       cy.get('@shifts').find('input').clear().type('70').blur();
       cy.contains('summary', '2 cambios');
+
+      // El reparto entre conductores y pasajeros
+      cy.contains('app-scenario-adjustments ion-input', 'Conducen, de quienes se apuntan (%)')
+        .find('input')
+        .should('have.value', '40')
+        .clear()
+        .type('50')
+        .blur();
+      cy.contains('summary', '3 cambios');
       cy.contains('app-scenario-adjustments', 'Ejecución exploratoria');
       cy.contains('ion-button', 'Ejecutar S1 ajustado frente a S0').click();
       cy.wait('@start')
         .its('request.body')
         .should('deep.include', {
           scenario: 'S1',
-          adjustments: { timeWindowMin: 30, staffMorningShare: 0.7 },
+          adjustments: { timeWindowMin: 30, driverShare: 0.5, staffMorningShare: 0.7 },
         });
     });
 
