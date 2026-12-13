@@ -20,7 +20,7 @@ const DRIVER_SHARE = 0.4;
 // Personas por coche sin la app: 1,97 en los alumnos (encuesta de movilidad
 // de la UAL, 2010; ya hay quien comparte coche)
 export const BASELINE_OCCUPANCY = 1.97;
-const DEFAULT_CAPACITY = 4;
+export const DEFAULT_CAPACITY = 4;
 
 export type Random = () => number;
 
@@ -93,6 +93,10 @@ function capacityOf(config: ScenarioConfig, random: Random): number {
   const capacities = config.parameters.vehicleCapacities;
   if (!Array.isArray(capacities) || capacities.length === 0) {
     return DEFAULT_CAPACITY;
+  }
+  // Una sola no se sortea: la población es la misma que sin fijarla
+  if (capacities.length === 1) {
+    return Number(capacities[0]);
   }
   return Number(capacities[Math.floor(random() * capacities.length)]);
 }

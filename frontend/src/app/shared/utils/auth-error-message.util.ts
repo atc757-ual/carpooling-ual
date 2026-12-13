@@ -12,6 +12,8 @@ const ERROR_TRANSLATION_KEYS: Readonly<Record<string, string>> = {
   INVALID_VERIFICATION_CODE: 'auth.errors.invalidCode',
   PASSWORD_UNCHANGED: 'auth.errors.passwordUnchanged',
   TOO_MANY_ATTEMPTS: 'auth.errors.tooManyAttempts',
+  INVALID_TOTP_CODE: 'errors.INVALID_TOTP_CODE',
+  TOTP_CHALLENGE_EXPIRED: 'errors.TOTP_CHALLENGE_EXPIRED',
   TOO_MANY_LOGIN_ATTEMPTS: 'auth.errors.tooManyLogins',
   OTP_SEND_RATE_LIMITED: 'errors.OTP_SEND_RATE_LIMITED',
   EMAIL_ALREADY_REGISTERED: 'auth.errors.emailRegistered',

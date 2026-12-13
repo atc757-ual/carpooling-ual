@@ -1,0 +1,115 @@
+import { DEFAULT_CAPACITY } from './engine/population';
+import type { ScenarioConfig, ScenarioPair } from './scenario-config';
+import { withOwnCarShare } from './sensitivity';
+
+// Supuestos que el administrador cambia al lanzar una ejecución, sin tocar el
+// escenario de referencia. La ejecución es exploratoria: no sirve para
+// contrastar la hipótesis (docs/superpowers/specs/2026-12-12-ajustar-supuestos)
+export interface ScenarioAdjustments {
+  users?: number;
+  ownCarShare?: number;
+  adoptionRate?: number;
+  timeWindowMin?: number;
+  // Plazas de cada coche, con la del conductor
+  vehicleCapacity?: number;
+  cancellationRate?: number;
+}
+
+const ADJUSTMENT_NAMES = [
+  'users',
+  'ownCarShare',
+  'adoptionRate',
+  'timeWindowMin',
+  'vehicleCapacity',
+  'cancellationRate',
+] as const satisfies readonly (keyof ScenarioAdjustments)[];
+
+// Los valores del escenario. Sin valor, los que sortea para cada persona (la
+// tolerancia de S3, la capacidad de S4): fijarlos siempre cambia algo
+function currentValuesOf(config: ScenarioConfig): ScenarioAdjustments {
+  const { parameters } = config;
+  return {
+    users: config.users,
+    ownCarShare: config.modalSplit.own_car ?? 0,
+    adoptionRate: config.adoptionRate,
+    timeWindowMin:
+      parameters.timeWindowRangeMin === undefined
+        ? config.timeWindowMin
+        : undefined,
+    vehicleCapacity:
+      parameters.vehicleCapacities === undefined ? DEFAULT_CAPACITY : undefined,
+    cancellationRate: Number(parameters.cancellationRate ?? 0),
+  };
+}
+
+// Solo los ajustes que cambian algo; null si no queda ninguno (la ejecución
+// es la del escenario tal cual)
+export function effectiveAdjustments(
+  scenario: ScenarioConfig,
+  adjustments: ScenarioAdjustments | undefined,
+): ScenarioAdjustments | null {
+  if (adjustments === undefined) {
+    return null;
+  }
+  const current = currentValuesOf(scenario);
+  const changed = ADJUSTMENT_NAMES.filter(
+    (name) =>
+      adjustments[name] !== undefined && adjustments[name] !== current[name],
+  );
+  return changed.length === 0
+    ? null
+    : Object.fromEntries(changed.map((name) => [name, adjustments[name]]));
+}
+
+// Usuarios y coche propio: la población, la misma en el escenario y la base
+function withPopulation(
+  config: ScenarioConfig,
+  { users, ownCarShare }: ScenarioAdjustments,
+): ScenarioConfig {
+  const sized = { ...config, users: users ?? config.users };
+  return ownCarShare === undefined
+    ? sized
+    : withOwnCarShare(sized, ownCarShare);
+}
+
+function withCarpooling(
+  config: ScenarioConfig,
+  {
+    adoptionRate,
+    timeWindowMin,
+    vehicleCapacity,
+    cancellationRate,
+  }: ScenarioAdjustments,
+): ScenarioConfig {
+  const parameters = { ...config.parameters };
+  if (timeWindowMin !== undefined) {
+    // El rango de S3 manda sobre la tolerancia fija: se quita
+    delete parameters.timeWindowRangeMin;
+  }
+  if (vehicleCapacity !== undefined) {
+    parameters.vehicleCapacities = [vehicleCapacity];
+  }
+  if (cancellationRate !== undefined) {
+    parameters.cancellationRate = cancellationRate;
+  }
+  return {
+    ...config,
+    adoptionRate: adoptionRate ?? config.adoptionRate,
+    timeWindowMin: timeWindowMin ?? config.timeWindowMin,
+    parameters,
+  };
+}
+
+// La pareja escenario-base con los ajustes aplicados
+export function applyAdjustments(
+  { scenario, baseline }: ScenarioPair,
+  adjustments: ScenarioAdjustments,
+): ScenarioPair {
+  return {
+    scenario: withCarpooling(
+      withPopulation(scenario, adjustments),
+      adjustments,
+    ),
+    baseline: withPopulation(baseline, adjustments),
+  };
+}

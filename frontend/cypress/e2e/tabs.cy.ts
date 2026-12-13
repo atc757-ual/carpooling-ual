@@ -46,10 +46,16 @@ for (const viewport of VIEWPORTS) {
       .then(($items) => [...$items].map((item) => item.textContent?.trim() ?? ''));
   }
 
+  // Un botón de la cabecera. Mientras dura la animación de Ionic queda una copia
+  // del menú en la pantalla que sale (tabs-chrome.ts): se espera a que se quite
+  function headerButton(name: string): Cypress.Chainable<JQuery<HTMLElement>> {
+    return cy.get(`app-tabs .${name}`).filter(':visible').should('have.length', 1);
+  }
+
   // Mi perfil está en la cabecera
   function goTo(label: string): void {
     if (label === 'Mi perfil') {
-      cy.get('app-tabs .profile-button').filter(':visible').click();
+      headerButton('profile-button').click();
       return;
     }
     cy.contains(DESTINATION, label).click();
@@ -66,14 +72,24 @@ for (const viewport of VIEWPORTS) {
       logIn(['passenger']);
 
       cy.location('pathname').should('eq', '/tabs/search');
-      // En medio, el coche del viaje en curso (en escritorio, «En curso»)
+      // En medio, el coche («En curso»)
       destinationLabels().should(
         'deep.equal',
         isDesktop
           ? ['Buscar', 'Publicar', 'En curso', 'Tus viajes', 'Mensajes']
           : ['Buscar', 'Publicar', 'Tus viajes', 'Mensajes'],
       );
-      cy.get('app-tabs .live-tab').filter(':visible').should('be.disabled');
+    });
+
+    it('explains what the car is for without trips and leads to publishing one', () => {
+      cy.intercept('GET', '/api/users/me/trip-entries*', []);
+      logIn(['passenger']);
+
+      cy.get('app-tabs .live-tab').filter(':visible').should('contain', 'En curso').click();
+      cy.contains('app-live-trip-intro-modal', 'Tu viaje, en directo').should('be.visible');
+      cy.contains('app-live-trip-intro-modal ion-button', 'Publicar un viaje').click();
+
+      cy.location('pathname').should('eq', '/tabs/publish');
     });
 
     it('opens Buscar even when the driver side was last used', () => {
@@ -104,7 +120,7 @@ for (const viewport of VIEWPORTS) {
     it('opens Avisos with the bell', () => {
       logIn(['passenger']);
 
-      cy.get('app-tabs .bell-button').filter(':visible').click();
+      headerButton('bell-button').click();
 
       cy.location('pathname').should('eq', '/tabs/notifications');
       cy.contains('app-notifications', 'Aún no tienes notificaciones').should('be.visible');
@@ -140,7 +156,7 @@ for (const viewport of VIEWPORTS) {
         // En escritorio no se repite en Mi perfil
         goTo('Mi perfil');
         cy.get('.profile__logout').should('not.be.visible');
-        cy.get('app-tabs .top-nav .logout-button').click();
+        headerButton('logout-button').click();
         cy.contains('app-confirm-modal ion-button', 'Cerrar sesión').click();
 
         cy.wait('@logout');

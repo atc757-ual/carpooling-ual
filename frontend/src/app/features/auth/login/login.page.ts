@@ -1,4 +1,15 @@
-import { Component, ElementRef, inject, input, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -23,6 +34,7 @@ import {
   mailOutline,
 } from 'ionicons/icons';
 import { ApiError, rethrowUnlessApiError } from '../../../core/models/api-error.model';
+import { LoginRequest } from '../../../core/models/auth.model';
 import { AppContextService } from '../../../core/services/ui/app-context.service';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { BiometricLoginService } from '../../../core/services/auth/biometric-login.service';
@@ -36,6 +48,8 @@ import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.ut
 import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import { getUalEmailErrorKey, ualEmailValidator } from '../../../shared/utils/ual-email.util';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../../shared/utils/password.util';
+import { focusStatic } from '../../../shared/utils/lost-focus.util';
+import { TotpStep } from './totp-step/totp-step';
 
 const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
 const INVALID_CREDENTIALS = 'INVALID_CREDENTIALS';
@@ -61,15 +75,18 @@ const INVALID_CREDENTIALS = 'INVALID_CREDENTIALS';
     Combobox,
     EmailSuggestions,
     IonicFormStatus,
+    TotpStep,
     TranslocoPipe,
   ],
   templateUrl: './login.page.html',
   styleUrls: ['../auth-form.scss', './login.page.scss'],
 })
-export class LoginPage implements OnInit {
-  private readonly auth = inject(AuthService);
+export class LoginPage implements OnInit, OnDestroy {
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly appContext = inject(AppContextService);
@@ -94,6 +111,8 @@ export class LoginPage implements OnInit {
   });
   readonly isSubmitting = signal(false);
   readonly isPasswordVisible = signal(false);
+  // Lo escrito al entrar, por si hay que ofrecer la huella tras el doble factor
+  private credentials: LoginRequest | null = null;
 
   protected readonly backIcon = arrowBackOutline;
   protected readonly mailIcon = mailOutline;
@@ -105,6 +124,10 @@ export class LoginPage implements OnInit {
   // Sin esperar: la pantalla se pinta ya y el botón aparece al saberlo
   ngOnInit(): void {
     void this.biometric.load();
+  }
+
+  ngOnDestroy(): void {
+    this.auth.cancelTotpLogin();
   }
 
   emailErrorKey(): string {
@@ -129,9 +152,10 @@ export class LoginPage implements OnInit {
     this.isSubmitting.set(true);
     const { email, password } = this.form.getRawValue();
     try {
-      await this.auth.login({ email, password });
-      await this.offerBiometric({ email, password });
-      await this.goToEntry();
+      this.credentials = { email, password };
+      if (await this.auth.login(this.credentials)) {
+        await this.handleLoggedIn();
+      }
     } catch (error) {
       const apiError = ApiError.fromHttpError(error);
       if (apiError.code === EMAIL_NOT_VERIFIED) {
@@ -144,12 +168,36 @@ export class LoginPage implements OnInit {
     }
   }
 
+  // Sesión abierta, con o sin doble factor. Con la huella no hay nada escrito
+  // que ofrecer guardar
+  async handleLoggedIn(): Promise<void> {
+    if (this.credentials) {
+      await this.offerBiometric(this.credentials);
+      this.credentials = null;
+    }
+    await this.goToEntry();
+  }
+
+  // El paso del código desaparece con el botón pulsado: el foco va al título
+  handleTotpCancelled(): void {
+    afterNextRender(
+      () => {
+        const heading = this.heading();
+        if (heading) {
+          focusStatic(heading.nativeElement);
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
   // Entrar con la huella (app Android, si se activó en este móvil)
   async handleBiometricLogin(): Promise<void> {
     if (this.isSubmitting()) {
       return;
     }
     this.isSubmitting.set(true);
+    this.credentials = null;
     try {
       if (await this.biometric.login()) {
         await this.goToEntry();

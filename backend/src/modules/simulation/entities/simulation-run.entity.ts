@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { ScenarioAdjustments } from '../scenario-adjustments';
 import type { ScenarioConfig } from '../scenario-config';
 import type { SweepPlan, SweepVariant } from '../sensitivity';
 import type { SimulationSummary, SlotSeries } from '../simulation-metrics';
@@ -20,6 +21,8 @@ interface RunScenarioConfig {
   baseline: ScenarioConfig;
   variant?: SweepVariant;
   sweep?: SweepPlan;
+  // Supuestos cambiados solo para esta ejecución (exploratoria)
+  adjustments?: ScenarioAdjustments;
 }
 
 // Ejecución de una simulación (RF-15): un escenario frente a su base, con N

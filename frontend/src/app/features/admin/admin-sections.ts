@@ -34,6 +34,7 @@ export const DIGITAL_TWIN_TABS: readonly AdminTab[] = [
 export const CONFIGURATION_TABS: readonly AdminTab[] = [
   { path: 'settings', label: 'Ajustes' },
   { path: 'catalogs', label: 'Catálogos' },
+  { path: 'security', label: 'Seguridad' },
 ];
 
 export const ADMIN_SECTIONS: readonly AdminSection[] = [

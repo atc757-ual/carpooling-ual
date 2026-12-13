@@ -1,0 +1,75 @@
+// Como las tarjetas de los KPI, a todo el ancho
+.ablation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-base);
+  border: var(--border-width-s) solid var(--color-border-subtle);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.ablation__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.ablation__chip--success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.ablation__chip--neutral {
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
+.ablation__muted {
+  color: var(--color-text-muted);
+}
+
+// Tres cifras por fila: cabe entera en el móvil, sin desplazarla, porque lo
+// que importa es comparar las dos columnas. Por eso no es una .admin-table
+.ablation__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-body-s);
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: var(--space-s) var(--space-xs);
+    border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+    text-align: end;
+    vertical-align: baseline;
+  }
+
+  thead th {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+  }
+
+  th:first-child {
+    padding-inline-start: 0;
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+  }
+
+  td:last-child,
+  th:last-child {
+    padding-inline-end: 0;
+  }
+}
+
+.ablation__twin {
+  font-weight: var(--font-weight-semibold);
+}

@@ -75,6 +75,11 @@
   gap: 0;
 }
 
+// Una sola fila sin título (el panel): la fila ya trae su aire
+.profile-card__content--single {
+  padding-block: var(--space-xs);
+}
+
 .profile__row-three {
   display: flex;
   align-items: center;

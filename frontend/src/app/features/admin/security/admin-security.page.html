@@ -1,0 +1,125 @@
+<ng-template appHeadingContent>
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Seguridad</h1>
+    <p class="text-body-s admin-heading__subtitle">
+      Cómo entras tú al panel. No cambia nada para los demás administradores.
+    </p>
+  </div>
+  <app-admin-section-tabs label="Pantallas de Configuración" [tabs]="sectionTabs" />
+</ng-template>
+
+<div class="security">
+  @if (loadError(); as message) {
+    <div class="notice notice--danger" role="alert">
+      <span>
+        <b>No hemos podido cargar tu doble factor.</b>
+        {{ message }}
+      </span>
+      <ion-button fill="outline" size="small" (click)="status.reload()">Reintentar</ion-button>
+    </div>
+  } @else if (!status.hasValue()) {
+    <ion-card class="security__card" aria-busy="true" aria-label="Cargando el doble factor">
+      <ion-skeleton-text [animated]="true" class="security__skeleton" />
+      <ion-skeleton-text [animated]="true" class="security__skeleton" />
+    </ion-card>
+  } @else {
+    <ion-card class="security__card">
+      <div class="security__header">
+        <h2 #title class="security__title">Doble factor</h2>
+        <!-- Al activarlo no: en el último paso ya lo está y aquí aún no se sabe -->
+        @if (view() !== 'setup') {
+          <span class="status" [class.status--accepted]="status.value().isEnabled">
+            {{ status.value().isEnabled ? 'Activado' : 'Desactivado' }}
+          </span>
+        }
+      </div>
+
+      @switch (view()) {
+        @case ('setup') {
+          <app-totp-setup (finished)="handleFinished()" (cancelled)="handleCancelled()" />
+        }
+        @case ('disable') {
+          @if (disableError(); as message) {
+            <p class="notice notice--danger" role="alert">{{ message }}</p>
+          }
+          <p class="text-body-s text-color-muted">
+            @if (status.value().isRequired) {
+              Después configurarás el móvil nuevo. El anterior y tus códigos de recuperación dejarán
+              de servir.
+            } @else {
+              Para entrar bastará con tu contraseña, y tus códigos de recuperación dejarán de
+              servir.
+            }
+          </p>
+          @if (isRecovery()) {
+            <form
+              class="security__recovery"
+              (submit)="$event.preventDefault(); handleRecoveryCode()"
+            >
+              <span class="text-label text-label--strong" aria-hidden="true">
+                Escribe un código de recuperación
+              </span>
+              <ion-input
+                [formControl]="recoveryCode"
+                autocomplete="off"
+                autocapitalize="characters"
+                fill="outline"
+                placeholder="ABCDE-FGHIJ"
+                aria-label="Escribe un código de recuperación"
+                errorText="Escribe el código completo, como ABCDE-FGHIJ."
+                [maxlength]="16"
+              />
+              <ion-button class="security__action" type="submit" [attr.aria-busy]="isDisabling()">
+                Continuar
+              </ion-button>
+            </form>
+          } @else {
+            <div class="security__code">
+              <span id="totp-disable-code" class="text-label text-label--strong">
+                Escribe el código de tu app actual
+              </span>
+              <app-code-input
+                labelledBy="totp-disable-code"
+                [focusOnStart]="false"
+                [formControl]="code"
+                (completed)="handleCode()"
+              />
+            </div>
+          }
+          @if (isDisabling()) {
+            <output class="text-body-s text-color-muted">Comprobando el código…</output>
+          }
+          <div class="security__actions">
+            <ion-button class="security__action" fill="outline" (click)="toggleRecovery()">
+              {{ isRecovery() ? 'Usar mi app autenticadora' : 'No tengo el móvil' }}
+            </ion-button>
+            <ion-button class="security__action" fill="clear" (click)="show('status')">
+              Cancelar
+            </ion-button>
+          </div>
+        }
+        @default {
+          @if (status.value().isEnabled) {
+            <p class="text-body-s text-color-muted">{{ statusText() }}</p>
+            <ion-button
+              class="security__action"
+              fill="outline"
+              [color]="status.value().isRequired ? undefined : 'danger'"
+              (click)="openDisable()"
+            >
+              {{ status.value().isRequired ? 'Cambiar de móvil' : 'Desactivar' }}
+            </ion-button>
+          } @else {
+            <p class="text-body-s text-color-muted">
+              Además de la contraseña, para entrar pediremos un código de 6 cifras de tu móvil. Así,
+              quien averigüe tu contraseña no podrá entrar al panel.
+            </p>
+            <ion-button class="security__action" (click)="show('setup')">
+              Activar doble factor
+            </ion-button>
+          }
+        }
+      }
+    </ion-card>
+  }
+</div>

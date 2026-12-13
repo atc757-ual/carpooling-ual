@@ -123,10 +123,10 @@ for (const viewport of VIEWPORTS) {
       });
     });
 
-    it('opens the simulation, inside Gemelo digital, with the five sections and the open incidents', () => {
+    it('opens the trips, with the five sections and the open incidents', () => {
       visitWithSession('/admin', ['admin']);
 
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header .admin-header__brand').should('have.text', 'Carpooling UAL');
         cy.get('.admin-mobile-header__menu-button').click();
@@ -151,11 +151,17 @@ for (const viewport of VIEWPORTS) {
         });
       }
       cy.get(adminNavSelector).should('have.length', 5);
-      cy.contains(adminNavSelector, 'Gemelo digital').should('have.attr', 'aria-current', 'page');
+      cy.contains(adminNavSelector, 'Viajes').should('have.attr', 'aria-current', 'page');
       cy.contains(adminNavSelector, 'Incidencias').find('.admin-nav__badge').should('contain', '2');
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header__menu-button').click();
       }
+      cy.contains('h1', 'Viajes');
+    });
+
+    it('opens the simulation inside Gemelo digital, with its tabs', () => {
+      visitWithSession('/admin/simulation', ['admin']);
+
       cy.contains('h1', 'Simulación de escenarios');
       cy.get('.section-tabs__link').should('have.length', 6);
       cy.contains('.section-tabs__link', 'Simulación').should('have.attr', 'aria-current', 'page');
@@ -552,6 +558,35 @@ for (const viewport of VIEWPORTS) {
       cy.contains('.simulation__table', 'S1 frente a S0');
     });
 
+    it('adjusts the assumptions of a run and tells it is exploratory', () => {
+      cy.intercept('GET', '/api/admin/simulations/scenarios', [
+        { ...SCENARIO_S1, '@type': 'SimulationScenario', id: 's1', replicas: 3 },
+      ]);
+      cy.intercept('GET', '/api/admin/simulations?*', { body: [] });
+      cy.intercept('GET', '/api/admin/simulation-sweeps?*', { body: [] });
+      cy.intercept('POST', '/api/admin/simulations', {
+        statusCode: 409,
+        body: { '@type': 'Error', code: 'SIMULATION_ALREADY_RUNNING', status: '409' },
+      }).as('start');
+      visitWithSession('/admin/simulation', ['admin']);
+
+      cy.contains('summary', 'Ajustar supuestos').click();
+      cy.contains('app-scenario-adjustments ion-input', 'Margen (min)').as('margin');
+      cy.get('@margin').find('input').clear().type('90').blur();
+      // El error se queda: Ionic lo quitaba al salir del campo
+      cy.get('@margin').find('.error-text').should('be.visible').and('contain', 'De 5 a 60.');
+      cy.contains('ion-button', 'Ejecutar S1').should('have.attr', 'disabled');
+
+      cy.get('@margin').find('input').clear().type('30').blur();
+      cy.get('@margin').find('.error-text').should('not.be.visible');
+      cy.contains('summary', '1 cambio');
+      cy.contains('app-scenario-adjustments', 'Ejecución exploratoria');
+      cy.contains('ion-button', 'Ejecutar S1 ajustado frente a S0').click();
+      cy.wait('@start')
+        .its('request.body')
+        .should('deep.include', { scenario: 'S1', adjustments: { timeWindowMin: 30 } });
+    });
+
     it('runs a sensitivity analysis and compares its variants', () => {
       const variant = (value: number, avoided: number | null) => ({
         value,
@@ -715,9 +750,9 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
       cy.contains('ion-button', 'Entrar').click();
 
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
       visitWithSession('/tabs/publish', ['admin']);
-      cy.location('pathname').should('eq', '/admin/simulation');
+      cy.location('pathname').should('eq', '/admin/trips');
     });
 
     it('shows mobile account actions in the drawer and a direct desktop logout', () => {
@@ -726,7 +761,7 @@ for (const viewport of VIEWPORTS) {
         cy.get('.admin-mobile-header__menu-button').click();
         cy.get('.admin-mobile-menu__footer').should('contain', 'admin@ual.es');
         cy.get('.admin-mobile-menu__action').should('contain', 'Cerrar sesión');
-        cy.get('.admin-mobile-menu__action').should('not.contain', 'Cambiar a versión usuario');
+        cy.get('.admin-mobile-menu__action').should('not.contain', 'Modo usuario');
       } else {
         cy.get('.admin-header__email').should('contain', 'admin@ual.es');
         cy.get('.admin-header__logout').should('contain', 'Cerrar sesión');
@@ -735,9 +770,28 @@ for (const viewport of VIEWPORTS) {
       visitWithSession('/admin', ['passenger', 'admin']);
       if (viewport.name === 'mobile') {
         cy.get('.admin-mobile-header__menu-button').click();
-        cy.contains('.admin-mobile-menu__action', 'Cambiar a versión usuario').click();
+        cy.contains('.admin-mobile-menu__action', 'Modo usuario').click();
         cy.location('pathname').should('match', /^\/tabs/);
       }
+    });
+
+    it('opens the panel from the profile of an administrator, with a loading screen', () => {
+      visitWithSession('/tabs/profile', ['passenger', 'admin']);
+
+      // La carga dura menos de un segundo: se apunta lo que enseña, para no
+      // depender de mirarla a tiempo
+      const messages: string[] = [];
+      cy.get('app-context-switch-screen output').then(([output]) => {
+        new MutationObserver(() => messages.push(output.innerText.trim())).observe(output, {
+          childList: true,
+          subtree: true,
+        });
+      });
+      cy.contains('app-profile ion-card ion-item', 'Panel de administración').click();
+
+      cy.location('pathname').should('eq', '/admin/trips');
+      cy.wrap(messages).should('include', 'Abriendo el panel…');
+      cy.get('.context-switch').should('not.exist');
     });
   });
 }

@@ -9,10 +9,12 @@ import {
 import {
   ApiAcceptedResponse,
   ApiBearerAuth,
+  ApiExtraModels,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import type { AccessTokenPayload } from '../../shared/auth/access-token-payload';
 import { CurrentUser } from '../../shared/auth/current-user.decorator';
@@ -31,6 +33,11 @@ import {
   ResendVerificationCodeDto,
   VerifyEmailDto,
 } from './dto/verify-email.dto';
+import { TotpLoginDto } from './totp/dto/totp.dto';
+import {
+  TotpChallengeResource,
+  toTotpChallengeResource,
+} from './totp/dto/totp.resources';
 
 // Capa API de auth: recibe el JSON ya validado (DTO), llama a AuthService y
 // devuelve recursos TMF630. Los errores los traduce el filtro global.
@@ -126,18 +133,59 @@ export class AuthController {
       'refresh token (7 days, at most 30 days since login). Only users ' +
       'with a verified email can log in. After 5 failed logins in a row ' +
       'with the same email, it is locked for 5 minutes, even with the ' +
-      'right password.',
+      'right password. If the account has two-factor authentication, it ' +
+      'returns a TotpChallenge instead: send it with the code to ' +
+      '/api/auth/login/totp.',
   })
-  @ApiOkResponse({ type: AccessTokenResource })
+  @ApiExtraModels(AccessTokenResource, TotpChallengeResource)
+  @ApiOkResponse({
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(AccessTokenResource) },
+        { $ref: getSchemaPath(TotpChallengeResource) },
+      ],
+    },
+  })
   @ApiErrorResponses({
     [HttpStatus.BAD_REQUEST]: ['VALIDATION_FAILED'],
     [HttpStatus.UNAUTHORIZED]: ['INVALID_CREDENTIALS'],
     [HttpStatus.FORBIDDEN]: ['EMAIL_NOT_VERIFIED', 'ACCOUNT_DISABLED'],
     [HttpStatus.TOO_MANY_REQUESTS]: ['TOO_MANY_LOGIN_ATTEMPTS'],
   })
-  async login(@Body() dto: LoginDto): Promise<AccessTokenResource> {
+  async login(
+    @Body() dto: LoginDto,
+  ): Promise<AccessTokenResource | TotpChallengeResource> {
+    const result = await this.authService.login(dto.email, dto.password);
+    return 'challengeToken' in result
+      ? toTotpChallengeResource(result)
+      : toAccessTokenResource(result);
+  }
+
+  // Segundo paso del login de un administrador con doble factor
+  @Post('login/totp')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Complete a login with two-factor authentication',
+    description:
+      'Opens the session with the challengeToken of the login (5 min) and a ' +
+      'code of the app or a recovery code. Each code works once. Wrong codes ' +
+      'count towards the same limit as wrong passwords.',
+  })
+  @ApiOkResponse({ type: AccessTokenResource })
+  @ApiErrorResponses({
+    [HttpStatus.BAD_REQUEST]: ['VALIDATION_FAILED', 'INVALID_TOTP_CODE'],
+    [HttpStatus.UNAUTHORIZED]: ['TOTP_CHALLENGE_EXPIRED'],
+    [HttpStatus.TOO_MANY_REQUESTS]: ['TOO_MANY_LOGIN_ATTEMPTS'],
+  })
+  async completeTotpLogin(
+    @Body() { challengeToken, code, recoveryCode }: TotpLoginDto,
+  ): Promise<AccessTokenResource> {
     return toAccessTokenResource(
-      await this.authService.login(dto.email, dto.password),
+      await this.authService.completeTotpLogin(challengeToken, {
+        code,
+        recoveryCode,
+      }),
     );
   }
 

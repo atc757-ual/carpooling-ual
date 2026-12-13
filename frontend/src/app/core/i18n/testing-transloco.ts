@@ -41,8 +41,8 @@ const DEFAULT_TEST_TRANSLATIONS: Record<string, Record<string, unknown>> = {
         logoutShort: 'Salir',
         liveTrip: 'En curso',
         liveTripOpen: 'Abrir el viaje en curso',
-        liveTripNone: 'Sin viaje en curso',
-        adminShort: 'Administración',
+        liveTripNone: 'En curso, sin viaje ahora. Ver para qué sirve',
+        nextTripOpen: '{{ when }}, abrir tu próximo viaje',
         newMessages: '(mensajes nuevos)',
         notifications: 'Notificaciones',
         notificationsWithCount: {

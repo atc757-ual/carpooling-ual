@@ -6,6 +6,12 @@ import { describeOtherMode, OTHER_MODE_COLUMNS } from './other-mode-metrics';
 import type { OtherModeMetrics, OtherModeStats } from './other-mode-metrics';
 import { describeRealTrips, REAL_TRIP_COLUMNS } from './real-trip-metrics';
 import type { RealTripMetrics, RealTripStats } from './real-trip-metrics';
+import {
+  describeTwinAblation,
+  TWIN_ABLATION_COLUMNS,
+  twinAblationCells,
+} from './twin-ablation';
+import type { TwinAblationMetrics, TwinAblationStats } from './twin-ablation';
 
 // Criterio de éxito experimental (sección 11 de la memoria)
 const MIN_VEHICLES_AVOIDED_PCT = 15;
@@ -40,6 +46,9 @@ export interface ReplicaMetrics {
   // Lo que aportan los viajes reales de la copia del gemelo (paso 2b); null
   // en las ejecuciones de antes de medirlo
   realTrips: RealTripMetrics | null;
+  // HE2, solo en S5: la recuperación ante retrasos con y sin gemelo; null en
+  // los demás escenarios y en las ejecuciones de antes de medirlo
+  twinAblation: TwinAblationMetrics | null;
 }
 
 // Viajes terminados (con pasajeros), caducados (sin ninguno) y cancelados
@@ -85,6 +94,9 @@ export interface SimulationSummary {
   // Los viajes reales de la copia del gemelo (null si alguna réplica es de
   // antes)
   realTrips: RealTripStats | null;
+  // HE2 (exploratoria): con y sin gemelo ante retrasos; null fuera de S5 o si
+  // alguna réplica es de antes
+  twinAblation: TwinAblationStats | null;
   // Contraste de HE1 frente a HE0 sobre los vehículos (réplicas emparejadas)
   vehiclesReduction: PairedTest;
 }
@@ -251,6 +263,7 @@ export function aggregate(output: SimulationOutput): AggregatedResults {
     tripStates: describeTripStates(replicas),
     otherMode: describeOtherMode(replicas, describeValues),
     realTrips: describeRealTrips(replicas, describeValues),
+    twinAblation: describeTwinAblation(replicas, describeValues),
     vehiclesReduction: pairedTest(
       replicas.map((r) => r.baselineVehiclesUsed - r.vehiclesUsed),
     ),
@@ -270,6 +283,7 @@ type ScalarMetric = Exclude<
   | 'baselineVehiclesBySlot'
   | 'otherMode'
   | 'realTrips'
+  | 'twinAblation'
 >;
 
 const CSV_COLUMNS: readonly ScalarMetric[] = [
@@ -295,14 +309,15 @@ const TRIP_COLUMNS: readonly (keyof TripStates)[] = [
 ];
 
 // Métricas por réplica en CSV (RF-20), una fila por réplica; al final, los
-// estados de los viajes, lo de quienes iban en otro modo y lo de los viajes
-// reales de la copia del gemelo
+// estados de los viajes, lo de quienes iban en otro modo, lo de los viajes
+// reales de la copia del gemelo y la comparación con y sin gemelo (S5)
 export function toCsv(replicas: ReplicaMetrics[]): string {
   const header = [
     ...CSV_COLUMNS,
     ...TRIP_COLUMNS.map((state) => `trips_${state}`),
     ...OTHER_MODE_COLUMNS.map((column) => `otherMode_${column}`),
     ...REAL_TRIP_COLUMNS.map((column) => `realTrips_${column}`),
+    ...TWIN_ABLATION_COLUMNS.map((column) => `twinAblation_${column}`),
   ];
   const rows = replicas.map((replica) =>
     [
@@ -314,6 +329,7 @@ export function toCsv(replicas: ReplicaMetrics[]): string {
       ...REAL_TRIP_COLUMNS.map((column) =>
         String(replica.realTrips?.[column] ?? ''),
       ),
+      ...twinAblationCells(replica.twinAblation ?? null),
     ].join(','),
   );
   return [header.join(','), ...rows].join('\n') + '\n';

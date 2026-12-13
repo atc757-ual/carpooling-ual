@@ -1,6 +1,11 @@
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 import { replicaMetricsOf, simulateDay } from '../engine/agent-replica';
-import { type DelayTally, emptyDelayTally, LEAVE_RATE } from '../engine/delays';
+import {
+  DELAY_SEED_MASK,
+  type DelayTally,
+  emptyDelayTally,
+  LEAVE_RATE,
+} from '../engine/delays';
 import { createRandom } from '../engine/population';
 import type { SimulatedTripRecord } from '../engine/trip-log';
 import {
@@ -12,10 +17,6 @@ import type { ReplicaMetrics } from '../simulation-metrics';
 import { applyDayProfile, type DayProfile } from './day-profile';
 import type { DaySettings, DayWeather } from './daily-simulation.types';
 import { applyRainShift } from './weather/rain-shift';
-
-// Los retrasos usan su propio azar (la semilla del día cambiada), para no
-// mover las extracciones de la población
-const DELAY_SEED_MASK = 0x5eed;
 
 // Un día de la simulación diaria: su perfil, el escenario y su base (S0), los
 // ajustes reales de la plataforma, el tiempo y la copia del gemelo vivo

@@ -13,6 +13,8 @@ export const EVENT_VERSIONS: Readonly<Record<DomainEventType, number>> = {
   'user.enabled': 1,
   'user.profile_activated': 1,
   'user.profile_deactivated': 1,
+  'user.totp_enabled': 1,
+  'user.totp_disabled': 1,
   'user.updated': 1,
   'user.active_mode_changed': 1,
   'consent.granted': 2,

@@ -1,4 +1,9 @@
-import { ALPHA, pairedTest, wilcoxonSignedRank } from './paired-test';
+import {
+  ALPHA,
+  pairedTest,
+  SINGLE_COMPARISON,
+  wilcoxonSignedRank,
+} from './paired-test';
 
 const range = (from: number, to: number): number[] =>
   Array.from({ length: to - from + 1 }, (_, index) => from + index);
@@ -97,5 +102,38 @@ describe('wilcoxonSignedRank', () => {
     expect(result?.pairs).toBe(12);
     expect(result?.z).toBeGreaterThan(2.326);
     expect(result?.rejectsNull).toBe(true);
+  });
+});
+
+describe('pairedTest with a single comparison (HE2)', () => {
+  // t = 1,80 con 29 grados de libertad: entre 1,699 (95 %) y 2,462 (99 %)
+  const differences = [
+    ...Array.from({ length: 15 }, () => 2),
+    ...Array.from({ length: 15 }, () => -1),
+  ];
+
+  it('uses alpha = 0.05', () => {
+    expect(SINGLE_COMPARISON.alpha).toBe(0.05);
+    expect(pairedTest(differences, SINGLE_COMPARISON).alpha).toBe(0.05);
+  });
+
+  it('rejects at 0.05 what it does not reject at 0.01', () => {
+    const single = pairedTest(differences, SINGLE_COMPARISON);
+    const family = pairedTest(differences);
+
+    expect(single.tStatistic).toBeCloseTo(1.8, 1);
+    expect(single.rejectsNull).toBe(true);
+    expect(single.lowerBound).toBeGreaterThan(0);
+    expect(family.rejectsNull).toBe(false);
+    expect(family.lowerBound).toBeLessThan(0);
+  });
+
+  it('checks the signed ranks with the 95 % normal quantile', () => {
+    // Negativas las de rango 4 a 6: W+ = 63, media 39, z = 1,88 (entre 1,645
+    // y 2,326)
+    const mostlyPositive = [1, 2, 3, -4, -5, -6, ...range(7, 12)];
+
+    expect(wilcoxonSignedRank(mostlyPositive)?.rejectsNull).toBe(false);
+    expect(wilcoxonSignedRank(mostlyPositive, 1.645)?.rejectsNull).toBe(true);
   });
 });

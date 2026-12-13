@@ -8,6 +8,7 @@ import {
 import type { ReplicaMetrics, TripStates } from '../simulation-metrics';
 import type { OtherModeMetrics } from '../other-mode-metrics';
 import type { RealTripMetrics } from '../real-trip-metrics';
+import type { TwinAblationMetrics } from '../twin-ablation';
 import { numericTransformer } from '../../../shared/database/numeric.transformer';
 
 // Resultado de una réplica (RESULTADO del modelo de datos): el escenario con
@@ -101,6 +102,11 @@ export class SimulationResult {
   @Column({ name: 'real_trips', type: 'jsonb', nullable: true })
   realTrips: RealTripMetrics | null;
 
+  // HE2, solo en S5: la recuperación ante retrasos con y sin gemelo; NULL en
+  // los demás escenarios y en las de antes
+  @Column({ name: 'twin_ablation', type: 'jsonb', nullable: true })
+  twinAblation: TwinAblationMetrics | null;
+
   @Column({ name: 'vehicles_by_slot', type: 'jsonb' })
   vehiclesBySlot: number[];
 
@@ -139,6 +145,7 @@ export function toResultRow(
     tripStates: metrics.trips,
     otherMode: metrics.otherMode,
     realTrips: metrics.realTrips,
+    twinAblation: metrics.twinAblation,
     averageOccupancy: metrics.averageOccupancy,
     baselineAverageOccupancy: metrics.baselineAverageOccupancy,
     coveredRequestsRate: toRate(metrics.requestsCoveredPct),
@@ -177,6 +184,7 @@ export function toReplicaMetrics(row: SimulationResult): ReplicaMetrics {
     trips: row.tripStates,
     otherMode: row.otherMode,
     realTrips: row.realTrips,
+    twinAblation: row.twinAblation,
     vehiclesBySlot: row.vehiclesBySlot,
     baselineVehiclesBySlot: row.baselineVehiclesBySlot,
   };

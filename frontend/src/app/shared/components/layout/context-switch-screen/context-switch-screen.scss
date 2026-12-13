@@ -1,0 +1,82 @@
+.context-switch {
+  position: fixed;
+  z-index: var(--z-screen-cover);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-l);
+  // Cubre de golpe, como el arranque (un fundido dejaría ver el cambio por
+  // debajo), con su mismo azul en los dos modos
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+}
+
+// Hacia el panel, su índigo
+.context-switch--admin {
+  background: var(--color-admin-cover);
+  color: var(--color-on-admin-cover);
+}
+
+.context-switch--leaving {
+  animation: context-switch-out 200ms ease-in forwards;
+}
+
+.context-switch__car {
+  width: 7rem; // 112px
+  height: auto;
+}
+
+.context-switch__label {
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-subtitle);
+}
+
+// Una línea que avanza bajo el texto, como una carretera
+.context-switch__bar {
+  position: relative;
+  overflow: hidden;
+  width: 7rem; // 112px
+  height: 0.25rem; // 4px
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentColor 30%, transparent);
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    border-radius: inherit;
+    background: currentColor;
+    content: '';
+    animation: context-switch-bar 900ms ease-in-out infinite;
+  }
+}
+
+@keyframes context-switch-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes context-switch-bar {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .context-switch--leaving,
+  .context-switch__bar::after {
+    animation: none;
+  }
+
+  .context-switch__bar::after {
+    width: 100%;
+  }
+}

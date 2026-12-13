@@ -1,0 +1,111 @@
+:host,
+.totp-setup__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+// El ancho que cuenta es el suyo y no el de la ventana: también va en la
+// columna estrecha de «Protege tu cuenta»
+:host {
+  container-type: inline-size;
+}
+
+p {
+  margin: 0;
+}
+
+// Dos o tres pasos: a todo el ancho, la línea quedaría larguísima. Como el QR,
+// que va justo debajo
+app-step-indicator {
+  width: 14rem; // 224px
+  align-self: center;
+
+  @container (min-width: 40rem) {
+    align-self: flex-start;
+  }
+}
+
+// La etiqueta encima del campo, como en las pantallas de acceso
+.totp-setup__password {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+// El QR encima, todo centrado; si caben las casillas al lado, a la izquierda
+.totp-setup__scan {
+  display: grid;
+  gap: var(--space-l);
+  text-align: center;
+
+  // 640px
+  @container (min-width: 40rem) {
+    grid-template-columns: 14rem minmax(0, 1fr); // 224px
+    align-items: start;
+    text-align: start;
+  }
+}
+
+.totp-setup__qr {
+  overflow: hidden;
+  width: 100%;
+  max-width: 14rem; // 224px
+  margin-inline: auto;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+.totp-setup__secret {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.totp-setup__code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  // Junto al QR, al ancho de las casillas: pegadas a la izquierda con su etiqueta
+  @container (min-width: 40rem) {
+    width: fit-content;
+  }
+}
+
+.totp-setup__codes {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  gap: var(--space-s) var(--space-l);
+  margin: 0;
+  padding: var(--space-base);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  list-style: none;
+}
+
+// Uno por fila y a todo el ancho, como en las pantallas de acceso. En la tarjeta
+// ancha del panel, sin estirarse tanto
+.totp-setup__password,
+.totp-setup__actions {
+  @container (min-width: 40rem) {
+    max-width: 24rem; // 384px
+  }
+}
+
+.totp-setup__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+
+  ion-button {
+    margin: 0;
+  }
+}

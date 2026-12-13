@@ -38,7 +38,7 @@ export interface SweepPlan {
 
 const OWN_CAR = 'own_car';
 
-function withOwnCarShare(
+export function withOwnCarShare(
   config: ScenarioConfig,
   share: number,
 ): ScenarioConfig {

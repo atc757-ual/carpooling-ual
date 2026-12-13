@@ -11,6 +11,9 @@ export type DomainEventType =
   | 'user.enabled'
   | 'user.profile_activated'
   | 'user.profile_deactivated'
+  // Un administrador activa o quita el doble factor de su cuenta
+  | 'user.totp_enabled'
+  | 'user.totp_disabled'
   // Cambia los datos de su cuenta (nombre, teléfono o tolerancia horaria)
   | 'user.updated'
   // Cambia el modo con el que viaja (pasajero o conductor)

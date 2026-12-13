@@ -9,6 +9,7 @@ import {
   RegisterRequest,
   VerifyEmailRequest,
 } from '../../models/auth.model';
+import { TotpChallenge, TotpLoginCode } from '../../models/totp.model';
 import { Profile, User } from '../../models/user.model';
 import { PreferencesPlugin } from '../../plugins/preferences-plugin';
 import { appLanguage } from '../../i18n/app-locale';
@@ -46,11 +47,18 @@ export class AuthService {
   private readonly unreachable = signal(false);
   private readonly beforeLogoutTasks: (() => Promise<void>)[] = [];
   private accessToken: string | null = null;
+  // Contraseña correcta, falta el código del doble factor. Solo en memoria: al
+  // recargar se empieza otra vez por la contraseña
+  private readonly totpChallenge = signal<string | null>(null);
+  private readonly totpSetupRequired = signal(false);
   private pendingRefresh: Promise<string> | null = null;
 
   readonly currentUser = this.user.asReadonly();
   readonly isLoggedIn = computed(() => this.user() !== null);
   readonly isSessionUnreachable = this.unreachable.asReadonly();
+  readonly isTotpPending = computed(() => this.totpChallenge() !== null);
+  // Tiene que activar el doble factor antes de entrar en el panel
+  readonly isTotpSetupRequired = this.totpSetupRequired.asReadonly();
 
   hasProfile(profile: Profile): boolean {
     return this.user()?.profiles.includes(profile) ?? false;
@@ -106,10 +114,35 @@ export class AuthService {
     return this.send(this.http.post<void>(`${this.authUrl}/verify-email/resend`, { email }));
   }
 
-  async login(request: LoginRequest): Promise<User> {
-    const token = await this.send(this.http.post<AccessToken>(`${this.authUrl}/login`, request));
+  // null si la cuenta tiene doble factor: aún no hay sesión, falta el código
+  // (isTotpPending y completeTotpLogin)
+  async login(request: LoginRequest): Promise<User | null> {
+    const response = await this.send(
+      this.http.post<AccessToken | TotpChallenge>(`${this.authUrl}/login`, request),
+    );
+    if (response['@type'] === 'TotpChallenge') {
+      this.totpChallenge.set(response.challengeToken);
+      return null;
+    }
+    await this.startSession(response);
+    return response.user;
+  }
+
+  // Segundo paso del login: el código de la app o uno de recuperación
+  async completeTotpLogin(code: TotpLoginCode): Promise<User> {
+    const token = await this.send(
+      this.http.post<AccessToken>(`${this.authUrl}/login/totp`, {
+        challengeToken: this.totpChallenge(),
+        ...code,
+      }),
+    );
     await this.startSession(token);
+    this.totpChallenge.set(null);
     return token.user;
+  }
+
+  cancelTotpLogin(): void {
+    this.totpChallenge.set(null);
   }
 
   // Lo que hay que hacer con la sesión aún abierta, justo antes de cerrarla
@@ -187,6 +220,13 @@ export class AuthService {
     return this.pendingRefresh;
   }
 
+  // Renueva la sesión y devuelve su token de renovación: para las acciones que
+  // cierran las demás sesiones y tienen que decir cuál es esta
+  async renewRefreshToken(): Promise<string | null> {
+    await this.refreshAccessToken();
+    return this.preferences.get(REFRESH_TOKEN_KEY);
+  }
+
   private refreshInTurn(): Promise<string> {
     const locks = globalThis.navigator?.locks;
     return locks ? locks.request(REFRESH_LOCK_NAME, () => this.refresh()) : this.refresh();
@@ -219,11 +259,13 @@ export class AuthService {
     this.accessToken = token.accessToken;
     await this.preferences.set(REFRESH_TOKEN_KEY, token.refreshToken);
     this.user.set(token.user);
+    this.totpSetupRequired.set(token.isTotpSetupRequired);
   }
 
   private async endSession(): Promise<void> {
     this.accessToken = null;
     this.user.set(null);
+    this.totpSetupRequired.set(false);
     this.unreachable.set(false);
     await this.preferences.remove(REFRESH_TOKEN_KEY);
     // Sin sesión no queda registro a medias: al volver, la pantalla del final

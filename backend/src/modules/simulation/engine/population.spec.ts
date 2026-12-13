@@ -85,6 +85,18 @@ describe('generatePopulation', () => {
     expect(new Set(drivers.map((d) => d.seats))).toEqual(new Set([1, 5]));
   });
 
+  it('keeps the same people when every car has the same capacity', () => {
+    const origins = (parameters: ScenarioConfig['parameters']) => {
+      const { drivers, passengers } = generatePopulation(
+        config({ parameters }),
+        createRandom(4),
+      );
+      return [...drivers, ...passengers].map(({ id, origin }) => [id, origin]);
+    };
+
+    expect(origins({ vehicleCapacities: [5] })).toEqual(origins({}));
+  });
+
   it('has no car users without the own_car share', () => {
     const population = generatePopulation(
       config({ modalSplit: { public_transport: 1 } }),

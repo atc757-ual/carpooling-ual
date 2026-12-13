@@ -43,6 +43,7 @@ const GOLDEN = [
     scenario: S0,
     figures: {
       vehiclesUsed: 2571,
+      baselineVehiclesUsed: 2571,
       vehiclesAvoidedPct: 0,
       requestsCoveredPct: 0,
       averageOccupancy: 1.51,
@@ -55,6 +56,7 @@ const GOLDEN = [
     scenario: scenarioOf('S1'),
     figures: {
       vehiclesUsed: 2334,
+      baselineVehiclesUsed: 2571,
       vehiclesAvoidedPct: 9.23,
       requestsCoveredPct: 63.14,
       averageOccupancy: 1.66,
@@ -67,13 +69,14 @@ const GOLDEN = [
     scenario: scenarioOf('S2', { users: 3000 }),
     figures: {
       vehiclesUsed: 2692,
-      vehiclesAvoidedPct: -4.68,
+      baselineVehiclesUsed: 2941,
+      vehiclesAvoidedPct: 8.48,
       requestsCoveredPct: 63.26,
       averageOccupancy: 1.71,
       recoveryPct: null,
       trips: { finished: 351, expired: 207, cancelled: 0 },
     },
-    fingerprint: '99da6c5c6470ce3c',
+    fingerprint: '43b4b060e8ddaac1',
   },
   {
     scenario: scenarioOf('S3', {
@@ -82,6 +85,7 @@ const GOLDEN = [
     }),
     figures: {
       vehiclesUsed: 2340,
+      baselineVehiclesUsed: 2571,
       vehiclesAvoidedPct: 9,
       requestsCoveredPct: 69.48,
       averageOccupancy: 1.66,
@@ -96,6 +100,7 @@ const GOLDEN = [
     }),
     figures: {
       vehiclesUsed: 2371,
+      baselineVehiclesUsed: 2571,
       vehiclesAvoidedPct: 7.79,
       requestsCoveredPct: 59.46,
       averageOccupancy: 1.63,
@@ -108,6 +113,7 @@ const GOLDEN = [
     scenario: scenarioOf('S5', { parameters: { cancellationRate: 0.1 } }),
     figures: {
       vehiclesUsed: 2334,
+      baselineVehiclesUsed: 2571,
       vehiclesAvoidedPct: 9.25,
       requestsCoveredPct: 61.79,
       averageOccupancy: 1.66,
@@ -122,13 +128,22 @@ describe('agentReplica (reference result of S0–S5)', () => {
   it.each(GOLDEN)(
     'keeps the figures of $scenario.code',
     ({ scenario, figures, fingerprint }) => {
-      const { matchingP95Ms, ...metrics } = agentReplica(
-        { runId: 'golden', replicas: 1, seed: SEED, baseline: S0, scenario },
+      // HE2 va aparte: sus días con retrasos no cambian las cifras de HE1
+      const { matchingP95Ms, twinAblation, ...metrics } = agentReplica(
+        {
+          runId: 'golden',
+          replicas: 1,
+          seed: SEED,
+          // La misma población que el escenario (toScenarioPair)
+          baseline: { ...S0, users: scenario.users },
+          scenario,
+        },
         0,
       );
 
       expect(matchingP95Ms).toBeGreaterThanOrEqual(0);
-      expect(metrics).toMatchObject({ ...figures, baselineVehiclesUsed: 2571 });
+      expect(twinAblation === null).toBe(scenario.code !== 'S5');
+      expect(metrics).toMatchObject(figures);
       expect(
         createHash('sha256')
           .update(JSON.stringify(metrics))

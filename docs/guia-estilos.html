@@ -724,6 +724,7 @@
         <div class="row" style="justify-content:flex-end"><button class="btn btn--outline" type="button">Volver a Trayecto</button><button class="btn btn--primary" type="button">Revisar detalle</button></div>
       </div>
       <div class="stack">
+        <p class="note"><b>Con dos o tres pasos</b>, el indicador no ocupa todo el ancho: 224px (14rem), centrado o alineado con lo que tiene debajo (el QR del doble factor). Confirmar la contraseña antes de empezar no cuenta como un paso.</p>
         <h4>Tarjetas de elección (VehiclePicker)</h4>
         <div class="choice-cards">
           <div class="choice-card on"><span><b>Seat Ibiza</b><span class="note">1234 BCD · hasta 4 pasajeros</span></span><span class="check" aria-hidden="true"></span></div>
@@ -1439,16 +1440,18 @@
     </div>
     <h4>Cabecera y cuenta</h4>
     <ul class="rules">
-      <li>Logotipo, cuenta y las cinco secciones en este orden: Gemelo digital, Usuarios, Viajes, Incidencias y Configuración.</li>
+      <li>Logotipo, cuenta y las cinco secciones en este orden: Gemelo digital, Usuarios, Viajes, Incidencias y Configuración. Al entrar en el panel se abre Viajes, lo que se mira a diario.</li>
+      <li><b>Acciones de la cuenta:</b> el nombre del modo, sin «Cambiar a»: «Modo oscuro» o «Modo claro» y «Modo usuario». El icono ya dice que es una acción.</li>
       <li>La activa se subraya, también con una de sus pestañas o un detalle abiertos. Incidencias lleva el número de abiertas (y «abiertas» para el lector de pantalla).</li>
       <li>El correo abre el menú de la cuenta: «Ir a la app» (solo si también conduce o viaja) y «Cerrar sesión» (con la misma confirmación que la app; cierra las dos partes).</li>
-      <li><b>Una cuenta, dos partes:</b> tras iniciar sesión se entra en la última parte usada, sin pantalla intermedia (quien solo es administrador, siempre al panel). Desde la app, el administrador vuelve al panel con el escudo de la cabecera.</li>
+      <li><b>Una cuenta, dos partes:</b> tras iniciar sesión se entra en la última parte usada, sin pantalla intermedia (quien solo es administrador, siempre al panel). Desde la app, el administrador abre el panel en la primera tarjeta de Mi perfil, en el móvil y en escritorio.</li>
+      <li><b>Paso de una parte a la otra (<code>app-context-switch-screen</code>):</b> una pantalla de carga que cubre toda la ventana de golpe, con el coche del arranque, el texto («Abriendo el panel…», «Volviendo a la app…») y una línea que avanza. El fondo es el de la parte a la que se va: <code>--color-admin-cover</code> o <code>--color-selected</code>, iguales en los dos modos. Se ve al menos 0,7&nbsp;s, para que no parpadee, y se desvanece al llegar. Con el movimiento reducido, la línea queda quieta.</li>
     </ul>
     <h4>Pestañas de sección (<code>app-admin-section-tabs</code>, en <code>admin-sections.ts</code>)</h4>
     <ul class="rules">
       <li>Las secciones con varias pantallas las enseñan como enlaces en la franja del título, bajo el subtítulo, en el color de la franja; la elegida, subrayada con el borde de acento de 4&nbsp;px y en seminegrita.</li>
       <li>Son enlaces con <code>aria-current="page"</code> dentro de un <code>nav</code> con su nombre («Pantallas de Gemelo digital»), no un <code>ion-segment</code>: cada pestaña es una pantalla con su ruta, y las rutas de antes siguen valiendo.</li>
-      <li><b>Gemelo digital:</b> En vivo (<code>/admin/digital-twin</code>), Esquema (<code>/admin/digital-twin/diagram</code>), Simulación (<code>/admin/simulation</code>, la de entrada al panel) y Calibración (<code>/admin/digital-twin/calibration</code>: «¿Acierta el gemelo?» a todo el ancho, con las cifras en fila y la tabla por días en una caja que se desplaza de lado si no cabe).</li>
+      <li><b>Gemelo digital:</b> En vivo (<code>/admin/digital-twin</code>), Esquema (<code>/admin/digital-twin/diagram</code>), Simulación (<code>/admin/simulation</code>) y Calibración (<code>/admin/digital-twin/calibration</code>: «¿Acierta el gemelo?» a todo el ancho, con las cifras en fila y la tabla por días en una caja que se desplaza de lado si no cabe).</li>
       <li><b>Configuración:</b> Ajustes y Catálogos (con sus listas, las preguntas frecuentes y los documentos legales).</li>
       <li><b>Ajustes, como Catálogos:</b> en la columna de 4 (fija al bajar; arriba en el móvil), la tarjeta «Ajuste» con una pastilla por tarjeta (<code>app-filter-chips</code>: Viajes recurrentes, Avisos del viaje, Plazas máximas y Correos) y el último cambio; en la de 8, solo la tarjeta elegida (en la URL, <code>?section=</code>; sin ella, la primera).</li>
       <li><b>Dentro de cada tarjeta de Ajustes:</b> cada fila con el nombre y su explicación gris en 8 columnas y el control en 4. Los desplegables (<code>ion-select</code> sin etiqueta encima) ocupan sus 4 columnas con <code>justify="space-between"</code>, para que la flecha quede pegada a la derecha; los interruptores, a la derecha de su columna.</li>
@@ -1569,6 +1572,13 @@
     <h4>Simulación</h4>
     <ul class="rules">
       <li>Los resultados y el historial, en la columna de 8; «Configurar ejecución», en la de 4, fija al bajar.</li>
+      <li><b>«Ajustar supuestos»</b> (<code>app-scenario-adjustments</code>), en «Configurar ejecución» y plegado; con S0 no sale:
+        <ul>
+          <li>Campos de dos en dos con los valores del escenario y su rango debajo (los porcentajes, con «(%)» en la etiqueta). Lo que el escenario sortea sale vacío: «Vacío, al azar».</li>
+          <li>Con algún cambio: «Ajustar supuestos · 2 cambios», «Volver a los valores de S1» y el aviso azul de ejecución exploratoria. El botón dice «Ejecutar S1 ajustado frente a S0».</li>
+          <li>«S1 ajustado» también en el historial y en los resultados, con un aviso azul que dice qué se cambió.</li>
+        </ul>
+      </li>
       <li>Mientras corre, <code>ion-progress-bar</code> con «12/30 réplicas» (se consulta cada 2&nbsp;s).</li>
       <li><b>Resultados:</b>
         <ul>
@@ -1588,6 +1598,7 @@
       </li>
       <li><b>Gráfica de barras agrupadas</b> (<code>app-slot-chart</code>): SVG propio, sin librerías. La base, hueca con borde; el escenario, relleno en <code>--color-admin</code> (se distinguen sin color y en modo oscuro). Eje con tres marcas redondas, leyenda, <code>role="img"</code> y un <code>aria-label</code> con todos los datos.</li>
       <li><b>Serie diaria</b> (<code>app-daily-chart</code>, Simulación día a día): SVG propio con una línea por métrica de 0 a 100&nbsp;%. Las solicitudes cubiertas, gruesas en <code>--color-admin</code>; los vehículos evitados, finos en <code>--color-link</code> con un punto por día (se distinguen sin color), y sus objetivos (70&nbsp;% y 15&nbsp;%) en discontinua. Un día sin simular (fin de semana o festivo) corta la línea con una banda <code>--color-surface-subtle</code>, nunca un cero; la lluvia, con una gota vectorial. Fechas «dd/mm» debajo, leyenda con <code>water-outline</code>, <code>role="img"</code> y un <code>aria-label</code> con los rangos; las cifras, también en la tabla de días. La pantalla lleva siempre el aviso <code>notice--warning</code> «Actividad sintética: no son datos de uso real».</li>
+      <li><b>Comparación con y sin gemelo</b> (<code>app-twin-ablation-card</code>, resultados de S5): tarjeta a todo el ancho entre los KPI y las gráficas, con su conclusión en una etiqueta de texto («HE2: mejora demostrada» en <code>--color-success-subtle</code> o «HE2: mejora no demostrada», neutra). Debajo, una tabla de tres filas sin relleno, con las cifras a la derecha y «Con gemelo» en negrita. No usa <code>.admin-table</code>: cabe entera en el móvil, sin desplazarla, porque lo que importa es comparar las dos columnas. Al pie, que es exploratoria y cómo se contrasta.</li>
       <li><b>Tarjeta de sugerencia del gemelo</b> (Sugerencias del gemelo): título del ajuste, una etiqueta de alcance con texto («Cambia la app real» en <code>--color-warning-subtle</code> con borde <code>--color-warning</code>, o «Solo la simulación diaria» neutra), el cambio «5 min → 7 min» en grande, la evidencia en <code>--color-text-muted</code> y, a la derecha, «Descartar» (sin relleno) y «Aceptar». Aceptar un cambio de la app real pide confirmación con <code>ConfirmService</code>. Las decididas pasan a una tabla de historial. La pantalla lleva el aviso <code>notice--warning</code> «Salen de la simulación diaria: actividad sintética».</li>
     </ul>
     <h4>Gemelo digital</h4>
@@ -1637,6 +1648,12 @@
       <li>Salir del documento con cambios sin guardar pide confirmación.</li>
       <li><b>«Qué ha cambiado»</b> (<code>app-legal-changes</code>): aviso azul (<code>.notice--info</code>) con «Qué ha cambiado en la versión X» y el resumen, siempre <b>encima del documento completo</b>, nunca en su lugar. Sale en la ventana del texto legal y en la pantalla que pide aceptar una versión nueva.</li>
       <li><b>En Mi perfil</b>, «Privacidad» muestra «Aceptada la v1.0 el 21 oct 2026»; si después hubo un cambio menor, debajo y en azul, «Vigente: v1.1 · actualizada el 3 nov 2026 · Ver novedades». La fila abre el documento.</li>
+    </ul>
+    <h4>Seguridad (pestaña de Configuración)</h4>
+    <ul class="rules">
+      <li>Una tarjeta «Doble factor» con su estado («Activado», en verde) y, debajo, desde cuándo y cuántos códigos de recuperación quedan.</li>
+      <li>Siendo obligatorio no se puede quitar: el botón es «Cambiar de móvil», que pide un código de la app actual (o uno de recuperación) y lleva a configurar el nuevo. Si no lo es, «Desactivar», en rojo.</li>
+      <li>El código que no vale se explica arriba, en el aviso rojo de la tarjeta, y vacía las casillas.</li>
     </ul>
     <h4>Confirmación con motivo (<code>app-reason-confirm-modal</code>)</h4>
     <ul class="rules">
@@ -1837,6 +1854,14 @@
       <li><b>Sin cerrar al pulsar fuera</b> (<code>backdropDismiss: false</code>): se sale con «Ahora no» o «Continuar», para no saltarse un permiso sin querer.</li>
     </ul>
 
+    <h3 id="recorrido-bienvenida">Recorrido de bienvenida</h3>
+    <ul class="note">
+      <li><b>Cuándo:</b> la primera vez que se entra a la app en el dispositivo (<code>WelcomeTourService.offerOnEntry</code>), antes del aviso de permisos, que espera a que se cierre. No en las cuentas solo de administrador. Se vuelve a abrir desde Ayuda y soporte, en la tarjeta «¿Primera vez en la app?» de la columna de 4.</li>
+      <li><b>La ventana:</b> la de información (<code>info-dialog</code>): la hoja de abajo en el móvil y centrada en escritorio, con el alto de su contenido y sin cerrar al pulsar fuera. Arriba, «Paso 1 de 3» y <b>Omitir</b> (<code>ion-button fill="clear"</code>, con su margen, no pegado a la esquina).</li>
+      <li><b>Cada paso:</b> la app en pequeño (decorativa, <code>aria-hidden</code>) con lo de ese paso resaltado como en la app de verdad: en el móvil, la cabecera con iconos y la barra de abajo con icono y nombre (el activo en un recuadro <code>--color-primary-subtle</code>, el coche en su círculo); en escritorio, la cabecera con icono y nombre y el menú con los nombres, subrayado. Debajo, el título (<code>text-card-title</code>) y la lista (<code>ion-list</code>) con el icono de la navegación en su círculo, el nombre y para qué sirve, en el orden de la pantalla.</li>
+      <li><b>Abajo:</b> los puntos del progreso (como en los permisos) y <b>Atrás</b> (contorno, desde el paso 2) y <b>Siguiente</b>, que en el último es <b>Entendido</b> (vale también al volver a verlo desde Ayuda). En el móvil se pasa también deslizando. Al cambiar de paso, el foco va al título.</li>
+    </ul>
+
     <h3 id="ilustraciones">Ilustraciones</h3>
     <ul class="note">
       <li><b>Un componente:</b> <code>app-illustration</code> con <code>kind</code>: <code>push</code> y <code>location</code> (los pasos de los permisos; <code>location</code>, también en «Usar mi ubicación»), <code>trip-end</code> (el enlace de un viaje compartido que ya no sirve), <code>search-start</code> (Resultados antes de buscar), <code>add-vehicle</code> (Publicar sin vehículo, a 10&nbsp;rem, 160&nbsp;px) y <code>offline</code> («Sin conexión con el servidor»). En un estado vacío, en vez del icono: <code>[hasArt]="true"</code> y el dibujo con el atributo <code>emptyStateArt</code>. El SVG va en la plantilla, no como <code>&lt;img&gt;</code>: se pinta con los colores del tema por rol (<code>--color-primary</code>, <code>--color-primary-subtle</code>, <code>--color-accent</code>, <code>--color-eco</code>, <code>--color-surface-raised</code>, <code>--color-border-strong</code>), así que el modo oscuro no necesita otro fichero. Lienzo de 240 × 150, hasta 15&nbsp;rem (240&nbsp;px) de ancho y centrado; quien lo usa puede hacerlo más pequeño con su clase.</li>
@@ -1985,7 +2010,7 @@
     <div class="grid-s">
       <div class="tab-card stack"><svg class="i"><use href="#ion-search"/></svg><b>Buscar</b><code>/tabs/search</code><span class="text-meta">La pantalla de inicio: saludo, búsqueda y preguntas. Resultados en <code>/search/results</code> y detalle en <code>/search/trips/:id</code> (ver abajo).</span></div>
       <div class="tab-card stack"><svg class="i"><use href="#ion-add-circle"/></svg><b>Publicar</b><code>/tabs/publish</code><span class="text-meta">Cuatro pasos (Trayecto · Vehículo · Revisión · Publicado), el actual en <code>?step=</code>.</span></div>
-      <div class="tab-card stack"><svg class="i"><use href="#ion-car"/></svg><b>En curso (el coche)</b><code>/tabs/trips/drive/:id · /tabs/trips/requests/:id</code><span class="text-meta">En medio de los destinos: el coche en un círculo con borde. Gris y sin poder pulsarse hasta que empieza un viaje; entonces, borde azul con un pulso suave (sin pulso si el sistema pide reducir el movimiento). Abre al conductor su viaje en curso y al pasajero el detalle de su plaza con el mapa en vivo. En escritorio, con el texto «En curso».</span></div>
+      <div class="tab-card stack"><svg class="i"><use href="#ion-car"/></svg><b>En curso (el coche)</b><code>/tabs/trips/drive/:id · /tabs/trips/requests/:id</code><span class="text-meta">En medio de los destinos: el coche en un círculo con borde (36&nbsp;px en el móvil) y su texto debajo. Siempre se puede pulsar. <b>Con un viaje en curso:</b> azul, con un pulso suave (sin pulso si el sistema pide reducir el movimiento) y «En curso»; abre el viaje del conductor o la plaza del pasajero, con el mapa en vivo. <b>Con un próximo viaje</b> (el que conduce o con la plaza aceptada): azul y quieto, con su salida, «Hoy 07:40», «Lun 07:40» o, desde una semana, «24 dic»; abre ese viaje. <b>Sin viajes:</b> gris, «En curso»; abre una ventana (<code>app-live-trip-intro-modal</code>) que explica para qué sirve, con «Buscar un viaje» y «Publicar un viaje».</span></div>
       <div class="tab-card stack"><svg class="i"><use href="#ion-map"/></svg><b>Tus viajes</b><code>/tabs/trips</code><span class="text-meta">Una sola lista con los viajes que conduce y en los que va de pasajero, en tres estados: Próximos, Anteriores y No realizados (ver abajo).</span></div>
       <div class="tab-card stack"><svg class="i"><use href="#ion-car"/></svg><b>Tu viaje (conductor)</b><code>/tabs/trips/published/:id</code><span class="text-meta">El detalle de un viaje que conduce, a todo el ancho (ver abajo).</span></div>
       <div class="tab-card stack"><svg class="i"><use href="#ion-person"/></svg><b>Tu solicitud (pasajero)</b><code>/tabs/trips/requests/:id</code><span class="text-meta">El detalle de una solicitud del pasajero, a todo el ancho (ver abajo).</span></div>
@@ -2119,6 +2144,8 @@
     <h4>Mensajes, Mi perfil y Avisos</h4>
     <ul class="rules">
       <li><b>Mensajes:</b> lista de conversaciones (para el conductor, una por pasajero): ruta, «Mañana · 08:00», el último mensaje y los no leídos en un círculo naranja. La conversación, en <code>/tabs/messages/:tripId/:passengerId</code> (la del pasajero con el conductor, también en <code>/tabs/messages/:tripId</code>). Con mensajes nuevos, un punto naranja en la pestaña: sobre el icono en el móvil, junto al nombre en escritorio.</li>
+      <li><b>Mi perfil, «Panel de administración»:</b> la primera tarjeta, solo para los administradores: una fila <code>ion-item</code> como las de «Ajustes y preferencias». Arriba, en la cabecera, solo Ayuda, Mi perfil y Notificaciones (y Salir en escritorio), las mismas para todo el mundo.</li>
+      <li><b>Notificaciones, el viaje de un aviso:</b> «Salida del viaje · jue, 10 dic · 00:15» y debajo solo el destino, «Hacia Campus UAL». Con «Hacia», porque el destino a secas parecería el lugar de salida.</li>
       <li><b>Mi perfil, Notificaciones</b> (en Configuración, tras Idioma y Tema): un interruptor (<code>ion-toggle</code>) que activa las push en este dispositivo y pide entonces el permiso del navegador (nunca al abrir la app). Bloqueadas o sin soporte, el interruptor no se puede tocar y el texto dice por qué.</li>
       <li><b>Avisos:</b> el total de sin leer se conserva en el nombre accesible de la campana. Cada aviso, con su frase y su viaje. El de un cambio menor en un documento legal («Hemos actualizado la Política de privacidad», con «Toca para ver qué ha cambiado» en lugar del viaje) abre el documento con «Qué ha cambiado» encima.</li>
     </ul>
@@ -2189,6 +2216,8 @@
       <li>Recuadros informativos por pantalla: «Una cuenta, varios perfiles» (registro), «Qué significa UAL verificado» (verificar), «Empezarás en modo pasajero» (modos), «Tu acceso, protegido» (login).</li>
       <li>Reenviar el código: botón desactivado con cuenta atrás («Reenviar código en 00:42»); después de enviar, «Si existe una cuenta asociada…», sin confirmar si el correo está registrado.</li>
       <li><b>Ojo de la contraseña:</b> botón nativo dentro del campo, con <code>aria-label</code> en español («Mostrar contraseña» / «Ocultar contraseña») y <code>aria-pressed</code>. Va fuera del orden de tabulación (<code>tabindex="-1"</code>): al tabular se pasa del campo de la contraseña al control siguiente. Es una excepción consciente a WCAG 2.1.1: el ojo es un atajo (ratón o tacto) y el campo sigue siendo operable con el teclado.</li>
+      <li><b>Doble factor al entrar (solo administradores):</b> sustituye al formulario del login, con el título «Código de tu app autenticadora», las 6 casillas centradas (se comprueban solas) y, debajo, a todo el ancho, «Usar un código de recuperación» (con borde) y «Volver a la contraseña» (sin borde). Sin icono.</li>
+      <li><b>«Protege tu cuenta»</b> (<code>/protect-account</code>, antes del panel la primera vez): dos pasos, «App» (el QR, la clave para escribirla y las 6 casillas) y «Códigos» (los 8 de recuperación en dos columnas, «Descargar códigos» y «Ya los he guardado»). Todo centrado y los botones a todo el ancho; sin icono. El QR va siempre negro sobre blanco, también en el modo oscuro: muchas cámaras no lo leen con los colores al revés. En el móvil, además, «Abrir en mi app autenticadora», porque no se puede escanear la propia pantalla.</li>
       <li><b>Final del registro:</b> tras verificar el correo, «¡Cuenta creada!» sin icono (el título ya lo dice, como en la contraseña cambiada), «Entrar a la app» (siempre a Buscar) y «Entrar más tarde», que cierra la sesión y vuelve a la bienvenida. Si el código venía de un login de una cuenta sin verificar, el título es «¡Correo verificado!», porque la cuenta ya existía. Sin flecha atrás: la cuenta ya está creada.</li>
     </ul>
   </section>

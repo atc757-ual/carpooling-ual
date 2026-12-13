@@ -1,5 +1,9 @@
 {
   "common": {
+    "contextSwitch": {
+      "toAdmin": "Opening the panel…",
+      "toApp": "Going back to the app…"
+    },
     "quoted": "“{{ text }}”",
     "codeDigit": "Digit {{ position }} of {{ total }}",
     "clearSearch": "Clear the search",
@@ -44,14 +48,20 @@
       "logoutShort": "Log out",
       "liveTrip": "Live",
       "liveTripOpen": "Open the live trip",
-      "liveTripNone": "No live trip",
-      "adminShort": "Admin",
+      "liveTripNone": "Live, no trip now. See what it is for",
+      "nextTripOpen": "{{ when }}, open your next trip",
       "newMessages": "(new messages)",
       "notifications": "Notifications",
       "notificationsWithCount": {
         "one": "Notifications, 1 unread",
         "other": "Notifications, {{ count }} unread"
       }
+    },
+    "liveTripIntro": {
+      "title": "Your trip, live",
+      "description": "Here you will see when your next trip leaves and, once it starts, the live map. To get going, find a trip or publish yours.",
+      "search": "Find a trip",
+      "publish": "Publish a trip"
     },
     "logoutConfirm": {
       "title": "Log out?",
@@ -353,6 +363,7 @@
     "readHidden": "(read)",
     "unreadHidden": "(unread)",
     "tripDeparture": "Trip departure",
+    "tripDestination": "To {{ destination }}",
     "incidentLabel": "Incident reported",
     "incidentDetail": "Needs review by the admin team",
     "reviewing": "{{ name }} is reviewing it",
@@ -440,6 +451,7 @@
     "preferencesAndSettings": "Settings & preferences",
     "tripSettingsNav": "Trip preferences",
     "tripSettingsDesc": "On-route preferences, vehicles, and reviews",
+    "adminDesc": "Users, trips, incidents and simulation",
     "appSettingsNav": "Settings and privacy",
     "appSettingsDesc": "Phone, language, theme, alerts, GPS, and consents",
     "editInfo": "Edit my information",
@@ -1027,7 +1039,10 @@
         "inReview": "Under review",
         "reviewed": "Resolved"
       }
-    }
+    },
+    "tourTitle": "New to the app?",
+    "tourText": "Take a quick look at how to search, publish and travel with peace of mind.",
+    "tourButton": "See the tour"
   },
   "auth": {
     "bar": {
@@ -1065,6 +1080,20 @@
       "registerLink": "Sign up",
       "securityTitle": "Your access, protected",
       "securityDescription": "Never share your password or verification code. We will never ask for them in chat."
+    },
+    "totp": {
+      "title": "Code from your authenticator app",
+      "subtitle": "Open the app on your phone and enter the 6-digit code for Carpooling UAL.",
+      "codeLabel": "6-digit code",
+      "checking": "Checking the code…",
+      "useRecovery": "Use a recovery code",
+      "recoveryTitle": "Recovery code",
+      "recoverySubtitle": "One of the codes you saved when you turned on two-factor authentication. Each one works only once.",
+      "recoveryLabel": "Recovery code",
+      "recoveryError": "Enter the full code, like ABCDE-FGHIJ.",
+      "recoveryInvalid": "That recovery code is not valid or you have already used it.",
+      "useApp": "Use my authenticator app",
+      "back": "Back to password"
     },
     "biometric": {
       "loginButton": "Sign in with fingerprint",
@@ -2181,6 +2210,11 @@
     "PASSWORD_UNCHANGED": "Your new password must be different from your current one.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Please request a new code.",
     "OTP_SEND_RATE_LIMITED": "You've requested too many codes. Access is locked for {{time}}. Wait for it to end before trying again.",
+    "INVALID_TOTP_CODE": "That code isn't valid. Use the one showing now or wait for the next one.",
+    "TOTP_CHALLENGE_EXPIRED": "That took too long. Sign in with your password again.",
+    "PASSWORD_CONFIRMATION_REQUIRED": "Confirm your password to turn on two-factor authentication.",
+    "TOTP_ALREADY_ENABLED": "Two-factor authentication is already on.",
+    "TOTP_NOT_ENABLED": "Two-factor authentication isn't on. Start again.",
     "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed attempts. Try again in 5 minutes.",
     "EMAIL_ALREADY_REGISTERED": "An account already exists with this email.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Use your University of Almería email address.",
@@ -2332,5 +2366,27 @@
     "removeAction": "Delete",
     "saved": "We have saved your route.",
     "removed": "We have deleted your route."
+  },
+  "tour": {
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Got it",
+    "step": "Step {{ current }} of {{ total }}",
+    "steps": {
+      "main": "Getting to campus, one tap away",
+      "updates": "Always in the loop",
+      "account": "Your account and help"
+    },
+    "items": {
+      "search": "Find a car passing nearby and request a seat.",
+      "publish": "Driving? Offer your free seats.",
+      "liveTrip": "The time of your next trip and, once it starts, the live map.",
+      "trips": "The ones you publish and the ones you have a seat on.",
+      "notifications": "Requests, accepted seats, changes and delays.",
+      "messages": "Talk to the driver or to the people travelling with you.",
+      "profile": "Your details, your vehicle, your preferences and your privacy.",
+      "help": "FAQs, support and this tour, in case you want to see it again."
+    }
   }
 }

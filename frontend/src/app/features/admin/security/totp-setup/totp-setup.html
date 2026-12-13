@@ -1,0 +1,128 @@
+@if (view() !== 'password') {
+  <app-step-indicator
+    label="Activar el doble factor"
+    [steps]="steps"
+    [current]="step()"
+    [isNavigable]="false"
+  />
+}
+
+@if (errorMessage(); as message) {
+  <p class="notice notice--danger" role="alert">{{ message }}</p>
+}
+
+@switch (view()) {
+  @case ('starting') {
+    @if (errorMessage()) {
+      <ion-button expand="block" fill="outline" (click)="handleRetry()">Reintentar</ion-button>
+    } @else {
+      <output class="text-body-s text-color-muted">Preparando el código QR…</output>
+    }
+  }
+  @case ('password') {
+    <form class="totp-setup__form" (submit)="$event.preventDefault(); handlePassword()">
+      <p class="text-body-s text-color-muted">
+        Hace un rato que iniciaste sesión: confirma que eres tú.
+      </p>
+      <div class="totp-setup__password">
+        <span class="text-label text-label--strong" aria-hidden="true"> Tu contraseña </span>
+        <ion-input
+          [formControl]="password"
+          type="password"
+          autocomplete="current-password"
+          fill="outline"
+          aria-label="Tu contraseña"
+          errorText="Escribe tu contraseña."
+          [maxlength]="72"
+        />
+      </div>
+      <div class="totp-setup__actions">
+        <ion-button type="submit" expand="block" [attr.aria-busy]="isBusy()">
+          @if (isBusy()) {
+            <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+          }
+          Continuar
+        </ion-button>
+        @if (isCancellable()) {
+          <ion-button type="button" expand="block" fill="clear" (click)="cancelled.emit()">
+            Cancelar
+          </ion-button>
+        }
+      </div>
+    </form>
+  }
+  @case ('app') {
+    <div class="totp-setup__scan">
+      <app-qr-code
+        class="totp-setup__qr"
+        label="Código QR para tu app autenticadora"
+        [value]="enrollment()!.otpauthUri"
+      />
+      <div class="totp-setup__form">
+        <p class="text-body">
+          Escanea el código con una app autenticadora, como Google Authenticator, Microsoft
+          Authenticator o Aegis.
+        </p>
+        <!-- En el propio móvil no se puede escanear: se abre la app -->
+        <ion-button
+          class="totp-setup__open ion-hide-md-up"
+          expand="block"
+          fill="outline"
+          [href]="enrollment()!.otpauthUri"
+        >
+          Abrir en mi app autenticadora
+        </ion-button>
+        <p class="text-body-s text-color-muted">
+          ¿No puedes escanearlo? Escribe esta clave:
+          <code class="totp-setup__secret">{{ groupedSecret() }}</code>
+        </p>
+        <div class="totp-setup__code">
+          <span id="totp-setup-code" class="text-label text-label--strong">
+            Escribe el código de 6 cifras que aparece en la app
+          </span>
+          <app-code-input
+            labelledBy="totp-setup-code"
+            [formControl]="code"
+            [focusOnStart]="false"
+            (completed)="handleCode()"
+          />
+        </div>
+        @if (isBusy()) {
+          <output class="text-body-s text-color-muted">Comprobando el código…</output>
+        }
+        @if (isCancellable()) {
+          <div class="totp-setup__actions">
+            <ion-button type="button" expand="block" fill="clear" (click)="cancelled.emit()">
+              Cancelar
+            </ion-button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('codes') {
+    <div class="totp-setup__form">
+      <div class="notice notice--warning">
+        <span>
+          <b>Guarda estos códigos ahora: no los volverás a ver.</b>
+          Si pierdes el móvil, cada uno te deja entrar una vez.
+        </span>
+      </div>
+      <ul class="totp-setup__codes" aria-label="Códigos de recuperación">
+        @for (recoveryCode of recoveryCodes(); track recoveryCode) {
+          <li>
+            <code>{{ recoveryCode }}</code>
+          </li>
+        }
+      </ul>
+      <div class="totp-setup__actions">
+        <ion-button type="button" expand="block" fill="outline" (click)="handleDownload()">
+          Descargar códigos
+        </ion-button>
+        <ion-button type="button" expand="block" (click)="finished.emit()">
+          Ya los he guardado
+        </ion-button>
+      </div>
+    </div>
+  }
+}

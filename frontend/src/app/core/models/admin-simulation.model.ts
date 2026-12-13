@@ -18,6 +18,17 @@ export interface SimulationScenario extends ScenarioConfig {
   replicas: number;
 }
 
+// Supuestos que se cambian solo para una ejecución. Partes de 0 a 1
+export interface ScenarioAdjustments {
+  users?: number;
+  ownCarShare?: number;
+  adoptionRate?: number;
+  timeWindowMin?: number;
+  // Plazas de cada coche, con la del conductor
+  vehicleCapacity?: number;
+  cancellationRate?: number;
+}
+
 export type SimulationRunStatus = 'queued' | 'running' | 'finished' | 'failed' | 'cancelled';
 
 export interface SimulationRun {
@@ -27,6 +38,9 @@ export interface SimulationRun {
   scenario: string;
   baselineScenario: string;
   scenarioConfig: { scenario: ScenarioConfig; baseline: ScenarioConfig };
+  // Supuestos distintos a los del escenario: ejecución exploratoria. Null si
+  // es el escenario tal cual
+  adjustments: ScenarioAdjustments | null;
   replicas: number;
   seed: number;
   status: SimulationRunStatus;
@@ -46,6 +60,31 @@ export interface MetricStat {
   sd: number;
   ciLow: number;
   ciHigh: number;
+}
+
+// Una variante de HE2: el mismo día con retrasos, con o sin gemelo digital
+export interface TwinVariantStats {
+  relocated: MetricStat;
+  stranded: MetricStat;
+  recoveryPct: MetricStat;
+  waitMinPerAffected: MetricStat;
+}
+
+// HE2 (exploratoria): lo que aporta el gemelo cuando un conductor se retrasa
+export interface TwinAblation {
+  affectedPassengers: MetricStat;
+  leftPassengers: MetricStat;
+  withTwin: TwinVariantStats;
+  withoutTwin: TwinVariantStats;
+  // Recuperación con gemelo menos sin él, pareada por réplica
+  recoveryGain: {
+    alpha: number;
+    replicas: number;
+    meanDifference: number;
+    lowerBound: number;
+    rejectsNull: boolean;
+  };
+  waitSaved: MetricStat;
 }
 
 export interface ComparedStat {
@@ -96,6 +135,8 @@ export interface SimulationResults {
       coveredTrips: MetricStat;
       coveredSharePct: MetricStat;
     } | null;
+    // Solo en S5; null en los demás y en las ejecuciones de antes
+    twinAblation?: TwinAblation | null;
   };
   series: SlotSeries[];
 }
@@ -105,6 +146,7 @@ export interface StartSimulation {
   baselineScenario?: string;
   replicas?: number;
   seed: number;
+  adjustments?: ScenarioAdjustments;
 }
 
 // Análisis de sensibilidad (API /api/admin/simulation-sweeps, capítulo 11):

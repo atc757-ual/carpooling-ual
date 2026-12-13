@@ -13,6 +13,8 @@ export const SEARCH_PATH = '/tabs/search';
 export const PROFILE_PATH = '/tabs/profile';
 // Panel de administración (solo con el perfil de administrador)
 export const ADMIN_PATH = '/admin';
+// Activar el doble factor obligatorio antes de entrar en el panel
+export const TOTP_REQUIRED_PATH = '/protect-account';
 // Aceptar una versión nueva de las condiciones o de la política (antes de
 // entrar en la app o en el panel)
 export const LEGAL_UPDATE_PATH = '/legal-update';

@@ -1,5 +1,6 @@
 <ion-content>
-  <main class="tab-page ride">
+  <!-- div y no main: Ionic ya pone role="main" al ion-content -->
+  <div class="tab-page ride">
     @if (requestResource.isLoading() && !request()) {
       <app-loading-state [label]="'live.cargandoViaje' | transloco" />
     } @else if (loadError() && !(request() && trip())) {
@@ -453,5 +454,5 @@
         }
       }
     }
-  </main>
+  </div>
 </ion-content>

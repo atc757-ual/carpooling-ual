@@ -12,6 +12,8 @@ Partir de [`.env.example`](../.env.example) y revisar en especial:
 | `POSTGRES_PASSWORD` | Si la base de datos es el contenedor de `docker compose`: una contraseña **larga y aleatoria**, nunca la de `.env.example` (`carpooling_dev`), y la misma en `DATABASE_URL`. Se fija la primera vez que arranca el contenedor: cambiarla después exige cambiarla también dentro de PostgreSQL (`ALTER USER`) |
 | `OSRM_URL` | La dirección del OSRM de ese entorno (p. ej. el contenedor del perfil `routing`, sección 5). Si no responde, el backend estima las rutas en línea recta y los desvíos salen peor |
 | `JWT_SECRET` | Un valor **aleatorio y distinto en cada entorno**, de al menos 32 caracteres. Nunca el de `.env.example` ni uno del repositorio. Para generarlo: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` |
+| `TOTP_ENCRYPTION_KEY` | Cifra los secretos del doble factor en la base de datos. Otro valor **aleatorio y distinto en cada entorno**, de al menos 32 caracteres y **diferente de `JWT_SECRET`** (se genera igual). Guardarla fuera del servidor: si se pierde o se cambia, ningún código vale y hay que quitar el doble factor a cada administrador (sección 3) |
+| `ADMIN_TOTP_REQUIRED` | `true` (o sin indicar): los administradores no entran en el panel hasta activar el doble factor. `false` solo en desarrollo y en los tests |
 | `API_DOCS_ENABLED` | `false` en producción si la documentación interactiva no debe ser pública; `true` en desarrollo y en la demo |
 | `CALIBRATION_SYNTHETIC` | `false` en producción (el informe de calibración solo con datos reales); `true` en la demo, para que los días sin recogidas salgan con cifras sintéticas, marcadas |
 | `ALLOWED_EMAIL_DOMAINS` | Los dominios de la UAL (`ual.es,inlumine.ual.es`) |
@@ -29,7 +31,7 @@ Partir de [`.env.example`](../.env.example) y revisar en especial:
 | `LOG_FORMAT` | `json` en el servidor (una línea JSON por mensaje, para Loki y Grafana: sección 8); `text` en desarrollo |
 | `GRAFANA_ADMIN_PASSWORD` | Si se usa la observabilidad (sección 8): una contraseña propia, nunca la de por defecto (`admin`) |
 
-Si `JWT_SECRET` o `DATABASE_URL` faltan o no son válidas, el servidor no arranca y explica por qué. Lo mismo con una configuración de correo incompleta (p. ej. `SMTP_USER` sin `SMTP_PASSWORD`).
+Si `JWT_SECRET`, `TOTP_ENCRYPTION_KEY` o `DATABASE_URL` faltan o no son válidas, el servidor no arranca y explica por qué. Lo mismo con una configuración de correo incompleta (p. ej. `SMTP_USER` sin `SMTP_PASSWORD`).
 
 Sin un servidor SMTP que funcione, el registro sigue funcionando pero **nadie recibe el código** y no puede iniciar sesión: comprobarlo en el paso 4.
 
@@ -48,6 +50,11 @@ El perfil de administrador no se puede pedir en el registro (RF-01): el primero 
 - Genera una **contraseña aleatoria** y la muestra **una sola vez**: guardarla en ese momento en un gestor de contraseñas.
 - El correo debe ser de un dominio permitido (`ALLOWED_EMAIL_DOMAINS`).
 - Si ya existe un administrador, no hace nada: los siguientes los asigna un administrador desde el panel (RF-25).
+- La primera vez que entra en el panel tiene que activar el **doble factor** con una app autenticadora (Google Authenticator, Microsoft Authenticator, Aegis…) y guardar sus 8 códigos de recuperación. El reloj del servidor tiene que estar en hora (NTP): los códigos cambian cada 30 segundos.
+
+**Si un administrador pierde el móvil y los códigos de recuperación**, se lo quita quien tiene acceso al servidor, tras comprobar que es esa persona. Entra entonces con su contraseña y lo vuelve a activar:
+
+    npm run reset-totp -- --email=nombre@ual.es
 
 ## 4. Arranque y comprobación
 
@@ -55,7 +62,7 @@ El perfil de administrador no se puede pedir en el registro (RF-01): el primero 
     npm run start:prod
 
 - `GET /api/health` debe responder `200` con `"database": "up"`.
-- Iniciar sesión con el administrador del paso 3 (`POST /api/auth/login`). Se crea con el correo ya verificado: no necesita código.
+- Iniciar sesión con el administrador del paso 3 (`POST /api/auth/login`). Se crea con el correo ya verificado: no necesita el código del correo. Al entrar en el panel, activar el doble factor; al volver a iniciar sesión, pide el código de la app.
 - Registrar una cuenta de prueba (`POST /api/auth/register`) y comprobar que **llega el correo con el código**. Si no llega, revisar las variables `SMTP_*` y el log del servidor (`Could not send the verification code`). Después, borrar esa cuenta.
 
 ## 5. Servicios externos de mapas

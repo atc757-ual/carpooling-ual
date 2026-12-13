@@ -20,35 +20,7 @@ import { ProfileSupportModal } from '../../profile-support-modal/profile-support
       </ion-button>
     </ion-card>
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-
-    .help-support-card {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-base);
-      margin: 0;
-      padding: var(--space-base);
-      border-radius: var(--radius-s);
-      box-shadow: none;
-
-      ion-button {
-        margin: 0;
-      }
-    }
-
-    .help-support-card__title {
-      margin: 0;
-    }
-
-    .help-support-card__text {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
-    }
-  `,
+  styleUrl: '../help-side-card.scss',
 })
 export class HelpSupportCard {
   private readonly modalController = inject(ModalController);

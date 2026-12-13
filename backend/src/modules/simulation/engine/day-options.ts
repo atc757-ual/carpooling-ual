@@ -1,5 +1,6 @@
 import {
   applyDelays,
+  type DelayExposure,
   type DelayHooks,
   type DelaySettings,
   type DelayTally,
@@ -9,8 +10,9 @@ import { findRide, type RideMatch, type RideOffer } from './ride-matcher';
 import { type SimulatedTripRecord, tripRecordsOf } from './trip-log';
 import { type UnmatchedByReason, unmatchedReasonOf } from './unmatched-reasons';
 
-// Lo que añade la simulación diaria a un día; sin opciones, el día es el de
-// siempre (mismas extracciones del azar: las réplicas de S0–S5 no cambian)
+// Lo que añaden a un día la simulación diaria y la comparación con y sin
+// gemelo (HE2); sin opciones, el día es el de siempre (mismas extracciones
+// del azar: las réplicas de S0–S5 no cambian)
 export interface DayOptions {
   // Se rellena con cada viaje simulado
   tripLog?: SimulatedTripRecord[];
@@ -18,6 +20,8 @@ export interface DayOptions {
   unmatchedByReason?: UnmatchedByReason;
   // Retrasos, con su propio azar para no mover el de la población
   delays?: { settings: DelaySettings; random: Random };
+  // Se suman los afectados por los retrasos y su espera en la recogida
+  delayExposure?: DelayExposure;
 }
 
 // Lo que el tramo pone para los retrasos: sus ofertas y pasajeros, el peso
@@ -52,13 +56,18 @@ function delayHooksOf(leg: LegAccess): DelayHooks {
       offer.free += 1;
       leg.unboard(offer, passengerId);
     },
-    rebook(passengerId, from) {
+    rebook(passengerId, from, lostMin) {
       const passenger = byId.get(passengerId);
       if (passenger === undefined) {
         return false;
       }
       const others = leg.offers.filter((offer) => offer !== from);
-      const match = findRide(passenger, others, leg.detourWeight);
+      // Lo que ha esperado sin saberlo ya no le sirve de margen
+      const searcher = {
+        ...passenger,
+        windowMin: Math.max(0, passenger.windowMin - lostMin),
+      };
+      const match = findRide(searcher, others, leg.detourWeight);
       if (match === null) {
         return false;
       }
@@ -78,6 +87,10 @@ export function runDelays(options: DayOptions, leg: LegAccess): DelayedLeg {
     random: delays.random,
     hooks: delayHooksOf(leg),
   });
+  if (options.delayExposure) {
+    options.delayExposure.affected += outcome.exposure.affected;
+    options.delayExposure.waitMin += outcome.exposure.waitMin;
+  }
   const strandedIds = new Set(outcome.strandedIds);
   return {
     tally: outcome.tally,

@@ -103,6 +103,60 @@ describe('AdminSimulationPage', () => {
     );
   });
 
+  it('starts an adjusted scenario, never the baseline, and not with invalid values', async () => {
+    const root = await render();
+    const page = fixture.componentInstance;
+    simulations.start.mockResolvedValue({ ...RUN, adjustments: { adoptionRate: 0.5 } });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    page.drafts.update((drafts) => ({ ...drafts, adoptionRate: '500' }));
+    await page.handleStart();
+    expect(simulations.start).not.toHaveBeenCalled();
+
+    page.drafts.update((drafts) => ({ ...drafts, adoptionRate: '50' }));
+    expect(page.startLabel()).toBe('Ejecutar S1 ajustado frente a S0');
+    await page.handleStart();
+    expect(simulations.start).toHaveBeenCalledWith(
+      expect.objectContaining({ scenario: 'S1', adjustments: { adoptionRate: 0.5 } }),
+    );
+
+    // Al cambiar de escenario, lo escrito vuelve a sus valores
+    page.handleScenario('S0');
+    fixture.detectChanges();
+    expect(root.querySelector('app-scenario-adjustments')).toBeNull();
+    expect(page.adjustments()).toBeNull();
+    page.handleScenario('S1');
+    expect(page.adjustments()).toBeNull();
+  });
+
+  it('tells an adjusted run apart in the results, the history and the CSV', async () => {
+    const adjusted = { ...RUN, adjustments: { adoptionRate: 0.5, timeWindowMin: 30 } };
+    simulations.list.mockResolvedValue({ items: [adjusted], total: 1 });
+    simulations.get.mockResolvedValue(adjusted);
+
+    const root = await render();
+
+    const results = root.querySelector('app-simulation-results')?.textContent;
+    expect(results).toContain('S1 ajustado frente a S0');
+    expect(results).toContain('Ejecución exploratoria');
+    expect(results).toContain('adopción del 50 % · margen de 30 min');
+    expect(root.querySelector('.simulation__table')?.textContent).toContain(
+      'S1 ajustado frente a S0',
+    );
+
+    simulations.csv.mockResolvedValue(new Blob(['replica']));
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      expect(this.download).toBe('simulacion-S1-ajustado-7.csv');
+    });
+    await fixture.componentInstance.handleExport();
+    expect(click).toHaveBeenCalled();
+    click.mockRestore();
+  });
+
   it('does not start with invalid numbers and shows the API error', async () => {
     await render();
     fixture.componentInstance.handleNumber(

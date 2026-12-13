@@ -15,11 +15,11 @@ import {
   SWEEP_PARAMETERS,
 } from '../sensitivity';
 import type { SweepParameter } from '../sensitivity';
-import { StartSimulationDto } from './start-simulation.dto';
+import { SimulationRequestDto } from './start-simulation.dto';
 
 // Análisis de sensibilidad: el escenario y la base de una ejecución normal,
 // más el supuesto que se varía y sus valores (una ejecución por valor)
-export class StartSweepDto extends StartSimulationDto {
+export class StartSweepDto extends SimulationRequestDto {
   @ApiProperty({
     enum: SWEEP_PARAMETERS,
     example: 'ownCarShare',

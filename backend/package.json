@@ -1,6 +1,6 @@
 {
   "name": "carpooling-ual-backend",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "description": "API REST de Carpooling UAL (NestJS)",
   "author": "Alex César Taquila Camasca",
   "private": true,
@@ -22,6 +22,7 @@
     "migration:show": "npm run typeorm -- migration:show",
     "migration:create": "typeorm-ts-node-commonjs migration:create",
     "create-admin": "ts-node src/create-admin.ts",
+    "reset-totp": "ts-node src/reset-totp.ts",
     "openapi": "ts-node src/generate-openapi.ts",
     "seed": "ts-node src/database/seed.ts",
     "test:watch": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --watch",

@@ -27,6 +27,7 @@ import {
   IonTabs,
   IonTitle,
   IonToolbar,
+  ModalController,
   NavController,
 } from '@ionic/angular';
 import { filter, map } from 'rxjs';
@@ -43,7 +44,6 @@ import {
   notificationsOutline,
   personOutline,
   searchOutline,
-  shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BackButtonPlugin } from '../../core/plugins/back-button-plugin';
@@ -62,12 +62,15 @@ import { NavigationHistoryService } from '../../core/services/ui/navigation-hist
 import { DriverTrackingService } from '../../core/services/drivers/driver-tracking.service';
 import { ChatService } from '../../core/services/chat/chat.service';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
+import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { PushNotificationsService } from '../../core/services/push/push-notifications.service';
 import { openNotificationTarget } from '../notifications/notification-target';
 import { NotificationsService } from '../../core/services/notifications/notifications.service';
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-greeting';
 import { findTabHeading } from '../../core/models/tab-heading.model';
+import { LiveTripIntroModal } from './live-trip-intro-modal/live-trip-intro-modal';
+import { NextDepartureService, shortDeparture } from './next-departure.service';
 import { keepChromeInActivePage } from './tabs-chrome';
 import { bestEffort } from '../../shared/utils/best-effort.util';
 
@@ -158,10 +161,13 @@ export class TabsPage implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly trips = inject(TripsService);
   private readonly navController = inject(NavController);
+  private readonly modalController = inject(ModalController);
   private readonly chat = inject(ChatService);
+  private readonly nextDeparture = inject(NextDepartureService);
   protected readonly headingContent = inject(HeadingContentService);
   private readonly push = inject(PushNotificationsService);
   private readonly permissionPrompts = inject(PermissionPromptsService);
+  private readonly welcomeTour = inject(WelcomeTourService);
   private readonly driverTracking = inject(DriverTrackingService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly backButton = inject(BackButtonPlugin);
@@ -206,10 +212,26 @@ export class TabsPage implements OnInit {
     { initialValue: HELP_URL.test(this.router.url) },
   );
 
-  // El viaje en curso: el coche se enciende y lo abre; sin viaje, no hace nada
+  // El coche siempre sirve: con un viaje en curso se enciende y lo abre; si no,
+  // enseña cuándo sale el próximo y lo abre; y sin viajes, explica para qué es
   readonly liveTrip = this.chat.liveTrip;
+  readonly nextTrip = computed(() => (this.liveTrip() ? null : this.nextDeparture.next()));
+  // El texto de debajo: «Hoy 07:40» con un próximo viaje; si no, «En curso»
+  readonly liveTabText = computed(() => {
+    this.language.currentLanguage();
+    const next = this.nextTrip();
+    return next
+      ? shortDeparture(next.departureAt)
+      : this.transloco.translate('common.nav.liveTrip');
+  });
   readonly liveTabLabel = computed(() => {
     this.language.currentLanguage();
+    const next = this.nextTrip();
+    if (next) {
+      return this.transloco.translate('common.nav.nextTripOpen', {
+        when: shortDeparture(next.departureAt),
+      });
+    }
     return this.transloco.translate(
       this.liveTrip() ? 'common.nav.liveTripOpen' : 'common.nav.liveTripNone',
     );
@@ -261,15 +283,37 @@ export class TabsPage implements OnInit {
 
   protected readonly backIcon = arrowBackOutline;
   protected readonly bellIcon = notificationsOutline;
-  protected readonly adminIcon = shieldCheckmarkOutline;
   protected readonly logoutIcon = logOutOutline;
   protected readonly profileIcon = personOutline;
   protected readonly helpIcon = helpCircleOutline;
   protected readonly carIcon = carSportOutline;
 
+  async handleLiveTab(): Promise<void> {
+    const next = this.nextTrip();
+    if (next) {
+      await this.router.navigateByUrl(next.link);
+    } else if (this.liveTrip()) {
+      await this.openLiveTrip();
+    } else {
+      await this.explainLiveTrip();
+    }
+  }
+
+  private async explainLiveTrip(): Promise<void> {
+    const modal = await this.modalController.create({
+      component: LiveTripIntroModal,
+      cssClass: ['info-dialog', 'confirm-dialog'],
+    });
+    await modal.present();
+    const { role } = await modal.onDidDismiss();
+    if (role === 'search' || role === 'publish') {
+      await this.router.navigateByUrl(`/tabs/${role}`);
+    }
+  }
+
   // El conductor, a su viaje en curso; el pasajero, a su pantalla En curso
-  // en curso (con el mapa en vivo), que se busca al pulsar
-  async openLiveTrip(): Promise<void> {
+  // (con el mapa en vivo), que se busca al pulsar
+  private async openLiveTrip(): Promise<void> {
     const live = this.liveTrip();
     if (!live) {
       return;
@@ -323,8 +367,6 @@ export class TabsPage implements OnInit {
     await this.auth.logout();
     await this.navController.navigateRoot(WELCOME_PATH);
   }
-  // Acceso al panel solo con el perfil de administrador
-  protected readonly isAdmin = computed(() => this.auth.hasProfile('admin'));
   protected readonly githubIcon = logoGithub;
   protected readonly linkedinIcon = logoLinkedin;
   protected readonly year = new Date().getFullYear();
@@ -373,9 +415,11 @@ export class TabsPage implements OnInit {
 
   // Solo con la sesión abierta: al cerrarla (o caducar) también se navega, y
   // sin token la API respondería 401
-  // Con el estado de este dispositivo ya leído, los permisos de la primera vez
+  // Con el estado de este dispositivo ya leído, el recorrido de bienvenida y,
+  // al cerrarlo, los permisos de la primera vez
   private async startPush(): Promise<void> {
     await this.push.start();
+    await bestEffort(this.welcomeTour.offerOnEntry(), undefined);
     // Ofrecerlo es opcional: si el dispositivo falla, se ofrece otro día
     await bestEffort(this.permissionPrompts.offerOnEntry(), undefined);
   }
@@ -385,6 +429,7 @@ export class TabsPage implements OnInit {
       void this.notifications.refreshUnread();
       void this.chat.refreshUnread();
       void this.chat.refreshLiveTrip();
+      void this.nextDeparture.refresh();
     }
   }
 

@@ -1,11 +1,21 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsInt,
+  IsOptional,
+  Matches,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { ScenarioAdjustmentsDto } from './scenario-adjustments.dto';
 
 const MAX_REPLICAS = 100;
 const MAX_SEED = 2_147_483_647;
 const SCENARIO_CODE = /^S\d{1,2}$/;
 
-export class StartSimulationDto {
+// Lo común a una ejecución suelta y a un análisis de sensibilidad
+export class SimulationRequestDto {
   @ApiProperty({ example: 'S1', description: 'Scenario code' })
   @Matches(SCENARIO_CODE)
   scenario!: string;
@@ -43,4 +53,17 @@ export class StartSimulationDto {
   @Min(0)
   @Max(MAX_SEED)
   seed!: number;
+}
+
+export class StartSimulationDto extends SimulationRequestDto {
+  @ApiProperty({
+    type: ScenarioAdjustmentsDto,
+    required: false,
+    description:
+      'Assumptions changed only for this run, which becomes exploratory: the scenario stays the same',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ScenarioAdjustmentsDto)
+  adjustments?: ScenarioAdjustmentsDto;
 }

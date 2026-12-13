@@ -41,4 +41,7 @@ export interface AccessToken {
   refreshToken: string;
   refreshTokenExpiresAt: string;
   user: User;
+  // Administrador sin el doble factor obligatorio: hasta activarlo y renovar la
+  // sesión, la API rechaza las acciones del panel
+  isTotpSetupRequired: boolean;
 }

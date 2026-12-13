@@ -28,7 +28,12 @@ import type {
   SimulationRunListener,
   SimulationRunner,
 } from './runner/simulation-runner';
-import { toScenarioConfig } from './scenario-config';
+import {
+  applyAdjustments,
+  effectiveAdjustments,
+  type ScenarioAdjustments,
+} from './scenario-adjustments';
+import { toScenarioPair } from './scenario-config';
 import { applyVariant } from './sensitivity';
 import type { SweepPlan, SweepVariant } from './sensitivity';
 import { aggregate, toCsv } from './simulation-metrics';
@@ -46,6 +51,8 @@ export interface StartSimulationInput {
   // Sin indicar, las réplicas por defecto del escenario
   replicas?: number;
   seed: number;
+  // Supuestos cambiados solo para esta ejecución
+  adjustments?: ScenarioAdjustments;
   // Solo en un análisis de sensibilidad
   sweep?: { id: string; plan: SweepPlan; variant: SweepVariant };
 }
@@ -110,10 +117,15 @@ export class SimulationsService implements SimulationRunListener {
     const scenario = await this.findScenario(input.scenarioCode);
     const baseline = await this.findScenario(input.baselineCode);
     await this.failStaleRuns();
-    const configs = {
-      scenario: toScenarioConfig(scenario),
-      baseline: toScenarioConfig(baseline),
-    };
+    const reference = toScenarioPair(scenario, baseline);
+    const adjustments = effectiveAdjustments(
+      reference.scenario,
+      input.adjustments,
+    );
+    const configs =
+      adjustments === null
+        ? reference
+        : { ...applyAdjustments(reference, adjustments), adjustments };
     const { sweep } = input;
     // La copia del gemelo vivo de la que parten todas las réplicas (lo
     // acordado con el director el 27/10/2026), ya protegida
@@ -357,6 +369,7 @@ export class SimulationsService implements SimulationRunListener {
         baselineScenario: run.scenarioConfig.baseline.code,
         replicas: run.replicas,
         seed: run.seed,
+        adjustments: run.scenarioConfig.adjustments ?? null,
         status: run.status,
         progress: run.progress,
         errorCode: run.errorCode,

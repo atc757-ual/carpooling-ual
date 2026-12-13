@@ -7,6 +7,36 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-13
+
+El panel queda protegido y la app se explica sola: los administradores entran con doble factor (app autenticadora y códigos de recuperación), un recorrido de bienvenida enseña dónde está cada parte la primera vez y el botón del coche dice cuándo sale el próximo viaje. El panel se abre desde Mi perfil. En la simulación se pueden ajustar los supuestos de una ejecución, S5 compara cómo se recuperan los pasajeros de un retraso con y sin gemelo digital (HE2, exploratoria) y S2 se compara con su misma población: sus ejecuciones anteriores hay que repetirlas. Mejora también la accesibilidad del doble factor y de los móviles estrechos. Al actualizar el servidor: definir `TOTP_ENCRYPTION_KEY`, sin la que no arranca, y ejecutar las migraciones. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5 y lo que se acuerde con el director.
+
+### Added
+
+- **Recorrido de bienvenida:** la primera vez que se entra a la app, tres pasos explican dónde está cada parte (Buscar, Publicar, En curso y Tus viajes; Notificaciones y Mensajes; Mi perfil y Ayuda), con la app dibujada en pequeño y lo de cada paso resaltado, como es en el móvil y en escritorio. Se pasa con «Siguiente» y «Atrás» o deslizando, se cierra con «Omitir» o «Entendido» y después sale el aviso de permisos. Una vez por dispositivo y no en las cuentas solo de administrador; se vuelve a ver desde Ayuda y soporte, «Ver el recorrido» (#616).
+- **Doble factor para los administradores (API):** con la contraseña sola ya no se entra en el panel. El administrador activa una app autenticadora (TOTP, RFC 6238) y desde entonces el login pide su código o uno de los 8 de recuperación, de un solo uso. Es obligatorio (`ADMIN_TOTP_REQUIRED`): hasta activarlo, el token no lleva el perfil de administrador, así que la API rechaza todas sus acciones. El secreto se guarda cifrado (`TOTP_ENCRYPTION_KEY`, variable nueva y obligatoria) y los códigos fallidos cuentan en el límite de intentos del login. `npm run reset-totp` lo quita desde el servidor a quien pierda el móvil y los códigos. A pasajeros y conductores no les cambia nada (#612).
+- **Doble factor para los administradores (aplicación):** «Protege tu cuenta» antes de entrar al panel la primera vez, con el código QR y los códigos de recuperación para descargar; el paso del código al iniciar sesión; y Configuración → Seguridad, para cambiar de móvil. Dependencia nueva: `uqr`, que dibuja el QR sin enviar la clave a ningún servicio (#612).
+- **Simulación, ajustar los supuestos al lanzar (API):** una ejecución admite valores propios de usuarios, coche propio, adopción, margen horario, plazas por coche y cancelaciones, con límites (`adjustments` en `POST /admin/simulations`). El escenario de referencia no cambia, la base usa la misma población y la ejecución guarda qué se cambió, para tratarla como exploratoria y poder repetirla (#610).
+- **Simulación, HE2 con y sin gemelo digital (API):** cada réplica de S5 simula además el mismo día con retrasos de los conductores, dos veces, con las mismas personas y los mismos retrasos. Con gemelo, el aviso llega antes de la recogida y quien deja el viaje busca otro con todo su margen. Sin gemelo, espera hasta el umbral y busca con ese margen de menos. Se guarda la recuperación y la espera de cada variante. El resumen contrasta la recuperación con una prueba pareada unilateral (α = 0,05, una sola comparación) y da la espera ahorrada como descriptiva. Es exploratoria: no cuenta para el criterio de éxito, y las cifras de HE1 de S5 no cambian (`twinAblation` en los resultados; migración nueva) (#617).
+- **Simulación, «con y sin gemelo» en el panel:** los resultados de S5 comparan cuántos pasajeros encuentran otro viaje, cuántos se quedan sin plaza y cuánto esperan cuando un conductor se retrasa, con el gemelo digital y sin él. Una etiqueta dice si la mejora queda demostrada. Es exploratoria: no cuenta para el criterio de éxito (#618).
+- **Simulación, «Ajustar supuestos» en el panel:** al configurar una ejecución de S1 a S5 se pueden cambiar sus supuestos solo para ella. Sale como «S1 ajustado» en el botón, el historial y los resultados, con un aviso de que es exploratoria y qué se cambió (#611).
+
+### Changed
+
+- **El panel de administración se abre desde Mi perfil:** es su primera tarjeta, solo para los administradores, en el móvil y en escritorio. Arriba quedan Ayuda, Mi perfil y Notificaciones (y Salir en escritorio). Al cambiar entre la app y el panel, una pantalla de carga cubre toda la ventana: «Abriendo el panel…» o «Volviendo a la app…» (#613).
+- **Panel, se entra por Viajes** en lugar de la Simulación. Las acciones de la cuenta dicen solo el modo: «Modo oscuro» o «Modo claro» y «Modo usuario» (#613).
+- **Notificaciones, solo el destino del viaje** («Hacia Campus UAL · Parking P1 (Sur)»), con el día y la hora de salida, en lugar de la ruta entera (#613).
+- **El botón del coche siempre sirve:** con un próximo viaje enseña cuándo sale («Hoy 07:40») y lo abre; sin viajes, explica para qué es y lleva a buscar o publicar. Antes estaba apagado hasta que empezaba un viaje. Con un viaje en curso sigue igual, ahora con el texto «En curso» también en el móvil (#614).
+
+### Fixed
+
+- **Accesibilidad, el foco no se pierde en el doble factor:** en Seguridad, «Protege tu cuenta» y el código del inicio de sesión, el botón pulsado desaparecía y el lector de pantalla se quedaba callado. Ahora el foco va al título o al paso siguiente (#619).
+- **La barra de abajo cabe entera en los móviles estrechos:** a 320 y 360 px, «Buscar» y «Mensajes» se cortaban por los lados (#619).
+- **Accesibilidad, una sola zona principal por pantalla:** el panel, «En curso» y el viaje compartido tenían una dentro de otra (#619).
+- **Sin el aviso de Chrome por la etiqueta de Apple:** la página declara también la etiqueta estándar `mobile-web-app-capable`; la de Apple, obsoleta, se mantiene para los iPhone antiguos (#615).
+- **Simulación, los campos no válidos se ven en rojo:** «Réplicas», «Semilla inicial» y los valores del análisis de sensibilidad bloqueaban el botón sin decir por qué, porque Ionic quitaba el error nada más escribir (#611).
+- **Simulación, S2 se compara con su misma población:** la base (S0) tenía siempre sus 15 825 estudiantes, aunque S2 simula 23 738, así que S2 parecía añadir coches (alrededor de un 29 % más) en lugar de evitarlos. Ahora la base de cada ejecución toma la población del escenario (usuarios, reparto modal y personal), también en la simulación diaria. Los demás escenarios dan las mismas cifras; las ejecuciones de S2 anteriores hay que repetirlas (#609).
+
 ## [0.11.2] - 2026-12-11
 
 Arreglos de la app Android probados en un móvil: el botón atrás del sistema vuelve a la pantalla anterior y solo sale de la app cuando no hay nada atrás (con la v0.11.1 seguía cerrándola desde cualquier pantalla), y el coche del arranque se ve nítido, dibujado en vectorial.

@@ -1,6 +1,7 @@
 import {
   loadConfiguration,
   parseAccessTokenTtl,
+  parseAdminTotpRequired,
   parseApiDocsEnabled,
   parseCalibrationSynthetic,
   parseDatabaseUrl,
@@ -12,11 +13,13 @@ import {
   parsePositionMinInterval,
   parsePort,
   parseSessionLifetime,
+  parseTotpEncryptionKey,
 } from './configuration';
 
 const DEV_DATABASE_URL =
   'postgresql://carpooling:carpooling_dev@localhost:5432/carpooling';
 const DEV_JWT_SECRET = 'test-only-secret-with-at-least-32-chars';
+const DEV_TOTP_KEY = 'test-only-totp-key-with-at-least-32-chars';
 
 describe('parsePort', () => {
   it('returns 3000 when PORT is not set', () => {
@@ -250,6 +253,41 @@ describe('parseOsrmUrl', () => {
   );
 });
 
+describe('parseTotpEncryptionKey', () => {
+  it.each([undefined, ''])('is required (%p)', (rawKey) => {
+    expect(() => parseTotpEncryptionKey(rawKey)).toThrow(
+      'TOTP_ENCRYPTION_KEY is required',
+    );
+  });
+
+  it('rejects a key shorter than 32 characters', () => {
+    expect(() => parseTotpEncryptionKey('short-key')).toThrow(
+      'TOTP_ENCRYPTION_KEY is too short',
+    );
+  });
+
+  it('accepts a key of 32 characters or more', () => {
+    expect(parseTotpEncryptionKey(DEV_TOTP_KEY)).toBe(DEV_TOTP_KEY);
+  });
+});
+
+describe('parseAdminTotpRequired', () => {
+  it.each([
+    [undefined, true],
+    ['', true],
+    ['true', true],
+    ['false', false],
+  ])('reads %p as %p', (rawValue, expected) => {
+    expect(parseAdminTotpRequired(rawValue)).toBe(expected);
+  });
+
+  it('rejects any other value', () => {
+    expect(() => parseAdminTotpRequired('no')).toThrow(
+      'Invalid ADMIN_TOTP_REQUIRED "no"',
+    );
+  });
+});
+
 describe('loadConfiguration', () => {
   // Se guardan las variables reales para restaurarlas tras cada test,
   // de modo que un test no afecte a los demás
@@ -260,6 +298,8 @@ describe('loadConfiguration', () => {
     'JWT_ACCESS_TTL_MINUTES',
     'JWT_REFRESH_TTL_DAYS',
     'JWT_SESSION_MAX_DAYS',
+    'TOTP_ENCRYPTION_KEY',
+    'ADMIN_TOTP_REQUIRED',
     'ALLOWED_EMAIL_DOMAINS',
     'API_DOCS_ENABLED',
     'LOG_FORMAT',
@@ -271,6 +311,7 @@ describe('loadConfiguration', () => {
   beforeEach(() => {
     process.env.DATABASE_URL = DEV_DATABASE_URL;
     process.env.JWT_SECRET = DEV_JWT_SECRET;
+    process.env.TOTP_ENCRYPTION_KEY = DEV_TOTP_KEY;
   });
 
   afterEach(() => {
@@ -282,6 +323,7 @@ describe('loadConfiguration', () => {
     process.env.JWT_ACCESS_TTL_MINUTES = '20';
     process.env.JWT_REFRESH_TTL_DAYS = '10';
     process.env.JWT_SESSION_MAX_DAYS = '40';
+    process.env.ADMIN_TOTP_REQUIRED = 'false';
     process.env.ALLOWED_EMAIL_DOMAINS = 'ual.es';
     process.env.API_DOCS_ENABLED = 'false';
     process.env.LOG_FORMAT = 'json';
@@ -297,6 +339,8 @@ describe('loadConfiguration', () => {
         refreshTtlDays: 10,
         sessionMaxDays: 40,
       },
+      totpEncryptionKey: DEV_TOTP_KEY,
+      adminTotpRequired: false,
       allowedEmailDomains: ['ual.es'],
       apiDocsEnabled: false,
       calibrationSynthetic: false,
