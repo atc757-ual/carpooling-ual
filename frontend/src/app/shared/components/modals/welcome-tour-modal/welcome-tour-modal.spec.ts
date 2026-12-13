@@ -39,6 +39,8 @@ describe('WelcomeTourModal', () => {
   }
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     dismiss.mockClear();
     TestBed.configureTestingModule({
       imports: [WelcomeTourModal],
