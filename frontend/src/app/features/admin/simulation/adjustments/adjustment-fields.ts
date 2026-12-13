@@ -20,12 +20,16 @@ interface AdjustmentField {
   // De cuánto en cuánto, en lo que se escribe; sin él, los porcentajes admiten
   // un decimal y los demás, enteros
   step?: number;
+  // Toda la fila: su etiqueta no cabe en media
+  isWide?: boolean;
   // El valor del escenario; null si lo sortea para cada persona
   valueOf(config: ScenarioConfig): number | null;
   describe(value: number): string;
 }
 
 const DEFAULT_CAPACITY = 4;
+// Conductores entre quienes se apuntan, si el escenario no lo trae (population.ts)
+const DEFAULT_DRIVER_SHARE = 0.4;
 // El reparto de turnos del personal, si el escenario no lo trae (staff.ts)
 const DEFAULT_STAFF_MORNING_SHARE = 0.8;
 
@@ -89,12 +93,24 @@ export const ADJUSTMENT_FIELDS: readonly AdjustmentField[] = [
     describe: (value) => `${percentText(value)} de cancelaciones`,
   },
   {
+    name: 'driverShare',
+    label: 'Conducen, de quienes se apuntan (%)',
+    isPercent: true,
+    min: 10,
+    max: 90,
+    step: 5,
+    isWide: true,
+    valueOf: (config) => Number(config.parameters['driverShare'] ?? DEFAULT_DRIVER_SHARE),
+    describe: (value) => `${percentText(value)} de conductores entre quienes se apuntan`,
+  },
+  {
     name: 'staffMorningShare',
     label: 'Personal de mañana (%)',
     isPercent: true,
     min: 50,
     max: 100,
     step: 5,
+    isWide: true,
     valueOf: (config) =>
       Number(config.parameters['staffMorningShare'] ?? DEFAULT_STAFF_MORNING_SHARE),
     describe: (value) => `${percentText(value)} del personal de mañana`,

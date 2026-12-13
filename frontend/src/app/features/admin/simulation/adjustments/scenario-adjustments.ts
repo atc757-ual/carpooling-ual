@@ -29,6 +29,7 @@ export class ScenarioAdjustmentsForm {
       name: field.name,
       label: field.label,
       hint: fieldHint(field, this.scenario()),
+      isWide: field.isWide ?? false,
       value: this.drafts()[field.name],
       error: this.read().errors[field.name] ?? '',
     })),

@@ -39,6 +39,35 @@ describe('generatePopulation', () => {
     expect(drivers.every((driver) => driver.seats === 3)).toBe(true);
   });
 
+  it('moves adopters between drivers and passengers with driverShare, without changing who they are', () => {
+    const split = (driverShare?: number) => {
+      const parameters = driverShare === undefined ? {} : { driverShare };
+      const { drivers, passengers } = generatePopulation(
+        config({ parameters }),
+        createDayRandom(1),
+      );
+      const ids = (people: readonly { id: string }[]) =>
+        people.map(({ id }) => id);
+      return {
+        drivers: ids(drivers),
+        adopters: [...ids(drivers), ...ids(passengers)].sort(),
+      };
+    };
+    const reference = split();
+
+    expect(split(0.4)).toEqual(reference);
+    // Fuera de rango, el de por defecto
+    expect(split(1.5)).toEqual(reference);
+    for (const share of [0.2, 0.5]) {
+      expect(split(share).adopters).toEqual(reference.adopters);
+    }
+    expect(split(0.2).drivers.length).toBeLessThan(reference.drivers.length);
+    expect(split(0.5).drivers).toEqual(
+      expect.arrayContaining(reference.drivers),
+    );
+    expect(split(0.5).drivers.length).toBeGreaterThan(reference.drivers.length);
+  });
+
   it('keeps arrivals in the day and origins in the towns of the survey', () => {
     const { soloCommuters } = generatePopulation(config(), createDayRandom(2));
 

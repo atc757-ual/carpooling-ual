@@ -24595,6 +24595,14 @@
             "example": 0.1,
             "description": "Share of trips cancelled by the driver"
           },
+          "driverShare": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 0.9,
+            "multipleOf": 0.05,
+            "example": 0.5,
+            "description": "Share of the car users who carpool as drivers (scenario only); the rest are passengers"
+          },
           "staffMorningShare": {
             "type": "number",
             "minimum": 0.5,

@@ -23,6 +23,7 @@ describe('StartSimulationDto', () => {
         timeWindowMin: 60,
         vehicleCapacity: 9,
         cancellationRate: 0,
+        driverShare: 0.35,
         staffMorningShare: 0.55,
       },
     };
@@ -30,6 +31,16 @@ describe('StartSimulationDto', () => {
       adjusted,
     );
   });
+
+  it.each([0.1, 0.2, 0.35, 0.5, 0.9])(
+    'accepts %d of drivers among the adopters',
+    async (driverShare) => {
+      const adjusted = { ...RUN, adjustments: { driverShare } };
+      await expect(
+        validate(StartSimulationDto, adjusted),
+      ).resolves.toMatchObject(adjusted);
+    },
+  );
 
   it.each([0.5, 0.7, 0.8, 0.9, 1])(
     'accepts %d of the staff in the morning',
@@ -50,6 +61,9 @@ describe('StartSimulationDto', () => {
     { timeWindowMin: 10.5 },
     { vehicleCapacity: 1 },
     { cancellationRate: 0.6 },
+    { driverShare: 0.05 },
+    { driverShare: 0.95 },
+    { driverShare: 0.33 },
     { staffMorningShare: 0.45 },
     { staffMorningShare: 1.05 },
     { staffMorningShare: 0.72 },

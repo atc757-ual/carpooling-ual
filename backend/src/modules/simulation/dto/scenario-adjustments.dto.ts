@@ -2,12 +2,14 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
 import type { ScenarioAdjustments } from '../scenario-adjustments';
 
-// De 0,5 a 1, de 0,05 en 0,05. Se dividen enteros para que cada valor sea el
-// mismo número que llega escrito (0.55, no 0.5500000000000001)
-const STAFF_MORNING_SHARES: readonly number[] = Array.from(
-  { length: 11 },
-  (_, step) => (50 + step * 5) / 100,
-);
+// Las partes entre dos porcentajes, de 5 en 5. Se dividen enteros para que cada
+// valor sea el mismo número que llega escrito (0.55, no 0.5500000000000001)
+function sharesBetween(minPct: number, maxPct: number): readonly number[] {
+  return Array.from(
+    { length: (maxPct - minPct) / 5 + 1 },
+    (_, step) => (minPct + step * 5) / 100,
+  );
+}
 
 // Supuestos que se cambian al lanzar una ejecución, con sus límites. También
 // es la forma en que salen en la ejecución (los que cambiaron algo)
@@ -95,6 +97,19 @@ export class ScenarioAdjustmentsDto implements ScenarioAdjustments {
 
   @ApiProperty({
     required: false,
+    minimum: 0.1,
+    maximum: 0.9,
+    multipleOf: 0.05,
+    example: 0.5,
+    description:
+      'Share of the car users who carpool as drivers (scenario only); the rest are passengers',
+  })
+  @IsOptional()
+  @IsIn(sharesBetween(10, 90))
+  driverShare?: number;
+
+  @ApiProperty({
+    required: false,
     minimum: 0.5,
     maximum: 1,
     multipleOf: 0.05,
@@ -103,6 +118,6 @@ export class ScenarioAdjustmentsDto implements ScenarioAdjustments {
       'Share of the staff who work the morning shift (scenario and baseline); the rest work the afternoon one',
   })
   @IsOptional()
-  @IsIn(STAFF_MORNING_SHARES)
+  @IsIn(sharesBetween(50, 100))
   staffMorningShare?: number;
 }

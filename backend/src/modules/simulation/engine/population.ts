@@ -1,7 +1,12 @@
 import type { ScenarioConfig } from '../scenario-config';
 import { sampleStay } from './campus-schedule';
 import { sampleOrigin } from './origins';
-import { sampleStaffStay, STAFF_OCCUPANCY, staffCarUsersOf } from './staff';
+import {
+  parameterOf,
+  sampleStaffStay,
+  STAFF_OCCUPANCY,
+  staffCarUsersOf,
+} from './staff';
 
 export {
   ARRIVAL_FROM_MIN,
@@ -15,8 +20,9 @@ export {
 // y el origen, de la procedencia de la encuesta de la UAL (origins.ts).
 // Conductores frente a pasajeros entre quienes se apuntan: 40/60 (encuesta
 // del campus de la Ohio State University, Park, Chen et al., 2018: 29,9 %
-// interesado en conducir frente a 44,2 % en ir de pasajero)
-const DRIVER_SHARE = 0.4;
+// interesado en conducir frente a 44,2 % en ir de pasajero). La sensibilidad
+// prueba 20/80, 35/65 y 50/50 (parameters.driverShare)
+export const DRIVER_SHARE = 0.4;
 // Personas por coche sin la app: 1,97 en los alumnos (encuesta de movilidad
 // de la UAL, 2010; ya hay quien comparte coche)
 export const BASELINE_OCCUPANCY = 1.97;
@@ -221,7 +227,11 @@ export function generatePopulation(
   };
   const carRole: Role = {
     adoptionRate: config.adoptionRate,
-    driverShare: DRIVER_SHARE,
+    driverShare: parameterOf(config, {
+      name: 'driverShare',
+      fallback: DRIVER_SHARE,
+      max: 1,
+    }),
     isOtherMode: false,
   };
   for (let index = 0; index < carUsers; index += 1) {

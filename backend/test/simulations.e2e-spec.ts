@@ -241,11 +241,27 @@ describe('Simulations API (e2e)', () => {
         replicas: 1,
         seed: 7,
         // La adopción es la del escenario: no cuenta como ajuste
-        adjustments: { users: 500, adoptionRate: 0.3, timeWindowMin: 30 },
+        adjustments: {
+          users: 500,
+          adoptionRate: 0.3,
+          timeWindowMin: 30,
+          driverShare: 0.5,
+        },
       })
       .expect(201);
     const run = created.body as RunBody;
-    expect(run.adjustments).toEqual({ users: 500, timeWindowMin: 30 });
+    expect(run.adjustments).toEqual({
+      users: 500,
+      timeWindowMin: 30,
+      driverShare: 0.5,
+    });
+    // Solo reparte a quienes se apuntan: no llega a la base
+    expect(run.scenarioConfig.scenario.parameters).toMatchObject({
+      driverShare: 0.5,
+    });
+    expect(run.scenarioConfig.baseline.parameters).not.toHaveProperty(
+      'driverShare',
+    );
     expect(run.scenarioConfig.scenario.users).toBe(500);
     expect(run.scenarioConfig.baseline.users).toBe(500);
     await waitForStatus(run.id, 'finished');
@@ -283,6 +299,7 @@ describe('Simulations API (e2e)', () => {
       { users: 50 },
       { adoptionRate: 1.2 },
       { staffMorningShare: 0.72 },
+      { driverShare: 0.33 },
       { modalSplit: { own_car: 1 } },
     ]) {
       await api('post', '')
