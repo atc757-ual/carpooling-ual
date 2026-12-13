@@ -14,6 +14,7 @@ describe('TotpStep', () => {
   const cancelTotpLogin = vi.fn();
   const showError = vi.fn();
   const verified = vi.fn();
+  const cancelled = vi.fn();
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -29,6 +30,7 @@ describe('TotpStep', () => {
     fixture = TestBed.createComponent(TotpStep);
     step = fixture.componentInstance;
     step.verified.subscribe(verified);
+    step.cancelled.subscribe(cancelled);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -82,6 +84,7 @@ describe('TotpStep', () => {
 
       expect(showError).toHaveBeenCalled();
       expect(cancelTotpLogin).toHaveBeenCalled();
+      expect(cancelled).toHaveBeenCalled();
     },
   );
 
@@ -89,5 +92,6 @@ describe('TotpStep', () => {
     step.handleCancel();
 
     expect(cancelTotpLogin).toHaveBeenCalled();
+    expect(cancelled).toHaveBeenCalled();
   });
 });

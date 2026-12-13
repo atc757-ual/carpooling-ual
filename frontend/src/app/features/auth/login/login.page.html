@@ -35,10 +35,10 @@
     </div>
 
     @if (auth.isTotpPending()) {
-      <app-totp-step (verified)="handleLoggedIn()" />
+      <app-totp-step (verified)="handleLoggedIn()" (cancelled)="handleTotpCancelled()" />
     } @else {
       <div class="auth-intro">
-        <h1 class="text-heading">{{ 'auth.login.title' | transloco }}</h1>
+        <h1 #heading class="text-heading">{{ 'auth.login.title' | transloco }}</h1>
         <p class="text-body text-color-muted">{{ 'auth.login.subtitle' | transloco }}</p>
       </div>
 

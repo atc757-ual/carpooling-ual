@@ -1,4 +1,15 @@
-import { Component, ElementRef, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -37,6 +48,7 @@ import { getAuthErrorMessage } from '../../../shared/utils/auth-error-message.ut
 import { shouldSkipSubmit } from '../../../shared/utils/focus-first-invalid.util';
 import { getUalEmailErrorKey, ualEmailValidator } from '../../../shared/utils/ual-email.util';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../../shared/utils/password.util';
+import { focusStatic } from '../../../shared/utils/lost-focus.util';
 import { TotpStep } from './totp-step/totp-step';
 
 const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
@@ -73,6 +85,8 @@ export class LoginPage implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly appContext = inject(AppContextService);
@@ -162,6 +176,19 @@ export class LoginPage implements OnInit, OnDestroy {
       this.credentials = null;
     }
     await this.goToEntry();
+  }
+
+  // El paso del código desaparece con el botón pulsado: el foco va al título
+  handleTotpCancelled(): void {
+    afterNextRender(
+      () => {
+        const heading = this.heading();
+        if (heading) {
+          focusStatic(heading.nativeElement);
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   // Entrar con la huella (app Android, si se activó en este móvil)

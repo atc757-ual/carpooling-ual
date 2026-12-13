@@ -40,6 +40,8 @@ export class TotpStep {
 
   // La sesión ya está abierta
   readonly verified = output<void>();
+  // Vuelve al correo y la contraseña
+  readonly cancelled = output<void>();
 
   private readonly fb = inject(NonNullableFormBuilder);
   readonly code = this.fb.control('', [Validators.required, Validators.pattern(/^\d{6}$/)]);
@@ -84,6 +86,7 @@ export class TotpStep {
 
   handleCancel(): void {
     this.auth.cancelTotpLogin();
+    this.cancelled.emit();
   }
 
   private async submit(code: TotpLoginCode): Promise<void> {
@@ -102,7 +105,7 @@ export class TotpStep {
           : getAuthErrorMessage(apiError, this.transloco),
       );
       if (RESTART_CODES.has(apiError.code)) {
-        this.auth.cancelTotpLogin();
+        this.handleCancel();
         return;
       }
       this.code.reset();

@@ -136,6 +136,20 @@ describe('LoginPage', () => {
     expect(cancelTotpLogin).toHaveBeenCalled();
   });
 
+  it('moves the focus to the title when going back from the code', async () => {
+    isTotpPending.set(true);
+    fixture.detectChanges();
+    isTotpPending.set(false);
+
+    page.handleTotpCancelled();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const heading = (fixture.nativeElement as HTMLElement).querySelector('h1');
+    expect(heading).not.toBeNull();
+    expect(document.activeElement).toBe(heading);
+  });
+
   it('keeps «Entrar» enabled, also with the form empty', () => {
     fixture.detectChanges();
     const submitButton = fixture.nativeElement.querySelector(
