@@ -4,7 +4,7 @@ import type { SimulationJob } from '../runner/simulation-runner';
 import type { ScenarioConfig } from '../scenario-config';
 import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
-import { BASELINE_OCCUPANCY, createRandom } from './population';
+import { BASELINE_OCCUPANCY, createDayRandom } from './population';
 import { twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 import {
@@ -71,7 +71,7 @@ describe('detourWeightOf', () => {
 
 describe('simulateDay', () => {
   it('without adoption, every car user drives as today, there and back', () => {
-    const day = simulateDay(BASELINE, createRandom(1));
+    const day = simulateDay(BASELINE, createDayRandom(1));
 
     expect(day.people).toBe(180);
     // 180 personas a 1,97 por coche, a la ida y a la vuelta
@@ -89,7 +89,7 @@ describe('simulateDay', () => {
   it('shares cars and covers part of the passengers', () => {
     const day = simulateDay(
       { ...BASELINE, adoptionRate: 0.5 },
-      createRandom(1),
+      createDayRandom(1),
     );
 
     expect(day.coveredPassengers).toBeGreaterThan(0);
@@ -99,7 +99,7 @@ describe('simulateDay', () => {
 
   it('ends each driver trip as on the platform: done with passengers or expired', () => {
     const config = { ...BASELINE, users: 3000, adoptionRate: 0.5 };
-    const day = simulateDay(config, createRandom(2));
+    const day = simulateDay(config, createDayRandom(2));
     const drivers = day.trips.finished + day.trips.expired;
 
     expect(day.trips.finished).toBeGreaterThan(0);
@@ -113,7 +113,7 @@ describe('simulateDay', () => {
         ...config,
         parameters: { ...config.parameters, cancellationRate: 0.5 },
       },
-      createRandom(2),
+      createDayRandom(2),
     );
     expect(s5.trips.cancelled).toBeGreaterThan(0);
     expect(s5.trips.finished + s5.trips.expired + s5.trips.cancelled).toBe(
@@ -124,7 +124,8 @@ describe('simulateDay', () => {
   it('takes the pickup mode and how far drivers go out of the way from the scenario', () => {
     const config = { ...BASELINE, users: 3000, adoptionRate: 0.5 };
     const covered = (parameters: Record<string, unknown>): number =>
-      simulateDay({ ...config, parameters }, createRandom(3)).coveredPassengers;
+      simulateDay({ ...config, parameters }, createDayRandom(3))
+        .coveredPassengers;
 
     const byDefault = covered({});
     expect(covered({ maxDetourM: 150 })).toBeLessThan(byDefault);

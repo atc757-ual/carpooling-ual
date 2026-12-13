@@ -2,7 +2,7 @@ import type { ScenarioConfig } from '../scenario-config';
 import { simulateDay } from './agent-replica';
 import { type DayOptions, runDelays } from './day-options';
 import { LEAVE_RATE } from './delays';
-import { createRandom } from './population';
+import { createDayRandom, createRandom } from './population';
 import type { Commuter } from './population';
 import type { RideMatch, RideOffer } from './ride-matcher';
 import type { SimulatedTripRecord } from './trip-log';
@@ -169,7 +169,7 @@ describe('simulateDay with the daily options', () => {
   it('logs one record per trip with its passengers', () => {
     const tripLog: SimulatedTripRecord[] = [];
 
-    const day = simulateDay(S1, createRandom(3), null, { tripLog });
+    const day = simulateDay(S1, createDayRandom(3), null, { tripLog });
 
     const { finished, expired, cancelled } = day.trips;
     expect(tripLog).toHaveLength(finished + expired + cancelled);
@@ -182,14 +182,16 @@ describe('simulateDay with the daily options', () => {
   it('gives a reason for every request without a seat', () => {
     const unmatchedByReason = emptyUnmatchedByReason();
 
-    const day = simulateDay(S1, createRandom(3), null, { unmatchedByReason });
+    const day = simulateDay(S1, createDayRandom(3), null, {
+      unmatchedByReason,
+    });
 
     const total = Object.values(unmatchedByReason).reduce((a, b) => a + b, 0);
     expect(total).toBe(day.passengers - day.coveredPassengers);
   });
 
   it('does not alert below the real threshold', () => {
-    const day = simulateDay(S1, createRandom(3), null, {
+    const day = simulateDay(S1, createDayRandom(3), null, {
       delays: delaysWith(30, 1),
     });
 
@@ -202,13 +204,13 @@ describe('simulateDay with the daily options', () => {
   });
 
   it('moves those who leave a late trip, and uncovers the stranded', () => {
-    const plain = simulateDay(S1, createRandom(3));
+    const plain = simulateDay(S1, createDayRandom(3));
     const options: DayOptions = {
       tripLog: [],
       delays: delaysWith(0, 1),
     };
 
-    const day = simulateDay(S1, createRandom(3), null, options);
+    const day = simulateDay(S1, createDayRandom(3), null, options);
 
     const tally = day.delays!;
     expect(tally.alerts).toBeGreaterThan(0);
