@@ -98,14 +98,14 @@ export class ScenarioAdjustmentsDto implements ScenarioAdjustments {
   @ApiProperty({
     required: false,
     minimum: 0.1,
-    maximum: 0.9,
+    maximum: 0.6,
     multipleOf: 0.05,
     example: 0.5,
     description:
       'Share of the car users who carpool as drivers (scenario only); the rest are passengers',
   })
   @IsOptional()
-  @IsIn(sharesBetween(10, 90))
+  @IsIn(sharesBetween(10, 60))
   driverShare?: number;
 
   @ApiProperty({
