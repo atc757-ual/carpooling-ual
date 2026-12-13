@@ -50,9 +50,10 @@
 .auth-layout__illustration {
   display: block;
   width: 100%;
-  // Hasta la mitad de la pantalla contando el logotipo (4rem = 64px) y, en un
-  // móvil pequeño, lo que deja el resto sin tener que desplazar (29rem = 464px)
-  height: max(6rem, min(50vh - 4rem, 100vh - 29rem)); // 96px
+  // Hasta la mitad de la pantalla contando el logotipo (4.5rem = 72px) y, en un
+  // móvil pequeño, lo que deja el resto sin tener que desplazar (30rem =
+  // 480px, más la barra de estado en la app)
+  height: max(6rem, min(50vh - 4.5rem, 100vh - 30rem - var(--ion-safe-area-top, 0px))); // 96px
   object-fit: cover;
   object-position: center 75%;
 }
@@ -97,7 +98,9 @@
 
     .auth-layout__brand-row {
       box-sizing: border-box;
-      padding: var(--space-l) var(--space-base) 0;
+      // 32px por debajo de la barra de estado: la bienvenida no tiene cabecera
+      // que le deje sitio en la app
+      padding: calc(var(--space-xl) + var(--ion-safe-area-top, 0px)) var(--space-base) 0;
     }
   }
 }
