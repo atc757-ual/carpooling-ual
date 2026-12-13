@@ -46,10 +46,16 @@ for (const viewport of VIEWPORTS) {
       .then(($items) => [...$items].map((item) => item.textContent?.trim() ?? ''));
   }
 
+  // Un botón de la cabecera. Mientras dura la animación de Ionic queda una copia
+  // del menú en la pantalla que sale (tabs-chrome.ts): se espera a que se quite
+  function headerButton(name: string): Cypress.Chainable<JQuery<HTMLElement>> {
+    return cy.get(`app-tabs .${name}`).filter(':visible').should('have.length', 1);
+  }
+
   // Mi perfil está en la cabecera
   function goTo(label: string): void {
     if (label === 'Mi perfil') {
-      cy.get('app-tabs .profile-button').filter(':visible').click();
+      headerButton('profile-button').click();
       return;
     }
     cy.contains(DESTINATION, label).click();
@@ -114,7 +120,7 @@ for (const viewport of VIEWPORTS) {
     it('opens Avisos with the bell', () => {
       logIn(['passenger']);
 
-      cy.get('app-tabs .bell-button').filter(':visible').click();
+      headerButton('bell-button').click();
 
       cy.location('pathname').should('eq', '/tabs/notifications');
       cy.contains('app-notifications', 'Aún no tienes notificaciones').should('be.visible');
@@ -150,8 +156,7 @@ for (const viewport of VIEWPORTS) {
         // En escritorio no se repite en Mi perfil
         goTo('Mi perfil');
         cy.get('.profile__logout').should('not.be.visible');
-        // Como en goTo: mientras Ionic cambia de página puede quedar otra oculta
-        cy.get('app-tabs .top-nav .logout-button').filter(':visible').click();
+        headerButton('logout-button').click();
         cy.contains('app-confirm-modal ion-button', 'Cerrar sesión').click();
 
         cy.wait('@logout');

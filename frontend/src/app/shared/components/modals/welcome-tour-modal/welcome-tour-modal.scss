@@ -1,0 +1,273 @@
+@use 'breakpoints' as bp;
+
+// Con el alto de su contenido: arriba el paso y «Omitir», la app en pequeño, el
+// título y las partes de la app, y abajo los puntos y los botones
+.tour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  // Deslizar en horizontal es del recorrido; en vertical, el scroll
+  touch-action: pan-y;
+}
+
+.tour__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-base);
+}
+
+.tour__skip {
+  margin: 0;
+  --padding-start: var(--space-s);
+  --padding-end: var(--space-s);
+}
+
+// La app en pequeño: un marco con la cabecera, la página y la navegación. En
+// el móvil la navegación va abajo; en escritorio, bajo la cabecera
+.tour__screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  max-width: 18rem; // 288px
+  margin: 0 auto;
+  padding: var(--space-xs);
+  border: var(--border-width-m) solid var(--color-border);
+  border-radius: var(--radius-base);
+  background: var(--color-surface-raised);
+}
+
+.tour__screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tour__screen-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  color: var(--color-text-muted);
+  font-size: 0.625rem; // 10px
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.tour__screen-logo {
+  width: 1rem; // 16px
+  height: 1rem;
+  border-radius: var(--radius-xs);
+  display: grid;
+  place-items: center;
+  background: var(--color-text-muted);
+  color: var(--color-surface-raised);
+  font-size: 0.625rem; // 10px
+}
+
+.tour__screen-group {
+  display: flex;
+  gap: var(--space-xxs);
+}
+
+// El hueco de la página, en gris
+.tour__screen-page {
+  height: 1.75rem; // 28px
+  border-radius: var(--radius-s);
+  background: var(--color-border);
+  opacity: 0.5;
+}
+
+.tour__screen-nav {
+  display: flex;
+  justify-content: space-around;
+  padding-top: var(--space-xxs);
+  border-top: var(--border-width-s) solid var(--color-border);
+}
+
+@include bp.up(md) {
+  .tour__screen-nav {
+    order: 1;
+    justify-content: center;
+    gap: var(--space-base);
+    padding: 0 0 var(--space-xxs);
+    border-top: 0;
+    border-bottom: var(--border-width-s) solid var(--color-border);
+  }
+
+  .tour__screen-page {
+    order: 2;
+  }
+}
+
+// Cada icono en su hueco: apagado, o resaltado si es de este paso, como el
+// destino activo de la app (fondo azul claro e icono azul)
+.tour__slot {
+  display: grid;
+  place-items: center;
+  width: 1.75rem; // 28px
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: 1rem; // 16px
+  opacity: 0.45;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.tour__slot--on {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+// El nombre: en el móvil, solo en la barra de abajo
+.tour__slot-label {
+  display: none;
+}
+
+// La barra de abajo del móvil, como la de verdad: el icono con su nombre
+// debajo, en un recuadro, y el coche en su círculo sin nombre
+@include bp.down(md) {
+  .tour__screen-nav .tour__slot--text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem; // 1px
+    width: auto;
+    height: auto;
+    padding: var(--space-xxs) var(--space-xs);
+    border-radius: var(--radius-s);
+    font-size: 0.875rem; // 14px
+
+    .tour__slot-label {
+      display: block;
+      font-size: 0.4375rem; // 7px
+      font-weight: var(--font-weight-semibold);
+      white-space: nowrap;
+    }
+  }
+
+  .tour__screen-nav .tour__slot:not(.tour__slot--text) {
+    border: var(--border-width-m) solid var(--color-border);
+  }
+}
+
+@include bp.up(md) {
+  .tour__screen {
+    max-width: 26rem; // 416px
+  }
+
+  .tour__slot {
+    display: flex;
+    gap: var(--space-xxs);
+    width: auto;
+    height: 1.25rem; // 20px
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius-full);
+    font-size: 0.625rem; // 10px
+  }
+
+  .tour__screen-group {
+    gap: var(--space-s);
+  }
+
+  .tour__slot-label {
+    display: inline;
+    font-size: 0.5rem; // 8px
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  // El menú de escritorio lleva solo los nombres (el coche, con su icono)
+  .tour__slot--text ion-icon {
+    display: none;
+  }
+
+  // Y marca como el menú de verdad: sin fondo, en el color de los enlaces y
+  // con la raya debajo
+  .tour__screen-nav .tour__slot {
+    border-bottom: var(--border-width-m) solid transparent;
+    border-radius: 0;
+  }
+
+  .tour__screen-nav .tour__slot--on {
+    border-bottom-color: var(--color-primary);
+    background: none;
+    color: var(--color-link);
+  }
+}
+
+// Recibe el foco al cambiar de paso (por código, sin contorno: no es un
+// control)
+.tour__title {
+  margin: 0;
+  outline: none;
+}
+
+// ion-list e ion-item sin fondo ni sangría: solo ordenan las filas
+.tour__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: 0;
+  background: transparent;
+}
+
+.tour__item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 0;
+}
+
+// El icono en su círculo: 40px (2.5rem)
+.tour__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  margin: 0 var(--space-s) 0 0;
+  font-size: 1.25rem; // 20px
+}
+
+.tour__item-text {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  white-space: normal;
+}
+
+.tour__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.tour__progress {
+  margin-top: 0;
+}
+
+.tour__actions {
+  display: flex;
+  gap: var(--space-s);
+
+  form {
+    flex: 1;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__slot {
+    transition: none;
+  }
+}

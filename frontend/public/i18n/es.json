@@ -1039,7 +1039,10 @@
         "inReview": "En revisión",
         "reviewed": "Atendida"
       }
-    }
+    },
+    "tourTitle": "¿Primera vez en la app?",
+    "tourText": "Repasa en un momento cómo buscar, publicar y viajar con tranquilidad.",
+    "tourButton": "Ver el recorrido"
   },
   "auth": {
     "bar": {
@@ -2363,5 +2366,27 @@
     "removeAction": "Borrar",
     "saved": "Hemos guardado tu trayecto.",
     "removed": "Hemos borrado tu trayecto."
+  },
+  "tour": {
+    "skip": "Omitir",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "start": "Entendido",
+    "step": "Paso {{ current }} de {{ total }}",
+    "steps": {
+      "main": "Viajar al campus, a un toque",
+      "updates": "Siempre al tanto",
+      "account": "Tu cuenta y la ayuda"
+    },
+    "items": {
+      "search": "Encuentra un coche que pase cerca y pide plaza.",
+      "publish": "¿Vas en coche? Ofrece tus plazas libres.",
+      "liveTrip": "La hora de tu próximo viaje y, cuando empieza, el mapa en directo.",
+      "trips": "Los que publicas y en los que tienes plaza.",
+      "notifications": "Solicitudes, plazas aceptadas, cambios y retrasos.",
+      "messages": "Habla con el conductor o con quienes van contigo.",
+      "profile": "Tus datos, tu vehículo, tus preferencias y tu privacidad.",
+      "help": "Preguntas frecuentes, soporte y este recorrido, por si quieres volver a verlo."
+    }
   }
 }

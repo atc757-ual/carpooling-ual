@@ -107,6 +107,7 @@ describe('HelpCenterPage', () => {
       'section.help-page__main',
       'aside.help-page__aside',
       'app-help-incidents-card.',
+      'app-help-tour-card.',
       'app-help-support-card.',
     ]);
   });
@@ -119,6 +120,7 @@ describe('HelpCenterPage', () => {
       'app-help-incidents-card.help-page__incidents',
       'section.help-page__main',
       'aside.help-page__aside',
+      'app-help-tour-card.',
       'app-help-support-card.',
     ]);
   });

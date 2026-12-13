@@ -20,6 +20,7 @@ import { NotificationsService } from '../../core/services/notifications/notifica
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { TabHeading } from '../../core/models/tab-heading.model';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
+import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { NextDeparture, NextDepartureService } from './next-departure.service';
 import { MESSAGES_REFRESH_MS, TabsPage } from './tabs.page';
 
@@ -76,6 +77,9 @@ describe('TabsPage', () => {
   const refreshNextDeparture = vi.fn().mockResolvedValue(undefined);
   const listMyTripEntries = vi.fn();
   const resume = vi.fn().mockResolvedValue(undefined);
+  // Las ventanas de la primera vez: el recorrido y, al cerrarlo, los permisos
+  const offerTour = vi.fn().mockResolvedValue(undefined);
+  const offerPermissions = vi.fn().mockResolvedValue(undefined);
   let fixture: ComponentFixture<TabsPage>;
 
   function render(): TabsPage {
@@ -138,8 +142,9 @@ describe('TabsPage', () => {
         { provide: DriverTrackingService, useValue: { resume } },
         {
           provide: PermissionPromptsService,
-          useValue: { offerOnEntry: vi.fn().mockResolvedValue(undefined) },
+          useValue: { offerOnEntry: offerPermissions },
         },
+        { provide: WelcomeTourService, useValue: { offerOnEntry: offerTour } },
         provideTranslocoTestingSupport({ en: TABS_EN }),
       ],
     });
@@ -172,6 +177,25 @@ describe('TabsPage', () => {
     render();
 
     expect(resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the welcome tour on entry, before offering the permissions', async () => {
+    let closeTour = (): void => undefined;
+    offerTour.mockReset().mockReturnValue(
+      new Promise<void>((resolve) => {
+        closeTour = resolve;
+      }),
+    );
+    offerPermissions.mockClear();
+    render();
+    await vi.waitFor(() => expect(offerTour).toHaveBeenCalled());
+    await Promise.resolve();
+
+    // Con el recorrido abierto, los permisos esperan
+    expect(offerPermissions).not.toHaveBeenCalled();
+    closeTour();
+    await vi.waitFor(() => expect(offerPermissions).toHaveBeenCalled());
+    offerTour.mockResolvedValue(undefined);
   });
 
   it('has four destinations with the live trip car in the middle', () => {

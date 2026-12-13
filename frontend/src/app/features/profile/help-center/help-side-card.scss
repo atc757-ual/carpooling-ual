@@ -1,0 +1,30 @@
+// Las tarjetas de la columna de 4 de Ayuda y soporte con un título, un texto
+// y un botón: soporte (app-help-support-card) y el recorrido
+// (app-help-tour-card)
+:host {
+  display: block;
+}
+
+.help-support-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  margin: 0;
+  padding: var(--space-base);
+  border-radius: var(--radius-s);
+  box-shadow: none;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.help-support-card__title {
+  margin: 0;
+}
+
+.help-support-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}

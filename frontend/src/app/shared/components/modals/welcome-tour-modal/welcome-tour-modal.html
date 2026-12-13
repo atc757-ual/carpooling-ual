@@ -1,0 +1,104 @@
+<!-- Sin ion-content: así la ventana toma el alto de su contenido -->
+<div
+  class="modal-body tour"
+  (pointerdown)="handleSwipeStart($event)"
+  (pointerup)="handleSwipeEnd($event)"
+  (pointercancel)="handleSwipeEnd($event)"
+>
+  <!-- Arriba, en qué paso está y «Omitir», con su margen -->
+  <div class="tour__top">
+    <span class="text-label text-color-muted">{{
+      'tour.step' | transloco: { current: stepIndex() + 1, total: steps.length }
+    }}</span>
+    <form (submit)="$event.preventDefault(); handleSkip()">
+      <ion-button class="tour__skip" type="submit" fill="clear" size="small">{{
+        'tour.skip' | transloco
+      }}</ion-button>
+    </form>
+  </div>
+
+  <!-- Dónde está cada parte: la app en pequeño, con las de este paso
+       resaltadas. En el móvil, los iconos de la cabecera y de la barra de abajo;
+       en escritorio, como allí: la cabecera con icono y nombre y, debajo, el
+       menú con los nombres (el coche, con su icono). Decorativo: la lista de
+       debajo ya lo dice -->
+  <div class="tour__screen" aria-hidden="true">
+    <div class="tour__screen-header">
+      <!-- El logo con su nombre, en gris: no compite con lo resaltado -->
+      <span class="tour__screen-brand"
+        ><span class="tour__screen-logo"><ion-icon [icon]="logoIcon" /></span>Carpooling UAL</span
+      >
+      <span class="tour__screen-group">
+        @for (slot of headerSlots; track slot.key) {
+          <span class="tour__slot" [class.tour__slot--on]="isHighlighted(slot.key)">
+            <ion-icon [icon]="slot.icon" />
+            <span class="tour__slot-label">{{ 'common.nav.' + slot.key | transloco }}</span>
+          </span>
+        }
+      </span>
+    </div>
+    <div class="tour__screen-page"></div>
+    <div class="tour__screen-nav">
+      @for (slot of navSlots; track slot.key) {
+        <span
+          class="tour__slot"
+          [class.tour__slot--on]="isHighlighted(slot.key)"
+          [class.tour__slot--text]="slot.key !== 'liveTrip'"
+        >
+          <ion-icon [icon]="slot.icon" />
+          <span class="tour__slot-label">{{ 'common.nav.' + slot.key | transloco }}</span>
+        </span>
+      }
+    </div>
+  </div>
+
+  <h2 #stepTitle class="tour__title text-card-title" tabindex="-1">
+    {{ 'tour.steps.' + step().key | transloco }}
+  </h2>
+
+  <!-- Cada parte con el icono de la navegación, su nombre y para qué sirve -->
+  <ion-list class="tour__items" lines="none">
+    @for (item of step().items; track item.key) {
+      <ion-item class="tour__item">
+        <span slot="start" class="tour__icon" aria-hidden="true">
+          <ion-icon [icon]="item.icon" />
+        </span>
+        <ion-label class="tour__item-text">
+          <span class="text-body text-body--strong">{{
+            'common.nav.' + item.key | transloco
+          }}</span>
+          <span class="text-body-s text-color-muted">{{
+            'tour.items.' + item.key | transloco
+          }}</span>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <div class="tour__footer">
+    <!-- El relleno y el hueco se distinguen por la forma (no solo el color);
+         el paso ya se lee arriba -->
+    <div class="permissions__progress tour__progress" aria-hidden="true">
+      @for (item of steps; track item.key; let index = $index) {
+        <span
+          class="permissions__dot"
+          [class.permissions__dot--current]="index === stepIndex()"
+        ></span>
+      }
+    </div>
+    <div class="tour__actions">
+      @if (!isFirst()) {
+        <form (submit)="$event.preventDefault(); handleBack()">
+          <ion-button type="submit" fill="outline" expand="block">{{
+            'tour.back' | transloco
+          }}</ion-button>
+        </form>
+      }
+      <form (submit)="$event.preventDefault(); handleNext()">
+        <ion-button class="tour__next" type="submit" expand="block">{{
+          (isLast() ? 'tour.start' : 'tour.next') | transloco
+        }}</ion-button>
+      </form>
+    </div>
+  </div>
+</div>
