@@ -33,6 +33,8 @@ describe('AdminSecurityPage', () => {
   const showSuccess = vi.fn();
 
   beforeEach(() => {
+    // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
+    document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     vi.resetAllMocks();
     totp.start.mockResolvedValue({ secret: 'ABCD', otpauthUri: 'otpauth://totp/x' });
     TestBed.configureTestingModule({
