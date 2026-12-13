@@ -1,5 +1,10 @@
 import { applyAdjustments, effectiveAdjustments } from './scenario-adjustments';
-import type { ScenarioConfig, ScenarioPair } from './scenario-config';
+import type { Scenario } from './entities/scenario.entity';
+import {
+  type ScenarioConfig,
+  type ScenarioPair,
+  toScenarioPair,
+} from './scenario-config';
 
 const S0: ScenarioConfig = {
   code: 'S0',
@@ -31,6 +36,32 @@ describe('applyAdjustments', () => {
     };
     expect(scenario).toMatchObject(population);
     expect(baseline).toMatchObject(population);
+  });
+
+  // Como al lanzar una ejecución: la base toma la población del escenario y,
+  // después, los dos reciben el ajuste
+  it('changes the staff shifts of the scenario and the baseline', () => {
+    const entity = (code: string, parameters: object) =>
+      ({
+        ...S0,
+        code,
+        userCount: S0.users,
+        parameters,
+      }) as unknown as Scenario;
+    const pair = toScenarioPair(
+      entity('S1', { staffMorningShare: 0.8, twinOffers: 'add' }),
+      entity('S0', {}),
+    );
+
+    const { scenario, baseline } = applyAdjustments(pair, {
+      staffMorningShare: 0.7,
+    });
+
+    expect(scenario.parameters).toEqual({
+      staffMorningShare: 0.7,
+      twinOffers: 'add',
+    });
+    expect(baseline.parameters).toEqual({ staffMorningShare: 0.7 });
   });
 
   it('changes the carpooling of the scenario only', () => {
@@ -65,7 +96,11 @@ describe('applyAdjustments', () => {
     const pair = pairOf();
     const before = structuredClone(pair);
 
-    applyAdjustments(pair, { users: 5000, cancellationRate: 0.1 });
+    applyAdjustments(pair, {
+      users: 5000,
+      cancellationRate: 0.1,
+      staffMorningShare: 0.9,
+    });
 
     expect(pair).toEqual(before);
   });
@@ -86,6 +121,7 @@ describe('effectiveAdjustments', () => {
         timeWindowMin: 15,
         vehicleCapacity: 4,
         cancellationRate: 0,
+        staffMorningShare: 0.8,
       }),
     ).toBeNull();
   });
@@ -97,6 +133,17 @@ describe('effectiveAdjustments', () => {
         adoptionRate: 0.5,
       }),
     ).toEqual({ adoptionRate: 0.5 });
+  });
+
+  it('compares the staff shifts with the ones of the scenario', () => {
+    const { scenario } = pairOf({ parameters: { staffMorningShare: 0.7 } });
+
+    expect(
+      effectiveAdjustments(scenario, { staffMorningShare: 0.7 }),
+    ).toBeNull();
+    expect(effectiveAdjustments(scenario, { staffMorningShare: 0.8 })).toEqual({
+      staffMorningShare: 0.8,
+    });
   });
 
   it('keeps a fixed value where the scenario draws it at random', () => {

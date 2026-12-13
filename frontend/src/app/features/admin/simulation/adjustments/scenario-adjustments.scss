@@ -32,6 +32,11 @@
   display: grid;
   gap: var(--space-base) var(--space-s);
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  // El que queda suelto, en toda la fila: su etiqueta no cabe en media
+  ion-input:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .adjustments__reset {

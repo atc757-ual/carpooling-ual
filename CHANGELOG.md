@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **Simulación, ajustar los turnos del personal:** al lanzar S1–S5 se puede cambiar la parte del personal que va de mañana (80 % por defecto; de 50 a 100 %, de 5 en 5), en la API (`staffMorningShare` en `adjustments`) y en «Ajustar supuestos» del panel. La base usa el mismo reparto, y la ejecución queda como exploratoria (#631).
+
 ### Changed
 
 - **Pantallas de acceso, espacios:** 16px entre los elementos de un formulario (antes, 24, que con los 8 que reserva cada campo se veían 32). En la bienvenida, 32px entre el texto y los botones y sobre el logotipo en el móvil (#628).
