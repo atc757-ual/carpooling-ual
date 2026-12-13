@@ -39,9 +39,11 @@
 
 // Recogidas y paradas intermedias: su hora, más pequeña (18px) que la de
 // salida y llegada, en el mismo hueco para que el punto y la línea no se
-// muevan
+// muevan: a la altura de su nombre (la primera línea, no el alto de toda la
+// parada) y a la derecha, junto al punto
 .route-timeline__time--stop {
   display: inline-grid;
+  align-content: start;
 
   &::before {
     content: '00:00';
@@ -52,7 +54,7 @@
 
 .route-timeline__time--stop .route-timeline__time-text {
   grid-area: 1 / 1;
-  align-self: center;
+  place-self: center end;
   font-size: var(--font-size-subtitle-s);
 }
 

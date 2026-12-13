@@ -7,8 +7,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Panel, Seguridad, Sugerencias y Calibración en dos columnas:** en escritorio, lo principal en 8 y el resumen o la ayuda en 4, como el resto del panel. Seguridad explica qué hacer si se pierde el móvil, y Sugerencias, qué pasa al aceptar una. Al confirmar la contraseña, el campo y sus botones van en una línea. «Protege tu cuenta» no cambia (#625).
+
 ### Fixed
 
+- **Accesibilidad, contraste en modo oscuro:** la cabecera de las tablas del panel y la etiqueta «Publicado» de Tus viajes usan un índigo más claro y pasan de 4,5:1 (antes, 3,83 en las tablas) (#625).
+- **Ruta del viaje, la hora de las recogidas:** queda a la altura de su nombre y alineada a la derecha, junto al punto (#625).
 - **Accesibilidad, tras un código equivocado el foco vuelve a la primera casilla:** antes se quitaba y había que buscar el campo otra vez con el teclado o el lector de pantalla. Vale para el doble factor, verificar el correo, recuperar la contraseña y el teléfono. Las demás casillas siguen en rojo hasta que se escribe (#623).
 
 ## [0.12.0] - 2026-12-13

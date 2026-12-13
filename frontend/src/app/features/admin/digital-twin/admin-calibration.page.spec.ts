@@ -71,14 +71,15 @@ describe('AdminCalibrationPage', () => {
   it('shows whether the twin is right, marking the synthetic days', async () => {
     const root = await render();
 
-    const card = root.querySelector('[aria-labelledby="twin-calibration-title"]');
-    const values = [...(card?.querySelectorAll('.twin__value') ?? [])].map((value) =>
+    const summary = root.querySelector('.calibration__aside');
+    const days = root.querySelector('.calibration__main');
+    const values = [...(summary?.querySelectorAll('.twin__value') ?? [])].map((value) =>
       value.textContent?.trim(),
     );
     expect(values).toEqual(['20', '2.5 min', '75 %', '1']);
-    expect(card?.textContent).toContain('Datos sintéticos.');
-    expect(card?.textContent).toContain('parece razonable');
-    const rows = card?.querySelectorAll('tbody tr') ?? [];
+    expect(summary?.textContent).toContain('parece razonable');
+    expect(days?.textContent).toContain('Datos sintéticos.');
+    const rows = days?.querySelectorAll('tbody tr') ?? [];
     expect(rows).toHaveLength(2);
     expect(rows[1].textContent).toContain('Sintético');
   });
@@ -88,6 +89,7 @@ describe('AdminCalibrationPage', () => {
     const root = await render();
 
     expect(root.textContent).toContain('No hemos podido cargar el informe.');
+    expect(root.querySelector('.twin__panel')).toBeNull();
   });
 
   it('shows the tabs of Gemelo digital', async () => {

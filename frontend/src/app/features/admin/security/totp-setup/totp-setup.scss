@@ -77,6 +77,18 @@ app-step-indicator {
   }
 }
 
+// Los códigos y debajo los botones; si caben al lado, 8 y 4 columnas
+.totp-setup__save {
+  display: grid;
+  gap: var(--space-base);
+
+  // 640px
+  @container (min-width: 40rem) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
 .totp-setup__codes {
   display: grid;
   grid-template-columns: repeat(2, max-content);
@@ -92,7 +104,7 @@ app-step-indicator {
 }
 
 // Uno por fila y a todo el ancho, como en las pantallas de acceso. En la tarjeta
-// ancha del panel, sin estirarse tanto
+// ancha del panel (las de acceso no llegan a 640px), sin estirarse tanto
 .totp-setup__password,
 .totp-setup__actions {
   @container (min-width: 40rem) {
@@ -107,5 +119,43 @@ app-step-indicator {
 
   ion-button {
     margin: 0;
+  }
+}
+
+// La contraseña en la tarjeta ancha del panel: el campo y sus dos botones en una
+// línea. El error sale debajo del campo, sin mover los botones
+.totp-setup__confirm {
+  @container (min-width: 40rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) auto; // 384px
+    justify-content: start;
+    gap: var(--space-s) var(--space-base);
+
+    > p {
+      grid-column: 1 / -1;
+      margin-bottom: var(--space-s);
+    }
+
+    // Su etiqueta y su campo pasan a ser filas de la cuadrícula
+    .totp-setup__password {
+      display: contents;
+    }
+
+    .text-label {
+      grid-column: 1 / -1;
+    }
+
+    .totp-setup__actions {
+      flex-direction: row;
+      align-items: center;
+      align-self: start;
+      height: 3.5rem; // 56px, el alto del campo
+      max-width: none;
+
+      // Sin encogerse: si falta sitio, cede el campo
+      ion-button {
+        flex: 0 0 10rem; // 160px
+      }
+    }
   }
 }
