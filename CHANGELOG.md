@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Accesibilidad, tras un código equivocado el foco vuelve a la primera casilla:** antes se quitaba y había que buscar el campo otra vez con el teclado o el lector de pantalla. Vale para el doble factor, verificar el correo, recuperar la contraseña y el teléfono. Las demás casillas siguen en rojo hasta que se escribe (#623).
+
 ## [0.12.0] - 2026-12-13
 
 El panel queda protegido y la app se explica sola: los administradores entran con doble factor (app autenticadora y códigos de recuperación), un recorrido de bienvenida enseña dónde está cada parte la primera vez y el botón del coche dice cuándo sale el próximo viaje. El panel se abre desde Mi perfil. En la simulación se pueden ajustar los supuestos de una ejecución, S5 compara cómo se recuperan los pasajeros de un retraso con y sin gemelo digital (HE2, exploratoria) y S2 se compara con su misma población: sus ejecuciones anteriores hay que repetirlas. Mejora también la accesibilidad del doble factor y de los móviles estrechos. Al actualizar el servidor: definir `TOTP_ENCRYPTION_KEY`, sin la que no arranca, y ejecutar las migraciones. Pendiente para la 1.0.0: las 30 réplicas definitivas de S0–S5 y lo que se acuerde con el director.

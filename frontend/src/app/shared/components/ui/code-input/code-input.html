@@ -15,7 +15,6 @@
   [attr.aria-labelledby]="labelledBy()"
   [class.code-input--shake]="isShaking()"
   [class.code-input--wrong]="isWrong()"
-  (focusin)="isWrong.set(false)"
   (ionInput)="isWrong.set(false)"
   (ionComplete)="completed.emit()"
 />

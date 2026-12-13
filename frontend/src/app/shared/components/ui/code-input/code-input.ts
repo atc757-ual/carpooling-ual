@@ -65,7 +65,7 @@ export class CodeInput implements ControlValueAccessor {
   // Las seis casillas rellenas (escritas o pegadas): se puede enviar
   readonly completed = output<void>();
   readonly isShaking = signal(false);
-  // Código incorrecto: borde rojo hasta que se vuelve a escribir (foco)
+  // Código incorrecto: borde rojo hasta que se vuelve a escribir
   readonly isWrong = signal(false);
   private readonly otpElement = viewChild(IonInputOtp, { read: ElementRef });
 
@@ -159,7 +159,9 @@ export class CodeInput implements ControlValueAccessor {
   }
 
   // Código incorrecto: las casillas tintinean (y el móvil vibra, si puede) y
-  // se quedan en rojo hasta que se pincha en una para escribirlo de nuevo
+  // se quedan en rojo hasta que se escribe de nuevo. El foco va a la primera:
+  // en la última, o en ninguna, quien usa teclado o lector pierde el sitio
+  // (WCAG 2.4.3)
   shake(): void {
     this.isShaking.set(false);
     // En el siguiente fotograma, para que la animación vuelva a empezar
@@ -167,8 +169,6 @@ export class CodeInput implements ControlValueAccessor {
     setTimeout(() => this.isShaking.set(false), SHAKE_MS);
     navigator.vibrate?.(SHAKE_MS);
     this.isWrong.set(true);
-    // Sin foco (se quedaba en la última casilla): al pinchar, Ionic lo lleva a
-    // la primera vacía y el borde vuelve al azul
-    (document.activeElement as HTMLElement | null)?.blur();
+    this.focusFirst();
   }
 }

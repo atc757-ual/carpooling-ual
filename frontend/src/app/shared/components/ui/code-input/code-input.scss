@@ -48,12 +48,16 @@ ion-input-otp.input-otp-size-medium {
   }
 }
 
-// Código incorrecto: borde rojo de 2px hasta que se pincha en una casilla
-// para escribir (entonces vuelve el azul del foco) y, además, un tintineo
+// Código incorrecto: borde rojo de 2px hasta que se vuelve a escribir, menos
+// en la casilla con el foco (azul, para que se vea dónde está), y un tintineo
 // corto de lado a lado. Sin movimiento para quien lo ha pedido en el sistema
 :host ::ng-deep ion-input-otp.code-input--wrong .native-input {
   border-width: var(--border-width-m);
   border-color: var(--color-danger);
+
+  &:focus {
+    border-color: var(--color-link);
+  }
 }
 
 .code-input--shake {
