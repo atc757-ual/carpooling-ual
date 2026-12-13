@@ -6,7 +6,7 @@ import {
   emptyDelayTally,
   LEAVE_RATE,
 } from '../engine/delays';
-import { createRandom } from '../engine/population';
+import { createDayRandom, createRandom } from '../engine/population';
 import type { SimulatedTripRecord } from '../engine/trip-log';
 import {
   emptyUnmatchedByReason,
@@ -52,19 +52,28 @@ export function runDailyJob(job: DailyJob): DailyOutput {
   );
   const trips: SimulatedTripRecord[] = [];
   const unmatchedByReason = emptyUnmatchedByReason();
-  const day = simulateDay(scenario, createRandom(profile.seed), twinSnapshot, {
-    tripLog: trips,
-    unmatchedByReason,
-    delays: {
-      settings: {
-        thresholdMin: settings.delayThresholdMin,
-        isRainy: job.weather?.isRainy ?? false,
-        leaveRate: LEAVE_RATE,
+  const day = simulateDay(
+    scenario,
+    createDayRandom(profile.seed),
+    twinSnapshot,
+    {
+      tripLog: trips,
+      unmatchedByReason,
+      delays: {
+        settings: {
+          thresholdMin: settings.delayThresholdMin,
+          isRainy: job.weather?.isRainy ?? false,
+          leaveRate: LEAVE_RATE,
+        },
+        random: createRandom(profile.seed ^ DELAY_SEED_MASK),
       },
-      random: createRandom(profile.seed ^ DELAY_SEED_MASK),
     },
-  });
-  const base = simulateDay(baseline, createRandom(profile.seed), twinSnapshot);
+  );
+  const base = simulateDay(
+    baseline,
+    createDayRandom(profile.seed),
+    twinSnapshot,
+  );
   return {
     metrics: replicaMetricsOf(day, base, {
       replica: 1,

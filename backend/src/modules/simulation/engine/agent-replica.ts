@@ -6,10 +6,12 @@ import type { ScenarioConfig } from '../scenario-config';
 import { DEFAULT_MAX_DETOUR_M } from '../../trips/trip-timing';
 import {
   Commuter,
+  createDayRandom,
   createRandom,
   Driver,
   generatePopulation,
   Population,
+  DayRandom,
   Random,
 } from './population';
 import {
@@ -399,14 +401,14 @@ function simulateLeg(
 // ese tramo, o en su modo si no iba en coche)
 export function simulateDay(
   config: ScenarioConfig,
-  random: Random,
+  random: DayRandom,
   twinSnapshot: SystemTwinSnapshot | null = null,
   options: DayOptions = {},
 ): DayResult {
   const population = generatePopulation(config, random);
   const context: ReplicaContext = {
     options,
-    random,
+    random: random.people,
     searchMs: [],
     twinSnapshot,
     twinTrips: twinTripsOf(twinSnapshot),
@@ -493,7 +495,7 @@ function delayedDayOf(
   const exposure = emptyDelayExposure();
   const day = simulateDay(
     job.scenario,
-    createRandom(seed),
+    createDayRandom(seed),
     job.twinSnapshot ?? null,
     {
       delays: {
@@ -521,8 +523,8 @@ export function agentReplica(
 ): ReplicaMetrics {
   const seed = job.seed + index;
   const snapshot = job.twinSnapshot ?? null;
-  const day = simulateDay(job.scenario, createRandom(seed), snapshot);
-  const base = simulateDay(job.baseline, createRandom(seed), snapshot);
+  const day = simulateDay(job.scenario, createDayRandom(seed), snapshot);
+  const base = simulateDay(job.baseline, createDayRandom(seed), snapshot);
   const metrics = replicaMetricsOf(day, base, {
     replica: index + 1,
     seed,

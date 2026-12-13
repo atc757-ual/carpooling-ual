@@ -2,7 +2,7 @@ import type { ScenarioConfig } from '../scenario-config';
 import {
   ARRIVAL_FROM_MIN,
   ARRIVAL_TO_MIN,
-  createRandom,
+  createDayRandom,
   generatePopulation,
 } from './population';
 
@@ -28,7 +28,7 @@ describe('generatePopulation', () => {
   it('takes the car users and splits the adopters into drivers and passengers', () => {
     const { drivers, passengers, soloCommuters } = generatePopulation(
       config(),
-      createRandom(1),
+      createDayRandom(1),
     );
 
     expect(drivers.length + passengers.length + soloCommuters.length).toBe(300);
@@ -40,7 +40,7 @@ describe('generatePopulation', () => {
   });
 
   it('keeps arrivals in the day and origins in the towns of the survey', () => {
-    const { soloCommuters } = generatePopulation(config(), createRandom(2));
+    const { soloCommuters } = generatePopulation(config(), createDayRandom(2));
 
     for (const commuter of soloCommuters) {
       expect(commuter.desiredArrivalMin).toBeGreaterThanOrEqual(
@@ -55,10 +55,10 @@ describe('generatePopulation', () => {
   });
 
   it('gives the same people with the same seed, whatever the adoption', () => {
-    const shared = generatePopulation(config(), createRandom(3));
+    const shared = generatePopulation(config(), createDayRandom(3));
     const baseline = generatePopulation(
       config({ adoptionRate: 0 }),
-      createRandom(3),
+      createDayRandom(3),
     );
 
     expect(baseline.drivers).toHaveLength(0);
@@ -69,13 +69,37 @@ describe('generatePopulation', () => {
     }
   });
 
+  // Semillas emparejadas (sección 11 de la memoria): lo que sortea el escenario
+  // no cambia a las personas, ni quién se apunta ni su papel
+  it.each([
+    { code: 'S3', parameters: { timeWindowRangeMin: [5, 60] } },
+    { code: 'S4', parameters: { vehicleCapacities: [2, 3, 4, 6] } },
+  ])('gives $code the same people as S1 with the same seed', (scenario) => {
+    const peopleOf = (overrides: Partial<ScenarioConfig>) => {
+      const { drivers, passengers, soloCommuters } = generatePopulation(
+        config(overrides),
+        createDayRandom(3),
+      );
+      return [drivers, passengers, soloCommuters].map((group) =>
+        group.map((person) => ({
+          id: person.id,
+          origin: person.origin,
+          arrival: person.desiredArrivalMin,
+          departure: person.desiredDepartureMin,
+        })),
+      );
+    };
+
+    expect(peopleOf(scenario)).toEqual(peopleOf({}));
+  });
+
   it('draws each window (S3) and each capacity (S4) from the scenario', () => {
     const { drivers, passengers, soloCommuters } = generatePopulation(
       config({
         adoptionRate: 1,
         parameters: { timeWindowRangeMin: [5, 60], vehicleCapacities: [2, 6] },
       }),
-      createRandom(4),
+      createDayRandom(4),
     );
 
     expect(soloCommuters).toHaveLength(0);
@@ -89,7 +113,7 @@ describe('generatePopulation', () => {
     const origins = (parameters: ScenarioConfig['parameters']) => {
       const { drivers, passengers } = generatePopulation(
         config({ parameters }),
-        createRandom(4),
+        createDayRandom(4),
       );
       return [...drivers, ...passengers].map(({ id, origin }) => [id, origin]);
     };
@@ -100,7 +124,7 @@ describe('generatePopulation', () => {
   it('has no car users without the own_car share', () => {
     const population = generatePopulation(
       config({ modalSplit: { public_transport: 1 } }),
-      createRandom(5),
+      createDayRandom(5),
     );
 
     expect(population.soloCommuters).toHaveLength(0);
@@ -111,9 +135,9 @@ describe('generatePopulation', () => {
       config({
         parameters: { nonCarAdoptionRate: 0.2, nonCarDriverShare: 0.1 },
       }),
-      createRandom(6),
+      createDayRandom(6),
     );
-    const carOnly = generatePopulation(config(), createRandom(6));
+    const carOnly = generatePopulation(config(), createDayRandom(6));
     const isOther = (commuter: { isOtherMode?: boolean }): boolean =>
       commuter.isOtherMode === true;
 
@@ -135,9 +159,11 @@ describe('generatePopulation', () => {
   it('keeps the population of always without the other modes assumption', () => {
     const population = generatePopulation(
       config({ parameters: { nonCarDriverShare: 0.5 } }),
-      createRandom(7),
+      createDayRandom(7),
     );
 
-    expect(population).toEqual(generatePopulation(config(), createRandom(7)));
+    expect(population).toEqual(
+      generatePopulation(config(), createDayRandom(7)),
+    );
   });
 });

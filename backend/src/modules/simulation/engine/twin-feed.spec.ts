@@ -6,7 +6,7 @@ import {
 import type { TwinEvent } from '../../digital-twin/model/twin-event';
 import type { ScenarioConfig } from '../scenario-config';
 import { simulateDay } from './agent-replica';
-import { createRandom } from './population';
+import { createDayRandom } from './population';
 import { liveTwin } from '../../digital-twin/model/live-twin.testing';
 import { protectSnapshot } from '../../digital-twin/model/twin-snapshot-privacy';
 import { TwinFeed } from './twin-feed';
@@ -33,7 +33,7 @@ describe('twin feed (event contract)', () => {
     // Sin sustituirlo: el gemelo de la réplica sigue aplicando los eventos
     const apply = jest.spyOn(SystemTwin.prototype, 'apply');
 
-    simulateDay(SCENARIO, createRandom(4));
+    simulateDay(SCENARIO, createDayRandom(4));
 
     const events = apply.mock.calls.map(([event]): TwinEvent => event);
     const types = new Set(events.map(({ type }) => type));

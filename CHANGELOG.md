@@ -13,6 +13,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Simulación, S3 y S4 con la misma población que S0:** la tolerancia horaria (S3) y la capacidad del coche (S4) se sortean aparte, con la misma semilla, y ya no cambian a las personas. Cambian las cifras de S3 y S4 (con 30 réplicas, 7,4 % y 6,1 % de vehículos evitados; antes, 7,3 % y 6,0 %): sus ejecuciones anteriores hay que repetirlas. S0, S1, S2 y S5 dan lo mismo (#629).
 - **App Android, bienvenida:** el logotipo deja sitio a la barra de estado; antes podía quedar en parte debajo (#628).
 
 ## [0.12.1] - 2026-12-13

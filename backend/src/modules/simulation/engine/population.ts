@@ -75,30 +75,42 @@ export function createRandom(seed: number): Random {
   };
 }
 
-function between(random: Random, [min, max]: [number, number]): number {
-  return min + random() * (max - min);
+// El azar de un día, en dos generadores con la misma semilla: el de las
+// personas y, aparte, el de lo que sortea el escenario para ellas (la
+// tolerancia de S3 y la capacidad de S4). Así ningún escenario mueve los
+// sorteos de las personas y todos comparten población con su S0
+export interface DayRandom {
+  people: Random;
+  traits: Random;
 }
 
-// S3: la tolerancia de cada usuario, al azar dentro del rango del escenario
-function windowOf(config: ScenarioConfig, random: Random): number {
+const TRAITS_SEED_MASK = 0x7a17;
+
+export function createDayRandom(seed: number): DayRandom {
+  return {
+    people: createRandom(seed),
+    traits: createRandom(seed ^ TRAITS_SEED_MASK),
+  };
+}
+
+// S3: la tolerancia de cada usuario, al azar (draw, de 0 a 1) dentro del rango
+// del escenario
+function windowOf(config: ScenarioConfig, draw: number): number {
   const range = config.parameters.timeWindowRangeMin;
   if (Array.isArray(range) && range.length === 2) {
-    return Math.round(between(random, [Number(range[0]), Number(range[1])]));
+    const [min, max] = [Number(range[0]), Number(range[1])];
+    return Math.round(min + draw * (max - min));
   }
   return config.timeWindowMin;
 }
 
 // S4: la capacidad de cada coche, una de las del escenario
-function capacityOf(config: ScenarioConfig, random: Random): number {
+function capacityOf(config: ScenarioConfig, draw: number): number {
   const capacities = config.parameters.vehicleCapacities;
   if (!Array.isArray(capacities) || capacities.length === 0) {
     return DEFAULT_CAPACITY;
   }
-  // Una sola no se sortea: la población es la misma que sin fijarla
-  if (capacities.length === 1) {
-    return Number(capacities[0]);
-  }
-  return Number(capacities[Math.floor(random() * capacities.length)]);
+  return Number(capacities[Math.floor(draw * capacities.length)]);
 }
 
 // Un supuesto del escenario entre 0 y 1 (parameters); 0 si no lo trae
@@ -145,20 +157,22 @@ function staffOf(config: ScenarioConfig): Group {
   };
 }
 
-// Un usuario y su papel. Consume siempre los mismos números aleatorios en el
-// mismo orden: con la misma semilla, el escenario y S0 tienen la misma
-// población (semillas emparejadas)
+// Un usuario y su papel. Consume siempre los mismos números de random.people en
+// el mismo orden: con la misma semilla, el escenario y S0 tienen la misma
+// población (semillas emparejadas). Lo que solo sortean algunos escenarios va
+// con random.traits
 function addCommuter(
   population: Population,
   id: string,
   context: {
     config: ScenarioConfig;
-    random: Random;
+    random: DayRandom;
     role: Role;
     group: Group;
   },
 ): void {
-  const { config, random, role, group } = context;
+  const { config, role, group } = context;
+  const { people: random, traits } = context.random;
   // Todo se sortea siempre, adopte o no: el escenario y S0 consumen los
   // mismos números (semillas emparejadas)
   const stay = group.sampleStay(random);
@@ -169,10 +183,10 @@ function addCommuter(
     originTown: origin.town,
     desiredArrivalMin: stay.arrivalMin,
     desiredDepartureMin: stay.departureMin,
-    windowMin: windowOf(config, random),
+    windowMin: windowOf(config, traits()),
     occupancy: group.occupancy,
   };
-  const capacity = capacityOf(config, random);
+  const capacity = capacityOf(config, traits());
   const isAdopter = random() < role.adoptionRate;
   const isDriver = random() < role.driverShare;
   if (role.isOtherMode) {
@@ -196,7 +210,7 @@ function addCommuter(
 // ni se generan
 export function generatePopulation(
   config: ScenarioConfig,
-  random: Random,
+  random: DayRandom,
 ): Population {
   const ownCarShare = config.modalSplit.own_car ?? 0;
   const carUsers = Math.round(config.users * ownCarShare);

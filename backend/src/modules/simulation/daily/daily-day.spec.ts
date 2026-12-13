@@ -1,5 +1,5 @@
 import { simulateDay } from '../engine/agent-replica';
-import { createRandom } from '../engine/population';
+import { createDayRandom } from '../engine/population';
 import type { ScenarioConfig } from '../scenario-config';
 import { applyDayProfile, dayProfileOf } from './day-profile';
 import { type DailyJob, runDailyJob } from './daily-day';
@@ -48,7 +48,7 @@ describe('runDailyJob', () => {
 
     const base = simulateDay(
       applyDayProfile(BASELINE, job.profile),
-      createRandom(job.profile.seed),
+      createDayRandom(job.profile.seed),
     );
     expect(output.metrics.baselineVehiclesUsed).toBe(Math.round(base.vehicles));
   });
