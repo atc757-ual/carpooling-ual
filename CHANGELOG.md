@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-13
+
+Retoques del panel y de accesibilidad tras la 0.12.0. Seguridad, Sugerencias y Calibración se reparten en dos columnas, como el resto del panel. Al fallar un código, el foco vuelve a la primera casilla, y en modo oscuro las tablas del panel y la etiqueta «Publicado» se leen mejor. En la ruta del viaje, la hora de cada recogida queda junto a su parada. Al actualizar el servidor desde la 0.12.0 no hay migraciones ni variables nuevas.
+
 ### Changed
 
 - **Panel, Seguridad, Sugerencias y Calibración en dos columnas:** en escritorio, lo principal en 8 y el resumen o la ayuda en 4, como el resto del panel. Seguridad explica qué hacer si se pierde el móvil, y Sugerencias, qué pasa al aceptar una. Al confirmar la contraseña, el campo y sus botones van en una línea. «Protege tu cuenta» no cambia (#625).
@@ -14,6 +18,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Fixed
 
 - **Accesibilidad, contraste en modo oscuro:** la cabecera de las tablas del panel y la etiqueta «Publicado» de Tus viajes usan un índigo más claro y pasan de 4,5:1 (antes, 3,83 en las tablas) (#625).
+- **Accesibilidad, Sugerencias del gemelo:** los botones «Descartar» y «Aceptar» dicen al lector de pantalla de qué sugerencia son (#625).
 - **Ruta del viaje, la hora de las recogidas:** queda a la altura de su nombre y alineada a la derecha, junto al punto (#625).
 - **Accesibilidad, tras un código equivocado el foco vuelve a la primera casilla:** antes se quitaba y había que buscar el campo otra vez con el teclado o el lector de pantalla. Vale para el doble factor, verificar el correo, recuperar la contraseña y el teléfono. Las demás casillas siguen en rojo hasta que se escribe (#623).
 
