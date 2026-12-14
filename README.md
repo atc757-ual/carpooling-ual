@@ -56,7 +56,7 @@ Requisitos: Node.js (la versión de `.nvmrc`) y Docker. Todo se ejecuta desde la
     cd backend
     npm install
     npm run migrate        # crea o actualiza las tablas
-    npm run seed           # datos de prueba (en una base vacía o para reiniciarlos)
+    npm run seed           # datos de prueba: solo la primera vez, con la base vacía
     npm run dev            # arranca y se recarga al cambiar el código
 
 **3. Frontend** (http://localhost:4200; `ng serve` reenvía `/api` al backend)
@@ -83,6 +83,12 @@ Requisitos: Node.js (la versión de `.nvmrc`) y Docker. Todo se ejecuta desde la
       cd backend && npm run build
       LOG_FORMAT=json npm run start:prod >> ../logs/backend.log 2>&1
 
+  En Windows, el último comando, desde PowerShell y en la raíz del repositorio, es:
+
+      cmd /c "cd /d backend && set LOG_FORMAT=json&& npm run start:prod >> ..\logs\backend.log 2>&1"
+
+  Sustituye a `npm run dev` (los dos usan el puerto 3000) y la terminal se queda en blanco, porque todo va al fichero.
+
 - **Simulación:** en la app, como administrador, **Administración → Simulación**, elegir el escenario y lanzarlo.
 - **App Android** (con Android Studio y el móvil por USB):
 
@@ -97,12 +103,37 @@ Requisitos: Node.js (la versión de `.nvmrc`) y Docker. Todo se ejecuta desde la
 
 **Parar:** `docker compose down` (con `-v` se borran los datos).
 
+### Volver a levantarlo
+
+Con todo ya instalado, no hace falta repetir `npm install` ni el seed. Cada servidor va en su terminal, que se queda abierta, desde la raíz del repositorio:
+
+    docker compose --profile routing --profile observabilidad up -d   # sin los perfiles, solo la base de datos y el correo
+    npm --prefix backend run dev
+    npm --prefix frontend start
+
+Si otro PR trae migraciones: `npm --prefix backend run migrate`.
+
+### Puertos y direcciones
+
+| Servicio                | Dirección                        | Perfil de Docker      |
+| ----------------------- | -------------------------------- | --------------------- |
+| Frontend                | http://localhost:4200            | — (`npm start`)       |
+| Backend (estado)        | http://localhost:3000/api/health | — (`npm run dev`)     |
+| Documentación de la API | http://localhost:3000/api/docs   | — (va con el backend) |
+| Mailpit (correos)       | http://localhost:8025            | Siempre               |
+| Mailpit (envío, SMTP)   | `localhost:1025`                 | Siempre               |
+| PostgreSQL              | `localhost:5432`                 | Siempre               |
+| OSRM (rutas)            | `localhost:5000`                 | `routing`             |
+| Grafana                 | http://localhost:3001            | `observabilidad`      |
+
+Loki y Alloy solo se usan dentro de Docker, para Grafana. Los del backend y los de Docker se cambian en `.env`. Para ver qué está en marcha: `docker ps` y, para la app, las direcciones del frontend y del backend.
+
 ### Si algo falla
 
 | Síntoma                                                            | Causa probable                                        | Arreglo                                                              |
 | ------------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------- |
 | El login da 500 y el log dice «Connection terminated unexpectedly» | Docker se reinició y el reenvío de puertos quedó roto | `docker compose down`, `docker compose up -d` y reiniciar el backend |
-| «Port 4200 / 3000 is already in use»                               | Quedó otro servidor abierto                           | Cerrar la otra terminal o terminar el proceso que usa el puerto      |
+| «Port 4200 is already in use» o «EADDRINUSE … 3000»                | Quedó otro servidor abierto                           | Cerrar la otra terminal o terminar el proceso que usa el puerto      |
 | La app dice «No hemos podido…» en todas partes                     | El backend no está arrancado                          | `http://localhost:3000/api/health` debe responder                    |
 | Faltan tablas o columnas                                           | Hay migraciones sin aplicar                           | `cd backend && npm run migrate`                                      |
 | Las rutas salen en línea recta                                     | OSRM no está levantado                                | Ver «Rutas con OSRM»                                                 |
