@@ -24,6 +24,7 @@ import {
 import { ActiveFilter, FiltersCard } from '../../../shared/components/ui/filters-card/filters-card';
 import { Pagination } from '../../../shared/components/ui/pagination/pagination';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
+import { AuthService } from '../../../core/services/auth/auth.service';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { initialsOf } from './admin-user-detail-labels';
 import {
@@ -69,6 +70,7 @@ const CHIP_FILTERS = new Set<string>(['profile', 'status']);
 })
 export class AdminUsersPage {
   private readonly adminUsers = inject(AdminUsersService);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -103,6 +105,23 @@ export class AdminUsersPage {
       initials: initialsOf(row.name),
     })),
   );
+  // «Tu cuenta»: el acceso directo a su propia ficha
+  readonly ownAccount = computed(() => {
+    const user = this.auth.currentUser();
+    if (user === null) {
+      return null;
+    }
+    const name = `${user.firstName} ${user.lastName}`;
+    return {
+      id: user.id,
+      name,
+      initials: initialsOf(name),
+      roles: rolesLabel({
+        profiles: user.profiles.map((profile) => ({ profile, isActive: true })),
+        isPrincipalAdmin: user.isPrincipalAdmin ?? false,
+      }),
+    };
+  });
   readonly total = computed(() => this.users.value()?.total ?? 0);
   readonly hasFilters = computed(() => {
     const { search, profile, status } = this.query();
