@@ -13,10 +13,14 @@ export interface CodeMail {
 }
 
 // Para qué es el código: verificar el correo, cambiar la contraseña,
-// eliminar la cuenta o descargar los datos (sus textos, en
-// mail.code.<para qué> de src/i18n)
+// eliminar la cuenta, descargar los datos o activar el doble factor (sus
+// textos, en mail.code.<para qué> de src/i18n)
 type CodePurpose =
-  'verification' | 'passwordReset' | 'accountDeletion' | 'dataExport';
+  | 'verification'
+  | 'passwordReset'
+  | 'accountDeletion'
+  | 'dataExport'
+  | 'totpSetup';
 
 // Correo con un código de 6 cifras, en el idioma del usuario. HTML sencillo
 // con estilos en línea (los programas de correo ignoran las hojas de estilo)

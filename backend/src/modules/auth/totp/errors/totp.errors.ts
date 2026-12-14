@@ -47,6 +47,18 @@ export class TotpAlreadyEnabledError extends BusinessError {
   }
 }
 
+// El principal no restablece el suyo desde el panel: lo quita con un código, o
+// se hace en el servidor con npm run reset-totp (409)
+export class CannotResetOwnTotpError extends BusinessError {
+  constructor() {
+    super(
+      'CANNOT_RESET_OWN_TOTP',
+      'conflict',
+      'You cannot reset your own two-factor authentication: disable it with a code',
+    );
+  }
+}
+
 // No hay nada que confirmar o que desactivar (409)
 export class TotpNotEnabledError extends BusinessError {
   constructor() {

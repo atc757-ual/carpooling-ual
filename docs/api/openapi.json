@@ -1250,7 +1250,7 @@
         ]
       },
       "post": {
-        "description": "Returns a new key for the authenticator app. It needs the password, unless the access token comes straight from the login. Nothing changes at login until it is confirmed with a code.",
+        "description": "Returns a new key for the authenticator app, with the code sent by email. Nothing changes at login until it is confirmed with a code of the app.",
         "operationId": "TotpController_start",
         "parameters": [],
         "requestBody": {
@@ -1273,6 +1273,114 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED, INVALID_VERIFICATION_CODE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TmfValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TmfError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: TOTP_ALREADY_ENABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TMF630 error: TOO_MANY_ATTEMPTS, OTP_SEND_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start setting up two-factor authentication",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/me/totp/email-code": {
+      "post": {
+        "description": "It needs the password, unless the access token comes straight from the login. The code is valid for 15 minutes; at most one per minute and 5 requests per recipient per 15 minutes.",
+        "operationId": "TotpController_requestEmailCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestTotpEmailCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Setup code queued"
           },
           "400": {
             "description": "TMF630 error: VALIDATION_FAILED",
@@ -1325,7 +1433,7 @@
             }
           },
           "429": {
-            "description": "TMF630 error: TOO_MANY_LOGIN_ATTEMPTS",
+            "description": "TMF630 error: TOO_MANY_LOGIN_ATTEMPTS, OTP_SEND_RATE_LIMITED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1350,7 +1458,7 @@
             "bearer": []
           }
         ],
-        "summary": "Start setting up two-factor authentication",
+        "summary": "Send a 6-digit email code to set up two-factor authentication",
         "tags": [
           "users"
         ]
@@ -1574,6 +1682,107 @@
           }
         ],
         "summary": "Disable two-factor authentication",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/{id}/totp/reset": {
+      "post": {
+        "description": "RF-25. Only the principal administrator can do it, for someone who has lost the phone and the recovery codes. It removes the key and the recovery codes, closes all the sessions of that administrator and tells them by email. Their profiles do not change: they sign in with the password and set it up again with an email code.",
+        "operationId": "TotpAdminController_reset",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetTotpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Two-factor authentication reset"
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED, PRINCIPAL_ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: CANNOT_RESET_OWN_TOTP, TOTP_NOT_ENABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reset the two-factor authentication of another administrator",
         "tags": [
           "users"
         ]
@@ -18229,7 +18438,7 @@
           "recoveryCodesLeft"
         ]
       },
-      "StartTotpDto": {
+      "RequestTotpEmailCodeDto": {
         "type": "object",
         "properties": {
           "password": {
@@ -18238,6 +18447,20 @@
             "description": "Not needed with the access token returned by the login"
           }
         }
+      },
+      "StartTotpDto": {
+        "type": "object",
+        "properties": {
+          "emailCode": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "example": "123456",
+            "description": "The code sent by email"
+          }
+        },
+        "required": [
+          "emailCode"
+        ]
       },
       "TotpEnrollmentResource": {
         "type": "object",
@@ -18322,6 +18545,21 @@
             "description": "Single-use recovery code, instead of code"
           }
         }
+      },
+      "ResetTotpDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "example": "Lost the phone; identity confirmed in person",
+            "description": "Why the admin makes the change (audit)"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ProfileStatusResource": {
         "type": "object",
@@ -26831,6 +27069,10 @@
                 "$ref": "#/components/schemas/UserConsentsResource"
               }
             ]
+          },
+          "isTotpEnabled": {
+            "type": "boolean",
+            "description": "Whether the two-factor authentication is enabled. Only administrators can have it"
           }
         },
         "required": [
@@ -26855,7 +27097,8 @@
           "requests",
           "incidents",
           "lateCancellations",
-          "consents"
+          "consents",
+          "isTotpEnabled"
         ]
       },
       "LiftSuspensionDto": {
