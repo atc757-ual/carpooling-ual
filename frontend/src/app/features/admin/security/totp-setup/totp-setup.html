@@ -16,7 +16,7 @@
     @if (errorMessage()) {
       <ion-button expand="block" fill="outline" (click)="handleRetry()">Reintentar</ion-button>
     } @else {
-      <output class="text-body-s text-color-muted">Preparando el código QR…</output>
+      <output class="text-body-s text-color-muted">Enviando un código a tu correo…</output>
     }
   }
   @case ('password') {
@@ -54,6 +54,48 @@
       </div>
     </form>
   }
+  @case ('email') {
+    <div class="totp-setup__form totp-setup__email">
+      <p class="text-body">
+        Te hemos enviado un código al correo de tu cuenta, para confirmar que eres tú. Caduca en 15
+        minutos.
+      </p>
+      <div class="totp-setup__code">
+        <span id="totp-setup-email-code" class="text-label text-label--strong">
+          Escribe el código de 6 cifras del correo
+        </span>
+        <app-code-input
+          labelledBy="totp-setup-email-code"
+          [formControl]="emailCode"
+          [focusOnStart]="false"
+          (completed)="handleEmailCode()"
+        />
+      </div>
+      @if (isBusy()) {
+        <output class="text-body-s text-color-muted">Un momento…</output>
+      }
+      <div class="totp-setup__actions">
+        <ion-button
+          type="button"
+          expand="block"
+          fill="outline"
+          [class.totp-setup__resend--blocked]="resend.isBlocked()"
+          (click)="handleResend()"
+        >
+          @if (resend.countdown.seconds() > 0) {
+            Reenviar código en {{ resend.time() }}
+          } @else {
+            Reenviar código
+          }
+        </ion-button>
+        @if (isCancellable()) {
+          <ion-button type="button" expand="block" fill="clear" (click)="cancelled.emit()">
+            Cancelar
+          </ion-button>
+        }
+      </div>
+    </div>
+  }
   @case ('app') {
     <div class="totp-setup__scan">
       <app-qr-code
@@ -65,6 +107,9 @@
         <p class="text-body">
           Escanea el código con una app autenticadora, como Google Authenticator, Microsoft
           Authenticator o Aegis.
+        </p>
+        <p class="text-body-s text-color-muted">
+          Si tienes otro dispositivo, escanéalo también con él: podrás entrar aunque pierdas uno.
         </p>
         <!-- En el propio móvil no se puede escanear: se abre la app -->
         <ion-button

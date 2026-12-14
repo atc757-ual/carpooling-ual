@@ -1092,6 +1092,8 @@
       "recoveryLabel": "Recovery code",
       "recoveryError": "Enter the full code, like ABCDE-FGHIJ.",
       "recoveryInvalid": "That recovery code is not valid or you have already used it.",
+      "lostTitle": "Don't have the codes either?",
+      "lostText": "Ask the principal administrator to reset your two-factor authentication. If that is you, it has to be done on the server.",
       "useApp": "Use my authenticator app",
       "back": "Back to password"
     },
@@ -2215,6 +2217,7 @@
     "PASSWORD_CONFIRMATION_REQUIRED": "Confirm your password to turn on two-factor authentication.",
     "TOTP_ALREADY_ENABLED": "Two-factor authentication is already on.",
     "TOTP_NOT_ENABLED": "Two-factor authentication isn't on. Start again.",
+    "CANNOT_RESET_OWN_TOTP": "You can't reset your own two-factor authentication. Change it in Security with a code.",
     "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed attempts. Try again in 5 minutes.",
     "EMAIL_ALREADY_REGISTERED": "An account already exists with this email.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Use your University of Almería email address.",

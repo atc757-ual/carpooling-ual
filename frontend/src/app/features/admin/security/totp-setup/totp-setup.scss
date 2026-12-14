@@ -48,6 +48,15 @@ app-step-indicator {
   }
 }
 
+// El código del correo, centrado como el paso del QR
+.totp-setup__email {
+  text-align: center;
+
+  @container (min-width: 40rem) {
+    text-align: start;
+  }
+}
+
 .totp-setup__qr {
   overflow: hidden;
   width: 100%;
@@ -120,6 +129,13 @@ app-step-indicator {
   ion-button {
     margin: 0;
   }
+}
+
+// Mientras corre la espera no se desactiva: conserva el foco y el lector lee
+// cuánto falta
+.totp-setup__resend--blocked {
+  cursor: default;
+  opacity: 0.5;
 }
 
 // La contraseña en la tarjeta ancha del panel: el campo y sus dos botones en una

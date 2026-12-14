@@ -91,4 +91,6 @@ export interface AdminUserDetail extends Omit<AdminUserRow, '@type'> {
     waivedAt: string | null;
   }[];
   consents: UserConsents | null;
+  // Solo lo tienen los administradores
+  isTotpEnabled: boolean;
 }

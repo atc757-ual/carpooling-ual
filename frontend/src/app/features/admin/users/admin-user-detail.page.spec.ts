@@ -11,7 +11,7 @@ import { ToastService } from '../../../core/services/ui/toast.service';
 import { signal } from '@angular/core';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { AdminUserDetailPage } from './admin-user-detail.page';
-import { profileRows, Viewer } from './admin-user-profiles';
+import { canResetTotp, profileRows, Viewer } from './admin-user-profiles';
 
 const PRINCIPAL: Viewer = { id: 'admin-1', isPrincipalAdmin: true };
 const OTHER_ADMIN: Viewer = { id: 'admin-2', isPrincipalAdmin: false };
@@ -48,6 +48,7 @@ const DETAIL: AdminUserDetail = {
     },
   ],
   consents: null,
+  isTotpEnabled: false,
 };
 
 describe('AdminUserDetailPage', () => {
@@ -56,6 +57,7 @@ describe('AdminUserDetailPage', () => {
   const setProfileActive = vi.fn().mockResolvedValue(undefined);
   const liftSuspension = vi.fn().mockResolvedValue(undefined);
   const setAccountAccess = vi.fn().mockResolvedValue(undefined);
+  const resetTotp = vi.fn().mockResolvedValue(undefined);
   const currentUser = signal<Viewer | null>(null);
   const showSuccess = vi.fn().mockResolvedValue(undefined);
   const create = vi.fn();
@@ -82,7 +84,7 @@ describe('AdminUserDetailPage', () => {
         provideRouter([]),
         {
           provide: AdminUsersService,
-          useValue: { get, setProfileActive, liftSuspension, setAccountAccess },
+          useValue: { get, setProfileActive, liftSuspension, setAccountAccess, resetTotp },
         },
         { provide: AuthService, useValue: { currentUser } },
         { provide: ToastService, useValue: { showSuccess } },
@@ -202,6 +204,32 @@ describe('AdminUserDetailPage', () => {
       expect(root.querySelectorAll('.detail__profiles ion-button')).toHaveLength(0);
       expect(root.textContent).not.toContain('Acceso a la cuenta');
       expect(root.textContent).toContain('Solo el administrador principal puede cambiar');
+    });
+
+    it('lets the principal reset the two-factor authentication, with the reason', async () => {
+      get.mockResolvedValue({ ...ADMIN, isTotpEnabled: true });
+      const root = await render();
+      confirmingModal();
+      expect(root.textContent).toContain('Restablecer doble factor');
+
+      await fixture.componentInstance.handleResetTotp();
+
+      expect(create.mock.lastCall?.[0].componentProps.message).toContain('Confirma antes');
+      expect(resetTotp).toHaveBeenCalledWith('u1', 'Checked with the user');
+      expect(showSuccess).toHaveBeenCalledWith(
+        'Doble factor restablecido. Le hemos avisado por correo.',
+      );
+      await fixture.whenStable();
+      expect(get).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not offer the reset to the others, for the own account or when it is off', () => {
+      const enabled = { ...ADMIN, isTotpEnabled: true };
+      expect(canResetTotp(enabled, PRINCIPAL)).toBe(true);
+      expect(canResetTotp(enabled, OTHER_ADMIN)).toBe(false);
+      expect(canResetTotp(enabled, null)).toBe(false);
+      expect(canResetTotp({ ...enabled, id: 'admin-1' }, PRINCIPAL)).toBe(false);
+      expect(canResetTotp(ADMIN, PRINCIPAL)).toBe(false);
     });
 
     it('labels the principal', async () => {

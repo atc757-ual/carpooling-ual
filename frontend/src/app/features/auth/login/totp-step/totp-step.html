@@ -31,6 +31,12 @@
       {{ 'auth.login.submit' | transloco }}
     </ion-button>
   </form>
+  <div class="notice notice--info">
+    <span>
+      <b>{{ 'auth.totp.lostTitle' | transloco }}</b>
+      {{ 'auth.totp.lostText' | transloco }}
+    </span>
+  </div>
 } @else {
   <div class="auth-field code-field">
     <span id="totp-code-label" class="text-label text-label--strong">

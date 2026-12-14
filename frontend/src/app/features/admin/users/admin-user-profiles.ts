@@ -32,6 +32,12 @@ export function canManage(detail: AdminUserDetail, viewer: Viewer | null): boole
   return viewer?.isPrincipalAdmin === true || viewer?.id === detail.id || !isAdmin(detail);
 }
 
+// Si ha perdido el móvil y los códigos de recuperación. El principal no
+// restablece el suyo: lo cambia en Seguridad con un código
+export function canResetTotp(detail: AdminUserDetail, viewer: Viewer | null): boolean {
+  return detail.isTotpEnabled && viewer?.isPrincipalAdmin === true && viewer.id !== detail.id;
+}
+
 // Por qué faltan acciones en la ficha, o null si están todas
 export function permissionNote(detail: AdminUserDetail, viewer: Viewer | null): string | null {
   if (viewer?.isPrincipalAdmin || viewer?.id === detail.id) {
