@@ -16,6 +16,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Changed
 
 - **API, errores de administradores:** `PRINCIPAL_ADMIN_REQUIRED` (403) sustituye a `LAST_ADMIN` y `ACCOUNT_IS_ADMIN`, que ya no pueden darse: el principal siempre queda, y puede inhabilitar a otro administrador sin quitarle antes el perfil (#635).
+- **README, volver a levantar la app:** tabla con los puertos y direcciones de cada servicio, los comandos para arrancarlo otro día sin reinstalar y el de Grafana en Windows. El seed es solo para la primera vez (#634).
 - **Pantallas de acceso, espacios:** 16px entre los elementos de un formulario (antes, 24, que con los 8 que reserva cada campo se veían 32). En la bienvenida, 32px entre el texto y los botones y sobre el logotipo en el móvil (#628).
 
 ### Fixed
