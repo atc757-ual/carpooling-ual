@@ -1,24 +1,19 @@
-import { hash } from 'bcryptjs';
 import { ProfileRequiredError } from '../../../shared/auth/profile-required.error';
 import { UserNotFoundError } from '../../users/errors/user-not-found.error';
 import { UsersService } from '../../users/users.service';
-import { InvalidCredentialsError } from '../errors/invalid-credentials.error';
 import { LoginAttemptsService } from '../login-attempts.service';
 import {
   InvalidTotpCodeError,
-  PasswordConfirmationRequiredError,
   TotpNotEnabledError,
 } from './errors/totp.errors';
 import { TotpAccountService } from './totp-account.service';
 import { TotpService } from './totp.service';
 
 const EMAIL = 'ana@ual.es';
-const ENROLLMENT = { secret: 'ABC', otpauthUri: 'otpauth://totp/x' };
 
 describe('TotpAccountService', () => {
   const totp = {
     getStatus: jest.fn(),
-    start: jest.fn(),
     confirm: jest.fn(),
     disable: jest.fn(),
     reset: jest.fn(),
@@ -26,12 +21,9 @@ describe('TotpAccountService', () => {
   const usersService = {
     findById: jest.fn(),
     findByEmail: jest.fn(),
-    findByEmailWithPassword: jest.fn(),
     getActiveProfiles: jest.fn(),
   };
   const loginAttempts = {
-    assertNotLocked: jest.fn(),
-    recordFailure: jest.fn(),
     guard: jest.fn(),
   };
   const service = new TotpAccountService(
@@ -48,53 +40,10 @@ describe('TotpAccountService', () => {
       deactivatedAt: null,
     });
     usersService.getActiveProfiles.mockReturnValue(['admin']);
-    totp.start.mockResolvedValue(ENROLLMENT);
     loginAttempts.guard.mockImplementation(
       (_email: string, attempt: { action: () => Promise<unknown> }) =>
         attempt.action(),
     );
-  });
-
-  describe('start', () => {
-    beforeEach(async () => {
-      usersService.findByEmailWithPassword.mockResolvedValue({
-        passwordHash: await hash('secret-password', 4),
-      });
-    });
-
-    it('does not ask for the password right after the login', async () => {
-      await expect(
-        service.start('user-1', { isPasswordRecent: true }),
-      ).resolves.toBe(ENROLLMENT);
-      expect(usersService.findByEmailWithPassword).not.toHaveBeenCalled();
-    });
-
-    it('asks for the password in an older session', async () => {
-      await expect(
-        service.start('user-1', { isPasswordRecent: false }),
-      ).rejects.toBeInstanceOf(PasswordConfirmationRequiredError);
-      expect(totp.start).not.toHaveBeenCalled();
-    });
-
-    it('starts with the right password', async () => {
-      await expect(
-        service.start('user-1', {
-          password: 'secret-password',
-          isPasswordRecent: false,
-        }),
-      ).resolves.toBe(ENROLLMENT);
-    });
-
-    it('counts a wrong password as a failed login', async () => {
-      await expect(
-        service.start('user-1', {
-          password: 'wrong-password',
-          isPasswordRecent: false,
-        }),
-      ).rejects.toBeInstanceOf(InvalidCredentialsError);
-      expect(loginAttempts.recordFailure).toHaveBeenCalledWith(EMAIL);
-      expect(totp.start).not.toHaveBeenCalled();
-    });
   });
 
   it('is only for administrators, whatever their token says', async () => {

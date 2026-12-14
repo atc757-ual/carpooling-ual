@@ -24,6 +24,7 @@ import {
   checkmarkCircleOutline,
   documentTextOutline,
   handRightOutline,
+  keyOutline,
   lockClosedOutline,
   pauseCircleOutline,
   peopleOutline,
@@ -53,6 +54,7 @@ import {
 import { statusChips } from './admin-user-labels';
 import {
   canManage,
+  canResetTotp,
   permissionNote,
   profileMessage,
   ProfileRow,
@@ -130,6 +132,11 @@ export class AdminUserDetailPage {
         : 'Habilitada. Si la inhabilitas, no podrá iniciar sesión; se puede deshacer.',
     };
   });
+  // «Restablecer doble factor», en la misma tarjeta
+  readonly canResetTotp = computed(() => {
+    const user = this.user();
+    return user !== null && canResetTotp(user, this.auth.currentUser());
+  });
   readonly suspensions = computed(() => {
     const suspensions = this.user()?.suspensions;
     return (['driver', 'passenger'] as const)
@@ -157,6 +164,7 @@ export class AdminUserDetailPage {
     activate: checkmarkCircleOutline,
     deactivate: banOutline,
     access: lockClosedOutline,
+    totp: keyOutline,
   };
   protected readonly profileIcons: Readonly<Record<Profile, string>> = {
     driver: carOutline,
@@ -226,6 +234,23 @@ export class AdminUserDetailPage {
     });
     if (isDone) {
       void this.toast.showSuccess(isDisabled ? 'Cuenta rehabilitada.' : 'Cuenta inhabilitada.');
+      this.detail.reload();
+    }
+  }
+
+  async handleResetTotp(): Promise<void> {
+    const user = this.user();
+    if (user === null) {
+      return;
+    }
+    const isDone = await confirmWithReason(this.modalController, {
+      header: '¿Restablecer el doble factor?',
+      message: `Confirma antes, en persona o por teléfono, que es ${user.name} quien te lo pide. Se cerrarán sus sesiones y tendrá que activarlo otra vez con su contraseña y un código de su correo. Su perfil de administrador no cambia.`,
+      confirmText: 'Restablecer doble factor',
+      action: (reason) => this.adminUsers.resetTotp(user.id, reason),
+    });
+    if (isDone) {
+      void this.toast.showSuccess('Doble factor restablecido. Le hemos avisado por correo.');
       this.detail.reload();
     }
   }

@@ -34,9 +34,9 @@ describe('TotpService', () => {
     await expect(status).resolves.toEqual({ isEnabled: false });
   });
 
-  it('starts without a password, or with it when the API asks for it', async () => {
-    const first = totp.start();
-    const request = http.expectOne({ method: 'POST', url: URL });
+  it('asks for the email code without a password, or with it when the API asks for it', async () => {
+    const first = totp.requestEmailCode();
+    const request = http.expectOne({ method: 'POST', url: `${URL}/email-code` });
     expect(request.request.body).toEqual({ password: undefined });
     request.flush(
       { '@type': 'Error', code: 'PASSWORD_CONFIRMATION_REQUIRED' },
@@ -44,11 +44,20 @@ describe('TotpService', () => {
     );
     await expect(first).rejects.toMatchObject({ code: 'PASSWORD_CONFIRMATION_REQUIRED' });
 
-    const second = totp.start('secret-password');
-    const retry = http.expectOne({ method: 'POST', url: URL });
+    const second = totp.requestEmailCode('secret-password');
+    const retry = http.expectOne({ method: 'POST', url: `${URL}/email-code` });
     expect(retry.request.body).toEqual({ password: 'secret-password' });
-    retry.flush({ secret: 'ABC' });
-    await expect(second).resolves.toEqual({ secret: 'ABC' });
+    retry.flush(null, { status: 202, statusText: 'Accepted' });
+    await expect(second).resolves.toBeNull();
+  });
+
+  it('starts with the code of the email', async () => {
+    const enrollment = totp.start('123456');
+    const request = http.expectOne({ method: 'POST', url: URL });
+    expect(request.request.body).toEqual({ emailCode: '123456' });
+    request.flush({ secret: 'ABC' });
+
+    await expect(enrollment).resolves.toEqual({ secret: 'ABC' });
   });
 
   it('confirms with the renewed session, the one that stays open', async () => {

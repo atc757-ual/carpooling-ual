@@ -134,6 +134,8 @@ Las horas son de Madrid. «Salida» es la hora a la que sale el conductor (`trip
 | Cualquier administrador gestiona los perfiles de conductor y pasajero y el acceso de los demás usuarios, y sus propios perfiles de conductor y pasajero | — | `UserProfilesService`, `AccountAccessService` |
 | Nadie se quita su perfil de administrador ni inhabilita su cuenta; el principal tampoco la elimina sin nombrar antes a otro en el servidor | — | `CANNOT_CHANGE_OWN_ADMIN`, `CANNOT_DISABLE_OWN_ACCOUNT`, `ACCOUNT_IS_PRINCIPAL_ADMIN` |
 | Un administrador no entra en el panel sin doble factor (al resto no se le pide) | obligatorio | `ADMIN_TOTP_REQUIRED` (variable de entorno) |
+| Para activarlo hace falta la contraseña (si no acaba de entrar) y, siempre, un código enviado a su correo | 15 min, 3 fallos, 60 s | `auth/totp/totp-setup.service.ts` (`PASSWORD_CONFIRMATION_REQUIRED`, `INVALID_VERIFICATION_CODE`) |
+| El doble factor de un administrador que pierde el móvil y los códigos solo lo restablece el principal, con un motivo; el del principal, solo en el servidor | — | `auth/totp/totp-reset.service.ts` (`PRINCIPAL_ADMIN_REQUIRED`, `CANNOT_RESET_OWN_TOTP`) |
 | Con él activado, el código se pide en cada inicio de sesión; los fallos cuentan en el mismo límite | 5 → 5 min | `auth/totp/totp-login.service.ts` (`INVALID_TOTP_CODE`) |
 | Cada código vale una vez, y se admite el de 30 s antes o después | ± 30 s | `auth/totp/totp-code.ts` |
 | Plazo para escribir el código tras la contraseña | 5 min | `auth/totp/totp-login.service.ts` (`TOTP_CHALLENGE_EXPIRED`) |

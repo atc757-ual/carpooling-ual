@@ -65,6 +65,12 @@ describe('AdminUsersService', () => {
     accessPut.flush(null, { status: 204, statusText: 'No Content' });
     await access;
 
+    const reset = adminUsers.resetTotp('u1', 'Lost the phone');
+    const resetPost = http.expectOne({ method: 'POST', url: '/api/users/u1/totp/reset' });
+    expect(resetPost.request.body).toEqual({ reason: 'Lost the phone' });
+    resetPost.flush(null, { status: 204, statusText: 'No Content' });
+    await reset;
+
     const lift = adminUsers.liftSuspension('u1', { role: 'passenger', reason: 'Strike day' });
     const post = http.expectOne('/api/admin/users/u1/suspensions/passenger/lift');
     expect(post.request.body).toEqual({ reason: 'Strike day' });

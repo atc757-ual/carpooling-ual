@@ -66,6 +66,14 @@ export class AdminUsersService {
     );
   }
 
+  // Restablece el doble factor de otro administrador (solo el principal), con su
+  // motivo
+  async resetTotp(userId: string, reason: string): Promise<void> {
+    await this.call(
+      this.http.post<void>(`${environment.apiUrl}/users/${userId}/totp/reset`, { reason }),
+    );
+  }
+
   // Levanta antes de tiempo la suspensión de un papel, con su motivo
   async liftSuspension(
     userId: string,

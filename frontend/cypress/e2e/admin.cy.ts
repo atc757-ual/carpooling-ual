@@ -2,7 +2,7 @@ import { VIEWPORTS } from '../support/e2e';
 
 // Sesión recuperada al abrir la app: el token de renovación guardado
 // (Preferences en la web) y la renovación que devuelve el usuario
-function accessToken(profiles: string[]) {
+function accessToken(profiles: string[], isPrincipalAdmin = false) {
   return {
     '@type': 'AccessToken',
     accessToken: 'access-1',
@@ -18,6 +18,7 @@ function accessToken(profiles: string[]) {
       lastName: 'UAL',
       email: 'admin@ual.es',
       profiles,
+      isPrincipalAdmin,
     },
   };
 }
@@ -55,6 +56,7 @@ const USER_DETAIL = {
   incidents: [],
   lateCancellations: [],
   consents: null,
+  isTotpEnabled: false,
 };
 
 // Una incidencia abierta de GET /api/incidents
@@ -93,8 +95,8 @@ const SCENARIO_S1 = {
   parameters: {},
 };
 
-function visitWithSession(path: string, profiles: string[]): void {
-  cy.intercept('POST', '/api/auth/refresh', accessToken(profiles));
+function visitWithSession(path: string, profiles: string[], isPrincipalAdmin = false): void {
+  cy.intercept('POST', '/api/auth/refresh', accessToken(profiles, isPrincipalAdmin));
   cy.visit(path, {
     onBeforeLoad(win) {
       win.localStorage.setItem('CapacitorStorage.auth.refresh-token', 'refresh-1');
@@ -472,6 +474,36 @@ for (const viewport of VIEWPORTS) {
         .shadow()
         .find('.toast-message')
         .should('contain', 'Perfil de conductor inhabilitado.');
+    });
+
+    it('lets the principal reset the two-factor authentication of another administrator', () => {
+      const url = `/api/admin/users/${USER_ROW.id}`;
+      const admin = {
+        ...USER_DETAIL,
+        profiles: [{ profile: 'admin', isActive: true }],
+        isTotpEnabled: true,
+      };
+      cy.intercept('GET', url, admin);
+      cy.intercept('POST', `/api/users/${USER_ROW.id}/totp/reset`, { statusCode: 204 }).as('reset');
+      visitWithSession(`/admin/users/${USER_ROW.id}`, ['admin'], true);
+
+      cy.contains('ion-button', 'Restablecer doble factor').click();
+      cy.intercept('GET', url, { ...admin, isTotpEnabled: false });
+      cy.get('app-reason-confirm-modal').within(() => {
+        cy.contains('Confirma antes, en persona o por teléfono');
+        cy.get('ion-textarea textarea').type('Lost the phone, checked in person');
+        cy.contains('ion-button', 'Restablecer doble factor').should('not.have.attr', 'disabled');
+        cy.contains('ion-button', 'Restablecer doble factor').click();
+      });
+
+      cy.wait('@reset')
+        .its('request.body')
+        .should('deep.equal', { reason: 'Lost the phone, checked in person' });
+      cy.get('ion-toast')
+        .shadow()
+        .find('.toast-message')
+        .should('contain', 'Doble factor restablecido.');
+      cy.contains('ion-button', 'Restablecer doble factor').should('not.exist');
     });
 
     it('runs a scenario, follows its progress and shows its results', () => {

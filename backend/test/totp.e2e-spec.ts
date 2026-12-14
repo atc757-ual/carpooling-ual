@@ -7,9 +7,18 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { TotpAccountService } from '../src/modules/auth/totp/totp-account.service';
 import { codeOfStep, stepAt } from '../src/modules/auth/totp/totp-code';
-import { forgetFailedLogins, registerUser } from './support/accounts';
+import {
+  forgetFailedLogins,
+  lastCodeSentTo,
+  registerUser,
+  resetOtpSendLimitsForTests,
+  testMailbox,
+} from './support/accounts';
 import { deleteTestUsers } from './support/cleanup';
-import { getPrincipalAdminToken } from './support/principal-admin';
+import {
+  getPrincipalAdminId,
+  getPrincipalAdminToken,
+} from './support/principal-admin';
 
 // Doble factor de los administradores de punta a punta, con
 // ADMIN_TOTP_REQUIRED=true (los demás tests lo apagan). Los usuarios llevan
@@ -73,6 +82,7 @@ describe('Two-factor authentication API (e2e)', () => {
 
   afterEach(async () => {
     await forgetFailedLogins(app, [ADMIN, DRIVER]);
+    await resetOtpSendLimitsForTests(app, [ADMIN, DRIVER]);
     await deleteTestUsers(dataSource, EMAIL_PREFIX);
   });
 
@@ -122,13 +132,37 @@ describe('Two-factor authentication API (e2e)', () => {
     return codeOfStep(secret, stepAt(new Date()) + drift);
   }
 
+  // Pide el código del correo y empieza con él: devuelve la clave del QR
+  async function startSetup(session: Session): Promise<Buffer> {
+    await allowAnotherCode();
+    await post('users/me/totp/email-code', {}, session.accessToken).expect(202);
+    const started = await post(
+      'users/me/totp',
+      { emailCode: lastCodeSentTo(app, ADMIN) },
+      session.accessToken,
+    ).expect(200);
+    return fromBase32((started.body as { secret: string }).secret);
+  }
+
+  // Como si ya hubiera pasado el minuto entre dos envíos
+  function allowAnotherCode(): Promise<unknown> {
+    return dataSource.query('DELETE FROM email_codes WHERE user_id = $1', [
+      adminId,
+    ]);
+  }
+
+  async function reset(
+    token: string,
+    userId = adminId,
+    reason = 'Lost the phone and the codes',
+  ): Promise<request.Response> {
+    return post(`users/${userId}/totp/reset`, { reason }, token);
+  }
+
   // Lo activa con el código del paso anterior, para poder usar el actual
   async function enable(): Promise<Enrolled> {
     const session = await login();
-    const started = await post('users/me/totp', {}, session.accessToken).expect(
-      200,
-    );
-    const secret = fromBase32((started.body as { secret: string }).secret);
+    const secret = await startSetup(session);
     const confirmed = await post(
       'users/me/totp/confirm',
       { code: codeAt(secret, -1), refreshToken: session.refreshToken },
@@ -156,7 +190,12 @@ describe('Two-factor authentication API (e2e)', () => {
         const { accessToken, refreshToken } = session;
         const rejected = [
           await get('users/me/totp', accessToken),
-          await post('users/me/totp', { password: PASSWORD }, accessToken),
+          await post(
+            'users/me/totp/email-code',
+            { password: PASSWORD },
+            accessToken,
+          ),
+          await post('users/me/totp', { emailCode: '123456' }, accessToken),
           await post(
             'users/me/totp/confirm',
             { code: '123456', refreshToken },
@@ -194,8 +233,7 @@ describe('Two-factor authentication API (e2e)', () => {
       expect(session.user.profiles).toContain('admin');
       await get('admin/users', session.accessToken).expect(403);
 
-      const started = await post('users/me/totp', {}, session.accessToken);
-      const secret = fromBase32((started.body as { secret: string }).secret);
+      const secret = await startSetup(session);
       await post(
         'users/me/totp/confirm',
         { code: codeAt(secret), refreshToken: session.refreshToken },
@@ -218,14 +256,14 @@ describe('Two-factor authentication API (e2e)', () => {
       }).expect(200);
       const { accessToken } = renewed.body as Session;
 
-      const missing = await post('users/me/totp', {}, accessToken);
+      const missing = await post('users/me/totp/email-code', {}, accessToken);
       const wrong = await post(
-        'users/me/totp',
+        'users/me/totp/email-code',
         { password: 'wrong-password' },
         accessToken,
       );
       const right = await post(
-        'users/me/totp',
+        'users/me/totp/email-code',
         { password: PASSWORD },
         accessToken,
       );
@@ -235,6 +273,34 @@ describe('Two-factor authentication API (e2e)', () => {
         code: 'PASSWORD_CONFIRMATION_REQUIRED',
       });
       expect(wrong.status).toBe(401);
+      expect(right.status).toBe(202);
+    });
+
+    it('gives the key only with the code of the email, and only once', async () => {
+      const { accessToken } = await login();
+      const unasked = await post(
+        'users/me/totp',
+        { emailCode: '123456' },
+        accessToken,
+      );
+      await post('users/me/totp/email-code', {}, accessToken).expect(202);
+      const emailCode = lastCodeSentTo(app, ADMIN);
+      const wrongCode = emailCode === '000000' ? '000001' : '000000';
+
+      const wrong = await post(
+        'users/me/totp',
+        { emailCode: wrongCode },
+        accessToken,
+      );
+      const right = await post('users/me/totp', { emailCode }, accessToken);
+      const repeated = await post('users/me/totp', { emailCode }, accessToken);
+
+      for (const response of [unasked, wrong, repeated]) {
+        expect(response.status).toBe(400);
+        expect(response.body).toMatchObject({
+          code: 'INVALID_VERIFICATION_CODE',
+        });
+      }
       expect(right.status).toBe(200);
     });
 
@@ -265,7 +331,7 @@ describe('Two-factor authentication API (e2e)', () => {
         401,
       );
       const again = await post(
-        'users/me/totp',
+        'users/me/totp/email-code',
         { password: PASSWORD },
         session.accessToken,
       );
@@ -362,6 +428,80 @@ describe('Two-factor authentication API (e2e)', () => {
       { type: 'user.totp_enabled', payload: {} },
       { type: 'user.totp_disabled', payload: {} },
     ]);
+  });
+
+  describe('reset by the principal administrator', () => {
+    it('removes it, closes the sessions and asks to set it up again', async () => {
+      const { session, recoveryCodes } = await enable();
+      const challengeToken = await challenge();
+      const principalToken = await getPrincipalAdminToken(app);
+      const detail = () => get(`admin/users/${adminId}`, principalToken);
+      expect((await detail()).body).toMatchObject({ isTotpEnabled: true });
+
+      expect((await reset(principalToken)).status).toBe(204);
+
+      expect((await detail()).body).toMatchObject({
+        isTotpEnabled: false,
+        profiles: expect.arrayContaining([
+          { profile: 'admin', isActive: true },
+        ]) as unknown,
+      });
+      await post('auth/refresh', { refreshToken: session.refreshToken }).expect(
+        401,
+      );
+      // Ni lo que estaba a medias ni los códigos antiguos sirven ya
+      const stale = await post('auth/login/totp', {
+        challengeToken,
+        recoveryCode: recoveryCodes[0],
+      });
+      expect(stale.status).toBeGreaterThanOrEqual(400);
+      expect(testMailbox(app).lastSentTo(ADMIN)?.subject).toBe(
+        'Se ha restablecido tu doble factor de Carpooling UAL',
+      );
+      const actions = await dataSource.query<object[]>(
+        `SELECT admin_id, action, reason FROM admin_actions
+          WHERE target_user_id = $1 AND action = 'totp.reset'`,
+        [adminId],
+      );
+      expect(actions).toEqual([
+        {
+          admin_id: await getPrincipalAdminId(dataSource),
+          action: 'totp.reset',
+          reason: 'Lost the phone and the codes',
+        },
+      ]);
+
+      const next = await login();
+      expect(next.isTotpSetupRequired).toBe(true);
+      await get('admin/users', next.accessToken).expect(403);
+      await startSetup(next);
+    });
+
+    it('is rejected for the other administrators, for oneself and without it', async () => {
+      const { session } = await enable();
+      const renewed = await post('auth/refresh', {
+        refreshToken: session.refreshToken,
+      }).expect(200);
+      const principalToken = await getPrincipalAdminToken(app);
+      const principalId = await getPrincipalAdminId(dataSource);
+
+      const byOther = await reset(
+        (renewed.body as Session).accessToken,
+        principalId,
+      );
+      const own = await reset(principalToken, principalId);
+      const shortReason = await reset(principalToken, adminId, 'Phone');
+      await reset(principalToken);
+      const twice = await reset(principalToken);
+
+      expect(byOther.status).toBe(403);
+      expect(byOther.body).toMatchObject({ code: 'PRINCIPAL_ADMIN_REQUIRED' });
+      expect(own.status).toBe(409);
+      expect(own.body).toMatchObject({ code: 'CANNOT_RESET_OWN_TOTP' });
+      expect(shortReason.status).toBe(400);
+      expect(twice.status).toBe(409);
+      expect(twice.body).toMatchObject({ code: 'TOTP_NOT_ENABLED' });
+    });
   });
 
   it('is reset by email from the server', async () => {

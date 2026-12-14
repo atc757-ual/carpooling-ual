@@ -119,6 +119,25 @@
               {{ access.isDisabled ? 'Rehabilitar cuenta' : 'Inhabilitar cuenta' }}
             </ion-button>
           </div>
+          <!-- Solo para el principal y si lo tiene activado -->
+          @if (canResetTotp()) {
+            <div class="detail__row">
+              <p class="text-body-s admin-detail__muted">
+                Doble factor activado. Restablécelo solo si ha perdido el móvil y sus códigos de
+                recuperación.
+              </p>
+              <ion-button
+                class="detail__profile-action"
+                fill="clear"
+                size="small"
+                color="danger"
+                (click)="handleResetTotp()"
+              >
+                <ion-icon slot="start" [icon]="icons.totp" aria-hidden="true" />
+                Restablecer doble factor
+              </ion-button>
+            </div>
+          }
         </ion-card>
       }
 

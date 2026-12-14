@@ -1,3 +1,4 @@
+import type { TotpService } from '../auth/totp/totp.service';
 import type { IncidentsService } from '../incidents/incidents.service';
 import type { RequestStatsService } from '../requests/request-stats.service';
 import type { TripStatsService } from '../trips/trip-stats.service';
@@ -31,6 +32,7 @@ describe('AdminUserDetailService', () => {
       {
         listInvolving: () => Promise.resolve([]),
       } as unknown as IncidentsService,
+      { isEnabled: () => Promise.resolve(true) } as unknown as TotpService,
     );
   }
 
@@ -40,6 +42,12 @@ describe('AdminUserDetailService', () => {
     getMyConsents.mockRejectedValue(new UserNotFoundError('u1'));
 
     expect((await service().get('u1')).consents).toBeNull();
+  });
+
+  it('says whether the two-factor authentication is enabled', async () => {
+    getMyConsents.mockResolvedValue({});
+
+    expect((await service().get('u1')).isTotpEnabled).toBe(true);
   });
 
   it('does not hide any other failure', async () => {

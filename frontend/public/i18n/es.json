@@ -1092,6 +1092,8 @@
       "recoveryLabel": "Código de recuperación",
       "recoveryError": "Escribe el código completo, como ABCDE-FGHIJ.",
       "recoveryInvalid": "Ese código de recuperación no es válido o ya lo has usado.",
+      "lostTitle": "¿Tampoco tienes los códigos?",
+      "lostText": "Pide al administrador principal que restablezca tu doble factor. Si el principal eres tú, hay que hacerlo en el servidor.",
       "useApp": "Usar mi app autenticadora",
       "back": "Volver a la contraseña"
     },
@@ -2214,7 +2216,8 @@
     "TOTP_CHALLENGE_EXPIRED": "Ha pasado demasiado tiempo. Vuelve a entrar con tu contraseña.",
     "PASSWORD_CONFIRMATION_REQUIRED": "Confirma tu contraseña para activar el doble factor.",
     "TOTP_ALREADY_ENABLED": "Ya tienes el doble factor activado.",
-    "TOTP_NOT_ENABLED": "No tienes el doble factor activado. Vuelve a empezar.",
+    "TOTP_NOT_ENABLED": "El doble factor no está activado. Vuelve a empezar.",
+    "CANNOT_RESET_OWN_TOTP": "No puedes restablecer tu propio doble factor. Cámbialo en Seguridad con un código.",
     "TOO_MANY_LOGIN_ATTEMPTS": "Demasiados intentos fallidos. Vuelve a probar en 5 minutos.",
     "EMAIL_ALREADY_REGISTERED": "Ya hay una cuenta con este correo.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Usa tu correo de la Universidad de Almería.",

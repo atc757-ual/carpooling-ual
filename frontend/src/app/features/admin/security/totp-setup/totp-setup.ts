@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   inject,
   Injector,
   input,
@@ -19,15 +20,24 @@ import { TotpService } from '../../../../core/services/auth/totp.service';
 import { ToastService } from '../../../../core/services/ui/toast.service';
 import { CodeInput } from '../../../../shared/components/ui/code-input/code-input';
 import { StepIndicator } from '../../../../shared/components/ui/step-indicator/step-indicator';
+import { confirmCodeResent, createCodeResend } from '../../../../shared/utils/code-resend.util';
 import { getErrorMessage } from '../../../../shared/utils/error-message.util';
 import { QrCode } from '../qr-code';
 
-const STEPS = ['App', 'Códigos'];
+const STEPS = ['Correo', 'App', 'Códigos'];
+type SetupView = 'starting' | 'password' | 'email' | 'app' | 'codes';
+const STEP_OF_VIEW: Readonly<Record<SetupView, number>> = {
+  starting: 1,
+  password: 1,
+  email: 1,
+  app: 2,
+  codes: 3,
+};
 
-// Activar el doble factor en dos pasos: el QR con el primer código y los
-// códigos de recuperación, que solo se ven aquí. Si hace rato que entró, antes
-// confirma la contraseña (quien encuentre la sesión abierta no puede poner su
-// propio móvil); no cuenta como un paso
+// Activar el doble factor en tres pasos: el código enviado al correo, el QR con
+// el primer código de la app y los códigos de recuperación, que solo se ven
+// aquí. Si hace rato que entró, antes confirma la contraseña (quien encuentre la
+// sesión abierta no puede poner su propio móvil); no cuenta como un paso
 @Component({
   selector: 'app-totp-setup',
   imports: [ReactiveFormsModule, IonButton, IonInput, IonSpinner, CodeInput, QrCode, StepIndicator],
@@ -48,6 +58,7 @@ export class TotpSetup implements OnInit {
 
   private readonly fb = inject(NonNullableFormBuilder);
   readonly password = this.fb.control('', [Validators.required]);
+  readonly emailCode = this.fb.control('', [Validators.required, Validators.pattern(/^\d{6}$/)]);
   readonly code = this.fb.control('', [Validators.required, Validators.pattern(/^\d{6}$/)]);
   private readonly codeInput = viewChild(CodeInput);
 
@@ -58,17 +69,22 @@ export class TotpSetup implements OnInit {
 
   // La API pide la contraseña: no acaba de entrar
   readonly isPasswordNeeded = signal(false);
+  readonly isCodeSent = signal(false);
+  protected readonly resend = createCodeResend(this.isBusy, inject(DestroyRef));
   protected readonly steps = STEPS;
-  readonly view = computed<'starting' | 'password' | 'app' | 'codes'>(() => {
+  readonly view = computed<SetupView>(() => {
     if (this.recoveryCodes().length > 0) {
       return 'codes';
     }
     if (this.enrollment()) {
       return 'app';
     }
+    if (this.isCodeSent()) {
+      return 'email';
+    }
     return this.isPasswordNeeded() ? 'password' : 'starting';
   });
-  readonly step = computed(() => (this.view() === 'codes' ? 2 : 1));
+  readonly step = computed(() => STEP_OF_VIEW[this.view()]);
   // De cuatro en cuatro, para escribirla sin perderse
   readonly groupedSecret = computed(
     () =>
@@ -78,24 +94,11 @@ export class TotpSetup implements OnInit {
   );
 
   ngOnInit(): void {
-    void this.start();
-  }
-
-  async start(): Promise<void> {
-    await this.run(async () => {
-      try {
-        this.enrollment.set(await this.totp.start());
-      } catch (error) {
-        if (ApiError.fromHttpError(error).code !== 'PASSWORD_CONFIRMATION_REQUIRED') {
-          throw error;
-        }
-        this.isPasswordNeeded.set(true);
-      }
-    });
+    void this.sendCode();
   }
 
   async handleRetry(): Promise<void> {
-    await this.start();
+    await this.sendCode();
     this.focusStep();
   }
 
@@ -104,11 +107,33 @@ export class TotpSetup implements OnInit {
       this.password.markAsTouched();
       return;
     }
-    await this.run(async () => {
-      this.enrollment.set(await this.totp.start(this.password.value));
+    await this.sendCode();
+    this.focusStep();
+  }
+
+  async handleResend(): Promise<void> {
+    if (this.resend.isBlocked()) {
+      return;
+    }
+    this.emailCode.reset();
+    if ((await this.sendCode()) && this.isCodeSent()) {
+      confirmCodeResent(this.toast, 'Código enviado.', this.codeInput());
+    }
+  }
+
+  // Lo lanza el propio campo al completar las seis cifras
+  async handleEmailCode(): Promise<void> {
+    if (this.emailCode.invalid) {
+      return;
+    }
+    const isValid = await this.run(async () => {
+      this.enrollment.set(await this.totp.start(this.emailCode.value));
       this.password.reset();
     });
-    this.focusStep();
+    if (!isValid) {
+      this.emailCode.reset();
+      this.codeInput()?.shake();
+    }
   }
 
   // Lo lanza el propio campo al completar las seis cifras
@@ -141,6 +166,24 @@ export class TotpSetup implements OnInit {
     void this.toast.showSuccess('Códigos descargados.');
   }
 
+  // Con la contraseña escrita, si la hay: se guarda hasta tener el QR, para poder
+  // reenviar el código. Si entretanto la API la pide, se vuelve a ella
+  private sendCode(): Promise<boolean> {
+    return this.run(async () => {
+      try {
+        await this.totp.requestEmailCode(this.password.value || undefined);
+        this.isCodeSent.set(true);
+        this.resend.countdown.restart();
+      } catch (error) {
+        if (ApiError.fromHttpError(error).code !== 'PASSWORD_CONFIRMATION_REQUIRED') {
+          throw error;
+        }
+        this.isCodeSent.set(false);
+        this.isPasswordNeeded.set(true);
+      }
+    });
+  }
+
   // El botón pulsado ha desaparecido y el paso sigue siendo el mismo, así que
   // el indicador no recoge el foco solo
   private focusStep(): void {
@@ -164,6 +207,10 @@ export class TotpSetup implements OnInit {
           ? 'La contraseña no es correcta.'
           : getErrorMessage(apiError),
       );
+      // Tras demasiados fallos el código se anula: se puede pedir otro ya
+      if (apiError.code === 'TOO_MANY_ATTEMPTS') {
+        this.resend.countdown.seconds.set(0);
+      }
       return false;
     } finally {
       this.isBusy.set(false);

@@ -22,7 +22,18 @@
         "subject": "Tu código para descargar tus datos de Carpooling UAL",
         "intro": "Tu código para descargar una copia de tus datos de Carpooling UAL es:",
         "ignore": "Si no lo has pedido tú, ignora este correo y cambia tu contraseña: nadie puede descargar tus datos sin este código."
+      },
+      "totpSetup": {
+        "subject": "Tu código para activar el doble factor de Carpooling UAL",
+        "intro": "Tu código para activar el doble factor en el panel de Carpooling UAL es:",
+        "ignore": "Si no lo has pedido tú, alguien sabe tu contraseña: cámbiala ya y avisa al administrador principal. Sin este código no puede entrar en el panel."
       }
+    },
+    "totpReset": {
+      "subject": "Se ha restablecido tu doble factor de Carpooling UAL",
+      "what": "El administrador principal ha restablecido tu doble factor. El anterior y sus códigos de recuperación ya no valen, y hemos cerrado tus sesiones.",
+      "next": "Para volver al panel, entra con tu contraseña y actívalo otra vez: te enviaremos un código a este correo.",
+      "warning": "Si no lo has pedido, cambia tu contraseña y avisa al administrador principal."
     },
     "trip": {
       "origin": "Origen",

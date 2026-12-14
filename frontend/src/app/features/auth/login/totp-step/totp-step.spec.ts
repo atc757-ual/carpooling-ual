@@ -60,6 +60,16 @@ describe('TotpStep', () => {
     expect(verified).toHaveBeenCalled();
   });
 
+  it('explains what to do without the codes either, only where they are asked for', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).not.toContain('administrador principal');
+
+    step.toggleRecovery();
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('Pide al administrador principal');
+  });
+
   it('can try again after a wrong code, with a different message for each kind', async () => {
     completeTotpLogin.mockRejectedValue(new ApiError('INVALID_TOTP_CODE', 400));
     step.code.setValue('000000');

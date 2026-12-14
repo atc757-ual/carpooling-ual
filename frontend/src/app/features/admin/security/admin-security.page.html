@@ -134,7 +134,13 @@
         Entra con uno de tus códigos de recuperación. Cada uno vale una sola vez.
       </p>
       <p class="text-body-s text-color-muted">
-        Sin el móvil ni los códigos, habrá que quitarte el doble factor desde el servidor.
+        @if (isPrincipalAdmin()) {
+          Sin el móvil ni los códigos, hay que restablecer tu doble factor en el servidor, porque
+          eres el administrador principal.
+        } @else {
+          Sin el móvil ni los códigos, pide al administrador principal que restablezca tu doble
+          factor.
+        }
       </p>
     </ion-card>
   </aside>

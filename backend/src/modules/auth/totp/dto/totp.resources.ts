@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TotpChallenge } from '../totp-login.service';
-import { TotpEnrollment, TotpStatus } from '../totp.service';
+import { TotpStatus } from '../totp.service';
+import { TotpEnrollment } from '../totp-setup.service';
 
 // Recursos TMF630 del doble factor. Clases para que OpenAPI pueda describirlas
 export class TotpStatusResource {

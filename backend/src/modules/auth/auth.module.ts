@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuditModule } from '../../audit/audit.module';
 import { EventsModule } from '../../events/events.module';
 import { UsersModule } from '../users/users.module';
 import { AccountDeletionController } from './account-deletion.controller';
@@ -30,9 +31,12 @@ import { OtpSendLimitsService } from './otp-send-limits.service';
 import { TotpRecoveryCode } from './totp/entities/totp-recovery-code.entity';
 import { UserTotp } from './totp/entities/user-totp.entity';
 import { TotpAccountService } from './totp/totp-account.service';
+import { TotpAdminController } from './totp/totp-admin.controller';
 import { TotpController } from './totp/totp.controller';
 import { TotpLoginService } from './totp/totp-login.service';
+import { TotpResetService } from './totp/totp-reset.service';
 import { TotpSecretsService } from './totp/totp-secrets.service';
+import { TotpSetupService } from './totp/totp-setup.service';
 import { TotpService } from './totp/totp.service';
 
 @Module({
@@ -40,6 +44,7 @@ import { TotpService } from './totp/totp.service';
     // Da acceso a UsersService, lo único que exporta el módulo users
     UsersModule,
     EventsModule,
+    AuditModule,
     // Envío de correos y SMS (códigos de verificación y de recuperación)
     MailModule,
     SmsModule,
@@ -70,6 +75,7 @@ import { TotpService } from './totp/totp.service';
     PhoneVerificationController,
     AccountDeletionController,
     TotpController,
+    TotpAdminController,
   ],
   providers: [
     AuthService,
@@ -85,14 +91,17 @@ import { TotpService } from './totp/totp.service';
     DataExportCodesService,
     TotpSecretsService,
     TotpService,
+    TotpSetupService,
     TotpAccountService,
+    TotpResetService,
     TotpLoginService,
     // Guards globales (se aplican a toda la API, en este orden): primero el
     // token (salvo @Public) y después los perfiles (@Profiles)
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: ProfilesGuard },
   ],
-  // El código de «Descargar mis datos», para el módulo data-export
-  exports: [DataExportCodesService],
+  // El código de «Descargar mis datos», para el módulo data-export, y si un
+  // administrador tiene el doble factor, para su ficha del panel
+  exports: [DataExportCodesService, TotpService],
 })
 export class AuthModule {}

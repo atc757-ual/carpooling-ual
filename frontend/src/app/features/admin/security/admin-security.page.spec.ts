@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
@@ -28,7 +29,8 @@ const DISABLED: TotpStatus = {
 describe('AdminSecurityPage', () => {
   let fixture: ComponentFixture<AdminSecurityPage>;
   let page: AdminSecurityPage;
-  const totp = { getStatus: vi.fn(), disable: vi.fn(), start: vi.fn() };
+  const totp = { getStatus: vi.fn(), disable: vi.fn(), requestEmailCode: vi.fn() };
+  const currentUser = signal({ isPrincipalAdmin: false });
   const refreshAccessToken = vi.fn();
   const showSuccess = vi.fn();
 
@@ -36,7 +38,7 @@ describe('AdminSecurityPage', () => {
     // Una ventana que otro spec dejó abierta atraparía el foco (Ionic)
     document.querySelectorAll('ion-popover, ion-modal').forEach((overlay) => overlay.remove());
     vi.resetAllMocks();
-    totp.start.mockResolvedValue({ secret: 'ABCD', otpauthUri: 'otpauth://totp/x' });
+    currentUser.set({ isPrincipalAdmin: false });
     TestBed.configureTestingModule({
       imports: [AdminSecurityPage],
       providers: [
@@ -44,7 +46,7 @@ describe('AdminSecurityPage', () => {
         provideRouter([]),
         provideTranslocoTestingSupport(),
         { provide: TotpService, useValue: totp },
-        { provide: AuthService, useValue: { refreshAccessToken } },
+        { provide: AuthService, useValue: { refreshAccessToken, currentUser } },
         { provide: ToastService, useValue: { showSuccess } },
       ],
     });
@@ -74,6 +76,16 @@ describe('AdminSecurityPage', () => {
 
     expect(element.textContent).toContain('Cambiar de móvil');
     expect(element.textContent).not.toContain('Desactivar');
+  });
+
+  it('says who resets it without the phone and the codes', async () => {
+    const element = await open(ENABLED);
+    expect(element.textContent).toContain('pide al administrador principal');
+
+    currentUser.set({ isPrincipalAdmin: true });
+    await render();
+    expect(element.textContent).toContain('en el servidor');
+    expect(element.textContent).not.toContain('pide al administrador principal');
   });
 
   it('offers to disable it when it is optional', async () => {
