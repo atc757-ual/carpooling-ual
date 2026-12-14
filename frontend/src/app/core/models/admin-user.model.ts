@@ -20,6 +20,7 @@ export interface AdminUserRow {
   name: string;
   email: string;
   profiles: { profile: Profile; isActive: boolean }[];
+  isPrincipalAdmin: boolean;
   // Del más grave al más leve; «active» solo si no hay otro
   statuses: AdminUserStatus[];
   tripCount: number;

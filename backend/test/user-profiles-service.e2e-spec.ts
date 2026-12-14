@@ -14,6 +14,7 @@ import { UsersService } from '../src/modules/users/users.service';
 import { VehiclesService } from '../src/modules/users/vehicles.service';
 import { ProfileRequiredError } from '../src/shared/auth/profile-required.error';
 import { deleteTestUsers } from './support/cleanup';
+import { getPrincipalAdminId } from './support/principal-admin';
 
 // Gestión de perfiles por el administrador (RF-25) contra la base de datos
 // real. Los usuarios llevan el prefijo EMAIL_PREFIX y se borran con todo lo
@@ -90,7 +91,7 @@ describe('UserProfilesService (e2e)', () => {
   });
 
   it('assigns the administrator profile and later removes it', async () => {
-    const ada = await createUser('ada', ['admin']);
+    const ada = await getPrincipalAdminId(dataSource);
     const pia = await createUser('pia', ['passenger']);
 
     await userProfiles.setProfileActive(ada, {
@@ -116,7 +117,7 @@ describe('UserProfilesService (e2e)', () => {
   });
 
   it('is idempotent: setting the same state again changes nothing', async () => {
-    const ada = await createUser('ada', ['admin']);
+    const ada = await getPrincipalAdminId(dataSource);
     const pia = await createUser('pia', ['passenger']);
 
     await userProfiles.setProfileActive(ada, {

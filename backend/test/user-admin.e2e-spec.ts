@@ -7,6 +7,10 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { deleteTestUsers } from './support/cleanup';
 import { registerUser, TEST_PHONE } from './support/accounts';
+import {
+  getPrincipalAdminId,
+  getPrincipalAdminToken,
+} from './support/principal-admin';
 
 // Gestión de usuarios por el administrador (RF-25, CU-13) de punta a punta.
 // Los usuarios llevan el prefijo EMAIL_PREFIX y se borran con todo lo suyo
@@ -91,8 +95,13 @@ describe('User administration API (e2e)', () => {
     return login(email);
   }
 
+  // El único que gestiona a otros administradores
+  async function principalSession(): Promise<Pick<Session, 'accessToken'>> {
+    return { accessToken: await getPrincipalAdminToken(app) };
+  }
+
   function setProfile(
-    admin: Session,
+    admin: Pick<Session, 'accessToken'>,
     userId: string,
     profile: string,
     isActive: unknown,
@@ -105,7 +114,7 @@ describe('User administration API (e2e)', () => {
   }
 
   function setAccess(
-    admin: Session,
+    admin: Pick<Session, 'accessToken'>,
     userId: string,
     isDisabled: boolean,
   ): request.Test {
@@ -168,11 +177,13 @@ describe('User administration API (e2e)', () => {
     });
   });
 
-  it('assigns the administrator profile: after logging in again she is an admin', async () => {
-    const ada = await sessionFor('ada', ['passenger'], true);
+  it('the principal assigns the administrator profile: after logging in again she is an admin', async () => {
+    const principal = await principalSession();
     const pia = await sessionFor('pia');
 
-    const response = await setProfile(ada, pia.id, 'admin', true).expect(200);
+    const response = await setProfile(principal, pia.id, 'admin', true).expect(
+      200,
+    );
 
     expect(response.body).toMatchObject({
       profiles: [
@@ -249,14 +260,84 @@ describe('User administration API (e2e)', () => {
     await signIn().expect(200);
   });
 
-  it('does not disable the own account or an active administrator', async () => {
-    const ada = await sessionFor('ada', ['passenger'], true);
-    const max = await sessionFor('max', ['passenger'], true);
+  describe('administrators (only the principal manages them)', () => {
+    it('keeps the other administrators from managing each other', async () => {
+      const ada = await sessionFor('ada', ['passenger'], true);
+      const max = await sessionFor('max', ['passenger'], true);
+      const pia = await sessionFor('pia');
+      const principalId = await getPrincipalAdminId(dataSource);
 
-    const own = await setAccess(ada, ada.id, true).expect(409);
-    const admin = await setAccess(ada, max.id, true).expect(409);
+      const rejected = [
+        await setProfile(ada, pia.id, 'admin', true),
+        await setProfile(ada, max.id, 'admin', false),
+        await setProfile(ada, max.id, 'passenger', false),
+        await setAccess(ada, max.id, true),
+        await setProfile(ada, principalId, 'admin', false),
+        await setAccess(ada, principalId, true),
+      ];
 
-    expect(own.body).toMatchObject({ code: 'CANNOT_DISABLE_OWN_ACCOUNT' });
-    expect(admin.body).toMatchObject({ code: 'ACCOUNT_IS_ADMIN' });
+      for (const { status, body } of rejected) {
+        expect(status).toBe(403);
+        expect(body).toMatchObject({ code: 'PRINCIPAL_ADMIN_REQUIRED' });
+      }
+    });
+
+    it('lets an administrator change their own driver and passenger profiles', async () => {
+      const ada = await sessionFor('ada', ['passenger'], true);
+
+      await setProfile(ada, ada.id, 'driver', true).expect(200);
+    });
+
+    it('the principal disables an administrator, who keeps the profile when enabled', async () => {
+      const principal = await principalSession();
+      const max = await sessionFor('max', ['passenger'], true);
+
+      await setAccess(principal, max.id, true).expect(204);
+      await setAccess(principal, max.id, false).expect(204);
+
+      const again = await login(`${EMAIL_PREFIX}max@ual.es`);
+      await api('get', '/users', again.accessToken).expect(200);
+    });
+
+    it('nobody disables their own account, not even the principal', async () => {
+      const ada = await sessionFor('ada', ['passenger'], true);
+      const principal = await principalSession();
+      const principalId = await getPrincipalAdminId(dataSource);
+
+      for (const [admin, id] of [
+        [ada, ada.id],
+        [principal, principalId],
+      ] as const) {
+        const response = await setAccess(admin, id, true).expect(409);
+        expect(response.body).toMatchObject({
+          code: 'CANNOT_DISABLE_OWN_ACCOUNT',
+        });
+      }
+      const removal = await setProfile(
+        principal,
+        principalId,
+        'admin',
+        false,
+      ).expect(409);
+      expect(removal.body).toMatchObject({ code: 'CANNOT_CHANGE_OWN_ADMIN' });
+    });
+
+    it('tells the panel who the principal is', async () => {
+      const ada = await sessionFor('ada', ['passenger'], true);
+      const principal = await principalSession();
+      const principalId = await getPrincipalAdminId(dataSource);
+
+      const detail = await api(
+        'get',
+        `/admin/users/${principalId}`,
+        ada.accessToken,
+      ).expect(200);
+      const me = await api('get', '/users/me', principal.accessToken).expect(
+        200,
+      );
+
+      expect(detail.body).toMatchObject({ isPrincipalAdmin: true });
+      expect(me.body).toMatchObject({ isPrincipalAdmin: true });
+    });
   });
 });

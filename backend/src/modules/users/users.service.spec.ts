@@ -161,6 +161,7 @@ describe('UsersService', () => {
         language: 'es',
         profiles: ['passenger'],
         isAccessRevoked: false,
+        isPrincipalAdmin: false,
         avatarKey: 'sun',
         bio: 'Conductora desde Roquetas al campus de la UAL.',
         preferences: {

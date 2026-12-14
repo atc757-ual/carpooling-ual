@@ -11,6 +11,7 @@ function row(overrides: Partial<AdminUserRow> = {}): AdminUserRow {
       { profile: 'passenger', isActive: true },
       { profile: 'driver', isActive: true },
     ],
+    isPrincipalAdmin: false,
     statuses: ['active'],
     tripCount: 42,
     openIncidents: 0,
@@ -34,6 +35,15 @@ describe('admin user labels', () => {
       ),
     ).toBe('Administrador');
     expect(rolesLabel(row({ profiles: [] }))).toBe('Sin perfil activo');
+  });
+
+  it('tells the principal administrator apart', () => {
+    const principal = row({
+      profiles: [{ profile: 'admin', isActive: true }],
+      isPrincipalAdmin: true,
+    });
+
+    expect(rolesLabel(principal)).toBe('Administrador principal');
   });
 
   it('gives one chip per status with its tone', () => {

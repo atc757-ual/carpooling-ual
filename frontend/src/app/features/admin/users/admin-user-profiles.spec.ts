@@ -1,6 +1,15 @@
 import { initAppTranslations } from '../../../core/i18n/testing-transloco';
 import { AdminUserDetail } from '../../../core/models/admin-user.model';
-import { profileMessage, profileRows, profileToast } from './admin-user-profiles';
+import {
+  permissionNote,
+  profileMessage,
+  profileRows,
+  profileToast,
+  Viewer,
+} from './admin-user-profiles';
+
+const PRINCIPAL: Viewer = { id: 'principal', isPrincipalAdmin: true };
+const OTHER_ADMIN: Viewer = { id: 'admin-2', isPrincipalAdmin: false };
 
 const DETAIL = {
   id: 'u1',
@@ -11,13 +20,18 @@ const DETAIL = {
   ],
   ratings: { driver: { average: 4.5, count: 4 }, passenger: null },
 } as AdminUserDetail;
+const ADMIN: AdminUserDetail = { ...DETAIL, profiles: [{ profile: 'admin', isActive: true }] };
 
 describe('profileRows', () => {
   beforeEach(() => initAppTranslations());
 
   it('offers disabling or enabling the own profiles and granting admin', () => {
     expect(
-      profileRows(DETAIL).map(({ profile, actionText, rating }) => [profile, actionText, rating]),
+      profileRows(DETAIL, PRINCIPAL).map(({ profile, actionText, rating }) => [
+        profile,
+        actionText,
+        rating,
+      ]),
     ).toEqual([
       ['driver', 'Inhabilitar', '4,5 de 5 · 4 valoraciones'],
       ['passenger', 'Habilitar', 'Sin valoraciones'],
@@ -26,7 +40,10 @@ describe('profileRows', () => {
   });
 
   it('always lists the three profiles and offers granting the missing ones', () => {
-    const rows = profileRows({ ...DETAIL, profiles: [{ profile: 'admin', isActive: true }] });
+    const rows = profileRows(
+      { ...DETAIL, profiles: [{ profile: 'admin', isActive: true }] },
+      PRINCIPAL,
+    );
 
     expect(
       rows.map(({ profile, stateText, actionText }) => [profile, stateText, actionText]),
@@ -37,11 +54,33 @@ describe('profileRows', () => {
     ]);
   });
 
-  it('does not offer changing the own admin profile', () => {
-    const admin = { ...DETAIL, profiles: [{ profile: 'admin' as const, isActive: true }] };
+  // Conductor, pasajero y administrador
+  it.each([
+    ['the principal, to a user', DETAIL, PRINCIPAL, [true, true, true]],
+    ['the principal, to an administrator', ADMIN, PRINCIPAL, [true, true, true]],
+    ['the principal, to themselves', ADMIN, { ...PRINCIPAL, id: 'u1' }, [true, true, false]],
+    ['another administrator, to a user', DETAIL, OTHER_ADMIN, [true, true, false]],
+    ['another administrator, to an administrator', ADMIN, OTHER_ADMIN, [false, false, false]],
+    [
+      'another administrator, to themselves',
+      ADMIN,
+      { ...OTHER_ADMIN, id: 'u1' },
+      [true, true, false],
+    ],
+  ])('offers only what can be changed: %s', (_case, detail, viewer, expected) => {
+    expect(profileRows(detail, viewer).map(({ canChange }) => canChange)).toEqual(expected);
+  });
+});
 
-    expect(profileRows(admin, 'u1').map(({ canChange }) => canChange)).toEqual([true, true, false]);
-    expect(profileRows(admin, 'other').every(({ canChange }) => canChange)).toBe(true);
+describe('permissionNote', () => {
+  it('says why some actions are missing, only when they are', () => {
+    expect(permissionNote(ADMIN, PRINCIPAL)).toBeNull();
+    expect(permissionNote(ADMIN, { ...OTHER_ADMIN, id: 'u1' })).toBeNull();
+    expect(permissionNote(DETAIL, OTHER_ADMIN)).toContain('dar el perfil de administrador');
+    expect(permissionNote(ADMIN, OTHER_ADMIN)).toContain('de otro administrador');
+    expect(permissionNote({ ...ADMIN, isPrincipalAdmin: true }, OTHER_ADMIN)).toContain(
+      'Es el administrador principal',
+    );
   });
 });
 
@@ -49,7 +88,7 @@ describe('profileMessage and profileToast', () => {
   beforeEach(() => initAppTranslations());
 
   function rowOf(detail: AdminUserDetail, profile: string) {
-    const row = profileRows(detail).find((candidate) => candidate.profile === profile);
+    const row = profileRows(detail, PRINCIPAL).find((candidate) => candidate.profile === profile);
     if (!row) {
       throw new Error(`No row for ${profile}`);
     }

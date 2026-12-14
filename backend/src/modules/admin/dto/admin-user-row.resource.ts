@@ -38,6 +38,12 @@ export class AdminUserRowResource {
   profiles: ProfileStatusResource[];
 
   @ApiProperty({
+    description:
+      'The principal administrator is the only one who manages the other administrators',
+  })
+  isPrincipalAdmin: boolean;
+
+  @ApiProperty({
     enum: ADMIN_USER_STATUSES,
     isArray: true,
     description: 'From the most to the least serious; active only alone',
@@ -74,6 +80,7 @@ export function toAdminUserRowResource(
     name: fullName(user),
     email: user.email,
     profiles: row.profiles,
+    isPrincipalAdmin: user.adminProfile?.isPrincipal ?? false,
     statuses: row.statuses,
     tripCount: row.tripCount,
     openIncidents: row.openIncidents,

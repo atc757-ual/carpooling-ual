@@ -51,7 +51,14 @@ import {
   tripStatusLabel,
 } from './admin-user-detail-labels';
 import { statusChips } from './admin-user-labels';
-import { profileMessage, ProfileRow, profileRows, profileToast } from './admin-user-profiles';
+import {
+  canManage,
+  permissionNote,
+  profileMessage,
+  ProfileRow,
+  profileRows,
+  profileToast,
+} from './admin-user-profiles';
 
 const USERS_PATH = '/admin/users';
 type Role = 'driver' | 'passenger';
@@ -97,15 +104,22 @@ export class AdminUserDetailPage {
   });
   readonly profiles = computed(() => {
     const user = this.user();
-    return user ? profileRows(user, this.auth.currentUser()?.id) : [];
+    return user ? profileRows(user, this.auth.currentUser()) : [];
   });
-  // Tarjeta «Acceso a la cuenta»: null en la propia y en una dada de baja
+  // Por qué no se le ofrecen todas las acciones (solo las tiene el principal)
+  readonly permissionNote = computed(() => {
+    const user = this.user();
+    return user ? permissionNote(user, this.auth.currentUser()) : null;
+  });
+  // Tarjeta «Acceso a la cuenta»: null en la propia, en una dada de baja y en
+  // la de otro administrador (salvo para el principal)
   readonly access = computed(() => {
     const user = this.user();
-    if (user === null || user.id === this.auth.currentUser()?.id) {
+    const viewer = this.auth.currentUser();
+    if (user === null || user.id === viewer?.id) {
       return null;
     }
-    if (user.statuses.includes('deleted')) {
+    if (user.statuses.includes('deleted') || !canManage(user, viewer)) {
       return null;
     }
     const isDisabled = user.statuses.includes('disabled');

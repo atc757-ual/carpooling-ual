@@ -27,6 +27,7 @@ import { User } from './entities/user.entity';
 import { Vehicle } from './entities/vehicle.entity';
 import { AccountAccessController } from './account-access.controller';
 import { AccountAccessService } from './account-access.service';
+import { PrincipalAdminService } from './principal-admin.service';
 import { UsersController } from './users.controller';
 import { UserProfilesService } from './user-profiles.service';
 import { UsersService } from './users.service';
@@ -68,6 +69,7 @@ import { VehiclesService } from './vehicles.service';
     AccountAccessService,
     VehiclesService,
     UserProfilesService,
+    PrincipalAdminService,
     AvatarsService,
     LegalDocumentsService,
     ConsentsService,
@@ -79,6 +81,7 @@ import { VehiclesService } from './vehicles.service';
     UsersService,
     VehiclesService,
     UserProfilesService,
+    PrincipalAdminService,
     ConsentsService,
   ],
 })

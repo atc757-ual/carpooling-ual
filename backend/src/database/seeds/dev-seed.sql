@@ -60,8 +60,9 @@ SELECT u.id,
  ) AS c(type)
  WHERE u.terms_accepted_at IS NOT NULL;
 
-INSERT INTO admin_profiles (user_id) VALUES
-  ('00000000-0000-4000-8000-000000000001');
+-- El administrador principal: gestiona a los demás administradores
+INSERT INTO admin_profiles (user_id, is_principal) VALUES
+  ('00000000-0000-4000-8000-000000000001', true);
 
 -- Sara tiene los dos perfiles: conduce algunos días y otros va de pasajera
 INSERT INTO driver_profiles (user_id, average_rating, rating_count, has_license_declared, license_declared_at) VALUES

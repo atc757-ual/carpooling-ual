@@ -130,6 +130,9 @@ Las horas son de Madrid. «Salida» es la hora a la que sale el conductor (`trip
 | El código del correo caduca a los 15 min, admite 3 fallos y se reenvía cada 60 s | 15 min, 3, 60 s | `CODE_TTL_MINUTES`, `MAX_FAILED_ATTEMPTS`, `RESEND_COOLDOWN_SECONDS` |
 | Tras 5 fallos seguidos de login con el mismo correo, 5 min bloqueado             | 5 → 5 min       | `MAX_FAILED_LOGINS`, `LOCK_MINUTES` (`TOO_MANY_LOGIN_ATTEMPTS`)      |
 | Los intentos de login sin fallos se borran a las 24 h                            | 24 h            | `RETENTION_HOURS` (`auth/login-attempts.service.ts`)                 |
+| Solo hay un administrador principal, y es el único que da o quita el perfil de administrador, cambia los otros perfiles de un administrador o inhabilita su cuenta | 1 | `PrincipalAdminService` (`PRINCIPAL_ADMIN_REQUIRED`) |
+| Cualquier administrador gestiona los perfiles de conductor y pasajero y el acceso de los demás usuarios, y sus propios perfiles de conductor y pasajero | — | `UserProfilesService`, `AccountAccessService` |
+| Nadie se quita su perfil de administrador ni inhabilita su cuenta; el principal tampoco la elimina sin nombrar antes a otro en el servidor | — | `CANNOT_CHANGE_OWN_ADMIN`, `CANNOT_DISABLE_OWN_ACCOUNT`, `ACCOUNT_IS_PRINCIPAL_ADMIN` |
 | Un administrador no entra en el panel sin doble factor (al resto no se le pide) | obligatorio | `ADMIN_TOTP_REQUIRED` (variable de entorno) |
 | Con él activado, el código se pide en cada inicio de sesión; los fallos cuentan en el mismo límite | 5 → 5 min | `auth/totp/totp-login.service.ts` (`INVALID_TOTP_CODE`) |
 | Cada código vale una vez, y se admite el de 30 s antes o después | ± 30 s | `auth/totp/totp-code.ts` |

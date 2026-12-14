@@ -31,6 +31,8 @@ export interface User {
   profiles: Profile[];
   // Un administrador le ha desactivado todos sus perfiles
   isAccessRevoked?: boolean;
+  // El administrador que gestiona a los demás administradores (RF-25)
+  isPrincipalAdmin?: boolean;
   // Modo con el que viaja ahora, el mismo en todos sus dispositivos; null
   // hasta que lo cambia por primera vez
   activeMode: 'passenger' | 'driver' | null;

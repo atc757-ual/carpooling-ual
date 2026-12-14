@@ -49,8 +49,15 @@ El perfil de administrador no se puede pedir en el registro (RF-01): el primero 
 
 - Genera una **contraseña aleatoria** y la muestra **una sola vez**: guardarla en ese momento en un gestor de contraseñas.
 - El correo debe ser de un dominio permitido (`ALLOWED_EMAIL_DOMAINS`).
-- Si ya existe un administrador, no hace nada: los siguientes los asigna un administrador desde el panel (RF-25).
+- Queda como **administrador principal**: el único que da o quita el perfil de administrador, cambia los perfiles de otro administrador o inhabilita su cuenta (RF-25). Solo hay uno.
+- Si ya existe un administrador, no hace nada: los siguientes los asigna el principal desde el panel.
 - La primera vez que entra en el panel tiene que activar el **doble factor** con una app autenticadora (Google Authenticator, Microsoft Authenticator, Aegis…) y guardar sus 8 códigos de recuperación. El reloj del servidor tiene que estar en hora (NTP): los códigos cambian cada 30 segundos.
+
+**Para cambiar de administrador principal** (por ejemplo, si deja la organización), solo desde el servidor y a otro administrador activo. El anterior sigue siendo administrador, y el principal no puede eliminar su cuenta sin hacerlo antes:
+
+    npm run set-principal-admin -- --email=nombre@ual.es
+
+**Al actualizar desde una versión sin administrador principal**, la migración nombra al administrador activo al que nadie le dio el perfil desde el panel (si hay varios, el de la cuenta más antigua). Comprobar en el panel, en Usuarios, quién sale como «Administrador principal» y, si no es quien debe, cambiarlo con el mismo comando.
 
 **Si un administrador pierde el móvil y los códigos de recuperación**, se lo quita quien tiene acceso al servidor, tras comprobar que es esa persona. Entra entonces con su contraseña y lo vuelve a activar:
 

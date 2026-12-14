@@ -9,6 +9,9 @@
         <div class="admin-detail__title-row">
           <h1 class="admin-heading__title">{{ user.name }}</h1>
           <span class="detail__chips">
+            @if (user.isPrincipalAdmin) {
+              <span class="status detail__chip--info">Principal</span>
+            }
             @for (chip of chips(); track chip.label) {
               <span [class]="'status detail__chip--' + chip.tone">{{ chip.label }}</span>
             }
@@ -62,7 +65,6 @@
                   </span>
                 </span>
               </span>
-              <!-- Su propio perfil de administrador no se lo puede retirar -->
               @if (row.canChange) {
                 <ion-button
                   class="detail__profile-action"
@@ -79,17 +81,22 @@
                   />
                   {{ row.actionText }}
                 </ion-button>
-              } @else {
+              } @else if (row.isOwnAdmin) {
+                <!-- Nadie se quita su propio perfil de administrador -->
                 <span class="text-body-s admin-detail__muted">Tu cuenta</span>
               }
             </li>
           }
         </ul>
+        @if (permissionNote(); as note) {
+          <p class="text-body-s admin-detail__muted">{{ note }}</p>
+        }
       </ion-card>
 
       <!-- Acceso a la cuenta: las cuentas no se borran; inhabilitarla deja
-           fuera al usuario y se puede deshacer. No en la propia ni en una
-           cuenta dada de baja -->
+           fuera al usuario y se puede deshacer. No en la propia, en una
+           cuenta dada de baja ni en la de otro administrador (solo el
+           principal) -->
       @if (access(); as access) {
         <ion-card class="admin-detail__card" role="region" aria-labelledby="detail-access">
           <h2 id="detail-access" class="admin-list__title admin-detail__title">

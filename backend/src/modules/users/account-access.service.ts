@@ -2,13 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { AuditService } from '../../audit/audit.service';
 import { EventsService } from '../../events/events.service';
-import { AdminProfile } from './entities/admin-profile.entity';
 import { User } from './entities/user.entity';
 import { AccountHasActiveTripsError } from './errors/account-has-active-trips.error';
-import { AccountIsAdminError } from './errors/account-is-admin.error';
 import { CannotDisableOwnAccountError } from './errors/cannot-disable-own-account.error';
 import { UserHasActiveTripsError } from './errors/user-has-active-trips.error';
 import { UserNotFoundError } from './errors/user-not-found.error';
+import { PrincipalAdminService } from './principal-admin.service';
 import { UsersService } from './users.service';
 
 // Cambio de acceso pedido por un administrador, con su motivo (auditoría)
@@ -28,6 +27,7 @@ export class AccountAccessService {
     private readonly usersService: UsersService,
     private readonly eventsService: EventsService,
     private readonly audit: AuditService,
+    private readonly principalAdmin: PrincipalAdminService,
   ) {}
 
   // Idempotente: si la cuenta ya estaba así, no cambia nada. Al inhabilitarla,
@@ -50,8 +50,13 @@ export class AccountAccessService {
       if ((user.disabledAt !== null) === isDisabled) {
         return;
       }
+      if (userId === adminId) {
+        throw new CannotDisableOwnAccountError();
+      }
+      // La de un administrador, solo el principal; al rehabilitarla conserva
+      // su perfil
+      await this.principalAdmin.assertCanManage(manager, adminId, userId);
       if (isDisabled) {
-        await this.assertCanDisable(manager, adminId, userId);
         await this.notifyDeactivating(manager, userId);
       }
       await manager.update(
@@ -86,21 +91,6 @@ export class AccountAccessService {
         throw new UserHasActiveTripsError();
       }
       throw error;
-    }
-  }
-
-  // Ni la propia cuenta ni la de un administrador activo (antes se le retira
-  // el perfil): la plataforma nunca se queda sin quien la gestione
-  private async assertCanDisable(
-    manager: EntityManager,
-    adminId: string,
-    userId: string,
-  ): Promise<void> {
-    if (userId === adminId) {
-      throw new CannotDisableOwnAccountError();
-    }
-    if (await manager.existsBy(AdminProfile, { userId, isActive: true })) {
-      throw new AccountIsAdminError();
     }
   }
 }

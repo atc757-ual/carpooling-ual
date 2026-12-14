@@ -9,11 +9,13 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- **Administrador principal:** uno solo, el único que da o quita el perfil de administrador, cambia los perfiles de otro administrador o inhabilita su cuenta; los demás gestionan a los usuarios y sus propios perfiles de conductor y pasajero. Lo es el primero que se crea (`npm run create-admin`) y se cambia solo en el servidor, con `npm run set-principal-admin`. El panel lo distingue y enseña a cada administrador solo lo que puede hacer. Al actualizar, `npm run migrate` lo elige entre los que ya hay: comprobar quién es (`docs/despliegue.md`) (#635).
 - **Simulación, ajustar el reparto entre conductores y pasajeros:** al lanzar S1–S5 se puede cambiar la parte de quienes se apuntan que conduce (40 % por defecto; de 10 a 60 %, de 5 en 5), en la API (`driverShare` en `adjustments`) y en «Ajustar supuestos» del panel. La base no cambia, porque en ella nadie comparte, y la ejecución queda como exploratoria (#632, #633).
 - **Simulación, ajustar los turnos del personal:** al lanzar S1–S5 se puede cambiar la parte del personal que va de mañana (80 % por defecto; de 50 a 100 %, de 5 en 5), en la API (`staffMorningShare` en `adjustments`) y en «Ajustar supuestos» del panel. La base usa el mismo reparto, y la ejecución queda como exploratoria (#631).
 
 ### Changed
 
+- **API, errores de administradores:** `PRINCIPAL_ADMIN_REQUIRED` (403) sustituye a `LAST_ADMIN` y `ACCOUNT_IS_ADMIN`, que ya no pueden darse: el principal siempre queda, y puede inhabilitar a otro administrador sin quitarle antes el perfil (#635).
 - **README, volver a levantar la app:** tabla con los puertos y direcciones de cada servicio, los comandos para arrancarlo otro día sin reinstalar y el de Grafana en Windows. El seed es solo para la primera vez (#634).
 - **Pantallas de acceso, espacios:** 16px entre los elementos de un formulario (antes, 24, que con los 8 que reserva cada campo se veían 32). En la bienvenida, 32px entre el texto y los botones y sobre el logotipo en el móvil (#628).
 

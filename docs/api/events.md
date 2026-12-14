@@ -43,6 +43,7 @@ El `payload` de cada tipo lo construye el fichero indicado.
 | `user.deactivated`         | Elimina su cuenta                                                                                  | `users/users.service.ts`               |
 | `user.disabled`            | Un administrador inhabilita la cuenta (reversible; payload vacío)                                  | `users/account-access.service.ts`      |
 | `user.enabled`             | Un administrador la rehabilita (payload vacío)                                                     | `users/account-access.service.ts`      |
+| `user.principal_admin_assigned` | Pasa a ser el administrador principal, desde el servidor (`previousAdminId`: el anterior, o `null`) | `users/principal-admin.service.ts` |
 | `user.totp_enabled` | Un administrador activa el doble factor (payload vacío) | `auth/totp/totp.service.ts` |
 | `user.totp_disabled` | Se quita el doble factor: con un código, desde el servidor, o al dejar de ser administrador o eliminar la cuenta (payload vacío) | `auth/totp/totp.service.ts` |
 | `user.profile_activated`   | Se activa un perfil (por el usuario o por un administrador)                                        | `users/user-profiles.service.ts`       |

@@ -85,6 +85,8 @@ export interface UserSummary {
   profiles: ProfileType[];
   // Tiene perfiles y un administrador los ha desactivado todos
   isAccessRevoked: boolean;
+  // Administrador principal: el que gestiona a los demás administradores
+  isPrincipalAdmin: boolean;
   // NULL hasta que elige con qué modo viaja (ver User.activeMode)
   activeMode: RegistrableProfile | null;
   // Margen horario por defecto de sus búsquedas, en minutos
