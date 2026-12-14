@@ -14,6 +14,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **README, volver a levantar la app:** tabla con los puertos y direcciones de cada servicio, los comandos para arrancarlo otro día sin reinstalar y el de Grafana en Windows. El seed es solo para la primera vez (#634).
 - **Pantallas de acceso, espacios:** 16px entre los elementos de un formulario (antes, 24, que con los 8 que reserva cada campo se veían 32). En la bienvenida, 32px entre el texto y los botones y sobre el logotipo en el móvil (#628).
 
 ### Fixed
