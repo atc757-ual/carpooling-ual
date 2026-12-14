@@ -33,6 +33,7 @@ const USER_ROW = {
     { profile: 'driver', isActive: true },
     { profile: 'passenger', isActive: true },
   ],
+  isPrincipalAdmin: false,
   statuses: ['open_incidents'],
   tripCount: 42,
   openIncidents: 2,

@@ -1,5 +1,5 @@
 import { AdminUserDetail } from '../../../core/models/admin-user.model';
-import { Profile } from '../../../core/models/user.model';
+import { Profile, User } from '../../../core/models/user.model';
 import { ratingLabel } from './admin-user-detail-labels';
 import { PROFILE_LABELS } from './admin-user-labels';
 
@@ -13,9 +13,36 @@ export interface ProfileRow {
   // «Activo», «Desactivado» o «No lo tiene»
   stateText: string;
   actionText: string;
-  // El administrador no puede retirarse su propio perfil de administrador
-  // (el backend lo rechaza): en su ficha no se ofrece
+  // Si quien mira puede cambiarlo (el backend rechaza lo demás: no se ofrece)
   canChange: boolean;
+  // Su propio perfil de administrador: nadie se lo quita a sí mismo
+  isOwnAdmin: boolean;
+}
+
+// El administrador que mira la ficha
+export type Viewer = Pick<User, 'id' | 'isPrincipalAdmin'>;
+
+function isAdmin(detail: AdminUserDetail): boolean {
+  return detail.profiles.some(({ profile, isActive }) => profile === 'admin' && isActive);
+}
+
+// A otro administrador solo lo gestiona el principal; a los demás usuarios y a
+// sí mismo, cualquiera
+export function canManage(detail: AdminUserDetail, viewer: Viewer | null): boolean {
+  return viewer?.isPrincipalAdmin === true || viewer?.id === detail.id || !isAdmin(detail);
+}
+
+// Por qué faltan acciones en la ficha, o null si están todas
+export function permissionNote(detail: AdminUserDetail, viewer: Viewer | null): string | null {
+  if (viewer?.isPrincipalAdmin || viewer?.id === detail.id) {
+    return null;
+  }
+  if (detail.isPrincipalAdmin) {
+    return 'Es el administrador principal: los demás administradores no pueden cambiar su cuenta.';
+  }
+  return isAdmin(detail)
+    ? 'Solo el administrador principal puede cambiar los perfiles o el acceso de otro administrador.'
+    : 'Solo el administrador principal puede dar el perfil de administrador.';
 }
 
 // Textos de la acción: el que no tiene un perfil lo recibe («Conceder»); el
@@ -42,23 +69,27 @@ function actionTextFor(profile: Profile, hasProfile: boolean, isActive: boolean)
 }
 
 // Lo que se puede hacer con cada perfil: concederlo si no lo tiene, habilitar
-// o inhabilitar los de conductor y pasajero y dar o quitar el de
-// administrador (salvo el propio). currentUserId: el administrador que mira
-export function profileRows(detail: AdminUserDetail, currentUserId?: string): ProfileRow[] {
+// o inhabilitar los de conductor y pasajero y, el administrador principal, dar
+// o quitar el de administrador (salvo el propio)
+export function profileRows(detail: AdminUserDetail, viewer: Viewer | null): ProfileRow[] {
+  const isOwn = detail.id === viewer?.id;
   const byProfile = new Map(detail.profiles.map((status) => [status.profile, status]));
   return (['driver', 'passenger', 'admin'] as const).map((profile) => {
     const hasProfile = byProfile.has(profile);
     const isActive = byProfile.get(profile)?.isActive ?? false;
-    const isAdmin = profile === 'admin';
     return {
       profile,
       label: PROFILE_LABELS[profile],
       hasProfile,
       isActive,
-      rating: isAdmin ? null : ratingLabel(detail.ratings[profile]),
+      rating: profile === 'admin' ? null : ratingLabel(detail.ratings[profile]),
       stateText: stateTextFor(hasProfile, isActive),
       actionText: actionTextFor(profile, hasProfile, isActive),
-      canChange: !(isAdmin && detail.id === currentUserId),
+      canChange:
+        profile === 'admin'
+          ? !isOwn && viewer?.isPrincipalAdmin === true
+          : canManage(detail, viewer),
+      isOwnAdmin: profile === 'admin' && isOwn,
     };
   });
 }

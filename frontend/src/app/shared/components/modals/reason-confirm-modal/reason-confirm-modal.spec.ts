@@ -53,7 +53,7 @@ describe('ReasonConfirmModal', () => {
   });
 
   it('shows the error inside and stays open when the action fails', async () => {
-    action.mockRejectedValue(new ApiError('LAST_ADMIN', 409));
+    action.mockRejectedValue(new ApiError('CANNOT_CHANGE_OWN_ADMIN', 409));
     typeReason('Removing the admin role');
 
     await fixture.componentInstance.handleConfirm();
@@ -61,7 +61,7 @@ describe('ReasonConfirmModal', () => {
 
     expect(dismiss).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('.reason__error')?.textContent).toContain(
-      'último administrador',
+      'quitarte a ti mismo',
     );
     typeReason('Removing the admin role again');
     expect(fixture.componentInstance.errorMessage()).toBeNull();

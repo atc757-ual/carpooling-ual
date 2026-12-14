@@ -11,7 +11,10 @@ import { ToastService } from '../../../core/services/ui/toast.service';
 import { signal } from '@angular/core';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { AdminUserDetailPage } from './admin-user-detail.page';
-import { profileRows } from './admin-user-profiles';
+import { profileRows, Viewer } from './admin-user-profiles';
+
+const PRINCIPAL: Viewer = { id: 'admin-1', isPrincipalAdmin: true };
+const OTHER_ADMIN: Viewer = { id: 'admin-2', isPrincipalAdmin: false };
 
 const DETAIL: AdminUserDetail = {
   id: 'u1',
@@ -22,6 +25,7 @@ const DETAIL: AdminUserDetail = {
     { profile: 'driver', isActive: true },
     { profile: 'passenger', isActive: false },
   ],
+  isPrincipalAdmin: false,
   statuses: ['suspended'],
   tripCount: 3,
   openIncidents: 0,
@@ -52,7 +56,7 @@ describe('AdminUserDetailPage', () => {
   const setProfileActive = vi.fn().mockResolvedValue(undefined);
   const liftSuspension = vi.fn().mockResolvedValue(undefined);
   const setAccountAccess = vi.fn().mockResolvedValue(undefined);
-  const currentUser = signal<{ id: string } | null>({ id: 'admin-1' });
+  const currentUser = signal<Viewer | null>(null);
   const showSuccess = vi.fn().mockResolvedValue(undefined);
   const create = vi.fn();
 
@@ -95,7 +99,7 @@ describe('AdminUserDetailPage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    currentUser.set({ id: 'admin-1' });
+    currentUser.set(PRINCIPAL);
     get.mockResolvedValue(DETAIL);
   });
 
@@ -114,7 +118,7 @@ describe('AdminUserDetailPage', () => {
     await render();
     confirmingModal();
 
-    await fixture.componentInstance.handleProfile(profileRows(DETAIL)[0]);
+    await fixture.componentInstance.handleProfile(profileRows(DETAIL, PRINCIPAL)[0]);
 
     expect(setProfileActive).toHaveBeenCalledWith('u1', {
       profile: 'driver',
@@ -129,7 +133,7 @@ describe('AdminUserDetailPage', () => {
   it('warns when the change leaves the account without active profiles', async () => {
     await render();
     confirmingModal();
-    const [driver, passenger] = profileRows(DETAIL);
+    const [driver, passenger] = profileRows(DETAIL, PRINCIPAL);
 
     await fixture.componentInstance.handleProfile(driver);
     expect(create.mock.lastCall?.[0].componentProps.message).toContain('ningún perfil activo');
@@ -172,10 +176,44 @@ describe('AdminUserDetailPage', () => {
     expect(own.textContent).toContain('Tu cuenta');
 
     TestBed.resetTestingModule();
-    currentUser.set({ id: 'admin-1' });
+    currentUser.set(PRINCIPAL);
     get.mockResolvedValue({ ...DETAIL, statuses: ['deleted'] });
     const deleted = await render();
     expect(deleted.textContent).not.toContain('Acceso a la cuenta');
+  });
+
+  describe('another administrator', () => {
+    const ADMIN = { ...DETAIL, profiles: [{ profile: 'admin' as const, isActive: true }] };
+
+    it('offers everything to the principal', async () => {
+      get.mockResolvedValue(ADMIN);
+      const root = await render();
+
+      expect(root.querySelectorAll('.detail__profiles ion-button')).toHaveLength(3);
+      expect(root.textContent).toContain('Inhabilitar cuenta');
+      expect(root.textContent).not.toContain('Solo el administrador principal');
+    });
+
+    it('offers nothing to the others and says why', async () => {
+      currentUser.set(OTHER_ADMIN);
+      get.mockResolvedValue(ADMIN);
+      const root = await render();
+
+      expect(root.querySelectorAll('.detail__profiles ion-button')).toHaveLength(0);
+      expect(root.textContent).not.toContain('Acceso a la cuenta');
+      expect(root.textContent).toContain('Solo el administrador principal puede cambiar');
+    });
+
+    it('labels the principal', async () => {
+      currentUser.set(OTHER_ADMIN);
+      get.mockResolvedValue({ ...ADMIN, isPrincipalAdmin: true });
+      const root = await render();
+
+      expect(renderHeadingContent().querySelector('.detail__chips')?.textContent).toContain(
+        'Principal',
+      );
+      expect(root.textContent).toContain('Es el administrador principal');
+    });
   });
 
   it('asks the layout for the back button and the title on mobile', async () => {

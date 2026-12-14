@@ -17,6 +17,8 @@ export const PROFILE_LABELS: Record<Profile, string> = {
   admin: 'Administrador',
 };
 
+const PRINCIPAL_LABEL = 'Administrador principal';
+
 export const STATUS_LABELS: Record<AdminUserStatus, string> = {
   active: 'Activo',
   email_unverified: 'Correo sin verificar',
@@ -39,8 +41,9 @@ export const STATUS_TONES: Record<AdminUserStatus, ChipTone> = {
 
 const DATE_FORMAT = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
 
-// «Conductor · Pasajero»: solo los perfiles activos, en este orden
-export function rolesLabel(row: Pick<AdminUserRow, 'profiles'>): string {
+// «Conductor · Pasajero»: solo los perfiles activos, en este orden. El
+// administrador principal se distingue de los demás
+export function rolesLabel(row: Pick<AdminUserRow, 'profiles' | 'isPrincipalAdmin'>): string {
   const active = new Set(
     row.profiles.filter(({ isActive }) => isActive).map(({ profile }) => profile),
   );
@@ -49,7 +52,9 @@ export function rolesLabel(row: Pick<AdminUserRow, 'profiles'>): string {
   );
   return ordered.length === 0
     ? 'Sin perfil activo'
-    : ordered.map((p) => PROFILE_LABELS[p]).join(' · ');
+    : ordered
+        .map((p) => (p === 'admin' && row.isPrincipalAdmin ? PRINCIPAL_LABEL : PROFILE_LABELS[p]))
+        .join(' · ');
 }
 
 // La última fecha de fin entre los dos papeles

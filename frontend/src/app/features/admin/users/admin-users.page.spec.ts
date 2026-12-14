@@ -14,6 +14,7 @@ const ROW: AdminUserRow = {
   name: 'Lucía Cortés',
   email: 'lcc123@inlumine.ual.es',
   profiles: [{ profile: 'driver', isActive: true }],
+  isPrincipalAdmin: false,
   statuses: ['open_incidents'],
   tripCount: 9,
   openIncidents: 2,
