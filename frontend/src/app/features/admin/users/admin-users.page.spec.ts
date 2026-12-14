@@ -1,10 +1,13 @@
 import { provideAppTransloco } from '../../../core/i18n/testing-transloco';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { AdminUserRow } from '../../../core/models/admin-user.model';
 import { ApiError } from '../../../core/models/api-error.model';
+import { User } from '../../../core/models/user.model';
 import { AdminUsersService } from '../../../core/services/admin/admin-users.service';
+import { AuthService } from '../../../core/services/auth/auth.service';
 import { HeadingContentService } from '../../../core/services/ui/heading-content.service';
 import { AdminUsersPage } from './admin-users.page';
 
@@ -22,9 +25,18 @@ const ROW: AdminUserRow = {
   createdAt: '2026-10-01T10:00:00.000Z',
 };
 
+const ADMIN = {
+  id: 'a1',
+  firstName: 'Admin',
+  lastName: 'UAL',
+  profiles: ['admin'],
+  isPrincipalAdmin: true,
+} as User;
+
 describe('AdminUsersPage', () => {
   let fixture: ComponentFixture<AdminUsersPage>;
   const list = vi.fn();
+  const currentUser = signal<User | null>(null);
 
   async function render(params: Record<string, string> = {}): Promise<HTMLElement> {
     TestBed.configureTestingModule({
@@ -34,6 +46,7 @@ describe('AdminUsersPage', () => {
         provideIonicAngular(),
         provideRouter([]),
         { provide: AdminUsersService, useValue: { list } },
+        { provide: AuthService, useValue: { currentUser } },
       ],
     });
     fixture = TestBed.createComponent(AdminUsersPage);
@@ -46,7 +59,10 @@ describe('AdminUsersPage', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  beforeEach(() => list.mockReset());
+  beforeEach(() => {
+    list.mockReset();
+    currentUser.set(null);
+  });
 
   it('shows the users with their role, trips and status', async () => {
     list.mockResolvedValue({ items: [ROW], total: 1284 });
@@ -86,6 +102,37 @@ describe('AdminUsersPage', () => {
     const root = await render();
 
     expect(root.querySelector('.admin-users__avatar')?.textContent?.trim()).toBe('LC');
+  });
+
+  it('links to the own account above the list, also when nothing matches', async () => {
+    currentUser.set(ADMIN);
+    list.mockResolvedValue({ items: [], total: 0 });
+
+    const root = await render({ search: 'nadie' });
+
+    const own = root.querySelector('.admin-users__own');
+    expect(own?.querySelector('h2')?.textContent).toBe('Tu cuenta');
+    expect(own?.textContent).toContain('Admin UAL');
+    expect(own?.textContent).toContain('Administrador principal');
+    expect(own?.querySelector('a')?.getAttribute('href')).toBe('/a1');
+    expect(own?.nextElementSibling?.classList).toContain('admin-list');
+  });
+
+  it('shows the profiles of an admin who is not the principal one', async () => {
+    currentUser.set({ ...ADMIN, profiles: ['driver', 'admin'], isPrincipalAdmin: undefined });
+    list.mockResolvedValue({ items: [ROW], total: 1 });
+
+    const root = await render();
+
+    expect(root.querySelector('.admin-users__own .admin-users__email')?.textContent).toBe(
+      'Conductor · Administrador',
+    );
+  });
+
+  it('leaves the own account out without a loaded user', async () => {
+    list.mockResolvedValue({ items: [ROW], total: 1 });
+
+    expect((await render()).querySelector('.admin-users__own')).toBeNull();
   });
 
   it('marks the chosen profile and status chips and filters with them', async () => {

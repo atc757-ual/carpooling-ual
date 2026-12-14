@@ -746,6 +746,12 @@ for (const viewport of VIEWPORTS) {
 
       cy.wait('@users');
       cy.contains('h1', 'Usuarios');
+      cy.get('.admin-users__own').should('contain.text', 'Admin UAL');
+      cy.contains('.admin-users__own a', 'Ver mi perfil').should(
+        'have.attr',
+        'href',
+        '/admin/users/admin-1',
+      );
       cy.contains('tbody tr', 'Lucía Cortés').within(() => {
         cy.contains('Conductor · Pasajero');
         cy.contains('.status', '2 incidencias');
