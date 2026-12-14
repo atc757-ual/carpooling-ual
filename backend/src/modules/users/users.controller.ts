@@ -288,7 +288,7 @@ export class UsersController {
   @ApiOperation({
     summary: 'Activate or deactivate a profile of a user',
     description:
-      'RF-25. Activating a profile the user does not have grants it (a granted driver profile still needs the driver declaration and a vehicle to publish trips). For the admin profile, deactivating removes it. The last active administrator cannot be removed, nor can administrators remove themselves. Deactivating a profile closes all the sessions of the user.',
+      'RF-25. Activating a profile the user does not have grants it (a granted driver profile still needs the driver declaration and a vehicle to publish trips). For the admin profile, deactivating removes it. Only the principal administrator can grant or remove the admin profile or change any profile of another administrator, and nobody can remove their own admin profile. Deactivating a profile closes all the sessions of the user.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiParam({ name: 'profile', enum: PROFILE_TYPES })
@@ -296,9 +296,9 @@ export class UsersController {
   @ApiErrorResponses({
     ...AUTH_ERRORS,
     [HttpStatus.BAD_REQUEST]: ['VALIDATION_FAILED'],
-    [HttpStatus.FORBIDDEN]: ['PROFILE_REQUIRED'],
+    [HttpStatus.FORBIDDEN]: ['PROFILE_REQUIRED', 'PRINCIPAL_ADMIN_REQUIRED'],
     [HttpStatus.NOT_FOUND]: ['USER_NOT_FOUND'],
-    [HttpStatus.CONFLICT]: ['LAST_ADMIN', 'CANNOT_CHANGE_OWN_ADMIN'],
+    [HttpStatus.CONFLICT]: ['CANNOT_CHANGE_OWN_ADMIN'],
   })
   async setProfileActive(
     @CurrentUser() admin: AccessTokenPayload,

@@ -227,9 +227,16 @@ describe('AuthService', () => {
       const { user, password } = await authService.createFirstAdmin(input);
 
       const [created] = usersService.createWithProfiles.mock.calls[0] as [
-        { passwordHash: string; profiles: string[]; isEmailVerified: boolean },
+        {
+          passwordHash: string;
+          profiles: string[];
+          isEmailVerified: boolean;
+          isPrincipalAdmin: boolean;
+        },
       ];
       expect(created.profiles).toEqual(['admin']);
+      // El primero es el principal: gestiona a los que vengan después
+      expect(created.isPrincipalAdmin).toBe(true);
       // Lo crea quien despliega: entra sin código
       expect(created.isEmailVerified).toBe(true);
       expect(emailVerification.register).not.toHaveBeenCalled();
@@ -557,6 +564,7 @@ describe('AuthService', () => {
           lastName: 'García',
           email: 'ana@ual.es',
           phoneVerified: false,
+          isPrincipalAdmin: false,
           sharePhone: false,
           language: 'es',
           profiles: ['driver'],

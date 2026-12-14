@@ -4,10 +4,11 @@ import { EventsService } from '../../events/events.service';
 import { AccountAccessService } from './account-access.service';
 import { User } from './entities/user.entity';
 import { AccountHasActiveTripsError } from './errors/account-has-active-trips.error';
-import { AccountIsAdminError } from './errors/account-is-admin.error';
 import { CannotDisableOwnAccountError } from './errors/cannot-disable-own-account.error';
+import { PrincipalAdminRequiredError } from './errors/principal-admin-required.error';
 import { UserHasActiveTripsError } from './errors/user-has-active-trips.error';
 import { UserNotFoundError } from './errors/user-not-found.error';
+import { PrincipalAdminService } from './principal-admin.service';
 import { UsersService } from './users.service';
 
 // Inhabilitar y rehabilitar cuentas (RF-25): reglas y orden de los pasos,
@@ -15,7 +16,6 @@ import { UsersService } from './users.service';
 describe('AccountAccessService', () => {
   const manager = {
     findOne: jest.fn(),
-    existsBy: jest.fn(),
     update: jest.fn(),
   };
   const dataSource = {
@@ -28,11 +28,16 @@ describe('AccountAccessService', () => {
   const eventsService = { record } as unknown as EventsService;
   const auditRecord = jest.fn();
   const audit = { record: auditRecord } as unknown as AuditService;
+  const assertCanManage = jest.fn();
+  const principalAdmin = {
+    assertCanManage,
+  } as unknown as PrincipalAdminService;
   const service = new AccountAccessService(
     dataSource,
     usersService,
     eventsService,
     audit,
+    principalAdmin,
   );
   const REASON = 'Repeated harassment reports';
 
@@ -56,7 +61,6 @@ describe('AccountAccessService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     manager.findOne.mockResolvedValue(user());
-    manager.existsBy.mockResolvedValue(false);
   });
 
   it('disables an account: closes what it had open, records the event and the audit', async () => {
@@ -123,15 +127,36 @@ describe('AccountAccessService', () => {
     await expect(disable()).rejects.toBeInstanceOf(UserNotFoundError);
   });
 
-  it('rejects the own account and an active administrator', async () => {
+  it('rejects the own account', async () => {
     await expect(disable('target')).rejects.toBeInstanceOf(
       CannotDisableOwnAccountError,
     );
-
-    manager.existsBy.mockResolvedValue(true);
-    await expect(disable()).rejects.toBeInstanceOf(AccountIsAdminError);
     expect(manager.update).not.toHaveBeenCalled();
   });
+
+  it.each([true, false])(
+    'asks who can manage the account (disabling: %s)',
+    async (isDisabled) => {
+      manager.findOne.mockResolvedValue(
+        user({ disabledAt: isDisabled ? null : new Date() }),
+      );
+      assertCanManage.mockRejectedValue(new PrincipalAdminRequiredError());
+
+      await expect(
+        service.setDisabled('admin-1', {
+          userId: 'target',
+          isDisabled,
+          reason: REASON,
+        }),
+      ).rejects.toBeInstanceOf(PrincipalAdminRequiredError);
+      expect(assertCanManage).toHaveBeenCalledWith(
+        manager,
+        'admin-1',
+        'target',
+      );
+      expect(manager.update).not.toHaveBeenCalled();
+    },
+  );
 
   it('tells the administrator when the user has active trips', async () => {
     notifyDeactivating.mockRejectedValue(new AccountHasActiveTripsError());

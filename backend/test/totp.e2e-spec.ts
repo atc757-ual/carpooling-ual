@@ -9,6 +9,7 @@ import { TotpAccountService } from '../src/modules/auth/totp/totp-account.servic
 import { codeOfStep, stepAt } from '../src/modules/auth/totp/totp-code';
 import { forgetFailedLogins, registerUser } from './support/accounts';
 import { deleteTestUsers } from './support/cleanup';
+import { getPrincipalAdminToken } from './support/principal-admin';
 
 // Doble factor de los administradores de punta a punta, con
 // ADMIN_TOTP_REQUIRED=true (los demás tests lo apagan). Los usuarios llevan
@@ -172,33 +173,11 @@ describe('Two-factor authentication API (e2e)', () => {
 
     it('stops asking for the code when the admin profile is removed', async () => {
       await enable();
-      // Otro administrador le quita el perfil, por la API
-      await registerUser(app, {
-        name: 'Eva',
-        email: DRIVER,
-        password: PASSWORD,
-        profiles: ['passenger'],
-      });
-      await dataSource.query(
-        `INSERT INTO admin_profiles (user_id)
-         SELECT id FROM users WHERE email = $1`,
-        [DRIVER],
-      );
-      const other = await login(DRIVER);
-      const started = await post('users/me/totp', {}, other.accessToken);
-      const secret = fromBase32((started.body as { secret: string }).secret);
-      await post(
-        'users/me/totp/confirm',
-        { code: codeAt(secret), refreshToken: other.refreshToken },
-        other.accessToken,
-      ).expect(200);
-      const renewed = await post('auth/refresh', {
-        refreshToken: other.refreshToken,
-      }).expect(200);
-
+      // El administrador principal le quita el perfil, por la API
+      const principalToken = await getPrincipalAdminToken(app);
       await request(app.getHttpServer())
         .put(`/api/users/${adminId}/profiles/admin`)
-        .set('Authorization', `Bearer ${(renewed.body as Session).accessToken}`)
+        .set('Authorization', `Bearer ${principalToken}`)
         .send({ isActive: false, reason: 'No longer an administrator' })
         .expect(200);
 

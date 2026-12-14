@@ -106,6 +106,13 @@ export class UserResource {
   isAccessRevoked: boolean;
 
   @ApiProperty({
+    description:
+      'Whether I am the principal administrator, the only one who manages the other administrators (RF-25)',
+    example: false,
+  })
+  isPrincipalAdmin: boolean;
+
+  @ApiProperty({
     enum: REGISTRABLE_PROFILES,
     nullable: true,
     description:
@@ -165,6 +172,7 @@ export function toUserResource(user: UserSummary): UserResource {
     language: user.language,
     profiles: user.profiles,
     isAccessRevoked: user.isAccessRevoked,
+    isPrincipalAdmin: user.isPrincipalAdmin,
     activeMode: user.activeMode,
     timeToleranceMin: user.timeToleranceMin,
     avatarKey: user.avatarKey,

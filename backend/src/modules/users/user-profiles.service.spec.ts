@@ -5,17 +5,17 @@ import { AdminProfile } from './entities/admin-profile.entity';
 import { DriverProfile } from './entities/driver-profile.entity';
 import { User } from './entities/user.entity';
 import { UserNotFoundError } from './errors/user-not-found.error';
-import { LastAdminError } from './errors/last-admin.error';
+import { CannotChangeOwnAdminError } from './errors/cannot-change-own-admin.error';
+import { PrincipalAdminRequiredError } from './errors/principal-admin-required.error';
+import { PrincipalAdminService } from './principal-admin.service';
 import { UserProfilesService } from './user-profiles.service';
 
-// Tests unitarios de la regla "no retirar el último administrador", que no se
-// puede probar contra la base de datos de desarrollo (el seed ya tiene un
-// administrador activo). El resto, en test/user-profiles-service.e2e-spec.ts
+// Tests unitarios de quién puede cambiar cada perfil. Contra la base de datos,
+// en test/user-profiles-service.e2e-spec.ts
 describe('UserProfilesService', () => {
   const manager = {
     create: jest.fn(),
     save: jest.fn(),
-    find: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
   };
@@ -26,7 +26,16 @@ describe('UserProfilesService', () => {
   const eventsService = { record: jest.fn() } as unknown as EventsService;
   const auditRecord = jest.fn();
   const audit = { record: auditRecord } as unknown as AuditService;
-  const service = new UserProfilesService(dataSource, eventsService, audit);
+  const principalAdmin = {
+    assertCanManage: jest.fn(),
+    assertIsPrincipal: jest.fn(),
+  };
+  const service = new UserProfilesService(
+    dataSource,
+    eventsService,
+    audit,
+    principalAdmin as unknown as PrincipalAdminService,
+  );
 
   function admin(userId: string): AdminProfile {
     return Object.assign(new AdminProfile(), { userId, isActive: true });
@@ -41,27 +50,64 @@ describe('UserProfilesService', () => {
     manager.findOne.mockResolvedValue(user());
   });
 
-  it('does not remove the last active administrator', async () => {
-    manager.find.mockResolvedValue([admin('target')]);
+  it.each([true, false])(
+    'only the principal grants or removes the admin profile (granting: %s)',
+    async (isActive) => {
+      principalAdmin.assertIsPrincipal.mockRejectedValue(
+        new PrincipalAdminRequiredError(),
+      );
+
+      await expect(
+        service.setProfileActive('other-admin', {
+          userId: 'target',
+          profile: 'admin',
+          isActive,
+          reason: 'Reason given by the admin',
+        }),
+      ).rejects.toBeInstanceOf(PrincipalAdminRequiredError);
+      expect(manager.save).not.toHaveBeenCalled();
+      expect(manager.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it('asks who can manage the user to change the other profiles', async () => {
+    principalAdmin.assertCanManage.mockRejectedValue(
+      new PrincipalAdminRequiredError(),
+    );
 
     await expect(
       service.setProfileActive('other-admin', {
+        userId: 'target',
+        profile: 'driver',
+        isActive: true,
+        reason: 'Reason given by the admin',
+      }),
+    ).rejects.toBeInstanceOf(PrincipalAdminRequiredError);
+    expect(principalAdmin.assertCanManage).toHaveBeenCalledWith(
+      manager,
+      'other-admin',
+      'target',
+    );
+  });
+
+  it('nobody removes their own admin profile, not even the principal', async () => {
+    await expect(
+      service.setProfileActive('target', {
         userId: 'target',
         profile: 'admin',
         isActive: false,
         reason: 'Reason given by the admin',
       }),
-    ).rejects.toBeInstanceOf(LastAdminError);
+    ).rejects.toBeInstanceOf(CannotChangeOwnAdminError);
     expect(manager.update).not.toHaveBeenCalled();
   });
 
-  it('removes an administrator when another one remains', async () => {
-    manager.find.mockResolvedValue([admin('target'), admin('other-admin')]);
+  it('lets the principal remove another administrator', async () => {
     manager.findOne
       .mockResolvedValueOnce(user())
       .mockResolvedValueOnce(admin('target'));
 
-    await service.setProfileActive('other-admin', {
+    await service.setProfileActive('principal', {
       userId: 'target',
       profile: 'admin',
       isActive: false,

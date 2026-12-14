@@ -5,12 +5,11 @@ import { EventsService } from '../../events/events.service';
 import { ProfileRequiredError } from '../../shared/auth/profile-required.error';
 import { Page, PageRequest } from '../../shared/pagination/page';
 import { AdminUserFilter, applyAdminUserFilter } from './admin-user-filter';
-import { AdminProfile } from './entities/admin-profile.entity';
 import { User } from './entities/user.entity';
 import { CannotChangeOwnAdminError } from './errors/cannot-change-own-admin.error';
-import { LastAdminError } from './errors/last-admin.error';
 import { ProfileDeactivatedByAdminError } from './errors/profile-deactivated-by-admin.error';
 import { UserNotFoundError } from './errors/user-not-found.error';
+import { PrincipalAdminService } from './principal-admin.service';
 import { PROFILE_ENTITIES } from './profile-entities';
 import type { ProfileType, RegistrableProfile } from './profile-type';
 
@@ -63,6 +62,7 @@ export class UserProfilesService {
     private readonly dataSource: DataSource,
     private readonly eventsService: EventsService,
     private readonly audit: AuditService,
+    private readonly principalAdmin: PrincipalAdminService,
   ) {}
 
   // Patrón observador: p. ej. auth cierra las sesiones del usuario cuando se
@@ -128,9 +128,7 @@ export class UserProfilesService {
       if (user?.deactivatedAt !== null) {
         throw new UserNotFoundError(userId);
       }
-      if (profile === 'admin' && !isActive) {
-        await this.assertCanRemoveAdmin(manager, adminId, userId);
-      }
+      await this.assertCanChange(manager, adminId, change);
 
       const entity = PROFILE_ENTITIES[profile];
       const current = await manager.findOne(entity, {
@@ -225,25 +223,22 @@ export class UserProfilesService {
     });
   }
 
-  // No retirarse a uno mismo ni dejar la plataforma sin administradores. Se
-  // bloquean los perfiles de administrador activos: dos administradores no
-  // pueden retirarse el uno al otro a la vez
-  private async assertCanRemoveAdmin(
+  // El perfil de administrador lo da y lo quita el principal, y a los demás
+  // administradores solo les cambia él los otros perfiles. Nadie se retira el
+  // suyo: como el principal tampoco puede, siempre queda un administrador
+  private async assertCanChange(
     manager: EntityManager,
     adminId: string,
-    userId: string,
+    { userId, profile, isActive }: ProfileChange,
   ): Promise<void> {
-    if (userId === adminId) {
+    if (profile !== 'admin') {
+      await this.principalAdmin.assertCanManage(manager, adminId, userId);
+      return;
+    }
+    if (userId === adminId && !isActive) {
       throw new CannotChangeOwnAdminError();
     }
-    const activeAdmins = await manager.find(AdminProfile, {
-      where: { isActive: true },
-      lock: { mode: 'pessimistic_write' },
-    });
-    const isTarget = (admin: AdminProfile): boolean => admin.userId === userId;
-    if (activeAdmins.some(isTarget) && activeAdmins.length === 1) {
-      throw new LastAdminError();
-    }
+    await this.principalAdmin.assertIsPrincipal(manager, adminId);
   }
 
   // Evento para el Gemelo Digital y aviso a los suscriptores. changedBy es el

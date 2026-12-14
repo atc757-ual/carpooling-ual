@@ -1,6 +1,6 @@
 # Administrador principal y restablecimiento del doble factor
 
-Diseño del 14/12/2026, pendiente del visto bueno del autor.
+Diseño del 14/12/2026, aprobado por el autor ese día.
 
 ## Por qué
 

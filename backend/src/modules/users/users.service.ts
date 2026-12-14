@@ -18,6 +18,7 @@ import { ConsentsService } from './consents.service';
 import { DriverReadiness } from './driver-readiness';
 import { DriverProfile } from './entities/driver-profile.entity';
 import { PassengerProfile } from './entities/passenger-profile.entity';
+import { AdminProfile } from './entities/admin-profile.entity';
 import { User } from './entities/user.entity';
 import { escapeLike } from './admin-user-filter';
 import { TravelPreferencesService } from '../catalogs/travel-preferences.service';
@@ -84,6 +85,8 @@ interface CreateUserInput {
   language?: AppLanguage;
   termsAcceptedAt?: Date;
   isEmailVerified?: boolean;
+  // Solo el primer administrador (npm run create-admin)
+  isPrincipalAdmin?: boolean;
 }
 
 type UserDeactivatingListener = (
@@ -188,6 +191,13 @@ export class UsersService {
     await Promise.all(
       profiles.map((profile) => this.createProfile(manager, user.id, profile)),
     );
+    if (input.isPrincipalAdmin) {
+      await manager.update(
+        AdminProfile,
+        { userId: user.id },
+        { isPrincipal: true },
+      );
+    }
     await this.eventsService.record(manager, {
       type: 'user.registered',
       sourceEntityId: user.id,
@@ -577,6 +587,7 @@ export class UsersService {
       language: user.language,
       profiles: this.getActiveProfiles(user),
       isAccessRevoked: this.isAccessRevoked(user),
+      isPrincipalAdmin: user.adminProfile?.isPrincipal ?? false,
       activeMode: user.activeMode,
       timeToleranceMin: user.timeToleranceMin,
       avatarKey: user.avatarKey,

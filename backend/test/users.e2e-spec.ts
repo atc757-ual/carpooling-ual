@@ -119,6 +119,7 @@ describe('Users API (e2e)', () => {
       language: 'es',
       profiles: ['passenger'],
       isAccessRevoked: false,
+      isPrincipalAdmin: false,
       activeMode: null,
       timeToleranceMin: 15,
       avatarKey: null,

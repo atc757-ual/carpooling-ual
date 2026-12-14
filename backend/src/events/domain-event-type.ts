@@ -11,6 +11,8 @@ export type DomainEventType =
   | 'user.enabled'
   | 'user.profile_activated'
   | 'user.profile_deactivated'
+  // Pasa a ser el administrador principal (npm run set-principal-admin)
+  | 'user.principal_admin_assigned'
   // Un administrador activa o quita el doble factor de su cuenta
   | 'user.totp_enabled'
   | 'user.totp_disabled'
