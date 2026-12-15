@@ -18,7 +18,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
-- **Desarrollo, doble factor de los administradores obligatorio:** `.env.example` trae ya `ADMIN_TOTP_REQUIRED=true`, como fuera de desarrollo. Los tests e2e y las pruebas de carga lo apagan por su cuenta en lugar de heredarlo de la plantilla.
+- **Desarrollo, doble factor de los administradores obligatorio:** `.env.example` trae ya `ADMIN_TOTP_REQUIRED=true`, como fuera de desarrollo. Los tests e2e y las pruebas de carga lo apagan por su cuenta en lugar de heredarlo de la plantilla (#643).
 - **Doble factor, un código por correo al activarlo:** la primera vez, al cambiar de móvil y tras un restablecimiento, además de la contraseña. Así, con la contraseña sola nadie pone su propio móvil. El paso del QR aconseja escanearlo también con otro dispositivo. En la API, `POST /api/users/me/totp/email-code` envía el código y `POST /api/users/me/totp` recibe `emailCode` en vez de `password`. Al actualizar: `npm run migrate`, y el correo tiene que funcionar (#637).
 - **API, errores de administradores:** `PRINCIPAL_ADMIN_REQUIRED` (403) sustituye a `LAST_ADMIN` y `ACCOUNT_IS_ADMIN`, que ya no pueden darse: el principal siempre queda, y puede inhabilitar a otro administrador sin quitarle antes el perfil (#635).
 - **README, volver a levantar la app:** tabla con los puertos y direcciones de cada servicio, los comandos para arrancarlo otro día sin reinstalar y el de Grafana en Windows. El seed es solo para la primera vez (#634).
