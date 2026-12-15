@@ -202,7 +202,7 @@ function rangeHint({ min, max, step }: AdjustmentField): string {
   if (step === undefined) {
     return `${range}.`;
   }
-  return step === 0.01 ? `${range}, con dos decimales.` : `${range}, de ${step} en ${step}.`;
+  return step < 1 ? `${range}, con dos decimales.` : `${range}, de ${step} en ${step}.`;
 }
 
 // «adopción del 50 % · margen de 30 min»
