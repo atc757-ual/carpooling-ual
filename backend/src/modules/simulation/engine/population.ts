@@ -26,9 +26,10 @@ export const DRIVER_SHARE = 0.4;
 // Personas por coche sin la app en los alumnos: 1,2, la ocupación media de
 // los desplazamientos al trabajo (DGT e IDAE, «La movilidad al trabajo: un
 // reto pendiente», 2019, p. 80). Corregido el 15/12/2026: el 1,97 de la
-// encuesta de la UAL (2010) no cuadraba con el 85 % que va solo en la misma
-// encuesta, que da una ocupación de alrededor de 1,2 (docs/supuestos-
-// simulacion.md)
+// encuesta de la UAL (2010) era el valor inicial orientativo y no es
+// verosímil: en los desplazamientos urbanos en coche la ocupación media es de
+// 1,3 y alrededor del 80 % de los coches lleva solo al conductor (mismo
+// documento, p. 109; docs/supuestos-simulacion.md)
 export const BASELINE_OCCUPANCY = 1.2;
 const MAX_OCCUPANCY = 5;
 export const DEFAULT_CAPACITY = 4;
@@ -158,8 +159,9 @@ interface Group {
 
 // La ocupación de los alumnos se puede cambiar al lanzar una ejecución
 // (parameters.baselineOccupancy), en el escenario y en la base: la
-// sensibilidad prueba 1,2 y 1,3 (DGT e IDAE, 2019) y 1,97 (encuesta de la UAL,
-// 2010). Por debajo de una persona por coche no tiene sentido
+// sensibilidad prueba 1,2 y 1,3 (DGT e IDAE, 2019, pp. 80 y 109) y 1,97
+// (encuesta de la UAL, 2010). Por debajo de una persona por coche no tiene
+// sentido
 function studentsOf(config: ScenarioConfig): Group {
   const occupancy = parameterOf(config, {
     name: 'baselineOccupancy',
