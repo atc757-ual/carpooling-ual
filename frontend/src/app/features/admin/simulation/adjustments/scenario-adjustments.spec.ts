@@ -32,9 +32,9 @@ describe('ScenarioAdjustmentsForm', () => {
   it('starts folded, without changes or notices', () => {
     expect(root.querySelector('details')?.open).toBe(false);
     expect(toggle()).toBe('Ajustar supuestos');
-    expect(root.querySelectorAll('ion-input')).toHaveLength(8);
+    expect(root.querySelectorAll('ion-input')).toHaveLength(9);
     // Las etiquetas largas, en toda la fila
-    expect(root.querySelectorAll('.adjustments__field--wide')).toHaveLength(2);
+    expect(root.querySelectorAll('.adjustments__field--wide')).toHaveLength(3);
     expect(root.querySelector('.notice')).toBeNull();
     expect(root.querySelector('ion-button')).toBeNull();
   });

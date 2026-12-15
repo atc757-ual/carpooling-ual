@@ -30,8 +30,9 @@ Probar combinaciones de supuestos desde el panel («¿y si la adopción fuera de
 | `cancellationRate`  | 0 % a 50 %                     | Escenario                                                   |
 | `driverShare`       | 10 % a 60 %, de 5 en 5         | Escenario; el resto de quienes se apuntan va de pasajero    |
 | `staffMorningShare` | 50 % a 100 %, de 5 en 5        | Escenario y base; el resto del personal va de tarde         |
+| `baselineOccupancy` | 1 a 2, con dos decimales       | Escenario y base; solo los alumnos (el personal, 1,32)      |
 
-`staffMorningShare` y `driverShare` se añadieron el 13/12/2026, para la sensibilidad de los turnos del personal (70/30 y 90/10; por defecto, 80/20) y del reparto entre conductores y pasajeros (20/80, 35/65 y 50/50; por defecto, 40/60).
+`staffMorningShare` y `driverShare` se añadieron el 13/12/2026, para la sensibilidad de los turnos del personal (70/30 y 90/10; por defecto, 80/20) y del reparto entre conductores y pasajeros (20/80, 35/65 y 50/50; por defecto, 40/60). `baselineOccupancy` se añadió el 15/12/2026, para la sensibilidad de la ocupación sin la app: 1,2 (por defecto) y 1,3, de la DGT y el IDAE (2019), y 1,97, de la encuesta de la UAL (2010).
 
 ## Reglas
 

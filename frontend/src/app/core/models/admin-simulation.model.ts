@@ -31,6 +31,8 @@ export interface ScenarioAdjustments {
   driverShare?: number;
   // Parte del personal con turno de mañana; el resto, de tarde
   staffMorningShare?: number;
+  // Personas por coche de los alumnos que van en coche sin la app
+  baselineOccupancy?: number;
 }
 
 export type SimulationRunStatus = 'queued' | 'running' | 'finished' | 'failed' | 'cancelled';

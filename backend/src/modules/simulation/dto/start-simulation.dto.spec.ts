@@ -42,6 +42,16 @@ describe('StartSimulationDto', () => {
     },
   );
 
+  it.each([1, 1.2, 1.3, 1.97, 2])(
+    'accepts %d people per car without the app',
+    async (baselineOccupancy) => {
+      const adjusted = { ...RUN, adjustments: { baselineOccupancy } };
+      await expect(
+        validate(StartSimulationDto, adjusted),
+      ).resolves.toMatchObject(adjusted);
+    },
+  );
+
   it.each([0.5, 0.7, 0.8, 0.9, 1])(
     'accepts %d of the staff in the morning',
     async (staffMorningShare) => {
@@ -68,6 +78,10 @@ describe('StartSimulationDto', () => {
     { staffMorningShare: 1.05 },
     { staffMorningShare: 0.72 },
     { staffMorningShare: '0.7' },
+    { baselineOccupancy: 0.99 },
+    { baselineOccupancy: 2.01 },
+    { baselineOccupancy: 1.205 },
+    { baselineOccupancy: '1.2' },
     { unknown: 1 },
   ])('rejects %j', async (adjustments) => {
     await expect(

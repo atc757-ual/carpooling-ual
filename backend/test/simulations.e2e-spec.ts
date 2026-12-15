@@ -246,6 +246,7 @@ describe('Simulations API (e2e)', () => {
           adoptionRate: 0.3,
           timeWindowMin: 30,
           driverShare: 0.5,
+          baselineOccupancy: 1.97,
         },
       })
       .expect(201);
@@ -254,6 +255,7 @@ describe('Simulations API (e2e)', () => {
       users: 500,
       timeWindowMin: 30,
       driverShare: 0.5,
+      baselineOccupancy: 1.97,
     });
     // Solo reparte a quienes se apuntan: no llega a la base
     expect(run.scenarioConfig.scenario.parameters).toMatchObject({
@@ -262,6 +264,10 @@ describe('Simulations API (e2e)', () => {
     expect(run.scenarioConfig.baseline.parameters).not.toHaveProperty(
       'driverShare',
     );
+    // La ocupación sin la app es de la población: llega también a la base
+    expect(run.scenarioConfig.baseline.parameters).toMatchObject({
+      baselineOccupancy: 1.97,
+    });
     expect(run.scenarioConfig.scenario.users).toBe(500);
     expect(run.scenarioConfig.baseline.users).toBe(500);
     await waitForStatus(run.id, 'finished');
@@ -300,6 +306,7 @@ describe('Simulations API (e2e)', () => {
       { adoptionRate: 1.2 },
       { staffMorningShare: 0.72 },
       { driverShare: 0.33 },
+      { baselineOccupancy: 2.5 },
       { modalSplit: { own_car: 1 } },
     ]) {
       await api('post', '')

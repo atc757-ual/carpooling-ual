@@ -64,6 +64,26 @@ describe('applyAdjustments', () => {
     expect(baseline.parameters).toEqual({ staffMorningShare: 0.7 });
   });
 
+  it('changes the occupancy without the app of the scenario and the baseline', () => {
+    const { scenario, baseline } = applyAdjustments(pairOf(), {
+      baselineOccupancy: 1.97,
+    });
+
+    expect(scenario.parameters.baselineOccupancy).toBe(1.97);
+    expect(baseline.parameters.baselineOccupancy).toBe(1.97);
+  });
+
+  it('compares the occupancy without the app with the one of the scenario', () => {
+    const { scenario } = pairOf();
+
+    expect(
+      effectiveAdjustments(scenario, { baselineOccupancy: 1.2 }),
+    ).toBeNull();
+    expect(effectiveAdjustments(scenario, { baselineOccupancy: 1.3 })).toEqual({
+      baselineOccupancy: 1.3,
+    });
+  });
+
   it('changes the carpooling of the scenario only', () => {
     const { scenario, baseline } = applyAdjustments(pairOf(), {
       adoptionRate: 0.5,
