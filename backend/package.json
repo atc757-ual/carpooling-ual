@@ -91,6 +91,9 @@
       "<rootDir>/src",
       "<rootDir>/test"
     ],
+    "setupFiles": [
+      "<rootDir>/test/support/test-env.ts"
+    ],
     "testRegex": ".*\\.(spec|e2e-spec)\\.ts$",
     "transform": {
       "^.+\\.ts$": "ts-jest"
