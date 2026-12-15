@@ -13,7 +13,7 @@ Partir de [`.env.example`](../.env.example) y revisar en especial:
 | `OSRM_URL` | La dirección del OSRM de ese entorno (p. ej. el contenedor del perfil `routing`, sección 5). Si no responde, el backend estima las rutas en línea recta y los desvíos salen peor |
 | `JWT_SECRET` | Un valor **aleatorio y distinto en cada entorno**, de al menos 32 caracteres. Nunca el de `.env.example` ni uno del repositorio. Para generarlo: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` |
 | `TOTP_ENCRYPTION_KEY` | Cifra los secretos del doble factor en la base de datos. Otro valor **aleatorio y distinto en cada entorno**, de al menos 32 caracteres y **diferente de `JWT_SECRET`** (se genera igual). Guardarla fuera del servidor: si se pierde o se cambia, ningún código vale y hay que quitar el doble factor a cada administrador (sección 3) |
-| `ADMIN_TOTP_REQUIRED` | `true` (o sin indicar): los administradores no entran en el panel hasta activar el doble factor. `false` solo en desarrollo y en los tests |
+| `ADMIN_TOTP_REQUIRED` | `true` (o sin indicar): los administradores no entran en el panel hasta activar el doble factor. `false` solo en los tests y en las pruebas de carga, que lo fijan por su cuenta |
 | `API_DOCS_ENABLED` | `false` en producción si la documentación interactiva no debe ser pública; `true` en desarrollo y en la demo |
 | `CALIBRATION_SYNTHETIC` | `false` en producción (el informe de calibración solo con datos reales); `true` en la demo, para que los días sin recogidas salgan con cifras sintéticas, marcadas |
 | `ALLOWED_EMAIL_DOMAINS` | Los dominios de la UAL (`ual.es,inlumine.ual.es`) |

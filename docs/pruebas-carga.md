@@ -27,9 +27,9 @@ En una base de datos **propia para la prueba** (nunca la de desarrollo ni la de 
     cd backend
     npm run migrate && npm run seed
     psql "$DATABASE_URL" -f ../scripts/load/load-data.sql
-    npm run build && npm run start:prod
+    npm run build && ADMIN_TOTP_REQUIRED=false npm run start:prod
 
-El backend de la prueba necesita `ADMIN_TOTP_REQUIRED=false` (el valor de `.env.example`): el guion entra como administrador solo con la contraseña y, si el doble factor es obligatorio, no puede leer el retraso del gemelo.
+El backend de la prueba arranca con `ADMIN_TOTP_REQUIRED=false` (`.env.example` lo trae encendido): el guion entra como administrador solo con la contraseña y, si el doble factor es obligatorio, no puede leer el retraso del gemelo.
 
 Y en otra consola, desde la raíz del repositorio (en Windows con Git Bash, anteponer `MSYS_NO_PATHCONV=1` y usar `$(pwd -W)`):
 
