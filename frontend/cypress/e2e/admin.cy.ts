@@ -632,13 +632,27 @@ for (const viewport of VIEWPORTS) {
         .type('50')
         .blur();
       cy.contains('summary', '3 cambios');
+
+      // La ocupación sin la app, con dos decimales
+      cy.contains('app-scenario-adjustments ion-input', 'Personas por coche sin la app (alumnos)')
+        .find('input')
+        .should('have.value', '1,2')
+        .clear()
+        .type('1,97')
+        .blur();
+      cy.contains('summary', '4 cambios');
       cy.contains('app-scenario-adjustments', 'Ejecución exploratoria');
       cy.contains('ion-button', 'Ejecutar S1 ajustado frente a S0').click();
       cy.wait('@start')
         .its('request.body')
         .should('deep.include', {
           scenario: 'S1',
-          adjustments: { timeWindowMin: 30, driverShare: 0.5, staffMorningShare: 0.7 },
+          adjustments: {
+            timeWindowMin: 30,
+            driverShare: 0.5,
+            staffMorningShare: 0.7,
+            baselineOccupancy: 1.97,
+          },
         });
     });
 

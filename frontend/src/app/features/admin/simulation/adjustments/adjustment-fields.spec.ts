@@ -34,6 +34,7 @@ describe('adjustment fields', () => {
       cancellationRate: '0',
       driverShare: '40',
       staffMorningShare: '80',
+      baselineOccupancy: '1,2',
     });
     expect(draftsOf(RANDOM)).toMatchObject({ timeWindowMin: '', vehicleCapacity: '' });
     expect(Object.values(draftsOf(undefined)).every((text) => text === '')).toBe(true);
@@ -62,6 +63,24 @@ describe('adjustment fields', () => {
       timeWindowMin: 30,
       cancellationRate: 0.075,
     });
+  });
+
+  it('reads the occupancy without the app with two decimals and tells its sources', () => {
+    expect(read(S1, { baselineOccupancy: '1,97' }).adjustments).toEqual({
+      baselineOccupancy: 1.97,
+    });
+    for (const text of ['0,9', '2,5', '1,205']) {
+      expect(read(S1, { baselineOccupancy: text }).errors).toEqual({
+        baselineOccupancy: 'De 1 a 2, con dos decimales.',
+      });
+    }
+    const occupancy = ADJUSTMENT_FIELDS.find(({ name }) => name === 'baselineOccupancy')!;
+    expect(fieldHint(occupancy, S1)).toBe(
+      '1,2 y 1,3: DGT e IDAE (2019); 1,97: encuesta de la UAL (2010). De 1 a 2, con dos decimales.',
+    );
+    expect(adjustmentsSummary({ baselineOccupancy: 1.97 })).toBe(
+      '1,97 personas por coche sin la app',
+    );
   });
 
   it('reads the share of drivers in steps of 5', () => {

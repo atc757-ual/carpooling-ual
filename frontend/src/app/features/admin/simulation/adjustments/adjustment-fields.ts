@@ -22,6 +22,8 @@ interface AdjustmentField {
   step?: number;
   // Toda la fila: su etiqueta no cabe en media
   isWide?: boolean;
+  // De dónde salen los valores que se suelen probar, antes de los límites
+  sources?: string;
   // El valor del escenario; null si lo sortea para cada persona
   valueOf(config: ScenarioConfig): number | null;
   describe(value: number): string;
@@ -32,6 +34,9 @@ const DEFAULT_CAPACITY = 4;
 const DEFAULT_DRIVER_SHARE = 0.4;
 // El reparto de turnos del personal, si el escenario no lo trae (staff.ts)
 const DEFAULT_STAFF_MORNING_SHARE = 0.8;
+// Personas por coche de los alumnos sin la app, si el escenario no lo trae
+// (population.ts)
+const DEFAULT_BASELINE_OCCUPANCY = 1.2;
 
 const percentText = (value: number): string => `${formatNumber(value * 100, 2)} %`;
 
@@ -115,6 +120,19 @@ export const ADJUSTMENT_FIELDS: readonly AdjustmentField[] = [
       Number(config.parameters['staffMorningShare'] ?? DEFAULT_STAFF_MORNING_SHARE),
     describe: (value) => `${percentText(value)} del personal de mañana`,
   },
+  {
+    name: 'baselineOccupancy',
+    label: 'Personas por coche sin la app (alumnos)',
+    isPercent: false,
+    min: 1,
+    max: 2,
+    step: 0.01,
+    isWide: true,
+    sources: '1,2 y 1,3: DGT e IDAE (2019); 1,97: encuesta de la UAL (2010).',
+    valueOf: (config) =>
+      Number(config.parameters['baselineOccupancy'] ?? DEFAULT_BASELINE_OCCUPANCY),
+    describe: (value) => `${formatNumber(value, 2)} personas por coche sin la app`,
+  },
 ];
 
 function round(value: number): number {
@@ -175,12 +193,16 @@ export function readAdjustments(config: ScenarioConfig, drafts: AdjustmentDrafts
 // «De 5 a 60.», «De 50 a 100, de 5 en 5.»; si el escenario lo sortea, lo dice
 export function fieldHint(field: AdjustmentField, config: ScenarioConfig): string {
   const isRandom = field.valueOf(config) === null;
-  return isRandom ? `Vacío, al azar. ${rangeHint(field)}` : rangeHint(field);
+  const hints = [isRandom ? 'Vacío, al azar.' : '', field.sources ?? '', rangeHint(field)];
+  return hints.filter((hint) => hint !== '').join(' ');
 }
 
 function rangeHint({ min, max, step }: AdjustmentField): string {
   const range = `De ${formatNumber(min, 0)} a ${formatNumber(max, 0)}`;
-  return step === undefined ? `${range}.` : `${range}, de ${step} en ${step}.`;
+  if (step === undefined) {
+    return `${range}.`;
+  }
+  return step === 0.01 ? `${range}, con dos decimales.` : `${range}, de ${step} en ${step}.`;
 }
 
 // «adopción del 50 % · margen de 30 min»
