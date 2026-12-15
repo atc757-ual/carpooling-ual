@@ -11,6 +11,18 @@ function sharesBetween(minPct: number, maxPct: number): readonly number[] {
   );
 }
 
+// Las ocupaciones entre dos valores en centésimas, de 0,01 en 0,01, escritas
+// igual que llegan (1.97, no 1.9700000000000002)
+function occupanciesBetween(
+  minHundredths: number,
+  maxHundredths: number,
+): readonly number[] {
+  return Array.from(
+    { length: maxHundredths - minHundredths + 1 },
+    (_, step) => (minHundredths + step) / 100,
+  );
+}
+
 // Supuestos que se cambian al lanzar una ejecución, con sus límites. También
 // es la forma en que salen en la ejecución (los que cambiaron algo)
 export class ScenarioAdjustmentsDto implements ScenarioAdjustments {
@@ -120,4 +132,17 @@ export class ScenarioAdjustmentsDto implements ScenarioAdjustments {
   @IsOptional()
   @IsIn(sharesBetween(50, 100))
   staffMorningShare?: number;
+
+  @ApiProperty({
+    required: false,
+    minimum: 1,
+    maximum: 2,
+    multipleOf: 0.01,
+    example: 1.97,
+    description:
+      'People per car of the students who drive without the app (scenario and baseline): 1.2 and 1.3 from DGT and IDAE (2019), 1.97 from the UAL survey (2010)',
+  })
+  @IsOptional()
+  @IsIn(occupanciesBetween(100, 200))
+  baselineOccupancy?: number;
 }

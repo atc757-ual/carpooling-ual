@@ -39,6 +39,26 @@ describe('generatePopulation', () => {
     expect(drivers.every((driver) => driver.seats === 3)).toBe(true);
   });
 
+  it('takes the occupancy without the app of the students from the scenario, and 1.2 without it or below one person', () => {
+    const occupancies = (parameters: Record<string, unknown>) =>
+      new Set(
+        generatePopulation(
+          config({ parameters }),
+          createDayRandom(1),
+        ).soloCommuters.map(({ occupancy }) => occupancy),
+      );
+
+    expect(occupancies({})).toEqual(new Set([1.2]));
+    expect(occupancies({ baselineOccupancy: 1.97 })).toEqual(new Set([1.97]));
+    expect(occupancies({ baselineOccupancy: 0.5 })).toEqual(new Set([1.2]));
+    // El personal mantiene su dato de la encuesta
+    const withStaff = generatePopulation(
+      config({ parameters: { staffUsers: 200, baselineOccupancy: 1.97 } }),
+      createDayRandom(1),
+    ).soloCommuters.map(({ occupancy }) => occupancy);
+    expect(new Set(withStaff)).toEqual(new Set([1.97, 1.32]));
+  });
+
   it('moves adopters between drivers and passengers with driverShare, without changing who they are', () => {
     const split = (driverShare?: number) => {
       const parameters = driverShare === undefined ? {} : { driverShare };

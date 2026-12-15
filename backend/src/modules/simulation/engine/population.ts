@@ -30,6 +30,7 @@ export const DRIVER_SHARE = 0.4;
 // encuesta, que da una ocupación de alrededor de 1,2 (docs/supuestos-
 // simulacion.md)
 export const BASELINE_OCCUPANCY = 1.2;
+const MAX_OCCUPANCY = 5;
 export const DEFAULT_CAPACITY = 4;
 
 export type Random = () => number;
@@ -155,10 +156,21 @@ interface Group {
   occupancy: number;
 }
 
-const STUDENTS: Group = {
-  sampleStay,
-  occupancy: BASELINE_OCCUPANCY,
-};
+// La ocupación de los alumnos se puede cambiar al lanzar una ejecución
+// (parameters.baselineOccupancy), en el escenario y en la base: la
+// sensibilidad prueba 1,2 y 1,3 (DGT e IDAE, 2019) y 1,97 (encuesta de la UAL,
+// 2010). Por debajo de una persona por coche no tiene sentido
+function studentsOf(config: ScenarioConfig): Group {
+  const occupancy = parameterOf(config, {
+    name: 'baselineOccupancy',
+    fallback: BASELINE_OCCUPANCY,
+    max: MAX_OCCUPANCY,
+  });
+  return {
+    sampleStay,
+    occupancy: occupancy >= 1 ? occupancy : BASELINE_OCCUPANCY,
+  };
+}
 
 function staffOf(config: ScenarioConfig): Group {
   return {
@@ -229,6 +241,7 @@ export function generatePopulation(
     passengers: [],
     soloCommuters: [],
   };
+  const students = studentsOf(config);
   const carRole: Role = {
     adoptionRate: config.adoptionRate,
     driverShare: parameterOf(config, {
@@ -243,7 +256,7 @@ export function generatePopulation(
       config,
       random,
       role: carRole,
-      group: STUDENTS,
+      group: students,
     });
   }
   const staff = staffOf(config);
@@ -267,7 +280,7 @@ export function generatePopulation(
       config,
       random,
       role: otherRole,
-      group: STUDENTS,
+      group: students,
     });
   }
   return population;

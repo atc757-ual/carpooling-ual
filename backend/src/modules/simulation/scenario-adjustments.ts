@@ -1,4 +1,8 @@
-import { DEFAULT_CAPACITY, DRIVER_SHARE } from './engine/population';
+import {
+  BASELINE_OCCUPANCY,
+  DEFAULT_CAPACITY,
+  DRIVER_SHARE,
+} from './engine/population';
 import { STAFF_MORNING_SHARE } from './engine/staff';
 import type { ScenarioConfig, ScenarioPair } from './scenario-config';
 import { withOwnCarShare } from './sensitivity';
@@ -18,6 +22,8 @@ export interface ScenarioAdjustments {
   driverShare?: number;
   // Parte del personal con turno de mañana; el resto, de tarde
   staffMorningShare?: number;
+  // Personas por coche de los alumnos que van en coche sin la app
+  baselineOccupancy?: number;
 }
 
 const ADJUSTMENT_NAMES = [
@@ -29,6 +35,7 @@ const ADJUSTMENT_NAMES = [
   'cancellationRate',
   'driverShare',
   'staffMorningShare',
+  'baselineOccupancy',
 ] as const satisfies readonly (keyof ScenarioAdjustments)[];
 
 // Los valores del escenario. Sin valor, los que sortea para cada persona (la
@@ -49,6 +56,9 @@ function currentValuesOf(config: ScenarioConfig): ScenarioAdjustments {
     driverShare: Number(parameters.driverShare ?? DRIVER_SHARE),
     staffMorningShare: Number(
       parameters.staffMorningShare ?? STAFF_MORNING_SHARE,
+    ),
+    baselineOccupancy: Number(
+      parameters.baselineOccupancy ?? BASELINE_OCCUPANCY,
     ),
   };
 }
@@ -72,20 +82,25 @@ export function effectiveAdjustments(
     : Object.fromEntries(changed.map((name) => [name, adjustments[name]]));
 }
 
-// Usuarios, coche propio y turnos del personal: la población, la misma en el
-// escenario y la base
+// Usuarios, coche propio, turnos del personal y ocupación de los alumnos: la
+// población, la misma en el escenario y la base
 function withPopulation(
   config: ScenarioConfig,
-  { users, ownCarShare, staffMorningShare }: ScenarioAdjustments,
+  {
+    users,
+    ownCarShare,
+    staffMorningShare,
+    baselineOccupancy,
+  }: ScenarioAdjustments,
 ): ScenarioConfig {
-  const sized = {
-    ...config,
-    users: users ?? config.users,
-    parameters:
-      staffMorningShare === undefined
-        ? config.parameters
-        : { ...config.parameters, staffMorningShare },
-  };
+  const parameters = { ...config.parameters };
+  if (staffMorningShare !== undefined) {
+    parameters.staffMorningShare = staffMorningShare;
+  }
+  if (baselineOccupancy !== undefined) {
+    parameters.baselineOccupancy = baselineOccupancy;
+  }
+  const sized = { ...config, users: users ?? config.users, parameters };
   return ownCarShare === undefined
     ? sized
     : withOwnCarShare(sized, ownCarShare);
