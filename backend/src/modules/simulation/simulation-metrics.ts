@@ -35,6 +35,9 @@ export interface ReplicaMetrics {
   // Solo en escenarios con incidencias (S5): pasajeros afectados que encuentran
   // otro viaje, en %
   recoveryPct: number | null;
+  // Quienes llegaron de pasajero y se quedan sin vuelta (vuelven en bus o, sin
+  // bus, en coche); null en las ejecuciones de antes de medirlo
+  strandedReturnPassengers: number | null;
   // Cómo terminan los viajes de los conductores (de los dos tramos); null en
   // las ejecuciones de antes de distinguirlo
   trips: TripStates | null;
@@ -299,6 +302,7 @@ const CSV_COLUMNS: readonly ScalarMetric[] = [
   'baselineAverageOccupancy',
   'matchingP95Ms',
   'recoveryPct',
+  'strandedReturnPassengers',
 ];
 
 // Los viajes de cada estado, al final de cada fila
