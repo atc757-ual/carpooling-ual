@@ -9,7 +9,8 @@ import { agentReplica } from './agent-replica';
 // cambio ha movido las cifras de las réplicas: las 30 réplicas de S0–S5 ya no
 // serían comparables con las anteriores. Solo se actualiza a propósito, con
 // el motivo en el PR. S3 y S4, actualizados el 13/12/2026: tienen ya las mismas
-// personas que S0 con la misma semilla.
+// personas que S0 con la misma semilla. Todos, el 15/12/2026: ocupación de
+// 1,2, rodeo de 1,38 y la vuelta según cómo se fue (return-leg.ts).
 
 const MODAL_SPLIT = {
   other: 0.0422,
@@ -36,100 +37,61 @@ function scenarioOf(
 
 const S0 = scenarioOf('S0', { adoptionRate: 0 });
 
-// Las cifras que se leen; la huella cubre el resto (franjas, viajes reales y
-// otros modos), todo salvo el tiempo medido del matching, que depende de la
-// máquina
-const GOLDEN = [
+// Solo la huella de todas las cifras, salvo el tiempo medido del matching,
+// que depende de la máquina. Desde el 15/12/2026 las cifras no se escriben
+// aquí: se parecen a las de la evaluación y el autor no debe conocerlas antes
+// de lanzar las ejecuciones definitivas (docs/supuestos-simulacion.md). Para
+// ver qué cambió, se imprimen las métricas en local
+const GOLDEN: {
+  scenario: ScenarioConfig;
+  fingerprint: string;
+  ablationFingerprint?: string;
+}[] = [
   {
     scenario: S0,
-    figures: {
-      vehiclesUsed: 2571,
-      baselineVehiclesUsed: 2571,
-      vehiclesAvoidedPct: 0,
-      requestsCoveredPct: 0,
-      averageOccupancy: 1.51,
-      recoveryPct: null,
-      trips: { finished: 0, expired: 0, cancelled: 0 },
-    },
-    fingerprint: 'dc271880bb991a1c',
+    fingerprint: 'fbe760cc6be208a9',
   },
   {
     scenario: scenarioOf('S1'),
-    figures: {
-      vehiclesUsed: 2334,
-      baselineVehiclesUsed: 2571,
-      vehiclesAvoidedPct: 9.23,
-      requestsCoveredPct: 63.14,
-      averageOccupancy: 1.66,
-      recoveryPct: null,
-      trips: { finished: 287, expired: 189, cancelled: 0 },
-    },
-    fingerprint: '5ee2310eafe956b5',
+    fingerprint: '9c7d5f55a47fd887',
   },
   {
     scenario: scenarioOf('S2', { users: 3000 }),
-    figures: {
-      vehiclesUsed: 2692,
-      baselineVehiclesUsed: 2941,
-      vehiclesAvoidedPct: 8.48,
-      requestsCoveredPct: 63.26,
-      averageOccupancy: 1.71,
-      recoveryPct: null,
-      trips: { finished: 351, expired: 207, cancelled: 0 },
-    },
-    fingerprint: '43b4b060e8ddaac1',
+    fingerprint: '3a7406e51e47d594',
   },
   {
     scenario: scenarioOf('S3', {
       timeWindowMin: 30,
       parameters: { timeWindowRangeMin: [5, 60] },
     }),
-    figures: {
-      vehiclesUsed: 2315,
-      baselineVehiclesUsed: 2571,
-      vehiclesAvoidedPct: 9.95,
-      requestsCoveredPct: 70.87,
-      averageOccupancy: 1.67,
-      recoveryPct: null,
-      trips: { finished: 325, expired: 151, cancelled: 0 },
-    },
-    fingerprint: 'ebc922b628c78a5b',
+    fingerprint: '1bc6c2fc9e5e94e4',
   },
   {
     scenario: scenarioOf('S4', {
       parameters: { vehicleCapacities: [2, 3, 4, 6] },
     }),
-    figures: {
-      vehiclesUsed: 2356,
-      baselineVehiclesUsed: 2571,
-      vehiclesAvoidedPct: 8.37,
-      requestsCoveredPct: 59.21,
-      averageOccupancy: 1.64,
-      recoveryPct: null,
-      trips: { finished: 294, expired: 182, cancelled: 0 },
-    },
-    fingerprint: 'b996afee0013504c',
+    fingerprint: 'aa31aa0421b22f18',
   },
   {
     scenario: scenarioOf('S5', { parameters: { cancellationRate: 0.1 } }),
-    figures: {
-      vehiclesUsed: 2334,
-      baselineVehiclesUsed: 2571,
-      vehiclesAvoidedPct: 9.25,
-      requestsCoveredPct: 61.79,
-      averageOccupancy: 1.66,
-      recoveryPct: 72.22,
-      trips: { finished: 269, expired: 165, cancelled: 42 },
-    },
-    fingerprint: '123e54e41d43104e',
+    fingerprint: 'ff6de043ccd5c2c1',
+    ablationFingerprint: '94d3291a0f355e48',
   },
 ];
 
+function fingerprintOf(value: unknown): string {
+  return createHash('sha256')
+    .update(JSON.stringify(value))
+    .digest('hex')
+    .slice(0, 16);
+}
+
 describe('agentReplica (reference result of S0–S5)', () => {
   it.each(GOLDEN)(
-    'keeps the figures of $scenario.code',
-    ({ scenario, figures, fingerprint }) => {
-      // HE2 va aparte: sus días con retrasos no cambian las cifras de HE1
+    'keeps the fingerprint of $scenario.code',
+    ({ scenario, fingerprint, ablationFingerprint }) => {
+      // HE2 (la ablación del gemelo, solo en S5) lleva su propia huella: sus
+      // días con retrasos no cambian las cifras de HE1
       const { matchingP95Ms, twinAblation, ...metrics } = agentReplica(
         {
           runId: 'golden',
@@ -144,13 +106,10 @@ describe('agentReplica (reference result of S0–S5)', () => {
 
       expect(matchingP95Ms).toBeGreaterThanOrEqual(0);
       expect(twinAblation === null).toBe(scenario.code !== 'S5');
-      expect(metrics).toMatchObject(figures);
-      expect(
-        createHash('sha256')
-          .update(JSON.stringify(metrics))
-          .digest('hex')
-          .slice(0, 16),
-      ).toBe(fingerprint);
+      expect(fingerprintOf(metrics)).toBe(fingerprint);
+      if (twinAblation !== null) {
+        expect(fingerprintOf(twinAblation)).toBe(ablationFingerprint);
+      }
     },
   );
 });

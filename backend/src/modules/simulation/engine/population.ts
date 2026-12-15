@@ -23,9 +23,13 @@ export {
 // interesado en conducir frente a 44,2 % en ir de pasajero). La sensibilidad
 // prueba 20/80, 35/65 y 50/50 (parameters.driverShare)
 export const DRIVER_SHARE = 0.4;
-// Personas por coche sin la app: 1,97 en los alumnos (encuesta de movilidad
-// de la UAL, 2010; ya hay quien comparte coche)
-export const BASELINE_OCCUPANCY = 1.97;
+// Personas por coche sin la app en los alumnos: 1,2, la ocupación media de
+// los desplazamientos al trabajo (DGT e IDAE, «La movilidad al trabajo: un
+// reto pendiente», 2019, p. 80). Corregido el 15/12/2026: el 1,97 de la
+// encuesta de la UAL (2010) no cuadraba con el 85 % que va solo en la misma
+// encuesta, que da una ocupación de alrededor de 1,2 (docs/supuestos-
+// simulacion.md)
+export const BASELINE_OCCUPANCY = 1.2;
 export const DEFAULT_CAPACITY = 4;
 
 export type Random = () => number;

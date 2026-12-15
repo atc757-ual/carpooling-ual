@@ -107,6 +107,10 @@ export class SimulationResult {
   @Column({ name: 'twin_ablation', type: 'jsonb', nullable: true })
   twinAblation: TwinAblationMetrics | null;
 
+  // Quienes llegaron de pasajero y se quedan sin vuelta; NULL en las de antes
+  @Column({ name: 'stranded_return_count', type: 'integer', nullable: true })
+  strandedReturnCount: number | null;
+
   @Column({ name: 'vehicles_by_slot', type: 'jsonb' })
   vehiclesBySlot: number[];
 
@@ -146,6 +150,7 @@ export function toResultRow(
     otherMode: metrics.otherMode,
     realTrips: metrics.realTrips,
     twinAblation: metrics.twinAblation,
+    strandedReturnCount: metrics.strandedReturnPassengers,
     averageOccupancy: metrics.averageOccupancy,
     baselineAverageOccupancy: metrics.baselineAverageOccupancy,
     coveredRequestsRate: toRate(metrics.requestsCoveredPct),
@@ -181,6 +186,7 @@ export function toReplicaMetrics(row: SimulationResult): ReplicaMetrics {
     baselineAverageOccupancy: row.baselineAverageOccupancy,
     matchingP95Ms: row.matchingP95Ms,
     recoveryPct: row.recoveryRate === null ? null : toPct(row.recoveryRate),
+    strandedReturnPassengers: row.strandedReturnCount,
     trips: row.tripStates,
     otherMode: row.otherMode,
     realTrips: row.realTrips,

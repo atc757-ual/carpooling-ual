@@ -120,6 +120,7 @@ export function fakeReplica(job: SimulationJob, index: number): ReplicaMetrics {
     baselineAverageOccupancy: round(baselineOccupancy),
     matchingP95Ms: Math.round((120 + config.users * 0.25) * noise(0.1)),
     recoveryPct: incidents > 0 ? round(clamp(80 * noise(0.08), 0, 100)) : null,
+    strandedReturnPassengers: null,
     trips: fakeTrips(carUsers * config.adoptionRate, covered, incidents),
     vehiclesBySlot: distribute(vehicles, FAKE_SLOTS.length),
     baselineVehiclesBySlot: distribute(baselineVehicles, FAKE_SLOTS.length),

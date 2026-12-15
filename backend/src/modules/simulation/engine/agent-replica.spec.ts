@@ -74,7 +74,7 @@ describe('simulateDay', () => {
     const day = simulateDay(BASELINE, createDayRandom(1));
 
     expect(day.people).toBe(180);
-    // 180 personas a 1,97 por coche, a la ida y a la vuelta
+    // 180 personas a 1,2 por coche, a la ida y a la vuelta
     const perLeg = 180 / BASELINE_OCCUPANCY;
     expect(day.vehicles).toBeCloseTo(2 * perLeg);
     expect(day.returnVehicles).toBeCloseTo(perLeg);
@@ -95,6 +95,50 @@ describe('simulateDay', () => {
     expect(day.coveredPassengers).toBeGreaterThan(0);
     expect(day.coveredPassengers).toBeLessThanOrEqual(day.passengers);
     expect(day.vehicles).toBeLessThan(300);
+  });
+
+  it('lets a car user without an outbound seat drive back instead of asking for a return seat', () => {
+    // Sin conductores, nadie consigue plaza a la ida: todos van y vuelven en
+    // su coche, como si no se hubieran apuntado
+    const config = {
+      ...BASELINE,
+      adoptionRate: 0.5,
+      parameters: { ...BASELINE.parameters, driverShare: 0 },
+    };
+    const day = simulateDay(config, createDayRandom(1));
+    const withoutAdoption = simulateDay(BASELINE, createDayRandom(1));
+
+    expect(day.coveredPassengers).toBe(0);
+    // Solo piden plaza a la ida: nadie llegó de pasajero
+    expect(day.passengers).toBeGreaterThan(0);
+    expect(day.passengers).toBeLessThan(day.people);
+    expect(day.strandedPassengers).toBe(0);
+    expect(day.vehicles).toBeCloseTo(withoutAdoption.vehicles);
+  });
+
+  it('counts the passengers left without a way back, at most those who came as passengers', () => {
+    const config = { ...BASELINE, users: 3000, adoptionRate: 0.5 };
+    const day = simulateDay(config, createDayRandom(4));
+
+    expect(day.strandedPassengers).toBeGreaterThanOrEqual(0);
+    expect(day.strandedPassengers).toBeLessThanOrEqual(day.coveredPassengers);
+    // Todos los núcleos de origen tienen bus: todos vuelven en él
+    expect(day.busReturnPassengers).toBe(day.strandedPassengers);
+  });
+
+  it('applies the return rule to the staff and the other modes too', () => {
+    const config = {
+      ...BASELINE,
+      users: 3000,
+      adoptionRate: 0.5,
+      parameters: { staffUsers: 400, nonCarAdoptionRate: 0.3 },
+    };
+    const day = simulateDay(config, createDayRandom(5));
+
+    expect(day.strandedPassengers).toBeLessThanOrEqual(day.coveredPassengers);
+    expect(day.busReturnPassengers).toBe(day.strandedPassengers);
+    // Los de otros modos piden los dos tramos y nunca cuentan sin vuelta
+    expect(day.otherModePassengers % 2).toBe(0);
   });
 
   it('ends each driver trip as on the platform: done with passengers or expired', () => {

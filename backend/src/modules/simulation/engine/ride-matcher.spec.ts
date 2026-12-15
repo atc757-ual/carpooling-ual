@@ -61,8 +61,8 @@ function offer(
 }
 
 describe('travelMin', () => {
-  it('drives 1.3 times the straight line at 40 km/h', () => {
-    expect(travelMin({ x: 0, y: 0 }, { x: 4, y: 3 })).toBeCloseTo(9.75);
+  it('drives 1.38 times the straight line at 40 km/h', () => {
+    expect(travelMin({ x: 0, y: 0 }, { x: 4, y: 3 })).toBeCloseTo(10.35);
   });
 });
 

@@ -27,6 +27,7 @@ const METRICS: ReplicaMetrics = {
   baselineAverageOccupancy: 1.2,
   matchingP95Ms: 0.65,
   recoveryPct: null,
+  strandedReturnPassengers: 3,
   trips: { finished: 12, expired: 5, cancelled: 1 },
   vehiclesBySlot: [40, 45],
   baselineVehiclesBySlot: [50, 50],
@@ -92,6 +93,7 @@ describe('simulation result rows', () => {
       row.returnVehicleCount,
       row.returnBaselineVehicleCount,
       row.matchingP95Ms,
+      row.strandedReturnCount,
     ]) {
       expect(Number.isInteger(value)).toBe(true);
     }
@@ -103,7 +105,7 @@ describe('simulation result rows', () => {
     expect(toReplicaMetrics(row)).toEqual({ ...METRICS, matchingP95Ms: 1 });
   });
 
-  it('reads the replicas saved before the return trip, the other modes or the real trips with those fields empty', () => {
+  it('reads the replicas saved before the return trip, the other modes, the real trips or the stranded passengers with those fields empty', () => {
     const row = {
       ...toResultRow('run-1', 'scenario-1', METRICS),
       returnVehicleCount: null,
@@ -111,6 +113,7 @@ describe('simulation result rows', () => {
       tripStates: null,
       otherMode: null,
       realTrips: null,
+      strandedReturnCount: null,
     } as SimulationResult;
 
     expect(toReplicaMetrics(row)).toMatchObject({
@@ -119,6 +122,7 @@ describe('simulation result rows', () => {
       trips: null,
       otherMode: null,
       realTrips: null,
+      strandedReturnPassengers: null,
     });
   });
 });
