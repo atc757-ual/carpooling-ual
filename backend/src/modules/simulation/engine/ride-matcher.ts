@@ -8,12 +8,16 @@ import {
 import type { Commuter, Driver, PlanePoint } from './population';
 import { atMinute } from './twin-feed';
 
-// Distancia por carretera ≈ línea recta × 1,3 (como trip-impact.ts del
-// frontend) a 40 km/h de media. El desvío máximo es el presupuesto TOTAL del
-// viaje: los desvíos y las paradas
-// (STOP_TIME_MIN cada una) de todos sus pasajeros caben en 10 min, como en la
-// plataforma (trips/pickup-plan.ts)
-export const DETOUR_FACTOR = 1.3;
+// Distancia por carretera ≈ línea recta × 1,38 a 40 km/h de media: el rodeo
+// y la velocidad de las rutas reales de cada núcleo de origen al campus con
+// el OSRM local (OpenStreetMap, 15/12/2026), ponderados por la procedencia:
+// 1,38 y 41,1 km/h (docs/supuestos-simulacion.md; antes, 1,3). El desvío
+// máximo es el presupuesto TOTAL del viaje: los desvíos y las paradas
+// (STOP_TIME_MIN cada una, como en la plataforma) de todos sus pasajeros caben
+// en 10 min. Los 10 min son un valor fijo de la simulación: la plataforma
+// calcula el presupuesto según las plazas y el radio (trips/trip-timing.ts,
+// detourBudgetMin)
+export const DETOUR_FACTOR = 1.38;
 const SPEED_KMH = 40;
 const MAX_DETOUR_MIN = 10;
 const CAMPUS: PlanePoint = { x: 0, y: 0 };
