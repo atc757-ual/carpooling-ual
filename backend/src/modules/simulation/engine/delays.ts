@@ -144,24 +144,51 @@ export function applyDelays(
     // leave() cambia offer.passengerIds por una lista nueva: se recorre la de
     // antes sin copiarla
     for (const passengerId of offer.passengerIds) {
-      const isSearching = random() < settings.leaveRate.value;
-      const other = isSearching
-        ? hooks.rebook(passengerId, offer, lostMin)
-        : null;
-      tally.searched += isSearching ? 1 : 0;
-      if (other === null) {
-        exposure.waitMin += delayMin;
-        exposure.arrivalDelayMin += delayMin;
-        continue;
-      }
-      tally.relocated += 1;
-      hooks.leave(offer, passengerId);
-      exposure.waitMin += lostMin;
-      exposure.arrivalDelayMin += Math.max(
-        0,
-        scheduledMinOf(other) - scheduledMinOf(offer),
+      settlePassenger(
+        passengerId,
+        { offer, delayMin, lostMin },
+        { settings, random, hooks, tally, exposure },
       );
     }
   }
   return { tally, exposure, delayByDriverId };
+}
+
+interface DelayedRide {
+  offer: RideOffer;
+  delayMin: number;
+  // Lo que espera antes de enterarse (0 con el gemelo)
+  lostMin: number;
+}
+
+interface DelayRun {
+  settings: DelaySettings;
+  random: Random;
+  hooks: DelayHooks;
+  tally: DelayTally;
+  exposure: DelayExposure;
+}
+
+// Un pasajero avisado del retraso: busca otro viaje o no y, si lo encuentra,
+// deja el suyo; si no, espera el retraso entero
+function settlePassenger(
+  passengerId: string,
+  { offer, delayMin, lostMin }: DelayedRide,
+  { settings, random, hooks, tally, exposure }: DelayRun,
+): void {
+  const isSearching = random() < settings.leaveRate.value;
+  const other = isSearching ? hooks.rebook(passengerId, offer, lostMin) : null;
+  tally.searched += isSearching ? 1 : 0;
+  if (other === null) {
+    exposure.waitMin += delayMin;
+    exposure.arrivalDelayMin += delayMin;
+    return;
+  }
+  tally.relocated += 1;
+  hooks.leave(offer, passengerId);
+  exposure.waitMin += lostMin;
+  exposure.arrivalDelayMin += Math.max(
+    0,
+    scheduledMinOf(other) - scheduledMinOf(offer),
+  );
 }
