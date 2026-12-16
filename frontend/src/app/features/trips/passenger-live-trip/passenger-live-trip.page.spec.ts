@@ -289,6 +289,40 @@ describe('PassengerLiveTripPage', () => {
     }
   });
 
+  it('shows the delay options in the sheet on mobile, and leaves from them', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    );
+    const navigate = vi.spyOn(Router.prototype, 'navigateByUrl').mockResolvedValue(true);
+    try {
+      await render();
+      const expand = vi.spyOn(page.sheet, 'expand').mockImplementation(() => undefined);
+
+      page.handleDelayOptions();
+      expect(page.isDelayOptionsOpen()).toBe(true);
+      expect(expand).toHaveBeenCalled();
+
+      page.handleDelayOptionsClosed();
+      expect(page.isDelayOptionsOpen()).toBe(false);
+      // Ya cerradas, no hace nada
+      page.handleDelayOptionsClosed();
+      expect(page.isDelayOptionsOpen()).toBe(false);
+
+      page.handleDelayOptions();
+      page.handleLeftFromOptions(request({ status: 'cancelled' }));
+      expect(page.isDelayOptionsOpen()).toBe(false);
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/tabs/trips/requests/r1'));
+    } finally {
+      navigate.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('calls the driver', async () => {
     await render();
     await TestBed.inject(TripCallService).loadContacts('t1');

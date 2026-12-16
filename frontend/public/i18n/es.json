@@ -897,7 +897,7 @@
   "request": {
     "driverDelay": {
       "title": "{{ driver }} llegará tarde a tu recogida.",
-      "text": "Busca otro viaje sin perder tu plaza o, si no puedes esperar, deja este sin penalización.",
+      "text": "Puedes esperar, buscar otro viaje o dejar este.",
       "leave": "Dejar el viaje",
       "confirmHeader": "¿Dejar este viaje?",
       "confirmMessage": "Tu plaza queda libre y no cuenta como cancelación tardía. Después te enseñamos otros viajes como el tuyo.",
@@ -905,20 +905,37 @@
       "keep": "Esperar",
       "left": "Has dejado el viaje",
       "checkFailed": "No hemos podido comprobar si tu conductor llega tarde.",
-      "alternatives": "Ver otros viajes ({{ count }})",
       "alternativesLoading": "Buscando otros viajes…",
       "noAlternatives": "No hay otros viajes que salgan a tiempo. Puedes esperar o dejar este viaje.",
-      "request": "Pedir plaza",
-      "requestLabel": "Pedir plaza a {{ driver }}, que sale a las {{ time }}",
-      "seeAll": "Ver los {{ count }} en Resultados",
+      "seeAll": "Ver todos los viajes ({{ count }})",
       "freeSeats": {
         "one": "{{ count }} plaza libre",
         "other": "{{ count }} plazas libres"
       },
-      "requested": "Solicitud enviada a {{ driver }}. Mantienes tu plaza hasta que acepte.",
       "waiting": "Has pedido plaza a {{ driver }}, que sale a las {{ time }}. Mantienes tu plaza con {{ current }} hasta que acepte.",
       "waitingShort": "Has pedido plaza en otro viaje. Mantienes tu plaza con {{ current }} hasta que acepten.",
-      "replaced": "Te han aceptado en el otro viaje. Hemos liberado tu plaza en este, sin penalización."
+      "replaced": "Te han aceptado en el otro viaje. Hemos liberado tu plaza en este, sin penalización.",
+      "optionsButton": "Opciones",
+      "optionsTitle": "Opciones",
+      "wait": {
+        "title": "Esperar a {{ driver }}",
+        "text": "Tu plaza sigue reservada. Puedes escribir a {{ driver }}.",
+        "button": "Esperar"
+      },
+      "other": {
+        "title": "Pedir plaza en otro viaje",
+        "text": "Mantienes la de {{ driver }} hasta que te acepten."
+      },
+      "leaveSection": {
+        "title": "Dejar este viaje",
+        "text": "Sin penalización por cancelar tarde."
+      },
+      "row": {
+        "pickup": "Te recoge a las {{ time }}",
+        "pickupStop": "Te recoge en la parada {{ stop }} a las {{ time }}",
+        "departs": "Sale a las {{ time }}",
+        "arrives": "llegas a las {{ time }}"
+      }
     },
     "relocation": {
       "title": "Tu conductor ha cancelado el viaje",

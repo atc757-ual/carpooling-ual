@@ -1,6 +1,7 @@
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   IonButton,
   IonCard,
@@ -118,6 +119,7 @@ export function timeWindowText(trips: TripResult[], direction: TripDirection): s
     EmptyState,
     LoadingState,
     RouterLink,
+    NgTemplateOutlet,
     IonButton,
     IonCard,
     IonCardContent,

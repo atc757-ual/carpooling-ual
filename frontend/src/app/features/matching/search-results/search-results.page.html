@@ -88,29 +88,36 @@
           <!-- Tras la cancelación del conductor: arriba, el aviso de lo que
                se encontró y el viaje al 100 % o los que encajan con su
                horario (la plaza la pide él); debajo, los demás de ese día -->
-          @if (isRelocation()) {
+          <ng-template #relocationNotice>
+            @switch (relocationOutcome()) {
+              @case ('exact') {
+                <output class="notice notice--success notice--icon">
+                  <ion-icon [icon]="exactIcon" aria-hidden="true" />
+                  <span>{{ 'searchResults.relocation.exactTitle' | transloco }}</span>
+                </output>
+              }
+              @case ('onTime') {
+                <output class="notice notice--info notice--icon">
+                  <ion-icon [icon]="infoIcon" aria-hidden="true" />
+                  <span>{{ 'searchResults.relocation.onTimeTitle' | transloco }}</span>
+                </output>
+              }
+              @default {
+                <output class="notice notice--warning notice--icon">
+                  <ion-icon [icon]="infoIcon" aria-hidden="true" />
+                  <span>{{ 'searchResults.relocation.noneTitle' | transloco }}</span>
+                </output>
+              }
+            }
+          </ng-template>
+          <!-- Si ninguno encaja con su hora pero hay otros ese día, solo el
+               aviso, sin tarjeta: una tarjeta con el aviso solo se veía vacía -->
+          @if (isRelocation() && relocationOutcome() === 'none' && trips().length > 0) {
+            <ng-container [ngTemplateOutlet]="relocationNotice" />
+          } @else if (isRelocation()) {
             <ion-card class="search-results__exact">
               <ion-card-content>
-                @switch (relocationOutcome()) {
-                  @case ('exact') {
-                    <output class="notice notice--success notice--icon">
-                      <ion-icon [icon]="exactIcon" aria-hidden="true" />
-                      <span>{{ 'searchResults.relocation.exactTitle' | transloco }}</span>
-                    </output>
-                  }
-                  @case ('onTime') {
-                    <output class="notice notice--info notice--icon">
-                      <ion-icon [icon]="infoIcon" aria-hidden="true" />
-                      <span>{{ 'searchResults.relocation.onTimeTitle' | transloco }}</span>
-                    </output>
-                  }
-                  @default {
-                    <output class="notice notice--warning notice--icon">
-                      <ion-icon [icon]="infoIcon" aria-hidden="true" />
-                      <span>{{ 'searchResults.relocation.noneTitle' | transloco }}</span>
-                    </output>
-                  }
-                }
+                <ng-container [ngTemplateOutlet]="relocationNotice" />
                 @if (exactTrip(); as exact) {
                   <ion-list class="search-results__items" lines="none">
                     <app-trip-result-card [trip]="exact" [isBestMatch]="true" fit="good" />

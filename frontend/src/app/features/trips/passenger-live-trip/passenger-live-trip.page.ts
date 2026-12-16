@@ -1,9 +1,11 @@
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
   effect,
   inject,
+  Injector,
   input,
   resource,
   signal,
@@ -50,6 +52,8 @@ import { LicensePlate } from '../../../shared/components/ui/license-plate/licens
 import { vehicleDisplayName } from '../../../shared/utils/vehicle-display.util';
 import { getFirstName } from '../../matching/trip-driver/trip-driver';
 import { DriverDelayNotice } from '../passenger-requests/driver-delay-notice/driver-delay-notice';
+import { focusIonButton } from '../../../shared/utils/lost-focus.util';
+import { DelayOptions } from '../passenger-requests/delay-options/delay-options';
 import { LiveTripMap, LiveTripStatus } from '../passenger-requests/live-trip-map/live-trip-map';
 import {
   headingTo,
@@ -132,6 +136,7 @@ function arriveErrorKey(code: string): string {
   imports: [
     LiveTripConnection,
     DriverDelayNotice,
+    DelayOptions,
     ParticipantEmail,
     EmptyState,
     LoadingState,
@@ -263,6 +268,10 @@ export class PassengerLiveTripPage {
   protected readonly ratingName = ratingName;
   // Registrando una incidencia: el formulario sustituye a todo lo demás
   readonly isReportingIncident = signal(false);
+  // Las opciones ante el retraso del conductor, en la hoja del móvil (en
+  // escritorio, el aviso las abre en una ventana)
+  readonly isDelayOptionsOpen = signal(false);
+  private readonly injector = inject(Injector);
   // En el móvil, el formulario en la hoja; en escritorio, en una ventana
   async handleReport(): Promise<void> {
     const trip = this.trip();
@@ -385,6 +394,33 @@ export class PassengerLiveTripPage {
   ionViewWillLeave(): void {
     void this.sheet.close();
     this.isPageVisible.set(false);
+  }
+
+  // «Opciones» del aviso de retraso, en el móvil: sustituyen al resto de la
+  // hoja, que sube para que quepan
+  handleDelayOptions(): void {
+    this.isDelayOptionsOpen.set(true);
+    if (!this.sheet.isDesktop()) {
+      this.sheet.expand();
+    }
+  }
+
+  // Al cerrarlas, el foco vuelve a «Ver opciones» (WCAG 2.4.3)
+  handleDelayOptionsClosed(): void {
+    if (!this.isDelayOptionsOpen()) {
+      return;
+    }
+    this.isDelayOptionsOpen.set(false);
+    afterNextRender(
+      () =>
+        focusIonButton(() => document.querySelector<HTMLElement>('.driver-delay-notice__options')),
+      { injector: this.injector },
+    );
+  }
+
+  handleLeftFromOptions(request: SeatRequest): void {
+    this.isDelayOptionsOpen.set(false);
+    void this.handleLeftForDelay(request);
   }
 
   // Dejó el viaje por el retraso: al detalle de su solicitud, donde le

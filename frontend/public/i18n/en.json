@@ -897,7 +897,7 @@
   "request": {
     "driverDelay": {
       "title": "{{ driver }} will be late for your pick-up.",
-      "text": "Look for another trip without losing your seat or, if you cannot wait, leave this one without penalty.",
+      "text": "You can wait, look for another trip or leave this one.",
       "leave": "Leave the trip",
       "confirmHeader": "Leave this trip?",
       "confirmMessage": "Your seat is freed and it doesn't count as a late cancellation. Then we'll show you other trips like yours.",
@@ -905,20 +905,37 @@
       "keep": "Wait",
       "left": "You left the trip",
       "checkFailed": "We couldn't check whether your driver is running late.",
-      "alternatives": "See other trips ({{ count }})",
       "alternativesLoading": "Looking for other trips…",
       "noAlternatives": "No other trips leave in time. You can wait or leave this trip.",
-      "request": "Request a seat",
-      "requestLabel": "Request a seat from {{ driver }}, leaving at {{ time }}",
-      "seeAll": "See all {{ count }} in Results",
+      "seeAll": "See all trips ({{ count }})",
       "freeSeats": {
         "one": "{{ count }} free seat",
         "other": "{{ count }} free seats"
       },
-      "requested": "Request sent to {{ driver }}. You keep your seat until they accept.",
       "waiting": "You requested a seat from {{ driver }}, leaving at {{ time }}. You keep your seat with {{ current }} until they accept.",
       "waitingShort": "You requested a seat on another trip. You keep your seat with {{ current }} until they accept.",
-      "replaced": "You were accepted on the other trip. We freed your seat on this one, without penalty."
+      "replaced": "You were accepted on the other trip. We freed your seat on this one, without penalty.",
+      "optionsButton": "Options",
+      "optionsTitle": "Options",
+      "wait": {
+        "title": "Wait for {{ driver }}",
+        "text": "Your seat stays booked. You can message {{ driver }}.",
+        "button": "Wait"
+      },
+      "other": {
+        "title": "Request a seat on another trip",
+        "text": "You keep your seat with {{ driver }} until you are accepted."
+      },
+      "leaveSection": {
+        "title": "Leave this trip",
+        "text": "No late cancellation penalty."
+      },
+      "row": {
+        "pickup": "Picks you up at {{ time }}",
+        "pickupStop": "Picks you up at the {{ stop }} stop at {{ time }}",
+        "departs": "Leaves at {{ time }}",
+        "arrives": "you arrive at {{ time }}"
+      }
     },
     "relocation": {
       "title": "Your driver has cancelled the trip",

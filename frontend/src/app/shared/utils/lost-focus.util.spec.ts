@@ -1,4 +1,5 @@
-import { focusStatic, isFocusLost } from './lost-focus.util';
+import { vi } from 'vitest';
+import { focusIonButton, focusStatic, isFocusLost } from './lost-focus.util';
 
 describe('lost focus', () => {
   beforeEach(() => {
@@ -8,6 +9,7 @@ describe('lost focus', () => {
 
   afterEach(() => {
     document.body.replaceChildren();
+    vi.restoreAllMocks();
   });
 
   it('is lost when the focus is on the body', () => {
@@ -42,5 +44,42 @@ describe('lost focus', () => {
     focusStatic(notice);
 
     expect(notice.getAttribute('tabindex')).toBe('0');
+  });
+
+  // El botón interno de un ion-button llega unos fotogramas tarde
+  // Los fotogramas los pasa el test: con los de verdad, con toda la suite
+  // en marcha, a veces no llegaban a tiempo
+  function captureFrames(): FrameRequestCallback[] {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    return frames;
+  }
+
+  it('focuses the inner button of an ion-button once it is there', () => {
+    const frames = captureFrames();
+    const host = document.createElement('div');
+    document.body.append(host);
+    let isMounted = false;
+    focusIonButton(() => (isMounted ? host : null));
+    isMounted = true;
+    host.attachShadow({ mode: 'open' }).append(document.createElement('button'));
+    frames.shift()?.(0);
+
+    expect(host.shadowRoot?.activeElement?.tagName).toBe('BUTTON');
+    expect(frames).toHaveLength(0);
+  });
+
+  it('gives up when the button never appears', () => {
+    const frames = captureFrames();
+    const find = vi.fn().mockReturnValue(null);
+
+    focusIonButton(find, 1);
+    frames.shift()?.(0);
+
+    expect(find).toHaveBeenCalledTimes(2);
+    expect(frames).toHaveLength(0);
   });
 });
