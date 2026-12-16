@@ -47,13 +47,33 @@ function fitToColumn(toast: HTMLIonToastElement, column: Element): void {
   toast.style.setProperty('--width', `${width}px`);
 }
 
+// Dónde va el aviso con el tamaño de ahora: en el móvil, barra de lado a
+// lado; en escritorio, sobre la columna del formulario si la hay; si no, flota
+interface ToastPlacement {
+  isMobile: boolean;
+  column: Element | null;
+}
+
+function placeToast(): ToastPlacement {
+  const isMobile = globalThis.matchMedia?.(MOBILE_QUERY).matches ?? false;
+  return { isMobile, column: isMobile ? null : findFormColumn() };
+}
+
+function shapeOf({ isMobile, column }: ToastPlacement): string {
+  if (isMobile) {
+    return 'mobile';
+  }
+  return column ? 'column' : 'floating';
+}
+
 // Avisos breves arriba de la pantalla (ion-toast), con los colores de la guía:
 // rojo tintado para los errores de la API, verde para lo que ha ido bien y
 // azul para explicar algo (p. ej. por qué un botón aún no funciona). Se
 // muestra uno a la vez, desaparece a los 5 s y se cierra al tocarlo. Es una
 // barra arriba (en el móvil, de lado a lado; en las pantallas de acceso de
-// escritorio, sobre la columna del formulario); en el resto flota con borde. Los errores de cada campo siguen bajo
-// su campo
+// escritorio, sobre la columna del formulario); en el resto flota con borde, y
+// cambia de forma o de sitio si cambia el tamaño de la ventana. Los errores de
+// cada campo siguen bajo su campo
 @Injectable({ providedIn: 'root' })
 export class ToastService {
   private readonly toastController = inject(ToastController);
@@ -73,11 +93,9 @@ export class ToastService {
 
   private async show(message: string, kind: ToastKind): Promise<void> {
     await this.current?.dismiss();
-    const isMobile = globalThis.matchMedia?.(MOBILE_QUERY).matches ?? false;
-    // Como barra arriba: en el móvil, de lado a lado; en escritorio, sobre la
-    // columna del formulario si la hay. Si no, flota arriba con borde
-    const column = isMobile ? null : findFormColumn();
-    const isBar = isMobile || column !== null;
+    const placement = placeToast();
+    const { column } = placement;
+    const isBar = shapeOf(placement) !== 'floating';
     this.current = await this.toastController.create({
       message,
       duration: TOAST_DURATION_MS,
@@ -96,6 +114,28 @@ export class ToastService {
     // gesto de deslizar de Ionic, que lo separa 8px del borde de arriba
     const toast = this.current;
     toast.addEventListener('click', () => void toast.dismiss());
+    this.followResize(toast, { message, kind, shape: shapeOf(placement) });
     await toast.present();
+  }
+
+  // Mientras se ve, sigue los cambios de tamaño de la ventana: si le toca otra
+  // forma (p. ej. al pasar de escritorio a móvil), se vuelve a mostrar con
+  // ella; si no, se recoloca sobre la columna del formulario, que se ha movido
+  private followResize(
+    toast: HTMLIonToastElement,
+    shown: { message: string; kind: ToastKind; shape: string },
+  ): void {
+    const handleResize = (): void => {
+      const placement = placeToast();
+      if (shapeOf(placement) !== shown.shape) {
+        stopFollowing();
+        void this.show(shown.message, shown.kind);
+      } else if (placement.column) {
+        fitToColumn(toast, placement.column);
+      }
+    };
+    const stopFollowing = (): void => globalThis.removeEventListener('resize', handleResize);
+    globalThis.addEventListener('resize', handleResize);
+    toast.addEventListener('ionToastWillDismiss', stopFollowing);
   }
 }
