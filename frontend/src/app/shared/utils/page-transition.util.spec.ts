@@ -43,22 +43,33 @@ describe('pageTransition', () => {
     expect(animation.elements).toEqual([opts.enteringEl]);
   });
 
-  it('keeps the Android transition on a phone', () => {
+  it('changes page without moving it on an Android phone or the mobile browser', () => {
     stubDesktop(false);
     const opts = options();
 
     const animation = pageTransition(false)(opts.baseEl, opts);
 
-    // La de Android hace subir la pantalla que entra con un fundido
-    expect(animation.getKeyframes().length).toBeGreaterThan(0);
+    expect(animation.elements).toEqual([opts.enteringEl]);
+    expect(animation.getKeyframes()).toEqual([]);
+    expect(animation.childAnimations).toEqual([]);
   });
 
-  it('keeps the iOS transition on an iPhone, also wide', () => {
-    stubDesktop(true);
+  it('keeps the iOS transition on an iPhone', () => {
+    stubDesktop(false);
     const opts = options();
 
     const animation = pageTransition(true)(opts.baseEl, opts);
 
     expect(animation.childAnimations.length).toBeGreaterThan(0);
+  });
+
+  it('does not slide the page with its menu on a wide iPad or iPhone', () => {
+    stubDesktop(true);
+    const opts = options();
+
+    const animation = pageTransition(true)(opts.baseEl, opts);
+
+    expect(animation.elements).toEqual([opts.enteringEl]);
+    expect(animation.childAnimations).toEqual([]);
   });
 });

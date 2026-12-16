@@ -2196,7 +2196,7 @@
     <ul class="rules">
       <li><b>Fondo y tarjetas:</b> el contenido va sobre gris claro (<code>--color-surface-subtle</code>) y las tarjetas en blanco con borde gris muy claro (<code>--color-card-border</code>, neutro 100) y la sombra suave; las de las pantallas son <code>ion-card</code> (Buscar y Publicar iguales: título, márgenes y tamaño de texto). El título y el subtítulo de cada sección, al principio de su contenido (<code>app-section-title</code>).</li>
       <li><b>Ancho:</b> como mucho 1312px de contenido, centrado (<code>--page-max-width</code>), con el margen lateral compartido (<code>--page-gutter</code>: 16px en el móvil y 24px en escritorio).</li>
-      <li><b>Al cambiar de pestaña</b> solo cambia el contenido: el menú no se recarga y no hay animación. Cada pestaña recuerda su última pantalla.</li>
+      <li><b>Al cambiar de pestaña</b> solo cambia el contenido: el menú no se recarga y no hay animación. Cada pestaña recuerda su última pantalla. Tampoco la hay al abrir una pantalla encima (Mi perfil, Ayuda, un viaje) ni al volver, salvo en el iPhone: allí la de iOS, que sigue al gesto de volver desde el borde.</li>
       <li><b>Transiciones:</b> las nativas de Ionic dentro de una pestaña (en iPhone, también el gesto de volver).</li>
       <li><b>Rutas en inglés</b> (<code>/tabs/search</code>, <code>/auth/login</code>…). Lo que debe sobrevivir a «Atrás» va en la URL (el paso de Publicar); la búsqueda se comparte entre pantallas sin ir en la URL.</li>
       <li><b>Al recargar</b> un formulario por pasos, se vuelve al primero: lo escrito no se guarda.</li>
