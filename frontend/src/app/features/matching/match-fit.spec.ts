@@ -40,4 +40,13 @@ describe('getMatchFit', () => {
     ).toBe('good');
     expect(MATCH_FIT_LABELS.tight).toBe('Encaja justo');
   });
+
+  // Su hora es la salida del viaje que deja: se compara con la salida
+  it('compares the departure in a search that comes from a seat', () => {
+    const fromSeat = { ...SEARCH, time: '07:30', margin: 20, relocationRequestId: 'r1' };
+    const sara = { arrivalTime: '07:55', departureTime: '07:38', pickupDetourMinutes: 2 };
+
+    expect(getMatchFit(sara, fromSeat)).toBe('fair');
+    expect(getMatchFit(sara, { ...fromSeat, relocationRequestId: undefined })).toBe('tight');
+  });
 });
