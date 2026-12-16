@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { madridDay } from '../../shared/time/madrid-day';
 import type { SeatRequest } from '../requests/entities/seat-request.entity';
 import { NotRequestPassengerError } from '../requests/errors/not-request-passenger.error';
+import { DriverDelayService } from '../requests/driver-delay.service';
 import {
   DRIVER_DELAYED_REASON,
   TRIP_CANCELLED_REASON,
@@ -61,6 +62,7 @@ export class RelocationService {
     private readonly requestsService: RequestsService,
     private readonly tripsService: TripsService,
     private readonly matchingService: MatchingService,
+    private readonly driverDelay: DriverDelayService,
   ) {}
 
   async findOptions(
@@ -71,7 +73,12 @@ export class RelocationService {
     if (request.passengerId !== passengerId) {
       throw new NotRequestPassengerError(requestId);
     }
-    if (!isRelocatable(request, new Date())) {
+    // Cancelada por el conductor o por el retraso, o aún con la plaza de un
+    // viaje que llega tarde: busca otro sin soltarla (16/12/2026)
+    const isDelayedSeat =
+      request.status === 'accepted' &&
+      (await this.driverDelay.canLeave(passengerId, requestId));
+    if (!isDelayedSeat && !isRelocatable(request, new Date())) {
       throw new RequestNotRelocatableError(requestId);
     }
     const { trip } = await this.tripsService.getById(request.tripId);

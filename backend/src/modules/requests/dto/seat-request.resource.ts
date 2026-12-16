@@ -160,6 +160,15 @@ export class SeatRequestResource {
 
   @ApiProperty({
     type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'My accepted seat on a delayed trip that this request replaces: it is cancelled when this one is accepted (visible to passenger)',
+  })
+  replacesRequestId: string | null;
+
+  @ApiProperty({
+    type: String,
     format: 'date-time',
     nullable: true,
     description: 'When the passenger boarded the vehicle',
@@ -239,6 +248,7 @@ export function toSeatRequestResource(
     rejectionReason: request.rejectionReason ?? null,
     // El código para subir, solo para el pasajero
     boardCode: isPassenger ? (request.boardCode ?? null) : null,
+    replacesRequestId: isPassenger ? (request.replacesRequestId ?? null) : null,
     boardedAt: isoOrNull(request.boardedAt),
     droppedOffAt: isoOrNull(request.droppedOffAt),
     droppedOffBy: request.droppedOffBy ?? null,

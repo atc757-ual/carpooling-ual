@@ -2328,6 +2328,7 @@
     "REQUEST_NOT_FOUND": "No encontramos esta solicitud.",
     "NOT_REQUEST_PASSENGER": "Solo el pasajero de esta solicitud puede hacer esto.",
     "REQUEST_NOT_RELOCATABLE": "Ya no se puede buscar otro viaje desde esta solicitud. Hazlo desde Buscar.",
+    "REQUEST_NOT_REPLACEABLE": "Ya no puedes cambiar esta plaza por otra: el conductor ya no va con retraso o ya has subido.",
     "INVALID_REQUEST_TRANSITION": "La solicitud ha cambiado mientras tanto. Actualiza la pantalla.",
     "NOT_TRIP_PASSENGER": "Solo quien conduce o tiene plaza en este viaje puede hacer esto.",
     "PARTICIPANT_PROFILE_FORBIDDEN": "Solo puedes ver el perfil de quien viaja contigo.",

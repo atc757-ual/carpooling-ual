@@ -8887,7 +8887,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: TRIP_NOT_OPEN, TRIP_FULL, CANNOT_REQUEST_OWN_TRIP, REQUEST_OVERLAPS_OWN_TRIP, REQUEST_ALREADY_EXISTS, TOO_MANY_PENDING_REQUESTS, REQUESTING_SUSPENDED, TRIP_CHANGED_RETRY",
+            "description": "TMF630 error: TRIP_NOT_OPEN, TRIP_FULL, CANNOT_REQUEST_OWN_TRIP, REQUEST_OVERLAPS_OWN_TRIP, REQUEST_ALREADY_EXISTS, TOO_MANY_PENDING_REQUESTS, REQUESTING_SUSPENDED, TRIP_CHANGED_RETRY, REQUEST_NOT_REPLACEABLE",
             "content": {
               "application/json": {
                 "schema": {
@@ -14244,7 +14244,7 @@
     },
     "/api/requests/{id}/relocation-options": {
       "get": {
-        "description": "Only for a request cancelled because its driver cancelled the trip, in the 30 minutes after the cancellation. Returns the trips going the same way, to the same campus parking and with the seats needed, by priority: the one that matches exactly (±15 min, picking the passenger up at the same point) in exactMatch, the others leaving within ±20 min in matches and the rest of that day in sameDayMatches. It requests nothing: the passenger requests the seat as usual.",
+        "description": "For a request cancelled because its driver cancelled the trip or was late, in the 30 minutes after the cancellation, or for my accepted seat on a trip in progress whose driver is late (warned and not boarded yet), to look for another trip without giving it up. Returns the trips going the same way, to the same campus parking and with the seats needed, by priority: the one that matches exactly (±15 min, picking the passenger up at the same point) in exactMatch, the others leaving within ±20 min in matches and the rest of that day in sameDayMatches. It requests nothing: the passenger requests the seat as usual.",
         "operationId": "RelocationController_findOptions",
         "parameters": [
           {
@@ -14334,7 +14334,7 @@
             "bearer": []
           }
         ],
-        "summary": "Trips like mine after the driver cancelled it",
+        "summary": "Trips like mine after the driver cancelled it or is late",
         "tags": [
           "matching"
         ]
@@ -22007,6 +22007,11 @@
             "type": "string",
             "format": "uuid",
             "description": "Towards the campus, on a trip that picks up at stops: the chosen stop (then pickupLocation and pickupName are not sent)"
+          },
+          "replacesRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "My accepted seat on a trip whose driver is late that this request replaces: I keep it until this one is accepted, and then it is cancelled without penalty"
           }
         }
       },
@@ -22183,6 +22188,12 @@
             "example": "4821",
             "description": "4-digit boarding code for pickup validation (visible to passenger)"
           },
+          "replacesRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "My accepted seat on a delayed trip that this request replaces: it is cancelled when this one is accepted (visible to passenger)"
+          },
           "boardedAt": {
             "type": "string",
             "format": "date-time",
@@ -22228,6 +22239,7 @@
           "vehiclePlate",
           "rejectionReason",
           "boardCode",
+          "replacesRequestId",
           "boardedAt",
           "droppedOffAt",
           "droppedOffBy"
