@@ -254,7 +254,8 @@
   border-bottom: var(--border-width-s) solid var(--color-border);
   color: var(--color-text);
   font-family: var(--font-family-card-title);
-  font-size: var(--font-size-subtitle-s);
+  // Tarjeta dentro de otra (la de las preguntas): un nivel por debajo, 16px
+  font-size: var(--font-size-card-title-nested);
   font-weight: var(--font-weight-card-title);
   line-height: var(--line-height-title);
 }
