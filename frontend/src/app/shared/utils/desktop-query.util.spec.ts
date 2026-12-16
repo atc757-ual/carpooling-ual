@@ -170,6 +170,14 @@ describe('desktop query', () => {
     // Sin cambios, no hace nada
     sheet.fitToContent(0.6);
     expect(setCurrentBreakpoint).toHaveBeenCalledTimes(1);
+
+    // Al subirla mientras el contenido encoge (antes de que Ionic termine de
+    // subirla), se queda a la altura del contenido, sin hueco debajo
+    sheet.breakpoint.set(0.45);
+    sheet.fitToContent(0.85);
+    sheet.expand();
+    sheet.fitToContent(0.63);
+    expect(setCurrentBreakpoint).toHaveBeenLastCalledWith(0.63);
   });
 
   // Al comentar la valoración en el móvil, el teclado tapaba la hoja
