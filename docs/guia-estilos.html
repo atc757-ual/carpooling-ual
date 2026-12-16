@@ -1029,11 +1029,28 @@
         <ul>
           <li>verde, «Este viaje encaja al 100 % con el tuyo. Revísalo y solicita tu plaza.», con ese viaje (±15 min y en su punto);</li>
           <li>azul, «Ninguno encaja al 100 %, pero estos salen a tu hora.», con los de ±20 min;</li>
-          <li>ámbar, «Hemos buscado viajes parecidos al tuyo, pero no hay ninguno a tu hora.».</li>
+          <li>ámbar, «Hemos buscado viajes parecidos al tuyo, pero no hay ninguno a tu hora.»; si hay otros ese día, este aviso va solo, sin tarjeta (una tarjeta con solo el aviso se veía vacía).</li>
         </ul>
       </li>
       <li>Debajo, en la tarjeta de siempre (recuento, orden y filtros), «Otros viajes de ese día por tu ruta».</li>
       <li>Ningún grupo excluye a los otros y nada se pide solo: la plaza la pide el pasajero desde el detalle del viaje.</li>
+    </ul>
+
+    <h3 id="opciones-retraso">Opciones ante el retraso del conductor (pasajero)</h3>
+    <ul class="rules">
+      <li><b>El aviso:</b> si el gemelo avisa de que el conductor llegará tarde y el pasajero aún no ha subido, encima de la tarjeta del viaje un <code>notice--warning</code> («Lucía llegará tarde a tu recogida. Puedes esperar, buscar otro viaje o dejar este.») con el botón pequeño <b>Opciones</b>. En un aviso ámbar, el botón relleno va en el color del texto del aviso (<code>--color-warning-text</code>) con el texto en <code>--color-surface</code>: blanco sobre ámbar oscuro en claro (5:1) y oscuro sobre ámbar claro en oscuro. En la hoja del móvil, el aviso queda a 12px de la muesca.</li>
+      <li><b>Dónde se abren:</b> en el móvil, en la propia hoja de «En curso», que sube a la altura de su contenido; en escritorio y en el detalle de la solicitud, en una ventana <code>info-dialog narrow-dialog</code> (512px). Una sola vez: dejar el viaje no abre otra ventana encima.</li>
+      <li><b>Título:</b> «Opciones», a la izquierda y con la línea de las cabeceras (en la hoja, con el tamaño de los títulos de ventana; en la ventana, su <code>app-modal-header</code> con la ✕). Al abrir, el foco va al título; al cerrar, vuelve al botón Opciones.</li>
+      <li><b>Tres secciones</b> separadas por una línea, sin iconos (ocupaban sitio y alargaban la hoja). Cada una con su título de tarjeta anidada (16px semibold) y una línea en gris de 14px:
+        <ul>
+          <li>«Esperar a Lucía» · «Tu plaza sigue reservada. Puedes escribir a Lucía.», con el botón pequeño relleno <b>Esperar</b> a la derecha, que cierra;</li>
+          <li>«Pedir plaza en otro viaje» · «Mantienes la de Lucía hasta que te acepten.», con los dos viajes que mejor encajan a todo el ancho y, si hay más, «Ver todos los viajes (N)» (enlace a Resultados);</li>
+          <li>«Dejar este viaje» · «Sin penalización por cancelar tarde.», con el botón pequeño con borde <b>Dejar el viaje</b> a la derecha.</li>
+        </ul>
+      </li>
+      <li><b>Cada viaje:</b> un <code>ion-item button detail</code> (como las filas del lateral de Tus viajes: fondo transparente, al pasar <code>--color-primary-subtle</code> y esquinas de 8px), sin avatar. Arriba, el nombre en negrita y «· 3 plazas libres» en gris; debajo, «Te recoge a las 12:21 · llegas a las 12:34» (o «Te recoge en la parada X…», o «Sale a las…» al volver) y, si puede salir tarde, la línea ámbar del retraso previsto. Abre el detalle del viaje, desde donde se pide la plaza sin soltar la suya.</li>
+      <li><b>Pedida la otra plaza:</b> el aviso y la sección dicen «Has pedido plaza a Luis, que sale a las 12:31. Mantienes tu plaza con Lucía hasta que acepte.» y la lista desaparece.</li>
+      <li><b>Dejar el viaje:</b> la confirmación sustituye a las opciones en el mismo sitio. Título «¿Dejar este viaje?», un círculo azul claro de 72px con el coche y la marca de salir (decorativo), el texto centrado («Tu plaza queda libre y no cuenta como cancelación tardía…») y dos botones a todo el ancho: <b>Dejar el viaje</b> relleno en azul (no rojo: no tiene penalización) y <b>Esperar</b> con borde, que cierra.</li>
     </ul>
 
     <h3>Viaje en curso (conductor)</h3>
@@ -1812,6 +1829,7 @@
           <li>Listas que se cargan al bajar (<code>list-dialog</code>, las reseñas): como mucho el 60 % (512px en escritorio), para abrirse del tamaño de las demás.</li>
           <li>Ventana con buscador que filtra una lista (<code>search-dialog</code>, «Código del país»): de alto fijo, el máximo de las demás (92 %; en escritorio, 768px o el 90 %), para que no dé saltos al filtrar.</li>
           <li>En escritorio, centradas y de <b>720px</b> (<code>45rem</code>); en el móvil, una hoja pegada abajo con su muesca.</li>
+          <li>Unas pocas opciones cortas (<code>info-dialog narrow-dialog</code>, las del retraso del conductor): en escritorio, <b>512px</b> (<code>32rem</code>), entre las de información y las confirmaciones (448px).</li>
         </ul>
       </li>
       <li><b>A pantalla completa</b> (<code>offline-dialog</code>, también en escritorio y sin esquinas): solo «Sin conexión con el servidor» (<code>app-offline-session-modal</code>), al abrir la app con la sesión guardada y el servidor sin responder.

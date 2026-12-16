@@ -102,6 +102,20 @@
                   }
                 </ion-card-content>
               </ion-card>
+            } @else if (isDelayOptionsOpen() && !sheet.isDesktop()) {
+              <!-- El conductor llega tarde: las opciones sustituyen al resto
+                   de la hoja; «Volver al viaje» lo vuelve a mostrar -->
+              <ion-card class="ride__panel">
+                <ion-card-content>
+                  <app-delay-options
+                    [request]="request"
+                    [trip]="trip"
+                    [isInSheet]="true"
+                    (closed)="handleDelayOptionsClosed()"
+                    (left)="handleLeftFromOptions($event)"
+                  />
+                </ion-card-content>
+              </ion-card>
             } @else if (isReportingIncident() && !sheet.isDesktop()) {
               <!-- Bajarse con incidencia: el formulario sustituye al
                    resto; «Continuar en el viaje» lo vuelve a mostrar -->
@@ -376,26 +390,30 @@
           </ng-template>
 
           <!-- «Rumbo al campus»: en la hoja (móvil) o arriba de la columna de 4 (escritorio) -->
+          <!-- Si el conductor llega tarde (aviso del gemelo), el aviso va
+               encima y «Viajes sugeridos» debajo: pedir plaza en otro sin
+               soltar la suya o dejar este -->
           <ng-template #rideHero>
-            <app-live-trip-hero
-              [title]="heroTitle()"
-              [eta]="etaText()"
-              [icon]="phase() === 'waiting' ? pinIcon : destinationIcon()"
-              [place]="
-                phase() === 'waiting'
-                  ? pickupName()
-                  : (trip.destinationName ?? ('live.yourDestination' | transloco))
-              "
-              [stages]="stages()"
-              [warning]="liveStatus()?.isStale ? ('live.map.stalePassenger' | transloco) : null"
-            />
-            <!-- El conductor llega tarde (aviso del gemelo): dejar el viaje y
-                 buscar otro en el detalle de la solicitud -->
             <app-driver-delay-notice
               [request]="request"
               [trip]="trip"
+              [isOptionsInSheet]="!sheet.isDesktop()"
+              (optionsRequested)="handleDelayOptions()"
               (left)="handleLeftForDelay($event)"
-            />
+            >
+              <app-live-trip-hero
+                [title]="heroTitle()"
+                [eta]="etaText()"
+                [icon]="phase() === 'waiting' ? pinIcon : destinationIcon()"
+                [place]="
+                  phase() === 'waiting'
+                    ? pickupName()
+                    : (trip.destinationName ?? ('live.yourDestination' | transloco))
+                "
+                [stages]="stages()"
+                [warning]="liveStatus()?.isStale ? ('live.map.stalePassenger' | transloco) : null"
+              />
+            </app-driver-delay-notice>
           </ng-template>
 
           <div class="ride__layout">

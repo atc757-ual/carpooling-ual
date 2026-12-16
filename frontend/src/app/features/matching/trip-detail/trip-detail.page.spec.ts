@@ -195,6 +195,21 @@ describe('TripDetailPage', () => {
     expect(root.querySelector('app-trip-route-map')).toBeNull();
   });
 
+  it('goes back to the delayed trip after requesting a seat that replaces it', async () => {
+    await render('t1', { ...SEARCH, relocationRequestId: 'old', replacesRequestId: 'old' });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    requests['request'].mockResolvedValue({ ...seatRequest('pending'), replacesRequestId: 'old' });
+
+    await fixture.componentInstance.handleRequest();
+
+    expect(requests['request']).toHaveBeenCalledWith(
+      't1',
+      2,
+      expect.objectContaining({ replacesRequestId: 'old' }),
+    );
+    expect(navigate).toHaveBeenCalledWith('/tabs/trips/ride/old');
+  });
+
   it('requests the seats of the search and shows it pending', async () => {
     const root = await render('t1', SEARCH);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -205,9 +220,12 @@ describe('TripDetailPage', () => {
     await fixture.whenStable();
 
     expect(requests['request']).toHaveBeenCalledWith('t1', 2, {
-      direction: 'to-campus',
-      location: { type: 'Point', coordinates: ROQUETAS.coordinates },
-      name: ROQUETAS.name,
+      pickup: {
+        direction: 'to-campus',
+        location: { type: 'Point', coordinates: ROQUETAS.coordinates },
+        name: ROQUETAS.name,
+      },
+      replacesRequestId: undefined,
     });
     expect(navigate).toHaveBeenCalledWith('/tabs/trips/requests/r1');
     expect(offerPush).toHaveBeenCalledWith('request');

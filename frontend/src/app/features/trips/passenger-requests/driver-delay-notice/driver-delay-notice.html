@@ -1,27 +1,43 @@
-<!-- El aviso de retraso con su salida: dejar el viaje y buscar otro. Cada
-     output está siempre en la página y lo que cambia es su contenido: una
-     región viva que aparece ya con su texto no siempre se anuncia (WCAG 4.1.3) -->
+<!-- Arriba, el aviso de retraso con «Ver opciones» (o, si ya pidió plaza en
+     otro viaje, que espera su respuesta); debajo, lo que pone la página (la
+     tarjeta del viaje). Cada output está siempre en la página y lo que cambia
+     es su contenido: una región viva que aparece ya con su texto no siempre
+     se anuncia (WCAG 4.1.3) -->
 <output class="driver-delay-notice">
   @if (canLeave()) {
     <div class="notice notice--warning">
       <span>
         <b>{{ 'request.driverDelay.title' | transloco: { driver: driverName() } }}</b>
-        {{ 'request.driverDelay.text' | transloco }}
+        @if (pending.isWaiting()) {
+          @if (pending.trip(); as other) {
+            {{
+              'request.driverDelay.waiting'
+                | transloco
+                  : {
+                      driver: firstName(other.driver.name),
+                      time: formatTime(other.departureAt),
+                      current: driverName(),
+                    }
+            }}
+          } @else {
+            {{ 'request.driverDelay.waitingShort' | transloco: { current: driverName() } }}
+          }
+        } @else {
+          {{ 'request.driverDelay.text' | transloco }}
+        }
       </span>
       <ion-button
-        fill="outline"
+        #optionsButton
+        class="driver-delay-notice__options"
         size="small"
-        [attr.aria-busy]="isLeaving()"
-        (click)="handleLeave()"
+        (click)="handleOptions()"
       >
-        @if (isLeaving()) {
-          <ion-spinner name="crescent" aria-hidden="true" />
-        }
-        {{ 'request.driverDelay.leave' | transloco }}
+        {{ 'request.driverDelay.optionsButton' | transloco }}
       </ion-button>
     </div>
   }
 </output>
+<ng-content />
 <output class="driver-delay-notice">
   @if (hasCheckFailed()) {
     <div class="notice notice--danger">
@@ -32,3 +48,18 @@
     </div>
   }
 </output>
+<!-- Fuera de la hoja del móvil, las opciones en una ventana -->
+<ion-modal
+  class="info-dialog narrow-dialog"
+  [isOpen]="isOptionsOpen()"
+  (didDismiss)="handleOptionsClosed()"
+>
+  <ng-template>
+    <app-delay-options
+      [request]="request()"
+      [trip]="trip()"
+      (closed)="handleOptionsClosed()"
+      (left)="handleLeft($event)"
+    />
+  </ng-template>
+</ion-modal>

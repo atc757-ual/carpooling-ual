@@ -1,54 +1,68 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   output,
   resource,
   signal,
+  viewChild,
 } from '@angular/core';
-import { IonButton, IonSpinner } from '@ionic/angular';
-import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { ApiError } from '../../../../core/models/api-error.model';
+import { IonButton, IonModal } from '@ionic/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Trip } from '../../../../core/models/driver.model';
 import { SeatRequest } from '../../../../core/models/seat-request.model';
 import { SeatRequestsService } from '../../../../core/services/requests/seat-requests.service';
-import { ConfirmService } from '../../../../core/services/ui/confirm.service';
-import { ToastService } from '../../../../core/services/ui/toast.service';
-import { getErrorMessage } from '../../../../shared/utils/error-message.util';
 import { getFirstName } from '../../../matching/trip-driver/trip-driver';
+import { formatTime } from '../../../matching/trip-results';
+import { focusIonButton } from '../../../../shared/utils/lost-focus.util';
+import { DelayOptions } from '../delay-options/delay-options';
+import { DELAY_REFRESH_MS } from '../delay-refresh';
+import { injectPendingReplacement } from '../pending-replacement';
 
 // Ciclo de vuelta del gemelo (PR B2): si el gemelo avisó de que el conductor
-// llega tarde, el pasajero que aún no ha subido puede dejar el viaje sin
-// penalización; después le sale la tarjeta de reubicación
-
-// Cada cuánto se vuelve a preguntar mientras espera (el ritmo con el que se
-// refrescan sus pantallas): el aviso puede llegar con la pantalla abierta
-export const DELAY_REFRESH_MS = 30_000;
+// llega tarde, el pasajero que aún no ha subido ve el aviso y, con «Ver
+// opciones», qué puede hacer (delay-options): esperar, pedir plaza en otro
+// viaje sin soltar la suya (16/12/2026) o dejar este sin penalización
+export { DELAY_REFRESH_MS } from '../delay-refresh';
 
 @Component({
   selector: 'app-driver-delay-notice',
-  imports: [IonButton, IonSpinner, TranslocoPipe],
+  imports: [IonButton, IonModal, TranslocoPipe, DelayOptions],
   templateUrl: './driver-delay-notice.html',
-  // Sin aviso, sus dos output siguen en la página (para que el lector anuncie
-  // cuando aparece) pero fuera del flujo: si no, la columna los contaba como un
-  // hueco más y su primera tarjeta bajaba 16px
+  // Sin caja propia: el aviso y la tarjeta del viaje (ng-content) son piezas
+  // de la columna, con su hueco. Sin aviso, cada output sigue en la página
+  // (para que el lector anuncie cuando aparece) pero fuera del flujo: si no,
+  // la columna lo contaba como un hueco más
   styles: `
-    :host(:not(:has(.notice))) {
+    :host {
+      display: contents;
+    }
+
+    .driver-delay-notice:not(:has(.notice)) {
       position: absolute;
     }
   `,
 })
 export class DriverDelayNotice {
   private readonly requests = inject(SeatRequestsService);
-  private readonly confirm = inject(ConfirmService);
-  private readonly toast = inject(ToastService);
 
   readonly request = input.required<SeatRequest>();
   readonly trip = input.required<Trip>();
+  // En la hoja del viaje en curso (móvil) las opciones las pone la página en
+  // la propia hoja: «Ver opciones» se lo pide. Si no, se abren en una ventana
+  readonly isOptionsInSheet = input(false);
+  readonly optionsRequested = output<void>();
+  // Ha dejado el viaje desde las opciones: su plaza ya está libre
   readonly left = output<SeatRequest>();
-  readonly isLeaving = signal(false);
+  readonly isOptionsOpen = signal(false);
+  private readonly optionsButton = viewChild('optionsButton', { read: ElementRef });
+  private readonly optionsModal = viewChild(IonModal);
+  private readonly injector = inject(Injector);
 
   // Solo se pregunta con la plaza aceptada, sin subir y el viaje en curso
   private readonly watchedRequestId = computed(() => {
@@ -57,17 +71,19 @@ export class DriverDelayNotice {
       request.status === 'accepted' && !request.boardedAt && this.trip().status === 'in_progress';
     return isWaiting ? request.id : undefined;
   });
-
   private readonly delay = resource({
     params: () => this.watchedRequestId(),
     loader: ({ params }) => this.requests.driverDelay(params),
   });
-
   readonly canLeave = computed(() => this.delay.hasValue() && this.delay.value().canLeave);
   // Si no se ha podido comprobar, se dice (y se puede reintentar) en vez de
   // esconder el aviso
   readonly hasCheckFailed = computed(() => this.delay.status() === 'error');
   readonly driverName = computed(() => getFirstName(this.trip().driver.name));
+  // Si ya ha pedido plaza en otro viaje, el aviso lo dice
+  readonly pending = injectPendingReplacement(this.request, this.canLeave);
+  protected readonly formatTime = formatTime;
+  protected readonly firstName = getFirstName;
 
   constructor() {
     effect((onCleanup) => {
@@ -79,32 +95,40 @@ export class DriverDelayNotice {
     });
   }
 
-  handleRetry(): void {
-    this.delay.reload();
+  handleOptions(): void {
+    if (this.isOptionsInSheet()) {
+      this.optionsRequested.emit();
+      return;
+    }
+    this.isOptionsOpen.set(true);
   }
 
-  async handleLeave(): Promise<void> {
-    if (this.isLeaving()) {
+  // Al cerrar la ventana, el foco vuelve a «Opciones» (WCAG 2.4.3). Se cierra
+  // también a mano: si cierra para ir a otra pantalla (un viaje, Resultados),
+  // la página se va antes de que Angular repinte y [isOpen] no llegaba a
+  // cerrarla (se quedaba abierta encima de Resultados)
+  handleOptionsClosed(): void {
+    if (!this.isOptionsOpen()) {
       return;
     }
-    const confirmed = await this.confirm.ask({
-      header: translate('request.driverDelay.confirmHeader'),
-      message: translate('request.driverDelay.confirmMessage'),
-      confirmText: translate('request.driverDelay.confirm'),
-      cancelText: translate('request.driverDelay.keep'),
+    this.isOptionsOpen.set(false);
+    void this.optionsModal()?.dismiss();
+    this.focusOptionsButton();
+  }
+
+  handleLeft(request: SeatRequest): void {
+    this.isOptionsOpen.set(false);
+    void this.optionsModal()?.dismiss();
+    this.left.emit(request);
+  }
+
+  focusOptionsButton(): void {
+    afterNextRender(() => focusIonButton(() => this.optionsButton()?.nativeElement), {
+      injector: this.injector,
     });
-    if (!confirmed) {
-      return;
-    }
-    this.isLeaving.set(true);
-    try {
-      const updated = await this.requests.leaveDelayed(this.request().id);
-      this.left.emit(updated);
-      void this.toast.showSuccess(translate('request.driverDelay.left'));
-    } catch (error) {
-      void this.toast.showError(getErrorMessage(ApiError.fromHttpError(error)));
-    } finally {
-      this.isLeaving.set(false);
-    }
+  }
+
+  handleRetry(): void {
+    this.delay.reload();
   }
 }

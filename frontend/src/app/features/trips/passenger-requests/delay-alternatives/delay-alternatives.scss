@@ -1,0 +1,67 @@
+// Dentro de las opciones del aviso de retraso
+.delay-alternatives {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.delay-alternatives__list {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+
+// Una fila por viaje con la flecha del detalle (como «Te puede interesar» de
+// Tus viajes): toda la fila es el enlace y, al pasar o pulsar, fondo azul
+// claro con las esquinas de 8px; el relleno la separa de ese fondo
+.delay-alternatives__item {
+  --background: transparent;
+  --background-hover: var(--color-primary-subtle);
+  --background-hover-opacity: 1;
+  --background-activated: var(--color-primary-subtle);
+  --background-activated-opacity: 1;
+  --border-color: var(--color-border-subtle);
+  --border-radius: var(--radius-s);
+  --padding-start: var(--space-s);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --min-height: 0;
+  --inner-padding-end: var(--space-s);
+  --detail-icon-color: var(--color-text-muted);
+  --detail-icon-opacity: 1;
+
+  &.ion-focused {
+    outline: var(--border-width-l) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:last-child {
+    --inner-border-width: 0;
+  }
+}
+
+.delay-alternatives__empty {
+  margin: 0;
+}
+
+// Cada dato en su línea: quién conduce, las horas y, si acaso, el retraso
+.delay-alternatives__driver,
+.delay-alternatives__times,
+.delay-alternatives__delay {
+  display: block;
+  white-space: normal;
+}
+
+.delay-alternatives__times {
+  margin-top: var(--space-xxs);
+}
+
+.delay-alternatives__delay {
+  color: var(--color-warning-text);
+}
+
+// Filas compactas: Ionic deja 10px arriba y abajo del texto de cada fila
+.delay-alternatives__item ion-label {
+  margin-block: var(--space-s);
+}

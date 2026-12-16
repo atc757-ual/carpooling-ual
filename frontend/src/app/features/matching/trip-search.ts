@@ -84,8 +84,17 @@ export function parseTripSearch(value: unknown): TripSearch | null {
   if (typeof value !== 'object' || value === null) {
     return null;
   }
-  const { place, parking, direction, date, time, margin, seats, relocationRequestId } =
-    value as Record<string, unknown>;
+  const {
+    place,
+    parking,
+    direction,
+    date,
+    time,
+    margin,
+    seats,
+    relocationRequestId,
+    replacesRequestId,
+  } = value as Record<string, unknown>;
   const isValid =
     isPlace(place) &&
     isParking(parking) &&
@@ -112,5 +121,6 @@ export function parseTripSearch(value: unknown): TripSearch | null {
     margin: Number(margin),
     seats,
     ...(typeof relocationRequestId === 'string' && { relocationRequestId }),
+    ...(typeof replacesRequestId === 'string' && { replacesRequestId }),
   };
 }

@@ -14,3 +14,24 @@ export function focusStatic(element: HTMLElement): void {
   }
   element.focus({ preventScroll: true });
 }
+
+// Fotogramas que se espera a que Ionic monte el botón interno de un ion-button
+const FOCUS_ATTEMPTS = 10;
+
+// El foco en un ion-button: va a su botón interno (el del host no lo recibe),
+// que Ionic monta unos fotogramas después de que Angular pinte el botón (y,
+// en la hoja del móvil, después de que la hoja vuelva a pintar su contenido):
+// se busca en cada fotograma
+export function focusIonButton(
+  findButton: () => HTMLElement | null | undefined,
+  attemptsLeft = FOCUS_ATTEMPTS,
+): void {
+  const inner = findButton()?.shadowRoot?.querySelector<HTMLElement>('button');
+  if (inner) {
+    inner.focus();
+    return;
+  }
+  if (attemptsLeft > 0) {
+    requestAnimationFrame(() => focusIonButton(findButton, attemptsLeft - 1));
+  }
+}

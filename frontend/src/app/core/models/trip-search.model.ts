@@ -36,4 +36,7 @@ export interface TripSearch {
   // solicitud cancelada. Los resultados salen de sus opciones, con el viaje
   // que encaja al 100 % destacado arriba
   relocationRequestId?: string;
+  // Si busca sin soltar la plaza de un viaje con retraso: esa plaza, que
+  // conserva hasta que le acepten la nueva
+  replacesRequestId?: string;
 }

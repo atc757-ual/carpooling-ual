@@ -61,6 +61,12 @@ ion-modal.live-sheet.live-sheet {
     border-top: var(--border-width-s) solid var(--color-border-subtle);
   }
 
+  // El aviso de retraso del conductor, el primero de la hoja: con el mismo
+  // hueco arriba que las secciones (si no, quedaba pegado al asa)
+  .live-sheet__body > app-driver-delay-notice:first-child .notice {
+    margin-top: calc(var(--space-s) + var(--space-xs)); // 12px
+  }
+
   // Sin línea debajo de un aviso (.live-alert): ya va en su recuadro
   .live-sheet__body > .live-alert + * {
     border-top: 0;

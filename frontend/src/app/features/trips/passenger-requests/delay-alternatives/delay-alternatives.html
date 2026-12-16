@@ -1,0 +1,53 @@
+<!-- Otros viajes sin soltar la plaza: los primeros, que abren su detalle, y, si
+     hay más, el enlace a Resultados -->
+<div class="delay-alternatives">
+  @if (options.isLoading() && alternatives().length === 0) {
+    <p class="delay-alternatives__empty text-body-s text-color-muted">
+      {{ 'request.driverDelay.alternativesLoading' | transloco }}
+    </p>
+  } @else if (alternatives().length === 0) {
+    <p class="delay-alternatives__empty text-body-s">
+      {{ 'request.driverDelay.noAlternatives' | transloco }}
+    </p>
+  } @else {
+    <!-- Cada fila abre el detalle del viaje, donde pide la plaza -->
+    <ion-list class="delay-alternatives__list" lines="full">
+      @for (match of shown(); track match.id) {
+        <!-- Quién conduce y sus plazas; debajo, a qué hora le recoge (o sale,
+             al volver) y a qué hora llega, y si puede salir tarde -->
+        <ion-item button detail class="delay-alternatives__item" (click)="handleOpen(match)">
+          <ion-label>
+            <span class="delay-alternatives__driver text-body">
+              <b>{{ firstName(match.driver.name) }}</b>
+              <span class="text-body-s text-color-muted">
+                ·
+                {{
+                  (match.availableSeats === 1
+                    ? 'request.driverDelay.freeSeats.one'
+                    : 'request.driverDelay.freeSeats.other'
+                  ) | transloco: { count: match.availableSeats }
+                }}
+              </span>
+            </span>
+            <span class="delay-alternatives__times text-body-s">
+              {{ startLabel(match) }} ·
+              {{
+                'request.driverDelay.row.arrives' | transloco: { time: formatTime(match.arrivalAt) }
+              }}
+            </span>
+            @if (match.expectedDelayMin; as delay) {
+              <span class="delay-alternatives__delay text-body-s">
+                {{ 'searchResults.expectedDelay' | transloco: { minutes: delay } }}
+              </span>
+            }
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+    @if (hasMore()) {
+      <ion-button fill="clear" size="small" (click)="handleSeeAll()">
+        {{ 'request.driverDelay.seeAll' | transloco: { count: alternatives().length } }}
+      </ion-button>
+    }
+  }
+</div>

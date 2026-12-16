@@ -1,0 +1,124 @@
+// Sin caja propia: en la ventana, la cabecera y el cuerpo son hijos directos
+// de la ventana (como en las demás); en la hoja, piezas de la tarjeta
+:host {
+  display: contents;
+}
+
+// Las tres opciones, una debajo de otra y separadas por una línea
+.delay-options {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-s) + var(--space-xs)); // 12px
+}
+
+.delay-options__section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(var(--space-s) + var(--space-xs)); // 12px
+
+  & + & {
+    padding-top: calc(var(--space-s) + var(--space-xs)); // 12px
+    border-top: var(--border-width-s) solid var(--color-border);
+  }
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    font-size: var(--font-size-body); // 16px
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// El título y su línea; al lado, su botón
+.delay-options__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+// El título de la hoja, como la cabecera de las ventanas: a la izquierda y con su
+// línea debajo, de borde a borde de la hoja. Con el tamaño a mano: Ionic pone
+// los h2 y h3 de ion-card-content a 16 y 14px sin negrita, con un selector
+// que pesa más que una sola clase (aquí, la del componente lo supera)
+.delay-options__title {
+  margin: 0 calc(-1 * var(--page-gutter)) var(--space-xs);
+  padding: 0 var(--page-gutter) var(--space-s);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-header-title); // como los títulos de las ventanas
+  font-weight: var(--font-weight-semibold);
+
+  // Sin anillo: no es un control (no entra con Tab); recibe el foco solo al
+  // abrirse, para que el lector empiece por aquí. Además, se sale de la
+  // tarjeta para que su línea llegue de borde a borde y el anillo salía cortado
+  &:focus {
+    outline: none;
+  }
+}
+
+// Los botones de la confirmación, uno debajo de otro y a todo el ancho (como
+// en la ventana de incidencias)
+.delay-options__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding-top: var(--space-s);
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// La lista de viajes, en su propia línea a todo el ancho
+.delay-options__list {
+  flex-basis: 100%;
+}
+
+// La confirmación de dejar el viaje: el icono en un círculo azul claro (como
+// en las tarjetas de Ayuda), grande y centrado, con la marca de salir encima
+.delay-options__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem; // 72px
+  height: 4.5rem;
+  margin: var(--space-base) auto;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: 2rem; // 32px: el tamaño del icono
+}
+
+.delay-options__badge-exit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem; // 28px
+  height: 1.75rem;
+  border: var(--border-width-l) solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.875rem; // 14px
+}
+
+.delay-options__confirm-text {
+  margin: 0;
+  text-align: center;
+}
+
+// El botón de cada opción (Esperar, Dejar el viaje), pequeño y a su derecha,
+// centrado con el texto
+.delay-options__action {
+  flex: none;
+  align-self: center;
+  margin: 0;
+}

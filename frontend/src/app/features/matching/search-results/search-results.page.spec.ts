@@ -398,7 +398,9 @@ describe('SearchResultsPage', () => {
       const root = fixture.nativeElement as HTMLElement;
 
       expect(fixture.componentInstance.relocationOutcome()).toBe('none');
-      expect(root.querySelector('.search-results__exact .notice--warning')?.textContent).toContain(
+      // Solo el aviso, sin una tarjeta que se vería vacía
+      expect(root.querySelector('.search-results__exact')).toBeNull();
+      expect(root.querySelector('.notice--warning')?.textContent).toContain(
         'no hay ninguno a tu hora',
       );
       expect(root.querySelectorAll('.search-results__panel app-trip-result-card')).toHaveLength(1);

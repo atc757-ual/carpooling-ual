@@ -472,6 +472,12 @@ ion-modal.legal-dialog {
   ion-modal.confirm-dialog {
     --width: 28rem;
   }
+
+  // Unas pocas opciones cortas (las del retraso del conductor): entre las dos,
+  // 512px; a 720px sobraba ancho y las líneas quedaban lejos de sus botones
+  ion-modal.info-dialog.narrow-dialog {
+    --width: 32rem;
+  }
 }
 
 // En escritorio, las de formularios y avisos, como mucho de 768px de alto (o el
@@ -1312,9 +1318,21 @@ ion-item.role-card {
 
   // Con borde, sobre el fondo de la superficie (blanco en claro): sin él se
   // veía el color del aviso detrás y parecía un enlace
-  > ion-button[fill="outline"] {
+  > ion-button[fill='outline'] {
     --background: var(--color-surface);
   }
+}
+
+// En un aviso de atención (ámbar), su acción principal (botón relleno) va en
+// el ámbar oscuro del aviso, no en el azul: en claro, letras blancas sobre
+// ámbar oscuro (5:1); en oscuro el ámbar del tema es claro y las letras van en
+// el color de la superficie
+.notice--warning > ion-button:not([fill]) {
+  --background: var(--color-warning-text);
+  --background-hover: var(--color-surface);
+  --background-activated: var(--color-surface);
+  --background-focused: var(--color-surface);
+  --color: var(--color-surface);
 }
 
 // Aviso corto con un icono delante (p. ej. «Este viaje ya terminó»): el

@@ -897,14 +897,45 @@
   "request": {
     "driverDelay": {
       "title": "{{ driver }} will be late for your pick-up.",
-      "text": "If you can't wait, leave this trip without a penalty and find another one.",
-      "leave": "Find another trip",
+      "text": "You can wait, look for another trip or leave this one.",
+      "leave": "Leave the trip",
       "confirmHeader": "Leave this trip?",
       "confirmMessage": "Your seat is freed and it doesn't count as a late cancellation. Then we'll show you other trips like yours.",
       "confirm": "Leave the trip",
       "keep": "Wait",
       "left": "You left the trip",
-      "checkFailed": "We couldn't check whether your driver is running late."
+      "checkFailed": "We couldn't check whether your driver is running late.",
+      "alternativesLoading": "Looking for other trips…",
+      "noAlternatives": "No other trips leave in time. You can wait or leave this trip.",
+      "seeAll": "See all trips ({{ count }})",
+      "freeSeats": {
+        "one": "{{ count }} free seat",
+        "other": "{{ count }} free seats"
+      },
+      "waiting": "You requested a seat from {{ driver }}, leaving at {{ time }}. You keep your seat with {{ current }} until they accept.",
+      "waitingShort": "You requested a seat on another trip. You keep your seat with {{ current }} until they accept.",
+      "replaced": "You were accepted on the other trip. We freed your seat on this one, without penalty.",
+      "optionsButton": "Options",
+      "optionsTitle": "Options",
+      "wait": {
+        "title": "Wait for {{ driver }}",
+        "text": "Your seat stays booked. You can message {{ driver }}.",
+        "button": "Wait"
+      },
+      "other": {
+        "title": "Request a seat on another trip",
+        "text": "You keep your seat with {{ driver }} until you are accepted."
+      },
+      "leaveSection": {
+        "title": "Leave this trip",
+        "text": "No late cancellation penalty."
+      },
+      "row": {
+        "pickup": "Picks you up at {{ time }}",
+        "pickupStop": "Picks you up at the {{ stop }} stop at {{ time }}",
+        "departs": "Leaves at {{ time }}",
+        "arrives": "you arrive at {{ time }}"
+      }
     },
     "relocation": {
       "title": "Your driver has cancelled the trip",
