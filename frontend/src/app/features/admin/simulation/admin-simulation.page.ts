@@ -36,7 +36,9 @@ import { DIGITAL_TWIN_TABS } from '../admin-sections';
 
 const BASELINE = 'S0';
 const DEFAULT_SCENARIO = 'S1';
-const DEFAULT_SEED = 20261101;
+// Semilla de la evaluación definitiva: sus 30 réplicas usan 20261201–20261230,
+// fijadas el 15/12/2026 antes de ejecutarla (docs/supuestos-simulacion.md)
+const DEFAULT_SEED = 20261201;
 const MAX_REPLICAS = 100;
 const MAX_SEED = 2_147_483_647;
 const POLL_MS = 2000;
