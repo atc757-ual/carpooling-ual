@@ -13,6 +13,7 @@ import { PickupGracePeriodActiveError } from './errors/pickup-grace-period-activ
 import { RequestChangesRecorder } from './request-changes';
 import { RequestOverlapService } from './request-overlap.service';
 import { RequestPickupsService } from './request-pickups.service';
+import type { RequestReplacementService } from './request-replacement.service';
 import { RequestViewsService } from './request-views.service';
 import { RequestsService, dropoffOf } from './requests.service';
 import { SettingsService } from '../settings/settings.service';
@@ -24,6 +25,7 @@ describe('RequestsService boarding and no-show', () => {
   const changesRecordSpy = jest.fn().mockResolvedValue(undefined);
   const recordPassengerCancellationSpy = jest.fn().mockResolvedValue(undefined);
   const eventsRecordSpy = jest.fn().mockResolvedValue(undefined);
+  const cancelReplacementsSpy = jest.fn().mockResolvedValue(undefined);
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -75,6 +77,9 @@ describe('RequestsService boarding and no-show', () => {
       {} as TripLookupService,
       {} as RequestPickupsService,
       {} as SettingsService,
+      {
+        cancelPendingReplacements: cancelReplacementsSpy,
+      } as unknown as RequestReplacementService,
     );
   }
 
@@ -116,6 +121,11 @@ describe('RequestsService boarding and no-show', () => {
           boardedAt: expect.any(String) as string,
         }) as Record<string, unknown>,
       }),
+    );
+    // Ya en el coche retrasado: sus peticiones de otro viaje sobran
+    expect(cancelReplacementsSpy).toHaveBeenCalledWith(
+      manager,
+      expect.objectContaining({ id: 'req-1' }),
     );
   });
 

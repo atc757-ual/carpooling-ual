@@ -286,6 +286,7 @@ describe('Seat requests API (e2e)', () => {
       vehiclePlate: null,
       rejectionReason: null,
       boardCode: null,
+      replacesRequestId: null,
       boardedAt: null,
       droppedOffAt: null,
       droppedOffBy: null,

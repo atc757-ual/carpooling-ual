@@ -11,6 +11,7 @@ import { UsersModule } from '../users/users.module';
 import { SeatRequest } from './entities/seat-request.entity';
 import { RequestChangesRecorder } from './request-changes';
 import { RequestAcceptanceListener } from './request-acceptance.listener';
+import { RequestReplacementService } from './request-replacement.service';
 import { RequestPickupsService } from './request-pickups.service';
 import { RequestDropOffService } from './request-drop-off.service';
 import { RequestOverlapService } from './request-overlap.service';
@@ -60,6 +61,7 @@ import { SettingsModule } from '../settings/settings.module';
     RequestChangesRecorder,
     RequestOverlapService,
     RequestAcceptanceListener,
+    RequestReplacementService,
     RequestPickupsService,
     RequestDropOffService,
     TripChangesListener,
@@ -72,6 +74,7 @@ import { SettingsModule } from '../settings/settings.module';
   // panel de administración (los recuentos)
   exports: [
     RequestsService,
+    DriverDelayService,
     RequestStatsService,
     RequestLifecycleScheduler,
     RequestDataExportService,

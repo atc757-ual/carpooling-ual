@@ -2328,6 +2328,7 @@
     "REQUEST_NOT_FOUND": "We couldn't find this request.",
     "NOT_REQUEST_PASSENGER": "Only the passenger of this request can do this.",
     "REQUEST_NOT_RELOCATABLE": "You can no longer find another trip from this request. Use Search instead.",
+    "REQUEST_NOT_REPLACEABLE": "You can no longer swap this seat for another: the driver is no longer late or you are already on board.",
     "INVALID_REQUEST_TRANSITION": "The request has changed in the meantime. Refresh the screen.",
     "NOT_TRIP_PASSENGER": "Only the driver or a passenger with a seat on this trip can do this.",
     "PARTICIPANT_PROFILE_FORBIDDEN": "You can only see the profile of people travelling with you.",

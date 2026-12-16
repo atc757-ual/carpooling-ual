@@ -39,6 +39,7 @@ import { RequestView, RequestViewsService } from './request-views.service';
 import { RequestChangesRecorder, requestPayload } from './request-changes';
 import { RequestOverlapsOwnTripError } from './errors/request-overlaps-own-trip.error';
 import { RequestOverlapService } from './request-overlap.service';
+import { RequestReplacementService } from './request-replacement.service';
 import { RequestPickupsService, samePoint } from './request-pickups.service';
 import type {
   RequestPickupContext,
@@ -80,6 +81,7 @@ export class RequestsService {
     private readonly tripLookup: TripLookupService,
     private readonly requestPickups: RequestPickupsService,
     private readonly settings: SettingsService,
+    private readonly replacements: RequestReplacementService,
   ) {}
 
   // --- Pasajero
@@ -92,7 +94,13 @@ export class RequestsService {
     {
       seats = 1,
       pickupContext,
-    }: { seats?: number; pickupContext?: RequestPickupContext } = {},
+      replacesRequestId,
+    }: {
+      seats?: number;
+      pickupContext?: RequestPickupContext;
+      // Plaza de un viaje con retraso que conserva hasta que acepten esta
+      replacesRequestId?: string;
+    } = {},
   ): Promise<RequestView> {
     const { requestingSuspendedUntil } =
       await this.lateCancellations.getRequestingStatus(passengerId);
@@ -118,11 +126,19 @@ export class RequestsService {
           seats,
           pickupTrip: pickup?.trip ?? null,
         });
+        if (replacesRequestId !== undefined) {
+          await this.replacements.assertReplaceable(manager, {
+            passengerId,
+            tripId,
+            replacesRequestId,
+          });
+        }
         const created = await this.saveNew(manager, {
           tripId,
           passengerId,
           seats,
           isPriority,
+          replacesRequestId: replacesRequestId ?? null,
           ...pickupColumns(pickup),
         });
         // Con la aceptación automática, al conductor se le avisa después
@@ -405,9 +421,15 @@ export class RequestsService {
           excludedRequestId: requestId,
         },
       );
+      // Con sustitución, también el viaje de la plaza que se suelta
+      const replacedTripId = await this.replacements.replacedTripId(
+        manager,
+        found,
+      );
       const trips = await this.overlaps.lockTripsInOrder(manager, [
         candidateTrip.id,
         ...candidates.map(({ tripId }) => tripId),
+        ...(replacedTripId === null ? [] : [replacedTripId]),
       ]);
       const trip = trips.get(candidateTrip.id);
       if (trip === undefined) {
@@ -544,6 +566,7 @@ export class RequestsService {
         // pasajero a bordo)
         payload: { requestId: saved.id, ...requestPayload(saved) },
       });
+      await this.replacements.cancelPendingReplacements(manager, saved);
       return saved;
     });
     return this.views.toView(request);
@@ -843,6 +866,7 @@ export class RequestsService {
       | 'direction'
       | 'pickupAt'
       | 'stopId'
+      | 'replacesRequestId'
     >,
   ): Promise<SeatRequest> {
     try {

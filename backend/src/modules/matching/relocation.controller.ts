@@ -28,9 +28,9 @@ export class RelocationController {
   @Get(':id/relocation-options')
   @Profiles('passenger')
   @ApiOperation({
-    summary: 'Trips like mine after the driver cancelled it',
+    summary: 'Trips like mine after the driver cancelled it or is late',
     description:
-      'Only for a request cancelled because its driver cancelled the trip, in the 30 minutes after the cancellation. Returns the trips going the same way, to the same campus parking and with the seats needed, by priority: the one that matches exactly (±15 min, picking the passenger up at the same point) in exactMatch, the others leaving within ±20 min in matches and the rest of that day in sameDayMatches. It requests nothing: the passenger requests the seat as usual.',
+      'For a request cancelled because its driver cancelled the trip or was late, in the 30 minutes after the cancellation, or for my accepted seat on a trip in progress whose driver is late (warned and not boarded yet), to look for another trip without giving it up. Returns the trips going the same way, to the same campus parking and with the seats needed, by priority: the one that matches exactly (±15 min, picking the passenger up at the same point) in exactMatch, the others leaving within ±20 min in matches and the rest of that day in sameDayMatches. It requests nothing: the passenger requests the seat as usual.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: RelocationOptionsResource })
