@@ -387,7 +387,7 @@ function simulateLeg(
   });
   closeTrips(feed, offers);
 
-  const unmatched = [...firstUnmatched, ...stillUnmatched, ...delayed.stranded];
+  const unmatched = [...firstUnmatched, ...stillUnmatched];
   recordLeg(options, {
     offers,
     unmatched,

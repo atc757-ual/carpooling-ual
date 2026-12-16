@@ -45,18 +45,18 @@ const METRICS: ReplicaMetrics = {
   },
   twinAblation: {
     affectedPassengers: 20,
-    leftPassengers: 6,
+    searchedPassengers: 6,
     withTwin: {
       relocated: 5,
-      stranded: 1,
       recoveryPct: 83.33,
       waitMinPerAffected: 6.4,
+      arrivalDelayMinPerAffected: 7.1,
     },
     withoutTwin: {
       relocated: 3,
-      stranded: 3,
       recoveryPct: 50,
       waitMinPerAffected: 7.9,
+      arrivalDelayMinPerAffected: 8.2,
     },
   },
 };

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { DailySimulationDay } from '../entities/daily-simulation-day.entity';
 import { DailySimulationTrip } from '../entities/daily-simulation-trip.entity';
+import { leftOf } from '../engine/delays';
 import type { UnmatchedByReason } from './daily-simulation.types';
 
 // Minutos por debajo del umbral que cuentan como «casi el umbral»
@@ -18,7 +19,6 @@ export interface DailyDayEvidence {
   timeWindowMin: number | null;
   alerts: number;
   left: number;
-  stranded: number;
   // Pasajeros de viajes con retraso y, de ellos, los que esperaron casi el
   // umbral sin recibir el aviso
   delayedPassengers: number;
@@ -59,8 +59,7 @@ export class DailyEvidenceService {
       delayThresholdMin: day.settings.delayThresholdMin,
       timeWindowMin: day.settings.timeWindowMin ?? null,
       alerts: day.delays?.alerts ?? 0,
-      left: day.delays?.left ?? 0,
-      stranded: day.delays?.stranded ?? 0,
+      left: day.delays ? leftOf(day.delays) : 0,
       delayedPassengers: waits.get(day.date)?.delayed ?? 0,
       nearThresholdPassengers: waits.get(day.date)?.near ?? 0,
       unmatchedByReason: day.unmatchedByReason ?? {

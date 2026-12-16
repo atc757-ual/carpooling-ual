@@ -4,6 +4,7 @@ import {
   DAILY_DAY_STATUSES,
   type DailyDayStatus,
 } from '../daily/daily-simulation.types';
+import { leftOf, searchedOf } from '../engine/delays';
 import type { DailySimulationDay } from '../entities/daily-simulation-day.entity';
 
 export function dailyDayHref(date: string): string {
@@ -51,14 +52,19 @@ class DelayTallyResource {
   @ApiProperty({ description: 'Passengers alerted of a late driver' })
   alerts: number;
 
-  @ApiProperty({ description: 'Alerted passengers who left the trip' })
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Passengers who looked for another trip without giving up their seat; null on days simulated before 16/12/2026, when they gave it up first',
+  })
+  searched: number | null;
+
+  @ApiProperty({ description: 'Passengers who left the delayed trip' })
   left: number;
 
-  @ApiProperty({ description: 'Of those, found another trip' })
+  @ApiProperty({ description: 'Passengers who found another trip' })
   relocated: number;
-
-  @ApiProperty({ description: 'Of those, left without a seat' })
-  stranded: number;
 }
 
 class UnmatchedByReasonResource {
@@ -197,7 +203,12 @@ export function toDailySimulationDayResource(
       trips: summary.trips ?? { finished: 0, expired: 0, cancelled: 0 },
       vehiclesBySlot: summary.vehiclesBySlot ?? [],
     },
-    delays: day.delays,
+    delays: day.delays && {
+      alerts: day.delays.alerts,
+      searched: searchedOf(day.delays),
+      left: leftOf(day.delays),
+      relocated: day.delays.relocated,
+    },
     unmatchedByReason: day.unmatchedByReason,
     durationMs: day.durationMs,
     isRerun: day.isRerun,

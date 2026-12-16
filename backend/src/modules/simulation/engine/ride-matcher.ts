@@ -197,19 +197,31 @@ interface OfferCandidate extends MatchCandidate {
   meetingPoint: PlanePoint;
 }
 
-// A la ida, el conductor sale para llegar a su hora por la ruta directa; a la
-// vuelta, sale del campus a la suya. El desvío es el de todo el viaje con
-// este pasajero y los que ya lleva
+// Minuto del día en que sale el conductor: a la ida, para llegar a su hora
+// por la ruta directa; a la vuelta, sale del campus a la suya
+export function departureMinOf(offer: RideOffer): number {
+  const { driver } = offer;
+  return offer.leg === 'to-campus'
+    ? driver.desiredArrivalMin - travelMin(driver.origin, CAMPUS)
+    : driver.desiredDepartureMin;
+}
+
+// La hora que importa al pasajero: a la ida, la de llegada al campus; a la
+// vuelta, la de salida del campus
+export function scheduledMinOf(offer: RideOffer): number {
+  return offer.leg === 'to-campus'
+    ? offer.driver.desiredArrivalMin
+    : offer.driver.desiredDepartureMin;
+}
+
+// El desvío es el de todo el viaje con este pasajero y los que ya lleva
 function toCandidate(
   offer: RideOffer,
   meetingPoint: PlanePoint,
 ): OfferCandidate {
   const { driver } = offer;
   const durationMin = travelMin(driver.origin, CAMPUS);
-  const departureMin =
-    offer.leg === 'to-campus'
-      ? driver.desiredArrivalMin - durationMin
-      : driver.desiredDepartureMin;
+  const departureMin = departureMinOf(offer);
   return {
     offer,
     meetingPoint,

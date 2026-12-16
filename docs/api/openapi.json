@@ -25441,15 +25441,7 @@
         "type": "object",
         "properties": {
           "relocated": {
-            "description": "Passengers who left a delayed trip and found another one",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MetricStatResource"
-              }
-            ]
-          },
-          "stranded": {
-            "description": "Passengers who left a delayed trip and found no other one",
+            "description": "Passengers who found another trip and left the delayed one (nobody leaves without another trip)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MetricStatResource"
@@ -25457,7 +25449,7 @@
             ]
           },
           "recoveryPct": {
-            "description": "Relocated over those who left, in % (100 if nobody left)",
+            "description": "Relocated over those who searched, in % (100 if nobody searched)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MetricStatResource"
@@ -25471,13 +25463,21 @@
                 "$ref": "#/components/schemas/MetricStatResource"
               }
             ]
+          },
+          "arrivalDelayMinPerAffected": {
+            "description": "Minutes late per affected passenger against the original trip: arrival at the campus on the way there, departure from it on the way back",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
           }
         },
         "required": [
           "relocated",
-          "stranded",
           "recoveryPct",
-          "waitMinPerAffected"
+          "waitMinPerAffected",
+          "arrivalDelayMinPerAffected"
         ]
       },
       "TwinAblationStatsResource": {
@@ -25491,8 +25491,8 @@
               }
             ]
           },
-          "leftPassengers": {
-            "description": "Affected passengers who leave the trip (both variants)",
+          "searchedPassengers": {
+            "description": "Affected passengers who look for another trip without giving up their seat (both variants)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MetricStatResource"
@@ -25500,7 +25500,7 @@
             ]
           },
           "withTwin": {
-            "description": "The twin alerts before the pick-up",
+            "description": "The twin alerts before the pick-up: the passenger searches right away",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TwinVariantStatsResource"
@@ -25508,7 +25508,7 @@
             ]
           },
           "withoutTwin": {
-            "description": "No alert: the passenger waits up to the threshold and searches with that much less margin",
+            "description": "No alert: the passenger waits up to the threshold at the pick-up and searches then, when more trips have left",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TwinVariantStatsResource"
@@ -25530,15 +25530,24 @@
                 "$ref": "#/components/schemas/MetricStatResource"
               }
             ]
+          },
+          "arrivalDelaySaved": {
+            "description": "Minutes late per affected passenger, without twin minus with (descriptive)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
           }
         },
         "required": [
           "affectedPassengers",
-          "leftPassengers",
+          "searchedPassengers",
           "withTwin",
           "withoutTwin",
           "recoveryGain",
-          "waitSaved"
+          "waitSaved",
+          "arrivalDelaySaved"
         ]
       },
       "SimulationSummaryResource": {
@@ -26146,24 +26155,25 @@
             "type": "number",
             "description": "Passengers alerted of a late driver"
           },
+          "searched": {
+            "type": "number",
+            "nullable": true,
+            "description": "Passengers who looked for another trip without giving up their seat; null on days simulated before 16/12/2026, when they gave it up first"
+          },
           "left": {
             "type": "number",
-            "description": "Alerted passengers who left the trip"
+            "description": "Passengers who left the delayed trip"
           },
           "relocated": {
             "type": "number",
-            "description": "Of those, found another trip"
-          },
-          "stranded": {
-            "type": "number",
-            "description": "Of those, left without a seat"
+            "description": "Passengers who found another trip"
           }
         },
         "required": [
           "alerts",
+          "searched",
           "left",
-          "relocated",
-          "stranded"
+          "relocated"
         ]
       },
       "UnmatchedByReasonResource": {

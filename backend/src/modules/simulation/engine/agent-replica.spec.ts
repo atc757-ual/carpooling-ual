@@ -326,13 +326,14 @@ describe('agentReplica', () => {
 
     expect(agentReplica(job(), 0).twinAblation).toBeNull();
     expect(ablation).not.toBeNull();
-    // Los mismos retrasos y abandonos en las dos variantes
+    // Los mismos retrasos y búsquedas en las dos variantes: nadie encuentra
+    // más viajes de los que busca
     for (const variant of [ablation?.withTwin, ablation?.withoutTwin]) {
-      expect((variant?.relocated ?? 0) + (variant?.stranded ?? 0)).toBe(
-        ablation?.leftPassengers,
+      expect(variant?.relocated ?? 0).toBeLessThanOrEqual(
+        ablation?.searchedPassengers ?? 0,
       );
     }
-    expect(ablation?.leftPassengers).toBeLessThanOrEqual(
+    expect(ablation?.searchedPassengers).toBeLessThanOrEqual(
       ablation?.affectedPassengers ?? 0,
     );
   });

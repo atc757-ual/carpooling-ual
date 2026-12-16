@@ -3,8 +3,7 @@ import { simulateDay } from './agent-replica';
 import { type DayOptions, runDelays } from './day-options';
 import { LEAVE_RATE } from './delays';
 import { createDayRandom, createRandom } from './population';
-import type { Commuter } from './population';
-import type { RideMatch, RideOffer } from './ride-matcher';
+import type { RideOffer } from './ride-matcher';
 import type { SimulatedTripRecord } from './trip-log';
 import { emptyUnmatchedByReason } from './unmatched-reasons';
 
@@ -50,16 +49,27 @@ describe('runDelays', () => {
   });
   const lateRandom = () => 0.95;
 
-  it('strands who leaves when there is no other trip, and frees the seat', () => {
+  const passenger = {
+    id: 'p-1',
+    origin: { x: 5, y: 0 },
+    desiredArrivalMin: 540,
+    desiredDepartureMin: 840,
+    windowMin: 15,
+  };
+  // Otro viaje con plazas que llega (y sale) estos minutos después
+  const laterTrip = (minutes: number): RideOffer => {
+    const other = { ...lateTrip(), passengerIds: [], free: 2 };
+    other.driver = {
+      ...other.driver,
+      id: 'd-2',
+      desiredArrivalMin: 540 + minutes,
+    };
+    return other;
+  };
+
+  it('keeps the seat when there is no other trip', () => {
     const offer = lateTrip();
     const unboard = jest.fn();
-    const passenger = {
-      id: 'p-1',
-      origin: { x: 5, y: 0 },
-      desiredArrivalMin: 540,
-      desiredDepartureMin: 840,
-      windowMin: 15,
-    };
 
     const delayed = runDelays(
       { delays: { ...delaysWith(0, 1), random: lateRandom } },
@@ -72,66 +82,64 @@ describe('runDelays', () => {
       },
     );
 
-    expect(delayed.stranded).toEqual([passenger]);
-    expect(offer).toMatchObject({ passengerIds: [], free: 2 });
-    expect(unboard).toHaveBeenCalledWith(offer, 'p-1');
+    expect(delayed.tally).toEqual({ alerts: 1, searched: 1, relocated: 0 });
+    expect(offer).toMatchObject({ passengerIds: ['p-1'], free: 1 });
+    expect(unboard).not.toHaveBeenCalled();
   });
 
-  it('moves who leaves to another trip with free seats', () => {
-    const other = { ...lateTrip(), passengerIds: [], free: 2 };
-    other.driver = { ...other.driver, id: 'd-2' };
-    const board = jest.fn<void, [Commuter, RideMatch]>();
+  it('boards another trip first and then leaves the late one', () => {
+    const offer = lateTrip();
+    const other = laterTrip(12);
+    const calls: string[] = [];
 
     const delayed = runDelays(
       { delays: { ...delaysWith(0, 1), random: lateRandom } },
       {
-        offers: [lateTrip(), other],
-        passengers: [
-          {
-            id: 'p-1',
-            origin: { x: 5, y: 0 },
-            desiredArrivalMin: 540,
-            desiredDepartureMin: 840,
-            windowMin: 15,
-          },
-        ],
+        offers: [offer, other],
+        passengers: [passenger],
         detourWeight: 1,
-        board,
+        board: (_passenger, match) =>
+          calls.push(`board ${match.offer.driver.id}`),
+        unboard: (from) => calls.push(`unboard ${from.driver.id}`),
+      },
+    );
+
+    expect(delayed.tally).toEqual({ alerts: 1, searched: 1, relocated: 1 });
+    expect(calls).toEqual(['board d-2', 'unboard d-1']);
+    expect(offer).toMatchObject({ passengerIds: [], free: 2 });
+  });
+
+  it('only offers trips leaving after the request cutoff', () => {
+    // Sale 5 min después del suyo: dentro del corte de 10 min
+    const delayed = runDelays(
+      { delays: { ...delaysWith(0, 1), random: lateRandom } },
+      {
+        offers: [lateTrip(), laterTrip(5)],
+        passengers: [passenger],
+        detourWeight: 1,
+        board: jest.fn(),
         unboard: jest.fn(),
       },
     );
 
-    expect(delayed.tally).toMatchObject({ left: 1, relocated: 1 });
-    expect(board.mock.calls[0][1].offer).toBe(other);
+    expect(delayed.tally).toMatchObject({ searched: 1, relocated: 0 });
   });
 
-  it('without the twin, searches with the margin lost waiting', () => {
-    // Otro viaje que llega 12 min después: cabe en los 15 min de margen, no
-    // en los 10 que quedan tras esperar los 5 del umbral
+  it('without the twin, the trips that left while waiting are gone', () => {
+    // Llega 12 min después: con el aviso, sale tras el corte (12 >= 0 + 10);
+    // sin gemelo, el pasajero busca tras esperar los 5 min del umbral y ya
+    // no llega a pedirla (12 < 5 + 10). El retraso del suyo es de 12 min
     const relocate = (hasTwin: boolean) => {
-      const other = { ...lateTrip(), passengerIds: [], free: 2 };
-      other.driver = { ...other.driver, id: 'd-2', desiredArrivalMin: 552 };
-      const delayExposure = { affected: 0, waitMin: 0 };
+      const delayExposure = { affected: 0, waitMin: 0, arrivalDelayMin: 0 };
       const { settings } = delaysWith(5, 1);
       const delayed = runDelays(
         {
-          delays: {
-            settings: { ...settings, hasTwin },
-            random: lateRandom,
-          },
+          delays: { settings: { ...settings, hasTwin }, random: lateRandom },
           delayExposure,
         },
         {
-          offers: [lateTrip(), other],
-          passengers: [
-            {
-              id: 'p-1',
-              origin: { x: 5, y: 0 },
-              desiredArrivalMin: 540,
-              desiredDepartureMin: 840,
-              windowMin: 15,
-            },
-          ],
+          offers: [lateTrip(), laterTrip(12)],
+          passengers: [passenger],
           detourWeight: 1,
           board: jest.fn(),
           unboard: jest.fn(),
@@ -143,17 +151,29 @@ describe('runDelays', () => {
     const withTwin = relocate(true);
     const withoutTwin = relocate(false);
 
-    expect(withTwin.tally).toMatchObject({ alerts: 1, relocated: 1 });
-    expect(withTwin.delayExposure).toEqual({ affected: 1, waitMin: 0 });
-    expect(withoutTwin.tally).toMatchObject({ alerts: 0, stranded: 1 });
-    expect(withoutTwin.delayExposure).toEqual({ affected: 1, waitMin: 5 });
+    expect(withTwin.tally).toEqual({ alerts: 1, searched: 1, relocated: 1 });
+    expect(withTwin.delayExposure).toEqual({
+      affected: 1,
+      waitMin: 0,
+      arrivalDelayMin: 12,
+    });
+    expect(withoutTwin.tally).toEqual({
+      alerts: 0,
+      searched: 1,
+      relocated: 0,
+    });
+    expect(withoutTwin.delayExposure).toEqual({
+      affected: 1,
+      waitMin: 12,
+      arrivalDelayMin: 12,
+    });
   });
 
   it('cannot move a passenger it does not know', () => {
     const delayed = runDelays(
       { delays: { ...delaysWith(0, 1), random: lateRandom } },
       {
-        offers: [lateTrip()],
+        offers: [lateTrip(), laterTrip(12)],
         passengers: [],
         detourWeight: 1,
         board: jest.fn(),
@@ -161,7 +181,7 @@ describe('runDelays', () => {
       },
     );
 
-    expect(delayed.tally).toMatchObject({ left: 1, stranded: 1 });
+    expect(delayed.tally).toEqual({ alerts: 1, searched: 1, relocated: 0 });
   });
 });
 
@@ -195,15 +215,10 @@ describe('simulateDay with the daily options', () => {
       delays: delaysWith(30, 1),
     });
 
-    expect(day.delays).toEqual({
-      alerts: 0,
-      left: 0,
-      relocated: 0,
-      stranded: 0,
-    });
+    expect(day.delays).toEqual({ alerts: 0, searched: 0, relocated: 0 });
   });
 
-  it('moves those who leave a late trip, and uncovers the stranded', () => {
+  it('moves some of those who search, and nobody loses a seat', () => {
     const plain = simulateDay(S1, createDayRandom(3));
     const options: DayOptions = {
       tripLog: [],
@@ -214,11 +229,9 @@ describe('simulateDay with the daily options', () => {
 
     const tally = day.delays!;
     expect(tally.alerts).toBeGreaterThan(0);
-    expect(tally.left).toBe(tally.alerts);
-    expect(tally.relocated + tally.stranded).toBe(tally.left);
-    expect(day.coveredPassengers).toBe(
-      plain.coveredPassengers - tally.stranded,
-    );
+    expect(tally.searched).toBe(tally.alerts);
+    expect(tally.relocated).toBeLessThanOrEqual(tally.searched);
+    expect(day.coveredPassengers).toBe(plain.coveredPassengers);
     expect(options.tripLog!.some((trip) => trip.delayMin > 0)).toBe(true);
   });
 });

@@ -48,7 +48,7 @@ function outputWith(trips: number): DailyOutput {
   return {
     metrics: { replica: 1, seed: 1 } as DailyOutput['metrics'],
     trips: Array.from({ length: trips }, () => ({}) as SimulatedTripRecord),
-    delays: { alerts: 0, left: 0, relocated: 0, stranded: 0 },
+    delays: { alerts: 0, searched: 0, relocated: 0 },
     unmatchedByReason: { no_seats: 0, out_of_window: 0, no_driver: 0 },
   };
 }

@@ -23,7 +23,7 @@ const DAY = {
     trips: { finished: 287, expired: 189, cancelled: 0 },
     vehiclesBySlot: [],
   },
-  delays: { alerts: 12, left: 4, relocated: 3, stranded: 1 },
+  delays: { alerts: 12, searched: 4, left: 3, relocated: 3 },
   unmatchedByReason: { no_seats: 40, out_of_window: 35, no_driver: 25 },
   durationMs: 4200,
   isRerun: false,

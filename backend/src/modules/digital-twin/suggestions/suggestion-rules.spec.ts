@@ -15,7 +15,6 @@ function dayWith(
     timeWindowMin: 15,
     alerts: 0,
     left: 0,
-    stranded: 0,
     delayedPassengers: 0,
     nearThresholdPassengers: 0,
     unmatchedByReason: { no_seats: 10, out_of_window: 0, no_driver: 10 },

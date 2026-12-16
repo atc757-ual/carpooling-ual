@@ -40,8 +40,12 @@
         <div>
           <dt>Retrasos</dt>
           <dd>
-            {{ delays.alerts }} avisos · {{ delays.left }} dejaron el viaje ·
-            {{ delays.relocated }} reubicados · {{ delays.stranded }} sin plaza
+            {{ delays.alerts }} avisos ·
+            @if (delays.searched !== null) {
+              {{ delays.searched }} buscaron otro viaje · {{ delays.relocated }} lo encontraron
+            } @else {
+              {{ delays.left }} dejaron el viaje · {{ delays.relocated }} reubicados
+            }
           </dd>
         </div>
       }
