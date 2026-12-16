@@ -12,7 +12,8 @@
 
 // Móvil: la configuración arriba y debajo la ejecución y el historial.
 // Escritorio, como Usuarios: la ejecución y el historial en la columna de 8 y
-// la configuración en la de 4, fija al bajar
+// la configuración en la de 4. La de 4 baja con la página: es más alta que la
+// pantalla y, fija, su final quedaba tapado
 .simulation {
   display: grid;
   grid-template-areas: 'aside' 'main';
@@ -35,11 +36,6 @@
 
 .simulation__aside {
   grid-area: aside;
-
-  @include bp.up(md) {
-    position: sticky;
-    top: calc(var(--admin-header-height) + var(--space-l));
-  }
 }
 
 // Tarjeta blanca, como ion-card (tema): borde fino, esquinas de 8px y su sombra
