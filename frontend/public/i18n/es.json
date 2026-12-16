@@ -1734,7 +1734,23 @@
       "newPassword": "Nueva contraseña",
       "accountCreated": "Cuenta verificada",
       "accountDisabled": "Cuenta sin perfiles activos",
-      "legalUpdate": "Documentos actualizados"
+      "legalUpdate": "Documentos actualizados",
+      "adminSimulation": "Simulación · Admin",
+      "adminSimulationDaily": "Simulación día a día · Admin",
+      "adminDigitalTwin": "Gemelo digital · Admin",
+      "adminTwinDiagram": "Esquema del gemelo · Admin",
+      "adminTwinSuggestions": "Sugerencias del gemelo · Admin",
+      "adminCalibration": "Calibración · Admin",
+      "adminUsers": "Usuarios · Admin",
+      "adminUser": "Usuario · Admin",
+      "adminIncidents": "Incidencias · Admin",
+      "adminIncident": "Incidencia · Admin",
+      "adminTrips": "Viajes · Admin",
+      "adminTrip": "Viaje · Admin",
+      "adminCatalogs": "Catálogos · Admin",
+      "adminSettings": "Ajustes · Admin",
+      "adminSecurity": "Seguridad · Admin",
+      "protectAccount": "Protege tu cuenta"
     }
   },
   "offlineSession": {
