@@ -132,9 +132,11 @@ export class AdminLayout implements OnInit {
       .subscribe();
     void this.appContext.remember('admin');
     void this.incidents.refreshOpenCount();
+    // Solo con sesión: al cerrarla, el panel sigue vivo mientras se va a la
+    // bienvenida, y esa navegación pedía el número sin token (401)
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd),
+        filter((event) => event instanceof NavigationEnd && this.auth.currentUser() !== null),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => void this.incidents.refreshOpenCount());

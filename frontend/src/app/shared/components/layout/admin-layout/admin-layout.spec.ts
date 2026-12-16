@@ -32,7 +32,10 @@ describe('AdminLayout', () => {
   const refreshOpenCount = vi.fn().mockResolvedValue(undefined);
   const logout = vi.fn().mockResolvedValue(undefined);
   const remember = vi.fn().mockResolvedValue(undefined);
-  const currentUser = signal({ email: 'admin@ual.es', profiles: ['admin'] });
+  const currentUser = signal<{ email: string; profiles: string[] } | null>({
+    email: 'admin@ual.es',
+    profiles: ['admin'],
+  });
 
   beforeEach(() => {
     openCount.set(0);
@@ -216,6 +219,15 @@ describe('AdminLayout', () => {
     await TestBed.inject(Router).navigateByUrl('/admin/users');
 
     expect(refreshOpenCount).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not ask for the open incidents once the session is closed', async () => {
+    refreshOpenCount.mockClear();
+    currentUser.set(null);
+
+    await TestBed.inject(Router).navigateByUrl('/admin/users');
+
+    expect(refreshOpenCount).not.toHaveBeenCalled();
   });
 
   it('remembers the panel as the last part used', () => {
