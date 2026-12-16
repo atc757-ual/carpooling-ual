@@ -14,8 +14,8 @@
   <div class="trip-card__body">
     <span class="visually-hidden">{{ fitLabel() }}.</span>
 
-    <!-- Fila superior: Mejor coincidencia a la izquierda, última plaza / estado a la derecha -->
-    <div class="trip-card__top">
+    <!-- Encima, solo si las hay: Mejor coincidencia y la de tus preferencias -->
+    @if (isBestMatch() || isPreferenceMatch()) {
       <div class="trip-card__tags">
         @if (isBestMatch()) {
           <span class="trip-card__best">{{ 'searchResults.bestMatch' | transloco }}</span>
@@ -24,6 +24,14 @@
           <span class="trip-card__match">{{ 'searchResults.preferenceMatch' | transloco }}</span>
         }
       </div>
+    }
+
+    <!-- Fila superior: las horas a la izquierda y las plazas libres (o el
+         estado) a la derecha -->
+    <div class="trip-card__top">
+      <span class="trip-card__times"
+        ><app-route-text [from]="trip().departureTime" [to]="trip().arrivalTime"
+      /></span>
       <div class="trip-card__status">
         @if (isRequested()) {
           <span class="status status--info">{{ 'searchResults.requested' | transloco }}</span>
@@ -34,10 +42,6 @@
         }
       </div>
     </div>
-
-    <span class="trip-card__times"
-      ><app-route-text [from]="trip().departureTime" [to]="trip().arrivalTime"
-    /></span>
 
     <!-- Del conductor, solo el nombre: el resto (valoración, viajes, coche), en
          el detalle -->

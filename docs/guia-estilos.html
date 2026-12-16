@@ -995,7 +995,7 @@
     </ul>
 
     <h3>Lista de resultados</h3>
-    <p class="note">Cabecera del grupo con el recuento y el orden; los viajes que llegan fuera del margen, en un grupo propio al final. Debajo, el aviso fijo de lo que no se promete y una sola acción principal. En la app, la lista es un <code>ion-list</code> y cada viaje un <code>ion-item [routerLink]</code> con <code>detail</code> (<code>app-trip-result-card</code>): toda la fila lleva al detalle.</p>
+    <p class="note">Cabecera del grupo con el recuento y el orden; los viajes que llegan fuera del margen, en un grupo propio al final. Debajo, el aviso fijo de lo que no se promete y una sola acción principal. En la app, la lista es un <code>ion-list</code> y cada viaje un <code>ion-item [routerLink]</code> con <code>detail</code> (<code>app-trip-result-card</code>): toda la fila lleva al detalle. Dentro, 8px a la izquierda (después de la franja de color); en la primera línea, las horas a la izquierda y las plazas libres (o «Última plaza», «Ya solicitado») a la derecha; «Mejor coincidencia» y «Coincide con tus preferencias», encima y solo si las hay. La franja compara con la hora buscada la llegada al ir al campus y la salida al volver; en una búsqueda que sale de una plaza (cancelación o retraso), la salida, porque su hora es la del viaje que deja.</p>
     <div class="demo" style="max-width:27rem">
       <div class="row" style="justify-content:space-between"><span class="text-eyebrow" style="color:var(--color-text-muted)">2 en tu margen</span><button class="btn btn--clear btn--s" type="button">Compatibilidad ⌄</button></div>
       <div class="trip-row">
