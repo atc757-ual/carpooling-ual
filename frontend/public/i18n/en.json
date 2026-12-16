@@ -1734,7 +1734,23 @@
       "newPassword": "New password",
       "accountCreated": "Account verified",
       "accountDisabled": "Account without active profiles",
-      "legalUpdate": "Updated documents"
+      "legalUpdate": "Updated documents",
+      "adminSimulation": "Simulation · Admin",
+      "adminSimulationDaily": "Day-by-day simulation · Admin",
+      "adminDigitalTwin": "Digital twin · Admin",
+      "adminTwinDiagram": "Twin diagram · Admin",
+      "adminTwinSuggestions": "Twin suggestions · Admin",
+      "adminCalibration": "Calibration · Admin",
+      "adminUsers": "Users · Admin",
+      "adminUser": "User · Admin",
+      "adminIncidents": "Incidents · Admin",
+      "adminIncident": "Incident · Admin",
+      "adminTrips": "Trips · Admin",
+      "adminTrip": "Trip · Admin",
+      "adminCatalogs": "Catalogs · Admin",
+      "adminSettings": "Settings · Admin",
+      "adminSecurity": "Security · Admin",
+      "protectAccount": "Protect your account"
     }
   },
   "offlineSession": {

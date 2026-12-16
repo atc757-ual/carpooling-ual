@@ -393,7 +393,7 @@ export const routes: Routes = [
     // Administrador sin el doble factor obligatorio: lo activa antes de entrar
     // en el panel (totpSetupGuard)
     path: 'protect-account',
-    title: 'Protege tu cuenta',
+    title: 'routes.pageTitles.protectAccount',
     canActivate: [profileGuard('admin'), totpSetupOnlyGuard],
     loadComponent: () =>
       import('./features/admin/totp-required/totp-required.page').then((m) => m.TotpRequiredPage),
