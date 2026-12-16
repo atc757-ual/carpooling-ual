@@ -40,12 +40,6 @@ export function twinAblationRows({
       difference: signed(recoveryGain.meanDifference, ' puntos'),
     },
     {
-      label: 'Se quedan sin plaza',
-      withTwin: formatNumber(withTwin.stranded.mean),
-      withoutTwin: formatNumber(withoutTwin.stranded.mean),
-      difference: signed(withTwin.stranded.mean - withoutTwin.stranded.mean, ''),
-    },
-    {
       label: 'Espera en la recogida',
       withTwin: `${formatNumber(withTwin.waitMinPerAffected.mean)} min`,
       withoutTwin: `${formatNumber(withoutTwin.waitMinPerAffected.mean)} min`,
@@ -54,20 +48,29 @@ export function twinAblationRows({
         ' min',
       ),
     },
+    {
+      label: 'Retraso al llegar',
+      withTwin: `${formatNumber(withTwin.arrivalDelayMinPerAffected.mean)} min`,
+      withoutTwin: `${formatNumber(withoutTwin.arrivalDelayMinPerAffected.mean)} min`,
+      difference: signed(
+        withTwin.arrivalDelayMinPerAffected.mean - withoutTwin.arrivalDelayMinPerAffected.mean,
+        ' min',
+      ),
+    },
   ];
 }
 
 export function twinAblationVerdict({
   affectedPassengers,
-  leftPassengers,
+  searchedPassengers,
   recoveryGain,
 }: TwinAblation): TwinAblationVerdict {
   const affected = formatNumber(affectedPassengers.mean, 0);
-  const left = formatNumber(leftPassengers.mean, 0);
+  const searched = formatNumber(searchedPassengers.mean, 0);
   return {
     label: recoveryGain.rejectsNull ? 'HE2: mejora demostrada' : 'HE2: mejora no demostrada',
     tone: recoveryGain.rejectsNull ? 'success' : 'neutral',
-    summary: `De media, el retraso afecta a ${affected} pasajeros por día y ${left} dejan el viaje.`,
-    detail: `Contraste pareado por réplica sobre «Encuentran otro viaje»: α = ${formatNumber(recoveryGain.alpha, 2)}, unilateral, ${recoveryGain.replicas} réplicas. La espera es descriptiva, sin contraste.`,
+    summary: `De media, el retraso afecta a ${affected} pasajeros por día y ${searched} buscan otro sin soltar su plaza.`,
+    detail: `Contraste pareado por réplica sobre «Encuentran otro viaje»: α = ${formatNumber(recoveryGain.alpha, 2)}, unilateral, ${recoveryGain.replicas} réplicas. La espera y el retraso al llegar son descriptivos, sin contraste.`,
   };
 }

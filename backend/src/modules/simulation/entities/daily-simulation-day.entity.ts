@@ -14,7 +14,7 @@ import {
   type DayFactors,
   type DaySettings,
   type DayWeather,
-  type DelayTally,
+  type StoredDelayTally,
   type UnmatchedByReason,
 } from '../daily/daily-simulation.types';
 
@@ -71,7 +71,7 @@ export class DailySimulationDay {
   unmatchedByReason: UnmatchedByReason | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  delays: DelayTally | null;
+  delays: StoredDelayTally | null;
 
   @Column({ name: 'duration_ms', type: 'integer', nullable: true })
   durationMs: number | null;

@@ -147,31 +147,31 @@ describe('simulation metrics', () => {
         realTrips: null,
         twinAblation: {
           affectedPassengers: 8,
-          leftPassengers: 2,
+          searchedPassengers: 2,
           withTwin: {
             relocated: 2,
-            stranded: 0,
             recoveryPct: 100,
             waitMinPerAffected: 3.5,
+            arrivalDelayMinPerAffected: 4,
           },
           withoutTwin: {
             relocated: 1,
-            stranded: 1,
             recoveryPct: 50,
             waitMinPerAffected: 5,
+            arrivalDelayMinPerAffected: 6,
           },
         },
       }),
     ]);
     const lines = csv.trimEnd().split('\n');
     expect(lines[0]).toBe(
-      'replica,seed,vehiclesUsed,baselineVehiclesUsed,vehiclesAvoidedPct,returnVehiclesUsed,returnBaselineVehiclesUsed,requestsCoveredPct,averageOccupancy,baselineAverageOccupancy,matchingP95Ms,recoveryPct,strandedReturnPassengers,trips_finished,trips_expired,trips_cancelled,otherMode_passengerTrips,otherMode_coveredTrips,otherMode_coveredPct,otherMode_addedVehicles,otherMode_minutesSavedPerTrip,realTrips_offeredTrips,realTrips_usedTrips,realTrips_coveredTrips,realTrips_coveredSharePct,twinAblation_affectedPassengers,twinAblation_leftPassengers,twinAblation_withTwin_relocated,twinAblation_withTwin_stranded,twinAblation_withTwin_recoveryPct,twinAblation_withTwin_waitMinPerAffected,twinAblation_withoutTwin_relocated,twinAblation_withoutTwin_stranded,twinAblation_withoutTwin_recoveryPct,twinAblation_withoutTwin_waitMinPerAffected',
+      'replica,seed,vehiclesUsed,baselineVehiclesUsed,vehiclesAvoidedPct,returnVehiclesUsed,returnBaselineVehiclesUsed,requestsCoveredPct,averageOccupancy,baselineAverageOccupancy,matchingP95Ms,recoveryPct,strandedReturnPassengers,trips_finished,trips_expired,trips_cancelled,otherMode_passengerTrips,otherMode_coveredTrips,otherMode_coveredPct,otherMode_addedVehicles,otherMode_minutesSavedPerTrip,realTrips_offeredTrips,realTrips_usedTrips,realTrips_coveredTrips,realTrips_coveredSharePct,twinAblation_affectedPassengers,twinAblation_searchedPassengers,twinAblation_withTwin_relocated,twinAblation_withTwin_recoveryPct,twinAblation_withTwin_waitMinPerAffected,twinAblation_withTwin_arrivalDelayMinPerAffected,twinAblation_withoutTwin_relocated,twinAblation_withoutTwin_recoveryPct,twinAblation_withoutTwin_waitMinPerAffected,twinAblation_withoutTwin_arrivalDelayMinPerAffected',
     );
     expect(lines[1]).toBe(
       '1,7,85,100,15,40,50,70,1.4,1.2,250,,3,10,4,0,20,12,60,2,,6,4,9,12.5,,,,,,,,,,',
     );
     expect(lines[2]).toBe(
-      '2,7,85,100,15,,,70,1.4,1.2,250,75,,,,,,,,,,,,,,8,2,2,0,100,3.5,1,1,50,5',
+      '2,7,85,100,15,,,70,1.4,1.2,250,75,,,,,,,,,,,,,,8,2,2,100,3.5,4,1,50,5,6',
     );
   });
 

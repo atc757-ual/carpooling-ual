@@ -16,16 +16,16 @@ describe('twinAblationRows', () => {
         difference: '+7,7 puntos',
       },
       {
-        label: 'Se quedan sin plaza',
-        withTwin: '13,2',
-        withoutTwin: '18,1',
-        difference: '−4,9',
+        label: 'Espera en la recogida',
+        withTwin: '4,1 min',
+        withoutTwin: '5,6 min',
+        difference: '−1,5 min',
       },
       {
-        label: 'Espera en la recogida',
-        withTwin: '0 min',
-        withoutTwin: '5 min',
-        difference: '−5 min',
+        label: 'Retraso al llegar',
+        withTwin: '6,3 min',
+        withoutTwin: '7,5 min',
+        difference: '−1,2 min',
       },
     ]);
   });
@@ -57,7 +57,9 @@ describe('twinAblationVerdict', () => {
   it('tells how many passengers are affected and how it is tested', () => {
     const verdict = twinAblationVerdict(TWIN_ABLATION);
 
-    expect(verdict.summary).toContain('afecta a 214 pasajeros por día y 64 dejan el viaje');
+    expect(verdict.summary).toContain(
+      'afecta a 214 pasajeros por día y 64 buscan otro sin soltar su plaza',
+    );
     expect(verdict.detail).toContain('α = 0,05, unilateral, 30 réplicas');
   });
 });

@@ -75,7 +75,8 @@ const GOLDEN: {
   {
     scenario: scenarioOf('S5', { parameters: { cancellationRate: 0.1 } }),
     fingerprint: 'ff6de043ccd5c2c1',
-    ablationFingerprint: '94d3291a0f355e48',
+    // HE2 con la misma regla en las dos variantes (16/12/2026)
+    ablationFingerprint: '35c0664592c1b1e7',
   },
 ];
 
