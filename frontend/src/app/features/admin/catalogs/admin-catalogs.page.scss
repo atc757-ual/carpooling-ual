@@ -5,8 +5,8 @@
 }
 
 // Móvil: la elección del catálogo arriba y debajo el catálogo. Escritorio,
-// como Usuarios: el catálogo en la columna de 8 y la elección en la de 4, fija
-// al bajar
+// como Usuarios: el catálogo en la columna de 8 y la elección en la de 4. La
+// de 4 baja con la página: fija, la lista larga pasaba por debajo de ella
 .catalogs {
   display: grid;
   grid-template-areas: 'aside' 'main';
@@ -27,11 +27,6 @@
 .catalogs__aside {
   grid-area: aside;
   min-width: 0;
-
-  @include bp.up(md) {
-    position: sticky;
-    top: calc(var(--admin-header-height) + var(--space-l));
-  }
 }
 
 .catalogs__picker {
