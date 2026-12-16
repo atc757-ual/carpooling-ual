@@ -1,0 +1,44 @@
+// Debajo del aviso de retraso, sin caja propia: el aviso ya la tiene
+.delay-alternatives {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+// Separado del aviso como el botón que sustituye (este no trae relleno propio)
+.delay-alternatives__waiting {
+  margin: var(--space-s) 0 0;
+}
+
+.delay-alternatives__list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Una fila por viaje: la hora, el conductor y las plazas; «Pedir plaza» a la
+// derecha (baja si no cabe)
+.delay-alternatives__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-s) 0;
+  border-bottom: var(--border-width-s) solid var(--color-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.delay-alternatives__trip {
+  flex: 1 1 12rem; // 192px: por debajo, el botón baja
+  min-width: 0;
+}
+
+.delay-alternatives__empty {
+  padding: var(--space-s) 0;
+}

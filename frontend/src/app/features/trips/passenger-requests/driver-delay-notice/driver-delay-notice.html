@@ -1,6 +1,8 @@
-<!-- El aviso de retraso con su salida: dejar el viaje y buscar otro. Cada
-     output está siempre en la página y lo que cambia es su contenido: una
-     región viva que aparece ya con su texto no siempre se anuncia (WCAG 4.1.3) -->
+<!-- El aviso de retraso con sus salidas: buscar otro viaje sin soltar la plaza
+     (debajo, fuera de la región viva para que abrir la lista no se lea entera) o
+     dejar este. Cada output está siempre en la página y lo que cambia es su
+     contenido: una región viva que aparece ya con su texto no siempre se
+     anuncia (WCAG 4.1.3) -->
 <output class="driver-delay-notice">
   @if (canLeave()) {
     <div class="notice notice--warning">
@@ -22,6 +24,13 @@
     </div>
   }
 </output>
+@if (canLeave()) {
+  <app-delay-alternatives
+    [request]="request()"
+    [trip]="trip()"
+    (replaced)="handleReplaced($event)"
+  />
+}
 <output class="driver-delay-notice">
   @if (hasCheckFailed()) {
     <div class="notice notice--danger">

@@ -74,7 +74,11 @@ describe('PassengerLiveTripPage', () => {
   let arrive: ReturnType<typeof vi.fn>;
   let getTrip: ReturnType<typeof vi.fn>;
 
-  async function render(req: SeatRequest = request(), trip: Trip = TRIP): Promise<void> {
+  async function render(
+    req: SeatRequest = request(),
+    trip: Trip = TRIP,
+    mine: SeatRequest[] = [],
+  ): Promise<void> {
     showSuccess = vi.fn();
     showError = vi.fn();
     arrive = vi.fn();
@@ -87,7 +91,11 @@ describe('PassengerLiveTripPage', () => {
         provideCatalogsForTests(),
         {
           provide: SeatRequestsService,
-          useValue: { getMine: vi.fn().mockResolvedValue(req), arrive },
+          useValue: {
+            getMine: vi.fn().mockResolvedValue(req),
+            listMine: vi.fn().mockResolvedValue(mine),
+            arrive,
+          },
         },
         { provide: TripsService, useValue: { getTrip } },
         {
@@ -129,6 +137,27 @@ describe('PassengerLiveTripPage', () => {
     page = fixture.componentInstance;
     root = fixture.nativeElement as HTMLElement;
   }
+
+  it('takes the passenger to the new seat once it replaced this one, without rating', async () => {
+    const navigate = vi.spyOn(Router.prototype, 'navigateByUrl').mockResolvedValue(true);
+    const replacement = {
+      id: 'r2',
+      status: 'accepted',
+      replacesRequestId: 'r1',
+      trip: { id: 't2' },
+    } as SeatRequest;
+
+    // Se la soltamos al aceptarle la otra, y el viaje terminó sin pasajeros
+    await render(request({ status: 'cancelled' }), { ...TRIP, status: 'finished' }, [replacement]);
+
+    expect(page.phase()).not.toBe('finished');
+    expect(showSuccess).toHaveBeenCalledWith(
+      'Te han aceptado en el otro viaje. Hemos liberado tu plaza en este, sin penalización.',
+    );
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('/tabs/trips/requests/r2');
+    navigate.mockRestore();
+  });
 
   it('waits for the driver: the code, the car to look for and the minutes in live', async () => {
     await render();
@@ -422,6 +451,10 @@ describe('PassengerLiveTripPage', () => {
     expect(ridePhase(request(), { ...TRIP, status: 'finished' })).toBe('finished');
     expect(ridePhase(request({ boardedAt: 'x' }), TRIP)).toBe('on_board');
     expect(ridePhase(request(), TRIP)).toBe('waiting');
+    // Se la soltamos al aceptarle otra y el viaje terminó sin pasajeros
+    expect(ridePhase(request({ status: 'cancelled' }), { ...TRIP, status: 'finished' })).toBe(
+      'waiting',
+    );
   });
 
   it('covers fallback names, null trip guards, lifecycle hooks, and liveShare failure', async () => {

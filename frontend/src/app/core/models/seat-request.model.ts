@@ -39,6 +39,9 @@ export interface SeatRequest {
   rejectionReason?: string | null;
   // Código numérico de 4 cifras generado para validación al subir
   boardCode?: string | null;
+  // Su plaza de un viaje con retraso que esta sustituye: la conserva hasta
+  // que le aceptan esta (solo la ve el pasajero)
+  replacesRequestId?: string | null;
   // Fecha/hora de subida confirmada
   boardedAt?: string | null;
   // Cuándo se bajó y quién lo marcó («Ha bajado», «He llegado» o el sistema)

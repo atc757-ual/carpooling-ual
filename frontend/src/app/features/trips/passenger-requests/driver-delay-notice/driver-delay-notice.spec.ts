@@ -6,6 +6,7 @@ import { Trip } from '../../../../core/models/driver.model';
 import { SeatRequest } from '../../../../core/models/seat-request.model';
 import { SeatRequestsService } from '../../../../core/services/requests/seat-requests.service';
 import { ConfirmService } from '../../../../core/services/ui/confirm.service';
+import { TripsService } from '../../../../core/services/trips/trips.service';
 import { ToastService } from '../../../../core/services/ui/toast.service';
 import { DELAY_REFRESH_MS, DriverDelayNotice } from './driver-delay-notice';
 
@@ -33,7 +34,18 @@ describe('DriverDelayNotice', () => {
       providers: [
         provideAppTransloco(),
         provideIonicAngular(),
-        { provide: SeatRequestsService, useValue: { driverDelay, leaveDelayed } },
+        {
+          provide: SeatRequestsService,
+          useValue: {
+            driverDelay,
+            leaveDelayed,
+            relocationOptions: vi
+              .fn()
+              .mockResolvedValue({ exactMatch: null, matches: [], sameDayMatches: [] }),
+            listMine: vi.fn().mockResolvedValue([]),
+          },
+        },
+        { provide: TripsService, useValue: { getTrip: vi.fn() } },
         { provide: ConfirmService, useValue: { ask } },
         {
           provide: ToastService,
@@ -54,7 +66,22 @@ describe('DriverDelayNotice', () => {
 
     expect(driverDelay).toHaveBeenCalledWith('r1');
     expect(root.textContent).toContain('Dani llegará tarde a tu recogida.');
-    expect(root.textContent).toContain('Buscar otro viaje');
+    expect(root.textContent).toContain('Dejar el viaje');
+    // Y, debajo, buscar otro sin soltar la plaza
+    expect(root.querySelector('app-delay-alternatives')?.textContent).toContain(
+      'Ver otros viajes (0)',
+    );
+  });
+
+  it('hands the accepted seat that replaced this one to the page', async () => {
+    await render();
+    const left = vi.fn();
+    fixture.componentInstance.left.subscribe(left);
+    const accepted = { id: 'r2', status: 'accepted' } as SeatRequest;
+
+    fixture.componentInstance.handleReplaced(accepted);
+
+    expect(left).toHaveBeenCalledWith(accepted);
   });
 
   it('shows nothing without a delay notice', async () => {
@@ -122,7 +149,7 @@ describe('DriverDelayNotice', () => {
       root = fixture.nativeElement as HTMLElement;
 
       expect(root.textContent).not.toContain('No hemos podido comprobar');
-      expect(root.textContent).toContain('Buscar otro viaje');
+      expect(root.textContent).toContain('Dejar el viaje');
     });
 
     it('stops asking once on board', async () => {

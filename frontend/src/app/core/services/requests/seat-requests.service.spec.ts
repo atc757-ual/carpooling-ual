@@ -33,6 +33,15 @@ describe('SeatRequestsService', () => {
     expect(await created).toEqual({ id: 'r1', status: 'pending' });
   });
 
+  it('requests a seat replacing the delayed one, which it keeps until accepted', async () => {
+    const created = requests.request('t2', 1, { replacesRequestId: 'r1' });
+    const request = http.expectOne('/api/trips/t2/requests');
+    expect(request.request.body).toEqual({ seats: 1, replacesRequestId: 'r1' });
+    request.flush({ id: 'r2', status: 'pending', replacesRequestId: 'r1' });
+
+    expect(await created).toEqual({ id: 'r2', status: 'pending', replacesRequestId: 'r1' });
+  });
+
   it('gets the other trips for a request whose driver cancelled', async () => {
     const options = requests.relocationOptions('r1');
     const body = { exactMatch: null, matches: [], sameDayMatches: [] };

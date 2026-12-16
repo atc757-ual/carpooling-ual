@@ -18,6 +18,13 @@ export interface SeatRequestPickup {
   dropoff?: { location: { type: 'Point'; coordinates: [number, number] }; name: string };
 }
 
+// Al pedir plaza: dónde le recogen y, si busca otro viaje porque el suyo
+// llega tarde, la plaza que conserva hasta que le acepten la nueva
+export interface SeatRequestOptions {
+  pickup?: SeatRequestPickup;
+  replacesRequestId?: string;
+}
+
 // Como mucho una página: un pasajero tiene pocas solicitudes a la vez
 const MY_REQUESTS_LIMIT = 100;
 
@@ -29,10 +36,15 @@ export class SeatRequestsService {
   private readonly auth = inject(AuthService);
   private readonly apiUrl = environment.apiUrl;
 
-  request(tripId: string, seats: number, pickup?: SeatRequestPickup): Promise<SeatRequest> {
+  request(
+    tripId: string,
+    seats: number,
+    { pickup, replacesRequestId }: SeatRequestOptions = {},
+  ): Promise<SeatRequest> {
     return this.call(
       this.http.post<SeatRequest>(`${this.apiUrl}/trips/${tripId}/requests`, {
         seats,
+        ...(replacesRequestId && { replacesRequestId }),
         ...(pickup && {
           direction: pickup.direction,
           pickupLocation: pickup.location,

@@ -18,18 +18,18 @@ import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { ToastService } from '../../../../core/services/ui/toast.service';
 import { getErrorMessage } from '../../../../shared/utils/error-message.util';
 import { getFirstName } from '../../../matching/trip-driver/trip-driver';
+import { DelayAlternatives } from '../delay-alternatives/delay-alternatives';
+import { DELAY_REFRESH_MS } from '../delay-refresh';
 
 // Ciclo de vuelta del gemelo (PR B2): si el gemelo avisó de que el conductor
-// llega tarde, el pasajero que aún no ha subido puede dejar el viaje sin
-// penalización; después le sale la tarjeta de reubicación
-
-// Cada cuánto se vuelve a preguntar mientras espera (el ritmo con el que se
-// refrescan sus pantallas): el aviso puede llegar con la pantalla abierta
-export const DELAY_REFRESH_MS = 30_000;
+// llega tarde, el pasajero que aún no ha subido puede buscar otro viaje sin
+// soltar su plaza (16/12/2026) o dejar este sin penalización; después le sale
+// la tarjeta de reubicación
+export { DELAY_REFRESH_MS } from '../delay-refresh';
 
 @Component({
   selector: 'app-driver-delay-notice',
-  imports: [IonButton, IonSpinner, TranslocoPipe],
+  imports: [IonButton, IonSpinner, TranslocoPipe, DelayAlternatives],
   templateUrl: './driver-delay-notice.html',
   // Sin aviso, sus dos output siguen en la página (para que el lector anuncie
   // cuando aparece) pero fuera del flujo: si no, la columna los contaba como un
@@ -77,6 +77,12 @@ export class DriverDelayNotice {
       const timer = setInterval(() => this.delay.reload(), DELAY_REFRESH_MS);
       onCleanup(() => clearInterval(timer));
     });
+  }
+
+  // Le han aceptado otra plaza: la de este viaje ya está libre (el aviso lo
+  // da la página, que también se entera por su cuenta)
+  handleReplaced(accepted: SeatRequest): void {
+    this.left.emit(accepted);
   }
 
   handleRetry(): void {

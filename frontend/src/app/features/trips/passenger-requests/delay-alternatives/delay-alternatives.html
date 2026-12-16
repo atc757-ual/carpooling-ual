@@ -1,0 +1,89 @@
+<!-- Otros viajes sin soltar la plaza: plegado, con cuántos hay; abierto, los
+     primeros y «Pedir plaza». Mientras espera la respuesta, solo lo dice -->
+<div class="delay-alternatives">
+  @if (isWaiting()) {
+    <p #waitingText class="delay-alternatives__waiting text-body" tabindex="-1">
+      @if (pendingTrip.hasValue()) {
+        {{
+          'request.driverDelay.waiting'
+            | transloco
+              : {
+                  driver: firstName(pendingTrip.value().driver.name),
+                  time: formatTime(pendingTrip.value().departureAt),
+                  current: currentDriver(),
+                }
+        }}
+      } @else {
+        {{ 'request.driverDelay.waitingShort' | transloco: { current: currentDriver() } }}
+      }
+    </p>
+  } @else {
+    <ion-button
+      class="delay-alternatives__toggle"
+      fill="clear"
+      size="small"
+      [attr.aria-expanded]="isOpen()"
+      (click)="handleToggle()"
+    >
+      @if (options.isLoading()) {
+        {{ 'request.driverDelay.alternativesLoading' | transloco }}
+      } @else {
+        {{ 'request.driverDelay.alternatives' | transloco: { count: alternatives().length } }}
+      }
+      <ion-icon slot="end" [icon]="isOpen() ? closeIcon : openIcon" aria-hidden="true" />
+    </ion-button>
+    @if (isOpen()) {
+      <!-- Sin aria-controls: desde el botón interno de Ionic (shadow DOM) no llega
+           al id de la lista y axe lo da como inválido; aria-expanded basta -->
+      <ul class="delay-alternatives__list">
+        @for (match of shown(); track match.id) {
+          <li class="delay-alternatives__item">
+            <span class="delay-alternatives__trip">
+              <b>{{ formatTime(match.departureAt) }}</b>
+              · {{ firstName(match.driver.name) }}
+              <span class="text-caption text-color-muted">
+                ·
+                {{
+                  (match.availableSeats === 1
+                    ? 'request.driverDelay.freeSeats.one'
+                    : 'request.driverDelay.freeSeats.other'
+                  ) | transloco: { count: match.availableSeats }
+                }}
+              </span>
+            </span>
+            <ion-button
+              fill="outline"
+              size="small"
+              [attr.aria-label]="
+                'request.driverDelay.requestLabel'
+                  | transloco
+                    : { driver: firstName(match.driver.name), time: formatTime(match.departureAt) }
+              "
+              [attr.aria-busy]="requestingId() === match.id"
+              (click)="handleRequest(match)"
+            >
+              @if (requestingId() === match.id) {
+                <ion-spinner slot="start" name="crescent" aria-hidden="true" />
+              }
+              {{ 'request.driverDelay.request' | transloco }}
+            </ion-button>
+          </li>
+        } @empty {
+          <li class="delay-alternatives__empty text-body">
+            {{
+              (options.isLoading()
+                ? 'request.driverDelay.alternativesLoading'
+                : 'request.driverDelay.noAlternatives'
+              ) | transloco
+            }}
+          </li>
+        }
+      </ul>
+      @if (hasMore()) {
+        <ion-button fill="clear" size="small" (click)="handleSeeAll()">
+          {{ 'request.driverDelay.seeAll' | transloco: { count: alternatives().length } }}
+        </ion-button>
+      }
+    }
+  }
+</div>

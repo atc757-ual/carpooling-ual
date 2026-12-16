@@ -25,6 +25,12 @@ describe('parseTripSearch', () => {
     expect(parseTripSearch(search)).toEqual(search);
   });
 
+  it('keeps the delayed seat of a search that does not give it up', () => {
+    const search: TripSearch = { ...SEARCH, relocationRequestId: 'r1', replacesRequestId: 'r1' };
+
+    expect(parseTripSearch(search)).toEqual(search);
+  });
+
   it('reads a trip back from the campus', () => {
     const search: TripSearch = { ...SEARCH, direction: 'from-campus', parking: PARKING_P3 };
 
