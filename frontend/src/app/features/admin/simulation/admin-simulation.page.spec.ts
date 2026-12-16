@@ -95,7 +95,7 @@ describe('AdminSimulationPage', () => {
       scenario: 'S1',
       baselineScenario: 'S0',
       replicas: 30,
-      seed: 20261101,
+      seed: 20261201,
     });
     expect(navigate).toHaveBeenCalledWith(
       [],

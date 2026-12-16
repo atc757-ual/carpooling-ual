@@ -20,6 +20,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Simulación, semilla por defecto 20261201:** el panel propone la semilla de la evaluación definitiva (sus 30 réplicas usan 20261201–20261230, fijadas el 15/12/2026), en vez de la de la ejecución preliminar (20261101).
 - **Resultados de búsqueda, tarjetas más compactas:** la hora y las plazas libres van en la misma línea y las etiquetas, encima; el margen izquierdo baja a la mitad (#648).
 - **Buscar otro viaje con plaza (retraso o reubicación):** la franja de encaje compara la hora de salida, no la de llegada al campus (#648).
 - **Desarrollo, doble factor de los administradores obligatorio:** `.env.example` trae ya `ADMIN_TOTP_REQUIRED=true`, como fuera de desarrollo. Los tests e2e y las pruebas de carga lo apagan por su cuenta en lugar de heredarlo de la plantilla (#643).

@@ -514,7 +514,7 @@ for (const viewport of VIEWPORTS) {
         baselineScenario: 'S0',
         scenarioConfig: { scenario: SCENARIO_S1, baseline: { ...SCENARIO_S1, code: 'S0' } },
         replicas: 3,
-        seed: 20261101,
+        seed: 20261201,
         status: 'running',
         progress: 1,
         requestedBy: 'admin-1',
@@ -577,7 +577,7 @@ for (const viewport of VIEWPORTS) {
         scenario: 'S1',
         baselineScenario: 'S0',
         replicas: 3,
-        seed: 20261101,
+        seed: 20261201,
       });
       cy.contains('1/3 réplicas');
 
@@ -678,7 +678,7 @@ for (const viewport of VIEWPORTS) {
         baselineScenario: 'S0',
         parameter: 'ownCarShare',
         replicas: 3,
-        seed: 20261101,
+        seed: 20261201,
         status: 'running',
         variants: [variant(0.2, 4), variant(0.5, null)],
         createdAt: '2026-11-09T22:00:00.000Z',
@@ -716,7 +716,7 @@ for (const viewport of VIEWPORTS) {
           scenario: 'S1',
           baselineScenario: 'S0',
           replicas: 3,
-          seed: 20261101,
+          seed: 20261201,
           parameter: 'ownCarShare',
           values: [0.2, 0.5],
         });
