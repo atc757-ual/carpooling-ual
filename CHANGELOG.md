@@ -31,7 +31,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
-- **Panel, dos columnas en Gemelo digital y Catálogos:** «Día a día» pasa a dos columnas, como Simulación: la gráfica y los días a la izquierda y el estado a la derecha; en la columna estrecha, cada día es una tarjeta con sus cifras. En Simulación y en Catálogos, la columna derecha baja con la página: en Simulación, más alta que la pantalla, su final quedaba tapado.
+- **Panel, dos columnas en Gemelo digital y Catálogos:** «Día a día» pasa a dos columnas, como Simulación: la gráfica y los días a la izquierda y el estado a la derecha; en la columna estrecha, cada día es una tarjeta con sus cifras. En Simulación y en Catálogos, la columna derecha baja con la página: en Simulación, más alta que la pantalla, su final quedaba tapado (#651).
 - **Cambio de pantalla sin animación, también en el móvil:** Mi perfil, Ayuda y las pantallas que se abren encima ya no suben con un fundido en Android y en el navegador del móvil, como las pestañas. En escritorio, la pantalla ya no se desliza hacia el lado con el menú en un iPad o si la pestaña se abrió como iPhone y se ensanchó. En el iPhone sigue la de iOS, con el gesto de volver (#646).
 - **Panel, título de la pestaña del navegador:** las pantallas del panel y «Protege tu cuenta» usan claves de traducción, así que en inglés ya no salen en español y la consola no avisa de traducciones que faltan (#646).
 - **Panel, número de incidencias abiertas al cerrar sesión:** ya no se pide sin sesión, mientras se vuelve a la bienvenida, lo que daba un 401.
