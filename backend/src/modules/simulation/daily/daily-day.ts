@@ -16,7 +16,6 @@ import type { ScenarioConfig } from '../scenario-config';
 import type { ReplicaMetrics } from '../simulation-metrics';
 import { applyDayProfile, type DayProfile } from './day-profile';
 import type { DaySettings, DayWeather } from './daily-simulation.types';
-import { applyRainShift } from './weather/rain-shift';
 
 // Un día de la simulación diaria: su perfil, el escenario y su base (S0), los
 // ajustes reales de la plataforma, el tiempo y la copia del gemelo vivo
@@ -41,15 +40,11 @@ export interface DailyOutput {
 // vehículos de partida
 export function runDailyJob(job: DailyJob): DailyOutput {
   const { profile, settings, twinSnapshot } = job;
-  // La lluvia cambia el reparto modal del escenario y de su base
-  const scenario = applyRainShift(
-    applyDayProfile(job.scenario, profile),
-    job.weather,
-  );
-  const baseline = applyRainShift(
-    applyDayProfile(job.baseline, profile),
-    job.weather,
-  );
+  // La lluvia no cambia el reparto modal: en Granada apenas cambia el modo de
+  // ir al centro educativo (Segura et al., 2015). Solo alarga los retrasos
+  // (delays.ts)
+  const scenario = applyDayProfile(job.scenario, profile);
+  const baseline = applyDayProfile(job.baseline, profile);
   const trips: SimulatedTripRecord[] = [];
   const unmatchedByReason = emptyUnmatchedByReason();
   const day = simulateDay(

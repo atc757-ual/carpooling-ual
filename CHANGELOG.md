@@ -20,6 +20,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Simulación diaria, la lluvia ya no cambia el reparto modal:** con lluvia, el 15 % de quienes venían a pie, en bici o en moto pasaba al coche o al bus, un supuesto sin fuente. En Granada, la lluvia apenas cambia el modo de ir al centro educativo (Segura et al., 2015, con escolares de 8 a 18 años), así que se quita. AEMET se sigue usando: con lluvia los retrasos son algo mayores y el día se marca en la gráfica. Los días nuevos llevan la versión `day-factors@2026-12-17`. Las réplicas de S0–S5 no cambian, porque no usan el tiempo.
 - **Simulación, semilla por defecto 20261201:** el panel propone la semilla de la evaluación definitiva (sus 30 réplicas usan 20261201–20261230, fijadas el 15/12/2026), en vez de la de la ejecución preliminar (20261101).
 - **Resultados de búsqueda, tarjetas más compactas:** la hora y las plazas libres van en la misma línea y las etiquetas, encima; el margen izquierdo baja a la mitad (#648).
 - **Buscar otro viaje con plaza (retraso o reubicación):** la franja de encaje compara la hora de salida, no la de llegada al campus (#648).
