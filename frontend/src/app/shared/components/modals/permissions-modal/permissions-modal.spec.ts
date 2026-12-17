@@ -7,6 +7,7 @@ import {
 } from '../../../../core/services/location/location.service';
 import { LegalDocumentsService } from '../../../../core/services/users/legal-documents.service';
 import { PushNotificationsService } from '../../../../core/services/push/push-notifications.service';
+import { ToastService } from '../../../../core/services/ui/toast.service';
 import { PermissionsModal } from './permissions-modal';
 
 // El texto de cada elemento al que se ha llamado focus(): el botón de dentro de
@@ -25,6 +26,7 @@ describe('PermissionsModal', () => {
   const enable = vi.fn();
   const requestDevicePermission = vi.fn();
   const dismiss = vi.fn().mockResolvedValue(true);
+  const showSuccess = vi.fn().mockResolvedValue(undefined);
 
   function render(inputs: Partial<PermissionsModal>): PermissionsModal {
     TestBed.configureTestingModule({
@@ -35,6 +37,7 @@ describe('PermissionsModal', () => {
         { provide: PushNotificationsService, useValue: { enable } },
         { provide: LocationService, useValue: { requestDevicePermission } },
         { provide: ModalController, useValue: { dismiss } },
+        { provide: ToastService, useValue: { showSuccess } },
         {
           provide: LegalDocumentsService,
           useValue: {
@@ -110,6 +113,29 @@ describe('PermissionsModal', () => {
     expect(modal.state()).toBe('idle');
     expect(title()).toBe('¿Usamos tu ubicación?');
     expect(requestDevicePermission).not.toHaveBeenCalled();
+  });
+
+  it('confirms with a toast each permission that is given, and only those', async () => {
+    const modal = render({ canAskPush: true, canAskLocation: true });
+    enable.mockResolvedValue(true);
+
+    await modal.handleEnable();
+    expect(showSuccess).toHaveBeenCalledWith(
+      'Te avisaremos aunque no tengas Carpooling UAL abierto.',
+    );
+
+    await modal.handleEnable();
+    expect(showSuccess).toHaveBeenLastCalledWith('Ubicación del dispositivo permitida.');
+    expect(showSuccess).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows no toast when a permission is not given', async () => {
+    const modal = render({ canAskPush: true });
+    enable.mockResolvedValue(false);
+
+    await modal.handleEnable();
+
+    expect(showSuccess).not.toHaveBeenCalled();
   });
 
   // Se mira a qué elemento se llama focus(), no document.activeElement: en el
