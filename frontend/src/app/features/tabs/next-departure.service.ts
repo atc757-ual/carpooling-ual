@@ -1,7 +1,9 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, resource } from '@angular/core';
 import { dateTimeFormat } from '../../core/i18n/app-locale';
 import { rethrowUnlessApiError } from '../../core/models/api-error.model';
 import { TripEntryResponse } from '../../core/models/my-trips.model';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
 import { TripsService } from '../../core/services/trips/trips.service';
 import { toIsoDate } from '../../shared/utils/date.util';
 import { formatDateLabel } from '../../shared/components/ui/datetime-field/datetime-field';
@@ -18,30 +20,66 @@ const DAY_MS = 86_400_000;
 
 // El próximo viaje para el coche de la navegación: el que conduce o en el que
 // tiene plaza aceptada (una solicitud pendiente aún no es un viaje). El que
-// está en curso no cuenta: de ese se encarga ChatService.liveTrip
+// está en curso no cuenta: de ese se encarga ChatService.liveTrip.
+// Se pide solo con la sesión abierta, y otra vez cada vez que el usuario
+// cambia sus viajes (MyTripsChangesService); lo que cambian otros (que el
+// conductor acepte la plaza) se recoge con refresh(), al navegar. Si llegan
+// dos respuestas, resource() se queda con la última
 @Injectable({ providedIn: 'root' })
 export class NextDepartureService {
   private readonly trips = inject(TripsService);
-  private readonly nextState = signal<NextDeparture | null>(null);
+  private readonly auth = inject(AuthService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
 
-  readonly next = this.nextState.asReadonly();
+  // El último que llegó bien, y de quién: mientras se pide otra vez o si la
+  // API falla, el coche no parpadea ni se pierde (pero no pasa a otra cuenta)
+  private last: { userId: string; next: NextDeparture | null } | null = null;
 
-  // Si falla, se queda como estaba: se vuelve a intentar al navegar
-  async refresh(): Promise<void> {
+  private readonly nextResource = resource({
+    params: () => {
+      const userId = this.auth.currentUser()?.id;
+      return userId ? { userId, version: this.myTripsChanges.version() } : undefined;
+    },
+    loader: ({ params }) => this.load(params.userId),
+  });
+
+  readonly next = computed<NextDeparture | null>(() => {
+    const userId = this.auth.currentUser()?.id;
+    if (!userId) {
+      return null;
+    }
+    if (this.nextResource.hasValue()) {
+      return this.nextResource.value();
+    }
+    return this.last?.userId === userId ? this.last.next : null;
+  });
+
+  refresh(): void {
+    this.nextResource.reload();
+  }
+
+  // Si la API falla, el que había. Otro error deja el recurso en error
+  // (resource() lo guarda, no lo lanza) y el coche, como estaba
+  private async load(userId: string): Promise<NextDeparture | null> {
     try {
-      const { items } = await this.trips.listMyTripEntries('upcoming', 0);
-      const candidates = await Promise.all(items.map((entry) => this.toCandidate(entry)));
-      const next = pickNextTrip(
-        candidates
-          .filter((candidate) => candidate !== null)
-          .filter(({ trip }) => trip.status !== 'in_progress'),
-      );
-      this.nextState.set(
-        next ? { departureAt: next.trip.departureAt, link: nextTripLink(next) } : null,
-      );
+      const next = await this.fetchNext();
+      this.last = { userId, next };
+      return next;
     } catch (error) {
       rethrowUnlessApiError(error);
+      return this.last?.userId === userId ? this.last.next : null;
     }
+  }
+
+  private async fetchNext(): Promise<NextDeparture | null> {
+    const { items } = await this.trips.listMyTripEntries('upcoming', 0);
+    const candidates = await Promise.all(items.map((entry) => this.toCandidate(entry)));
+    const next = pickNextTrip(
+      candidates
+        .filter((candidate) => candidate !== null)
+        .filter(({ trip }) => trip.status !== 'in_progress'),
+    );
+    return next ? { departureAt: next.trip.departureAt, link: nextTripLink(next) } : null;
   }
 
   private async toCandidate(entry: TripEntryResponse): Promise<NextTrip | null> {

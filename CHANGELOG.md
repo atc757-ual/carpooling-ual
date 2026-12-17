@@ -34,6 +34,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **En curso, el próximo viaje se quedaba en el anterior:** al publicar uno que sale antes (o cancelar, empezar o terminar uno, o pedir, dejar o cerrar una plaza), el coche de la navegación seguía con el viaje de antes hasta cambiar de pantalla, y al pulsarlo abría ese. Ahora se vuelve a pedir en cuanto el usuario cambia sus viajes, y si llegan dos respuestas cuenta la última.
 - **Panel, la franja de Configuración y Catálogos se perdía:** al cambiar de sección con las pastillas (`?section=`) desaparecían el título y las pestañas de arriba, en escritorio y en el móvil.
 - **Permisos al entrar, confirmar los que se dan:** en el aviso de la primera vez, al activar las notificaciones o la ubicación se pasaba al paso siguiente sin decir nada. Ahora sale el mismo toast que al activarlas en Perfil o al publicar un viaje; lo que no se da lo sigue diciendo el propio paso.
 - **Notificaciones, sin volver a ofrecerlas con el permiso ya dado:** al cerrar sesión se borra el token de este dispositivo, pero el permiso del móvil o del navegador sigue dado; al volver a entrar, la app las daba por apagadas y al publicar un viaje o pedir plaza ofrecía activarlas otra vez. Ahora, al entrar, con el permiso dado y sin token lo registra sin preguntar; si falla, siguen apagadas y lo vuelve a intentar en el próximo arranque.

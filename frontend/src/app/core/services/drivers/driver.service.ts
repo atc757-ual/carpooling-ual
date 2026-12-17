@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiError } from '../../models/api-error.model';
 import { AuthService } from '../auth/auth.service';
+import { MyTripsChangesService } from '../trips/my-trips-changes.service';
 import {
   DriverStatus,
   DriverTrip,
@@ -25,6 +26,7 @@ import { SeatRequest } from '../../models/seat-request.model';
 export class DriverService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
   private readonly apiUrl = environment.apiUrl;
 
   getStatus(): Promise<DriverStatus> {
@@ -136,22 +138,28 @@ export class DriverService {
   }
 
   publishTrip(trip: PublishTripRequest): Promise<PublishedTrip> {
-    return this.request(this.http.post<PublishedTrip>(`${this.apiUrl}/trips`, trip));
+    return this.changing(this.request(this.http.post<PublishedTrip>(`${this.apiUrl}/trips`, trip)));
   }
 
   cancelTrip(tripId: string): Promise<DriverTrip> {
-    return this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/cancel`, null));
+    return this.changing(
+      this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/cancel`, null)),
+    );
   }
 
   // RF-11: desde START_WINDOW_MIN (10 min) antes de la salida
   startTrip(tripId: string): Promise<DriverTrip> {
-    return this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/start`, null));
+    return this.changing(
+      this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/start`, null)),
+    );
   }
 
   // Con su posición, si se sabe: la API guarda a cuántos metros del destino
   finishTrip(tripId: string, coordinates: [number, number] | null = null): Promise<DriverTrip> {
     const body = coordinates ? { position: { type: 'Point', coordinates } } : null;
-    return this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/finish`, body));
+    return this.changing(
+      this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/finish`, body)),
+    );
   }
 
   // Dónde está ahora el conductor ([longitud, latitud]); la hora la pone el servidor
@@ -160,6 +168,13 @@ export class DriverService {
     await this.request(
       this.http.post<void>(`${this.apiUrl}/trips/${tripId}/positions`, { position }),
     );
+  }
+
+  // Tras un cambio en los viajes del usuario, el aviso (solo si sale bien)
+  private async changing<T>(change: Promise<T>): Promise<T> {
+    const result = await change;
+    this.myTripsChanges.notify();
+    return result;
   }
 
   private async request<T>(response: Observable<T>): Promise<T> {

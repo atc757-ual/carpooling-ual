@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../models/api-error.model';
 import { AuthService } from '../auth/auth.service';
+import { MyTripsChangesService } from '../trips/my-trips-changes.service';
 import { SeatRequestsService } from './seat-requests.service';
 
 describe('SeatRequestsService', () => {
@@ -84,6 +85,27 @@ describe('SeatRequestsService', () => {
 
     expect(await mine).toEqual([{ id: 'r1' }]);
     expect(await cancelled).toEqual({ id: 'r1', status: 'cancelled' });
+  });
+
+  // Pedir, dejar o cerrar una plaza cambia el próximo viaje; consultar, no
+  it('tells that the trips changed after requesting, cancelling, leaving or arriving', async () => {
+    const version = TestBed.inject(MyTripsChangesService).version;
+    const calls: [Promise<unknown>, string][] = [
+      [requests.request('t1', 1), '/api/trips/t1/requests'],
+      [requests.cancel('r1'), '/api/requests/r1/cancel'],
+      [requests.leaveDelayed('r2'), '/api/requests/r2/leave-delayed'],
+      [requests.arrive('r3'), '/api/requests/r3/arrive'],
+    ];
+    for (const [call, url] of calls) {
+      http.expectOne(url).flush({ id: 'r' });
+      await call;
+    }
+    expect(version()).toBe(4);
+
+    const mine = requests.listMine();
+    http.expectOne('/api/users/me/requests?limit=100').flush([]);
+    await mine;
+    expect(version()).toBe(4);
   });
 
   it('turns API errors into ApiError', async () => {

@@ -9,6 +9,7 @@ import {
   inject,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -71,6 +72,7 @@ import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-g
 import { findTabHeading } from '../../core/models/tab-heading.model';
 import { LiveTripIntroModal } from './live-trip-intro-modal/live-trip-intro-modal';
 import { NextDepartureService, shortDeparture } from './next-departure.service';
+import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
 import { keepChromeInActivePage } from './tabs-chrome';
 import { bestEffort } from '../../shared/utils/best-effort.util';
 
@@ -164,6 +166,7 @@ export class TabsPage implements OnInit {
   private readonly modalController = inject(ModalController);
   private readonly chat = inject(ChatService);
   private readonly nextDeparture = inject(NextDepartureService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
   protected readonly headingContent = inject(HeadingContentService);
   private readonly push = inject(PushNotificationsService);
   private readonly permissionPrompts = inject(PermissionPromptsService);
@@ -271,6 +274,13 @@ export class TabsPage implements OnInit {
       tabs: this.ionTabs,
       tabsElement: this.tabsElement,
       destroyRef: this.destroyRef,
+    });
+    // Empezar o terminar un viaje cambia el que está en curso: al momento,
+    // sin esperar al siguiente sondeo (el próximo ya lo pide su servicio)
+    effect(() => {
+      if (this.myTripsChanges.version() > 0) {
+        untracked(() => void this.chat.refreshLiveTrip());
+      }
     });
     // El botón atrás del sistema (Android) pregunta también a las pestañas
     afterNextRender(() => this.backButton.trackOutlet(this.ionTabs().outlet, this.destroyRef));
@@ -433,7 +443,7 @@ export class TabsPage implements OnInit {
       void this.notifications.refreshUnread();
       void this.chat.refreshUnread();
       void this.chat.refreshLiveTrip();
-      void this.nextDeparture.refresh();
+      this.nextDeparture.refresh();
     }
   }
 
