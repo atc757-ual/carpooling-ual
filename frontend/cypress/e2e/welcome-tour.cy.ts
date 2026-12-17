@@ -36,7 +36,7 @@ function logIn(isFirstTime: boolean): void {
   cy.get('app-login ion-input[formControlName="email"] input').type('mario.perez@ual.es');
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
-  cy.location('pathname').should('eq', '/tabs/search');
+  cy.location('pathname').should('eq', '/tabs/live');
 }
 
 const TOUR = 'app-welcome-tour-modal';
@@ -72,7 +72,7 @@ for (const viewport of VIEWPORTS) {
       // Ya visto en este dispositivo: al volver a entrar no sale
       cy.intercept('POST', '/api/auth/refresh', accessToken(['passenger']));
       cy.reload();
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
       cy.get('app-tabs .help-button').filter(':visible').should('exist');
       cy.get(TOUR).should('not.exist');
     });

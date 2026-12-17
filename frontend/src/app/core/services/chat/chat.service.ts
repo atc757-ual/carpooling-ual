@@ -76,6 +76,10 @@ export class ChatService {
   // que tienen el conductor y sus pasajeros aceptados; se actualiza con
   // refreshLiveTrip
   readonly liveTrip = this.liveTripState.asReadonly();
+  // Ya se ha preguntado una vez (bien o mal): hasta entonces, el coche de la
+  // navegación no sabe qué enseñar y espera
+  private readonly liveTripKnownState = signal(false);
+  readonly liveTripKnown = this.liveTripKnownState.asReadonly();
 
   // Con hasUnread=true y limit=1, X-Total-Count dice si hay algo nuevo. Si
   // falla, se queda como estaba: el punto no es motivo para un error
@@ -108,6 +112,8 @@ export class ChatService {
     } catch (error) {
       // Se vuelve a intentar en la siguiente navegación
       rethrowUnlessApiError(error);
+    } finally {
+      this.liveTripKnownState.set(true);
     }
   }
 

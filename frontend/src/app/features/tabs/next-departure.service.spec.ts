@@ -46,8 +46,10 @@ describe('NextDepartureService', () => {
       page(driven('late', '2026-12-15T08:00:00Z'), driven('soon', '2026-12-14T08:00:00Z')),
     );
     const service = create();
+    expect(service.isKnown()).toBe(false);
     await settle();
 
+    expect(service.isKnown()).toBe(true);
     expect(listMyTripEntries).toHaveBeenCalledWith('upcoming', 0);
     expect(service.next()).toEqual({
       departureAt: '2026-12-14T08:00:00Z',
@@ -141,6 +143,16 @@ describe('NextDepartureService', () => {
     await settle();
 
     expect(service.next()?.link).toBe('/tabs/trips/published/soon');
+  });
+
+  // Si la primera pregunta falla, el coche deja de esperar igualmente
+  it('knows there is nothing to show when the first answer fails', async () => {
+    listMyTripEntries.mockRejectedValueOnce(new TypeError('boom'));
+    const service = create();
+    await settle();
+
+    expect(service.isKnown()).toBe(true);
+    expect(service.next()).toBeNull();
   });
 
   it('asks nothing without a session, and forgets the trip when logging out', async () => {

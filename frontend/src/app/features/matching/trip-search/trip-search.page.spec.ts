@@ -169,28 +169,7 @@ describe('TripSearchPage', () => {
     expect(alert?.getAttribute('href')).toBe('/tabs/trips/requests/r0');
   });
 
-  it('does not duplicate the waiting notice when the next trip card already shows it', async () => {
-    const fixture = await setUp(null, {
-      pending: 1,
-      nextTripEntries: [
-        {
-          role: 'passenger',
-          request: {
-            id: 'r0',
-            status: 'pending',
-            trip: { id: 't0' },
-          },
-        },
-      ],
-    });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const root = fixture.nativeElement as HTMLElement;
-
-    expect(root.querySelector('a.trip-search__pending')).toBeNull();
-  });
-
-  it('asks again for the requests and the next trip when coming back to the tab', async () => {
+  it('asks again for the requests when coming back to the tab', async () => {
     const fixture = await setUp(null);
     const listMine = vi.mocked(TestBed.inject(SeatRequestsService).listMine);
     const calls = listMine.mock.calls.length;

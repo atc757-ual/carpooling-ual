@@ -7,7 +7,7 @@ import { legalAcceptanceGuard } from './core/guards/legal-acceptance.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { profileGuard } from './core/guards/profile.guard';
 import { totpSetupGuard, totpSetupOnlyGuard } from './core/guards/totp-setup.guard';
-import { HOME_PATH, PUBLISH_PATH, SEARCH_PATH, WELCOME_PATH } from './core/guards/redirect-paths';
+import { HOME_PATH, LIVE_PATH, WELCOME_PATH } from './core/guards/redirect-paths';
 import { AuthService } from './core/services/auth/auth.service';
 import { LegalDocumentsService } from './core/services/users/legal-documents.service';
 import { ADMIN_ROUTES } from './features/admin/admin.routes';
@@ -100,14 +100,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/tabs/tabs.page').then((m) => m.TabsPage),
     children: [
       {
-        // Al entrar en la app, Buscar; quien solo es conductor (Buscar pide el
-        // perfil de pasajero), Publicar. Se aplica antes de authGuard: sin
-        // sesión no hay perfiles y va a Publicar, que el guard manda a la
-        // bienvenida
+        // Al entrar en la app, En curso: el viaje de ahora, el próximo o, sin
+        // viajes, Buscar y Publicar
         path: '',
         pathMatch: 'full',
-        redirectTo: () =>
-          inject(AuthService).hasProfile('passenger') ? SEARCH_PATH : PUBLISH_PATH,
+        redirectTo: LIVE_PATH,
+      },
+      {
+        path: 'live',
+        loadComponent: () =>
+          import('./features/tabs/live-tab/live-tab.page').then((m) => m.LiveTabPage),
+        data: {
+          heading: {
+            // Como Buscar: en el móvil, el título se desplaza con el contenido
+            title: 'routes.live.title',
+            subtitle: 'routes.live.subtitle',
+            scrollsWithContent: true,
+          } satisfies TabHeading,
+        },
       },
       {
         path: 'search',

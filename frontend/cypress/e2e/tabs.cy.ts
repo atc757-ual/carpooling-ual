@@ -32,7 +32,7 @@ function logIn(profiles: string[], activeMode: string | null = null): void {
   cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
-  cy.location('pathname').should('eq', '/tabs/search');
+  cy.location('pathname').should('eq', '/tabs/live');
 }
 
 for (const viewport of VIEWPORTS) {
@@ -68,34 +68,35 @@ for (const viewport of VIEWPORTS) {
       cy.intercept('GET', '/api/users/me/conversations*', []);
     });
 
-    it('shows the five fixed destinations and opens Buscar by default', () => {
+    it('shows the five fixed destinations and opens Inicio by default', () => {
+      cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
       logIn(['passenger']);
 
-      cy.location('pathname').should('eq', '/tabs/search');
-      // En medio, el coche («En curso»)
+      cy.location('pathname').should('eq', '/tabs/live');
+      // En medio, Inicio (sin viajes; con uno, la hora o «En curso»)
       destinationLabels().should(
         'deep.equal',
         isDesktop
-          ? ['Buscar', 'Publicar', 'En curso', 'Tus viajes', 'Mensajes']
+          ? ['Buscar', 'Publicar', 'Inicio', 'Tus viajes', 'Mensajes']
           : ['Buscar', 'Publicar', 'Tus viajes', 'Mensajes'],
       );
     });
 
-    it('explains what the car is for without trips and leads to publishing one', () => {
-      cy.intercept('GET', '/api/users/me/trip-entries*', []);
+    it('invites to search or publish without trips and leads to publishing one', () => {
+      cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
       logIn(['passenger']);
 
-      cy.get('app-tabs .live-tab').filter(':visible').should('contain', 'En curso').click();
-      cy.contains('app-live-trip-intro-modal', 'Tu viaje, en directo').should('be.visible');
-      cy.contains('app-live-trip-intro-modal ion-button', 'Publicar un viaje').click();
+      cy.get('app-tabs .live-tab').filter(':visible').should('contain', 'Inicio');
+      cy.contains('app-live-tab', 'Aún no tienes viajes').should('be.visible');
+      cy.contains('app-live-tab ion-button', 'Publicar un viaje').click();
 
       cy.location('pathname').should('eq', '/tabs/publish');
     });
 
-    it('opens Buscar even when the driver side was last used', () => {
+    it('opens Inicio whatever side was last used', () => {
       logIn(['passenger', 'driver'], 'driver');
 
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
     });
 
     it('remembers the side when going to Publicar', () => {
@@ -164,6 +165,7 @@ for (const viewport of VIEWPORTS) {
       });
 
       it('has the top menu with the greeting and the strip below', () => {
+        cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
         logIn(['passenger']);
 
         // El logotipo y el saludo se turnan, como en el móvil
@@ -172,16 +174,18 @@ for (const viewport of VIEWPORTS) {
         cy.contains('app-tabs .top-nav .bell-button', 'Notificaciones').should('be.visible');
         cy.contains('app-tabs .top-nav .profile-button', 'Mi perfil').should('be.visible');
         cy.contains('app-tabs .top-nav .logout-button', 'Salir').should('be.visible');
-        cy.contains('app-tabs .top-nav__link', 'Buscar').should(
+        // Se entra por Inicio: marcado el destino del centro
+        cy.contains('app-tabs .top-nav .live-tab', 'Inicio').should(
           'have.attr',
           'aria-current',
           'page',
         );
-        cy.contains('app-tabs .greeting-bar', '¿A dónde vamos hoy?').should('be.visible');
+        cy.contains('Aún no tienes viajes').should('be.visible');
         cy.get('app-tabs ion-tab-bar').should('not.be.visible');
       });
     } else {
       it('has the header with the logo and the greeting, and the tabs at the bottom', () => {
+        cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
         logIn(['passenger']);
 
         // El logotipo y el saludo se turnan: los dos están en la cabecera
@@ -191,7 +195,8 @@ for (const viewport of VIEWPORTS) {
         cy.get('app-tabs .app-header .profile-button').should('be.visible');
         cy.get('app-tabs .app-header .logout-button').should('not.exist');
         cy.get('app-tabs .app-header .back-button').should('not.exist');
-        cy.contains('ion-tab-button', 'Buscar').should('have.class', 'tab-selected');
+        // Se entra por Inicio: marcada la pestaña del centro
+        cy.get('app-tabs .live-tab--bar').should('have.attr', 'aria-selected', 'true');
       });
     }
 

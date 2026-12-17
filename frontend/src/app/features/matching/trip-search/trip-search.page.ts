@@ -1,6 +1,5 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { NextTripCard } from '../../trips/next-trip-card/next-trip-card';
-import { Component, computed, inject, resource, viewChild } from '@angular/core';
+import { Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonCard,
@@ -44,7 +43,6 @@ import { fallbackOnApiError } from '../../../core/models/api-error.model';
     IonIcon,
     TripSearchForm,
     UsualTripCard,
-    NextTripCard,
     TranslocoPipe,
   ],
   templateUrl: './trip-search.page.html',
@@ -53,7 +51,6 @@ import { fallbackOnApiError } from '../../../core/models/api-error.model';
 export class TripSearchPage {
   private readonly auth = inject(AuthService);
   private readonly seatRequests = inject(SeatRequestsService);
-  private readonly nextTrip = viewChild(NextTripCard);
 
   private readonly drivers = inject(DriverService);
 
@@ -85,17 +82,11 @@ export class TripSearchPage {
   private readonly myRequests = resource({
     loader: () => this.seatRequests.listMine().catch(fallbackOnApiError([])),
   });
-  private readonly pendingList = computed(() => {
-    if (!this.myRequests.hasValue()) {
-      return [];
-    }
-    const allPending = this.myRequests.value().filter(({ status }) => status === 'pending');
-    const shown = this.nextTrip()?.next();
-    if (shown?.role === 'passenger' && shown.request.status === 'pending') {
-      return allPending.filter(({ id }) => id !== shown.request.id);
-    }
-    return allPending;
-  });
+  private readonly pendingList = computed(() =>
+    this.myRequests.hasValue()
+      ? this.myRequests.value().filter(({ status }) => status === 'pending')
+      : [],
+  );
   readonly pendingRequests = computed(() => this.pendingList().length);
   // Con una sola, el aviso lleva a ella; con varias, a Tus viajes
   readonly pendingLink = computed(() => {
@@ -107,10 +98,9 @@ export class TripSearchPage {
   protected readonly chevronIcon = chevronForward;
   protected readonly carIcon = carOutline;
 
-  // Ionic guarda la pantalla: al volver a la pestaña, el próximo viaje y el
-  // aviso de solicitudes se piden de nuevo
+  // Ionic guarda la pantalla: al volver a la pestaña, el aviso de solicitudes
+  // y los vehículos se piden de nuevo
   ionViewWillEnter(): void {
-    this.nextTrip()?.reload();
     this.myRequests.reload();
     this.vehicles.reload();
   }

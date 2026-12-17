@@ -277,9 +277,3 @@
     gap: var(--space-xxs);
   }
 }
-
-// El próximo viaje dentro de la tarjeta: 16px hasta los pasos, solo si hay
-// Sin próximo viaje (aún cargando o sin viajes), no ocupa su hueco
-.publish__next-trip:not(:has(.next-trip, app-live-trip-banner)) {
-  display: none;
-}

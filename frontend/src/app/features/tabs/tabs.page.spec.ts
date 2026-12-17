@@ -2,8 +2,9 @@ import { setAppLocale } from '../../core/i18n/app-locale';
 import { Component, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { ModalController, NavController, provideIonicAngular } from '@ionic/angular';
+import { NavController, provideIonicAngular } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { carSportOutline, homeOutline } from 'ionicons/icons';
 import { vi } from 'vitest';
 import { Profile, User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth/auth.service';
@@ -74,7 +75,9 @@ describe('TabsPage', () => {
   const refreshUnreadMessages = vi.fn().mockResolvedValue(undefined);
   const liveTrip = signal<LiveTrip | null>(null);
   const refreshLiveTrip = vi.fn().mockResolvedValue(undefined);
+  const liveTripKnown = signal(true);
   const nextDeparture = signal<NextDeparture | null>(null);
+  const nextDepartureKnown = signal(true);
   const refreshNextDeparture = vi.fn().mockResolvedValue(undefined);
   const listMyTripEntries = vi.fn();
   const resume = vi.fn().mockResolvedValue(undefined);
@@ -130,6 +133,7 @@ describe('TabsPage', () => {
             unreadConversationCount: unreadMessages,
             refreshUnread: refreshUnreadMessages,
             liveTrip,
+            liveTripKnown,
             refreshLiveTrip,
           },
         },
@@ -139,7 +143,11 @@ describe('TabsPage', () => {
         },
         {
           provide: NextDepartureService,
-          useValue: { next: nextDeparture, refresh: refreshNextDeparture },
+          useValue: {
+            next: nextDeparture,
+            isKnown: nextDepartureKnown,
+            refresh: refreshNextDeparture,
+          },
         },
         { provide: DriverTrackingService, useValue: { resume } },
         {
@@ -169,7 +177,9 @@ describe('TabsPage', () => {
     unreadMessages.set(0);
     refreshUnreadMessages.mockClear();
     liveTrip.set(null);
+    liveTripKnown.set(true);
     nextDeparture.set(null);
+    nextDepartureKnown.set(true);
     refreshNextDeparture.mockClear();
     setMode.mockClear();
   });
@@ -214,7 +224,8 @@ describe('TabsPage', () => {
       fixture.nativeElement.querySelectorAll('.top-nav__link'),
       (el: HTMLElement) => el.textContent?.trim(),
     );
-    expect(links).toEqual(['Buscar', 'Publicar', 'En curso', 'Tus viajes', 'Mensajes']);
+    // Sin viajes, el destino del centro es «Inicio»
+    expect(links).toEqual(['Buscar', 'Publicar', 'Inicio', 'Tus viajes', 'Mensajes']);
   });
 
   it('gives the car of the tab bar the role its tablist requires', () => {
@@ -226,28 +237,46 @@ describe('TabsPage', () => {
     expect(car.getAttribute('aria-selected')).toBe('false');
   });
 
-  it('explains what the car is for without trips, and goes where the user chooses', async () => {
+  it('shows Inicio with the house without trips, and opens the Inicio screen', async () => {
     const page = render();
     fixture.detectChanges();
-    const onDidDismiss = vi.fn().mockResolvedValue({ role: 'backdrop' });
-    const create = vi
-      .spyOn(TestBed.inject(ModalController), 'create')
-      .mockResolvedValue({ present: vi.fn(), onDidDismiss } as unknown as HTMLIonModalElement);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
+    expect(page.isHome()).toBe(true);
+    expect(page.liveTabIcon()).toBe(homeOutline);
+    expect(page.liveTabText()).toBe('Inicio');
+    expect(page.liveTabLabel()).toBe('Inicio, aún no tienes viajes próximos');
+    expect(fixture.nativeElement.querySelectorAll('.live-tab--home')).toHaveLength(2);
+    await page.handleLiveTab();
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/live');
+  });
+
+  // Al entrar, hasta saber si hay viaje en curso y cuál es el próximo: ni
+  // «Inicio» ni la hora, el indicador de carga
+  it('shows a spinner in the car tab until it knows what to show', () => {
+    liveTripKnown.set(false);
+    const page = render();
+    fixture.detectChanges();
+
+    expect(page.liveTabPending()).toBe(true);
+    expect(page.liveTabText()).toBe('');
+    expect(page.liveTabLabel()).toBe('Cargando tu viaje');
+    const cars = fixture.nativeElement.querySelectorAll('.live-tab');
+    expect(fixture.nativeElement.querySelectorAll('.live-tab ion-spinner')).toHaveLength(2);
+    expect(cars[0].getAttribute('aria-busy')).toBe('true');
+
+    // Sabe que no hay en curso, pero aún no cuál es el próximo
+    liveTripKnown.set(true);
+    nextDepartureKnown.set(false);
+    expect(page.liveTabPending()).toBe(true);
+    // Con un viaje en curso, el próximo no hace falta
+    liveTrip.set({ tripId: 't1', myRole: 'driver' });
+    expect(page.liveTabPending()).toBe(false);
     expect(page.liveTabText()).toBe('En curso');
-    expect(page.liveTabLabel()).toBe('En curso, sin viaje ahora. Ver para qué sirve');
-    await page.handleLiveTab();
-    expect(create).toHaveBeenCalledTimes(1);
-    expect(navigate).not.toHaveBeenCalled();
-
-    onDidDismiss.mockResolvedValueOnce({ role: 'search' });
-    await page.handleLiveTab();
-    expect(navigate).toHaveBeenLastCalledWith('/tabs/search');
-
-    onDidDismiss.mockResolvedValueOnce({ role: 'publish' });
-    await page.handleLiveTab();
-    expect(navigate).toHaveBeenLastCalledWith('/tabs/publish');
+    nextDepartureKnown.set(true);
+    liveTrip.set(null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.live-tab ion-spinner')).toBeNull();
   });
 
   it('shows when the next trip leaves and opens it, unless one is in progress', async () => {
@@ -264,8 +293,10 @@ describe('TabsPage', () => {
     );
     expect(texts).toEqual(['Hoy 07:40', 'Hoy 07:40']);
     expect(page.liveTabLabel()).toBe('Hoy 07:40, abrir tu próximo viaje');
+    expect(page.liveTabIcon()).toBe(carSportOutline);
+    // A Inicio, donde está la tarjeta del próximo viaje
     await page.handleLiveTab();
-    expect(navigate).toHaveBeenLastCalledWith('/tabs/trips/published/t9');
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/live');
 
     liveTrip.set({ tripId: 't1', myRole: 'driver' });
     fixture.detectChanges();

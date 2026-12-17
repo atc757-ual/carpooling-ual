@@ -154,9 +154,8 @@ describe('TripRouteMap', () => {
   it('handles mobile dragging toggle on zoom, pre-existing leaflet id, and guard branches', async () => {
     const leafletModule = await import('leaflet');
     const browser = (
-      ((leafletModule as unknown as { default?: typeof leafletModule }).default ?? leafletModule)
-        .Browser as unknown as { mobile: boolean }
-    );
+      (leafletModule as unknown as { default?: typeof leafletModule }).default ?? leafletModule
+    ).Browser as unknown as { mobile: boolean };
     const origMobile = browser.mobile;
     browser.mobile = true;
 

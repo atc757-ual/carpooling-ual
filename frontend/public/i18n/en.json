@@ -48,7 +48,9 @@
       "logoutShort": "Log out",
       "liveTrip": "Live",
       "liveTripOpen": "Open the live trip",
-      "liveTripNone": "Live, no trip now. See what it is for",
+      "home": "Home",
+      "liveTripLoading": "Loading your trip",
+      "liveTripNone": "Home, no upcoming trips yet",
       "nextTripOpen": "{{ when }}, open your next trip",
       "newMessages": "(new messages)",
       "notifications": "Notifications",
@@ -156,7 +158,9 @@
         "7": "Sunday"
       }
     },
-    "scrollHint": "Scroll for more"
+    "scrollHint": "Scroll for more",
+    "routeTowards": "To {{ place }}",
+    "routeFromPlace": "From {{ place }}"
   },
   "search": {
     "pending": {
@@ -811,7 +815,10 @@
   "nextTrip": {
     "proximoViaje": "Next trip",
     "driving": "You drive",
-    "riding": "You ride"
+    "riding": "You ride",
+    "viewTrip": "See the trip",
+    "viewSeat": "See your seat",
+    "viewRequest": "See your request"
   },
   "myTrips": {
     "pagesAria": "Trip list pages",
@@ -1621,7 +1628,13 @@
       "publishTitle": "Publish a trip",
       "publishDetail": "Share your route to campus",
       "searchTitle": "Find a trip",
-      "searchDetail": "Find someone heading your way"
+      "searchDetail": "Find someone heading your way",
+      "helpTitle": "Any questions?",
+      "helpDetail": "FAQs and support",
+      "setupTitle": "Set up your trips",
+      "setupDetail": "Your vehicles and travel preferences",
+      "profileTitle": "Your profile",
+      "profileDetail": "Your photo, details and privacy"
     },
     "quickReplies": {
       "at_pickup": "I'm at the pick-up point",
@@ -1716,6 +1729,10 @@
     "trips": {
       "title": "Your trips",
       "subtitle": "Your trips and seat requests."
+    },
+    "live": {
+      "title": "Your next trip",
+      "subtitle": "Once it starts, you will see the live map here."
     },
     "messages": {
       "title": "Messages",
@@ -2020,7 +2037,6 @@
       "verSolicitudes": "See requests",
       "verViaje": "See trip",
       "oneRequest": "1 request to answer",
-      "freeOf": "{{ available }} of {{ offered }} free",
       "linkLabel": "{{ action }}, you drive: {{ when }}, {{ route }}"
     },
     "myTrips": {
@@ -2441,5 +2457,11 @@
       "profile": "Your details, your vehicle, your preferences and your privacy.",
       "help": "FAQs, support and this tour, in case you want to see it again."
     }
+  },
+  "liveTab": {
+    "following": "Next trips",
+    "allTrips": "See all in Your trips",
+    "emptyTitle": "No trips yet",
+    "emptySubtitle": "Find a trip or publish yours, and you will see here when it leaves."
   }
 }

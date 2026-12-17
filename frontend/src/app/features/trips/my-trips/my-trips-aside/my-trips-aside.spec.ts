@@ -26,7 +26,7 @@ describe('MyTripsAside', () => {
   }
 
   const titles = (root: HTMLElement): string[] =>
-    [...root.querySelectorAll('.my-trips-aside__item-text > :first-child')].map(
+    [...root.querySelectorAll('.suggestions-card__item-text > :first-child')].map(
       (title) => title.textContent ?? '',
     );
 

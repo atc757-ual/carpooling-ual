@@ -46,6 +46,8 @@ describe('ChatService', () => {
   });
 
   it('knows the trip in progress and the role in it', async () => {
+    // Hasta la primera respuesta, el coche de la navegación no sabe qué enseñar
+    expect(chat.liveTripKnown()).toBe(false);
     const refreshing = chat.refreshLiveTrip();
     const request = http.expectOne((req) => req.url === '/api/users/me/conversations');
     expect(request.request.params.get('tripStatus')).toBe('in_progress');
@@ -53,6 +55,7 @@ describe('ChatService', () => {
     request.flush([{ trip: { id: 't1' }, myRole: 'passenger' }]);
     await refreshing;
     expect(chat.liveTrip()).toEqual({ tripId: 't1', myRole: 'passenger' });
+    expect(chat.liveTripKnown()).toBe(true);
 
     const ended = chat.refreshLiveTrip();
     http.expectOne((req) => req.url === '/api/users/me/conversations').flush([]);
@@ -67,6 +70,8 @@ describe('ChatService', () => {
       .flush(null, { status: 500, statusText: 'Error' });
     await refreshing;
     expect(chat.liveTrip()).toBeNull();
+    // Aunque falle, ya no espera (el coche no se queda cargando)
+    expect(chat.liveTripKnown()).toBe(true);
   });
 
   it('keeps the dot as it was when the check fails', async () => {

@@ -332,7 +332,6 @@
     <div class="passenger-detail__heading">
       <div class="passenger-detail__title-row">
         <h1 class="passenger-detail__title">
-          <ion-icon class="passenger-detail__role-icon" [icon]="personIcon" aria-hidden="true" />
           {{ roleKey() | transloco }} ·
           {{ when() }}
         </h1>
@@ -346,7 +345,10 @@
         </span>
       </div>
       <!-- El código, para citarlo en soporte o en una incidencia -->
-      <span class="text-caption text-color-muted">
+      <!-- El icono del papel, junto al código (en el título, en el móvil se
+           partía por la hora) -->
+      <span class="passenger-detail__code text-caption text-color-muted">
+        <ion-icon class="passenger-detail__role-icon" [icon]="personIcon" aria-hidden="true" />
         {{ 'common.tripCode' | transloco: { code: trip()?.code } }}
       </span>
       <ion-breadcrumbs class="passenger-detail__breadcrumbs ion-hide-md-down">

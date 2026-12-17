@@ -2,12 +2,10 @@
   <!-- Móvil: el título, dentro del contenido para que se desplace con él -->
   <app-section-heading />
   <div class="trip-search">
-    <!-- La columna de 8: arriba, fuera de la tarjeta, los avisos de la
-         pantalla (el viaje en curso o el próximo y las solicitudes que esperan
-         respuesta); debajo, la búsqueda -->
+    <!-- La columna de 8: arriba, fuera de la tarjeta, el aviso de las
+         solicitudes que esperan respuesta; debajo, la búsqueda. El viaje en
+         curso y el próximo, en la pestaña En curso -->
     <div class="trip-search__main">
-      <app-next-trip-card class="trip-search__next-trip" />
-
       <!-- El aviso entero lleva a la solicitud (o a Tus viajes, si hay varias). En
            ámbar, como la etiqueta «Pendiente»: esperan respuesta -->
       @if (pendingRequests(); as pending) {

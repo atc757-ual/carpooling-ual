@@ -48,7 +48,9 @@
       "logoutShort": "Salir",
       "liveTrip": "En curso",
       "liveTripOpen": "Abrir el viaje en curso",
-      "liveTripNone": "En curso, sin viaje ahora. Ver para qué sirve",
+      "home": "Inicio",
+      "liveTripLoading": "Cargando tu viaje",
+      "liveTripNone": "Inicio, aún no tienes viajes próximos",
       "nextTripOpen": "{{ when }}, abrir tu próximo viaje",
       "newMessages": "(mensajes nuevos)",
       "notifications": "Notificaciones",
@@ -156,7 +158,9 @@
         "7": "domingo"
       }
     },
-    "scrollHint": "Desliza para ver más"
+    "scrollHint": "Desliza para ver más",
+    "routeTowards": "Hacia {{ place }}",
+    "routeFromPlace": "Desde {{ place }}"
   },
   "search": {
     "pending": {
@@ -811,7 +815,10 @@
   "nextTrip": {
     "proximoViaje": "Próximo viaje",
     "driving": "Conduces",
-    "riding": "Viajas"
+    "riding": "Viajas",
+    "viewTrip": "Ver el viaje",
+    "viewSeat": "Ver tu plaza",
+    "viewRequest": "Ver tu solicitud"
   },
   "myTrips": {
     "pagesAria": "Páginas de tus viajes",
@@ -1621,7 +1628,13 @@
       "publishTitle": "Publicar viaje",
       "publishDetail": "Comparte tu recorrido al campus",
       "searchTitle": "Buscar viaje",
-      "searchDetail": "Encuentra quien vaya hacia tu destino"
+      "searchDetail": "Encuentra quien vaya hacia tu destino",
+      "helpTitle": "¿Tienes dudas?",
+      "helpDetail": "Preguntas frecuentes y soporte",
+      "setupTitle": "Configura tus viajes",
+      "setupDetail": "Tus vehículos y preferencias de viaje",
+      "profileTitle": "Tu perfil",
+      "profileDetail": "Tu foto, tus datos y la privacidad"
     },
     "quickReplies": {
       "at_pickup": "Ya estoy en el punto",
@@ -1716,6 +1729,10 @@
     "trips": {
       "title": "Tus viajes",
       "subtitle": "Tus viajes y las solicitudes de plaza."
+    },
+    "live": {
+      "title": "Tu próximo viaje",
+      "subtitle": "Cuando empiece, aquí verás el mapa en directo."
     },
     "messages": {
       "title": "Mensajes",
@@ -2020,7 +2037,6 @@
       "verSolicitudes": "Ver solicitudes",
       "verViaje": "Ver viaje",
       "oneRequest": "1 solicitud por responder",
-      "freeOf": "{{ available }} de {{ offered }} libres",
       "linkLabel": "{{ action }}, conduces: {{ when }}, {{ route }}"
     },
     "myTrips": {
@@ -2441,5 +2457,11 @@
       "profile": "Tus datos, tu vehículo, tus preferencias y tu privacidad.",
       "help": "Preguntas frecuentes, soporte y este recorrido, por si quieres volver a verlo."
     }
+  },
+  "liveTab": {
+    "following": "Siguientes viajes",
+    "allTrips": "Ver todos en Tus viajes",
+    "emptyTitle": "Aún no tienes viajes",
+    "emptySubtitle": "Busca un viaje o publica el tuyo, y aquí verás cuándo sale."
   }
 }

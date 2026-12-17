@@ -20,24 +20,19 @@ function collectLazyLoaders(routeList: readonly Route[]): (() => unknown)[] {
 }
 
 describe('application routes', () => {
-  it('opens Search with a passenger profile, and Publish for a driver only', () => {
+  // Siempre Inicio (el próximo viaje o, sin viajes, Buscar y Publicar), con
+  // el título que se desplaza con el contenido en el móvil
+  it('opens Inicio, whatever the profiles of the user', () => {
     const tabsRoute = routes.find(({ path }) => path === 'tabs');
-    const redirectTo = tabsRoute?.children?.find(({ path }) => path === '')?.redirectTo;
-    const landingFor = (isPassenger: boolean): unknown => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideAppTransloco(),
-          { provide: AuthService, useValue: { hasProfile: () => isPassenger } },
-        ],
-      });
-      return TestBed.runInInjectionContext(() =>
-        typeof redirectTo === 'function' ? redirectTo({} as never) : redirectTo,
-      );
-    };
+    const children = tabsRoute?.children ?? [];
 
-    expect(landingFor(true)).toBe('/tabs/search');
-    expect(landingFor(false)).toBe('/tabs/publish');
+    expect(children.find(({ path }) => path === '')?.redirectTo).toBe('/tabs/live');
+    const live = children.find(({ path }) => path === 'live');
+    expect(live?.loadComponent).toBeTypeOf('function');
+    expect(live?.data?.['heading']).toMatchObject({
+      title: 'routes.live.title',
+      scrollsWithContent: true,
+    });
   });
 
   it('opens the admin panel on the trips and has one route per screen', () => {

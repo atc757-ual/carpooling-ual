@@ -54,6 +54,17 @@ export class NextDepartureService {
     return this.last?.userId === userId ? this.last.next : null;
   });
 
+  // Ya se sabe (llegó la respuesta, falló o hay el de antes de esta cuenta):
+  // hasta entonces, el coche espera
+  readonly isKnown = computed(() => {
+    const userId = this.auth.currentUser()?.id;
+    return (
+      this.nextResource.hasValue() ||
+      this.nextResource.error() !== undefined ||
+      (userId !== undefined && this.last?.userId === userId)
+    );
+  });
+
   refresh(): void {
     this.nextResource.reload();
   }
