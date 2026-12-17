@@ -7,6 +7,7 @@
     class="header-action help-button"
     fill="clear"
     routerLink="/tabs/profile/help"
+    [routerDirection]="isOnHelp() ? 'back' : 'forward'"
     routerLinkActive="header-action--active"
     [attr.aria-label]="'common.nav.help' | transloco"
   >
@@ -21,6 +22,7 @@
     class="header-action profile-button"
     fill="clear"
     routerLink="/tabs/profile"
+    [routerDirection]="isOnProfileDetail() ? 'back' : 'forward'"
     [routerLinkActive]="isOnHelp() ? '' : 'header-action--active'"
     [attr.aria-label]="'common.nav.profile' | transloco"
   >
@@ -123,15 +125,24 @@
             class="top-nav__link live-tab"
             [class.live-tab--on]="liveTrip()"
             [class.live-tab--next]="nextTrip()"
+            [class.live-tab--home]="isHome()"
+            [attr.aria-busy]="liveTabPending()"
             [class.live-tab--active]="isOnLiveTrip()"
             [attr.aria-current]="isOnLiveTrip() ? 'page' : null"
             [attr.aria-label]="liveTabLabel()"
             (click)="handleLiveTab()"
           >
             <span class="live-tab__circle">
-              <ion-icon [icon]="carIcon" aria-hidden="true" />
+              @if (liveTabPending()) {
+                <ion-spinner name="crescent" aria-hidden="true" />
+              } @else {
+                <ion-icon [icon]="liveTabIcon()" aria-hidden="true" />
+              }
             </span>
-            <span aria-hidden="true">{{ liveTabText() }}</span>
+            <!-- «Inicio», la hora del próximo o «En curso» (el nombre, en aria-label) -->
+            @if (liveTabText(); as text) {
+              <span aria-hidden="true">{{ text }}</span>
+            }
           </button>
         }
         <a
@@ -213,15 +224,23 @@
           class="live-tab live-tab--bar"
           [class.live-tab--on]="liveTrip()"
           [class.live-tab--next]="nextTrip()"
+          [class.live-tab--home]="isHome()"
+          [attr.aria-busy]="liveTabPending()"
           [class.live-tab--active]="isOnLiveTrip()"
           [attr.aria-selected]="isOnLiveTrip()"
           [attr.aria-label]="liveTabLabel()"
           (click)="handleLiveTab()"
         >
           <span class="live-tab__circle">
-            <ion-icon [icon]="carIcon" aria-hidden="true" />
+            @if (liveTabPending()) {
+              <ion-spinner name="crescent" aria-hidden="true" />
+            } @else {
+              <ion-icon [icon]="liveTabIcon()" aria-hidden="true" />
+            }
           </span>
-          <span class="live-tab__text" aria-hidden="true">{{ liveTabText() }}</span>
+          @if (liveTabText(); as text) {
+            <span class="live-tab__text" aria-hidden="true">{{ text }}</span>
+          }
         </button>
       }
       <ion-tab-button [tab]="tab.path">

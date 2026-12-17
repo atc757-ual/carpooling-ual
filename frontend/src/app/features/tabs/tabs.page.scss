@@ -441,26 +441,23 @@ ion-tab-button {
   }
 }
 
-// Con un próximo viaje: en azul y con su salida debajo, pero quieto (el pulso
-// es solo del viaje en curso)
-.live-tab--next {
-  color: var(--color-link);
-
-  .live-tab__circle {
-    border-color: var(--color-primary);
-    background: var(--color-primary-subtle);
-    color: var(--color-link);
-  }
-}
+// Con un próximo viaje: su salida debajo, pero en gris como las demás
+// pestañas. El azul es de la pestaña abierta (--active) y del viaje en curso
+// (--on): si no, parecían marcadas dos a la vez
 
 // En la barra de abajo, en medio: el círculo y, debajo, su texto, alineado
 // con el de las demás pestañas
 .live-tab--bar {
   flex: 1;
+  // El margen y las esquinas de las demás pestañas (ion-tab-button), para que
+  // el fondo de la seleccionada sea igual
+  margin: var(--space-xs);
+  border-radius: var(--radius-s);
   flex-direction: column;
   gap: min(0.125rem, 2px);
   min-width: min(4rem, 72px); // 64px: cabe «Hoy 07:40»
-  padding: 0 0 min(0.375rem, 6px);
+  // 6px arriba y abajo: el círculo no queda pegado al borde de la barra
+  padding: min(0.375rem, 6px) 0;
 
   .live-tab__circle {
     width: min(2.25rem, 42px); // 36px, con tope (texto grande del sistema)
@@ -473,8 +470,7 @@ ion-tab-button {
   white-space: nowrap;
 }
 
-.live-tab--on .live-tab__text,
-.live-tab--next .live-tab__text {
+.live-tab--on .live-tab__text {
   font-weight: var(--font-weight-semibold);
 }
 
@@ -482,10 +478,11 @@ ion-tab-button {
 .top-nav .live-tab {
   // La línea de abajo, transparente como en las demás (.live-tab la quita)
   border-bottom: var(--border-width-xl) solid transparent;
-  color: var(--color-text-muted);
+  // Del color de los demás destinos; en azul con el viaje en curso y abierta
+  color: var(--color-text);
 
   &.live-tab--on,
-  &.live-tab--next {
+  &.live-tab--active {
     color: var(--color-link);
   }
 
@@ -499,17 +496,77 @@ ion-tab-button {
   }
 }
 
-// En una pantalla En curso: el coche seleccionado, en blanco sobre el círculo
-// azul, y el texto como el de la pestaña activa
+// En la pestaña En curso o en una pantalla del viaje en curso: el coche
+// seleccionado, con el texto como el de la pestaña activa
 .live-tab--active {
   color: var(--color-link);
   font-weight: var(--font-weight-semibold);
 
+  // Abierta sin viaje en marcha: como las demás pestañas seleccionadas, el
+  // icono azul sobre azul claro, sin relleno ni latido
   .live-tab__circle {
     border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+    color: var(--color-link);
+  }
+
+  // Con el viaje en marcha: el círculo azul relleno, con su latido (--on).
+  // El azul fuerte y el latido son solo del viaje en curso
+  &.live-tab--on .live-tab__circle {
     background: var(--color-primary);
     color: var(--color-on-primary);
   }
+}
+
+// «Inicio» (sin viajes): una pestaña más, sin círculo. En la barra de abajo,
+// la casa del tamaño de los demás iconos y el texto como el suyo; en
+// escritorio, solo el texto, como los demás destinos. Seleccionada, igual que
+// ellas (el fondo o la raya, y el color)
+.live-tab--home {
+  .live-tab__circle {
+    width: auto;
+    height: auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+}
+
+.live-tab--bar.live-tab--home .live-tab__circle ion-icon {
+  font-size: var(--tab-icon-size);
+}
+
+// Mientras se pregunta: el indicador de carga, del tamaño de los iconos y en
+// el gris de las pestañas
+.live-tab ion-spinner {
+  --color: var(--color-text-muted);
+
+  width: var(--icon-size-m);
+  height: var(--icon-size-m);
+}
+
+.live-tab--bar ion-spinner {
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+}
+
+.top-nav .live-tab--home {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+
+  &.live-tab--active {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  // Sin icono, como los demás destinos (salvo el indicador de carga)
+  &:not([aria-busy='true']) .live-tab__circle {
+    display: none;
+  }
+}
+
+// En la barra de abajo, el fondo azul claro de la pestaña seleccionada
+.live-tab--bar.live-tab--active {
+  background: var(--color-primary-subtle);
 }
 
 // En escritorio, la línea azul de abajo, como la pestaña activa (con

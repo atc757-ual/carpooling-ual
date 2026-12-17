@@ -1,0 +1,34 @@
+@if (items().length > 0) {
+  <ion-card class="suggestions-card">
+    <ion-card-header>
+      <ion-card-title [id]="titleId">{{ heading() }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <nav [attr.aria-labelledby]="titleId">
+        <!-- Cada fila, un ion-item que lleva a su pantalla (la flecha es la suya,
+             detail); toda la fila se pinta de azul claro al pasar o pulsar -->
+        <ion-list class="suggestions-card__list">
+          @for (item of items(); track item.link; let isLast = $last) {
+            <ion-item
+              class="suggestions-card__item"
+              [routerLink]="item.link"
+              [detail]="true"
+              [lines]="isLast ? 'none' : 'full'"
+            >
+              <ion-icon
+                slot="start"
+                class="suggestions-card__item-icon"
+                [icon]="item.icon"
+                aria-hidden="true"
+              />
+              <ion-label class="suggestions-card__item-text">
+                <span class="text-body text-body--strong">{{ item.title }}</span>
+                <span class="text-body-s text-color-muted">{{ item.detail }}</span>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      </nav>
+    </ion-card-content>
+  </ion-card>
+}

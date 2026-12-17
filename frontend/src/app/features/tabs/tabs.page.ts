@@ -23,12 +23,12 @@ import {
   IonIcon,
   IonLabel,
   IonRouterLink,
+  IonSpinner,
   IonTabBar,
   IonTabButton,
   IonTabs,
   IonTitle,
   IonToolbar,
-  ModalController,
   NavController,
 } from '@ionic/angular';
 import { filter, map } from 'rxjs';
@@ -38,6 +38,7 @@ import {
   carSportOutline,
   chatbubblesOutline,
   helpCircleOutline,
+  homeOutline,
   logoGithub,
   logoLinkedin,
   logOutOutline,
@@ -48,7 +49,7 @@ import {
 } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BackButtonPlugin } from '../../core/plugins/back-button-plugin';
-import { WELCOME_PATH } from '../../core/guards/redirect-paths';
+import { LIVE_PATH, WELCOME_PATH } from '../../core/guards/redirect-paths';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { confirmLogout } from '../../core/services/auth/confirm-logout';
 import { ConfirmService } from '../../core/services/ui/confirm.service';
@@ -70,7 +71,6 @@ import { NotificationsService } from '../../core/services/notifications/notifica
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-greeting';
 import { findTabHeading } from '../../core/models/tab-heading.model';
-import { LiveTripIntroModal } from './live-trip-intro-modal/live-trip-intro-modal';
 import { NextDepartureService, shortDeparture } from './next-departure.service';
 import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
 import { keepChromeInActivePage } from './tabs-chrome';
@@ -105,12 +105,16 @@ export function badgeLabel(count: number): string {
 }
 
 const LIVE_TAB_INDEX = 2;
-// Las pantallas En curso (pasajero y conductor): cuelgan de Tus viajes, pero
-// en la navegación se marca el coche, no Tus viajes
-const LIVE_TRIP_URL = /^\/tabs\/trips\/(ride|drive)\//;
+// La pestaña En curso y las pantallas del viaje en curso (pasajero y
+// conductor): estas cuelgan de Tus viajes, pero en la navegación se marca el
+// coche, no Tus viajes
+const LIVE_TRIP_URL = /^\/tabs\/(live(\?|$)|trips\/(ride|drive)\/)/;
 // Ayuda vive bajo Mi perfil, pero en la cabecera es su propio botón: con
 // Ayuda abierta, Mi perfil no se marca
 const HELP_URL = /^\/tabs\/profile\/help(\/|\?|$)/;
+// Los destinos de Mi perfil con subruta se alcanzan volviendo a la sección,
+// no apilando de nuevo la ruta principal
+const PROFILE_DETAIL_URL = /^\/tabs\/profile\/[^/?]+(?:[/?]|$)/;
 
 // Qué lado guarda cada pestaña al entrar (y por dónde se abre la próxima vez)
 const SIDES: readonly { path: string; mode: TravelMode }[] = [
@@ -143,6 +147,7 @@ const SIDES: readonly { path: string; mode: TravelMode }[] = [
     IonIcon,
     IonLabel,
     IonRouterLink,
+    IonSpinner,
     IonTabBar,
     IonTabButton,
     IonTabs,
@@ -163,7 +168,6 @@ export class TabsPage implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly trips = inject(TripsService);
   private readonly navController = inject(NavController);
-  private readonly modalController = inject(ModalController);
   private readonly chat = inject(ChatService);
   private readonly nextDeparture = inject(NextDepartureService);
   private readonly myTripsChanges = inject(MyTripsChangesService);
@@ -218,21 +222,42 @@ export class TabsPage implements OnInit {
     ),
     { initialValue: HELP_URL.test(this.router.url) },
   );
+  readonly isOnProfileDetail = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => PROFILE_DETAIL_URL.test(this.router.url)),
+    ),
+    { initialValue: PROFILE_DETAIL_URL.test(this.router.url) },
+  );
 
   // El coche siempre sirve: con un viaje en curso se enciende y lo abre; si no,
   // enseña cuándo sale el próximo y lo abre; y sin viajes, explica para qué es
   readonly liveTrip = this.chat.liveTrip;
   readonly nextTrip = computed(() => (this.liveTrip() ? null : this.nextDeparture.next()));
-  // El texto de debajo: «Hoy 07:40» con un próximo viaje; si no, «En curso»
+  // Al entrar, mientras se pregunta: un indicador de carga en su sitio, en vez
+  // de «Inicio» que enseguida pasa a la hora o a «En curso»
+  readonly liveTabPending = computed(
+    () => !this.chat.liveTripKnown() || (this.liveTrip() === null && !this.nextDeparture.isKnown()),
+  );
+  // El texto de debajo: «En curso» con el viaje en marcha, «Hoy 07:40» con un
+  // próximo; sin viajes, «Inicio» (es la pantalla de entrada; «En curso» sin
+  // viaje confundía)
   readonly liveTabText = computed(() => {
     this.language.currentLanguage();
+    if (this.liveTabPending()) {
+      return '';
+    }
     const next = this.nextTrip();
-    return next
-      ? shortDeparture(next.departureAt)
-      : this.transloco.translate('common.nav.liveTrip');
+    if (next) {
+      return shortDeparture(next.departureAt);
+    }
+    return this.transloco.translate(this.liveTrip() ? 'common.nav.liveTrip' : 'common.nav.home');
   });
   readonly liveTabLabel = computed(() => {
     this.language.currentLanguage();
+    if (this.liveTabPending()) {
+      return this.transloco.translate('common.nav.liveTripLoading');
+    }
     const next = this.nextTrip();
     if (next) {
       return this.transloco.translate('common.nav.nextTripOpen', {
@@ -300,28 +325,18 @@ export class TabsPage implements OnInit {
   protected readonly logoutIcon = logOutOutline;
   protected readonly profileIcon = personOutline;
   protected readonly helpIcon = helpCircleOutline;
-  protected readonly carIcon = carSportOutline;
+  // Sin viajes, «Inicio» con la casa, como una pestaña más; con un viaje
+  // próximo o en marcha, el coche en su círculo
+  readonly isHome = computed(() => !this.liveTrip() && !this.nextTrip());
+  readonly liveTabIcon = computed(() => (this.isHome() ? homeOutline : carSportOutline));
 
+  // Con un viaje en curso, directo a su mapa (un toque, con el coche en
+  // marcha); si no, la pestaña En curso, con el próximo o para qué sirve
   async handleLiveTab(): Promise<void> {
-    const next = this.nextTrip();
-    if (next) {
-      await this.router.navigateByUrl(next.link);
-    } else if (this.liveTrip()) {
+    if (this.liveTrip()) {
       await this.openLiveTrip();
     } else {
-      await this.explainLiveTrip();
-    }
-  }
-
-  private async explainLiveTrip(): Promise<void> {
-    const modal = await this.modalController.create({
-      component: LiveTripIntroModal,
-      cssClass: ['info-dialog', 'confirm-dialog'],
-    });
-    await modal.present();
-    const { role } = await modal.onDidDismiss();
-    if (role === 'search' || role === 'publish') {
-      await this.router.navigateByUrl(`/tabs/${role}`);
+      await this.router.navigateByUrl(LIVE_PATH);
     }
   }
 

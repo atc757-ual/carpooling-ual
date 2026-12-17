@@ -1,33 +1,34 @@
 import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, inject, linkedSignal, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonIcon } from '@ionic/angular';
-import { carOutline, chevronForward, locationOutline, personOutline } from 'ionicons/icons';
+import { IonButton, IonCard, IonCardContent, IonIcon } from '@ionic/angular';
+import { carOutline, personOutline } from 'ionicons/icons';
+import { RouteLines } from '../../../shared/components/ui/route-text/route-lines';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { TripEntryResponse } from '../../../core/models/my-trips.model';
+import { MyTripsChangesService } from '../../../core/services/trips/my-trips-changes.service';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { formatDateLabel } from '../../../shared/components/ui/datetime-field/datetime-field';
 import { formatTime } from '../../matching/trip-results';
-import { occupiedSeats, routeEnds } from '../my-trips/my-trips-summary';
-import { LiveTripBanner } from '../my-trips/live-trip-banner/live-trip-banner';
+import { routeEnds } from '../my-trips/my-trips-summary';
 import { isOpenRequest, NextTrip, nextTripLink, nextTripStatus, pickNextTrip } from './next-trip';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
-// «Próximo viaje», arriba de Buscar y de Publicar: el viaje más cercano del
-// usuario en cualquiera de sus papeles (el que está en curso, con la misma
-// tarjeta que arriba de Tus viajes), con la hora, el trayecto, el estado y el
-// papel; toda ella lleva al viaje (sin botones dentro, 23/11/2026). Sin viaje
-// no se ve. Ionic guarda las pantallas: quien la usa llama a reload() al volver a
-// la pestaña (ionViewWillEnter)
+// «Tu próximo viaje», lo principal de En curso: el viaje más cercano del
+// usuario en cualquiera de sus papeles, con la hora, el estado, el papel, la
+// ruta y el botón al viaje. Sin viaje no se ve; con uno en marcha tampoco (En
+// curso abre su mapa, isLive). Ionic guarda las pantallas: quien la usa llama
+// a reload() al volver a la pestaña (ionViewWillEnter)
 @Component({
   selector: 'app-next-trip-card',
-  imports: [RouterLink, IonIcon, LiveTripBanner, TranslocoPipe],
+  imports: [RouterLink, IonButton, IonCard, IonCardContent, IonIcon, RouteLines, TranslocoPipe],
   templateUrl: './next-trip-card.html',
   styleUrl: './next-trip-card.scss',
 })
 export class NextTripCard {
   private readonly auth = inject(AuthService);
   private readonly trips = inject(TripsService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
 
   private readonly profiles = computed(() => {
     this.auth.currentUser();
@@ -37,8 +38,9 @@ export class NextTripCard {
     };
   });
 
+  // También cuando el usuario cambia sus viajes (publica, cancela, empieza...)
   private readonly data = resource({
-    params: () => this.profiles(),
+    params: () => ({ ...this.profiles(), version: this.myTripsChanges.version() }),
     loader: async ({ params }): Promise<NextTrip | null> => {
       // La primera página de «Próximos» ya va por la salida (la en curso,
       // primero) y con los dos papeles: basta para el más cercano
@@ -48,7 +50,18 @@ export class NextTripCard {
     },
   });
 
-  readonly next = computed(() => (this.data.hasValue() ? this.data.value() : null));
+  // Mientras vuelve a preguntar (al volver a la pestaña o al cambiar sus
+  // viajes), el de antes: la tarjeta y el título de Inicio no parpadean
+  readonly next = linkedSignal<NextTrip | null | undefined, NextTrip | null>({
+    source: () => (this.data.hasValue() ? this.data.value() : undefined),
+    computation: (value, previous) => (value === undefined ? (previous?.value ?? null) : value),
+  });
+  // Ya ha respondido alguna vez (bien o con error): Inicio no enseña «sin
+  // viajes» antes de saberlo
+  readonly isKnown = linkedSignal<boolean, boolean>({
+    source: () => this.data.hasValue() || this.data.error() !== undefined,
+    computation: (known, previous) => known || (previous?.value ?? false),
+  });
   readonly isLive = computed(() => this.next()?.trip.status === 'in_progress');
   readonly link = computed(() => {
     const next = this.next();
@@ -66,24 +79,20 @@ export class NextTripCard {
     const day = formatDateLabel(new Date(next.trip.departureAt).toLocaleDateString('sv-SE'));
     return `${day} · ${formatTime(next.trip.departureAt)}`;
   });
-  // El destino (la tarjeta dice solo adónde va)
+  // El botón del pie: al viaje (conductor), a la plaza o a la solicitud
+  readonly actionLabel = localizedComputed(() => {
+    const next = this.next();
+    if (next?.role === 'passenger') {
+      return translate(
+        next.request.status === 'pending' ? 'nextTrip.viewRequest' : 'nextTrip.viewSeat',
+      );
+    }
+    return translate('nextTrip.viewTrip');
+  });
+  // El origen y el destino («Hacia» y «Desde»)
   readonly ends = localizedComputed(() => {
     const next = this.next();
     return next ? routeEnds(next.trip) : null;
-  });
-  // En curso: cuántos van (conductor) o quién conduce (pasajero), como en la
-  // tarjeta de Tus viajes
-  readonly liveDetail = localizedComputed(() => {
-    const next = this.next();
-    if (!next) {
-      return '';
-    }
-    return next.role === 'driver'
-      ? translate('screens.nextTripCard.plazasOcupadas', {
-          value1: occupiedSeats(next.trip),
-          offeredSeats: next.trip.offeredSeats,
-        })
-      : translate('screens.passengerTripCard.drives', { name: next.trip.driver.name });
   });
   reload(): void {
     this.data.reload();
@@ -109,7 +118,5 @@ export class NextTripCard {
   }
 
   protected readonly driverIcon = carOutline;
-  protected readonly chevronIcon = chevronForward;
   protected readonly passengerIcon = personOutline;
-  protected readonly destinationIcon = locationOutline;
 }

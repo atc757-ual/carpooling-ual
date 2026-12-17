@@ -37,15 +37,26 @@
   box-shadow: var(--shadow-base);
   color: var(--color-link);
   cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast),
+    border-color var(--motion-duration-fast);
 
   ion-icon {
     font-size: var(--icon-size-l);
   }
 
+  // El azul claro de los demás botones al pasar o pulsar (el gris de antes
+  // casi no se veía sobre el mapa)
   @media (any-hover: hover) {
     &:hover {
-      background: var(--color-surface-subtle);
+      border-color: var(--color-primary);
+      background: var(--color-primary-subtle);
     }
+  }
+
+  &:active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
   }
 
   &:focus-visible {

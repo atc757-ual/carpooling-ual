@@ -41,13 +41,16 @@ describe('DriverTripSummary', () => {
   // Toda la fila es el enlace (ion-item [routerLink])
   const link = (root: HTMLElement) => root.querySelector('ion-item.driver-summary');
 
-  it('shows the route, the free seats and links to the detail', () => {
+  // Hacia dónde y, debajo, desde dónde; sin el código ni las plazas (en el
+  // detalle)
+  it('shows the route in two lines and links to the detail', () => {
     const root = render(TRIP);
 
-    expect(root.querySelector('.driver-summary__route')?.textContent).toBe(
-      'Roquetas de Mar →  a Campus UAL',
+    expect(root.querySelector('.driver-summary__route')?.textContent?.trim()).toBe(
+      'Hacia Campus UALDesde Roquetas de Mar',
     );
-    expect(root.textContent).toContain('2 de 3 libres');
+    expect(root.textContent).not.toContain('libres');
+    expect(root.textContent).not.toContain('VJ-');
     expect(link(root)?.getAttribute('href')).toBe('/tabs/trips/published/t1');
     expect(link(root)?.getAttribute('aria-label')).toContain('Ver solicitudes, conduces:');
     expect(link(root)?.getAttribute('aria-label')).toContain(', Roquetas de Mar a Campus UAL');
@@ -82,7 +85,9 @@ describe('DriverTripSummary', () => {
   it('falls back to generic names without place names', () => {
     const root = render({ ...TRIP, originName: null, destinationName: null } as DriverTrip);
 
-    expect(root.querySelector('.driver-summary__route')?.textContent).toBe('Origen →  a Destino');
+    expect(root.querySelector('.driver-summary__route')?.textContent?.trim()).toBe(
+      'Hacia DestinoDesde Origen',
+    );
   });
 
   it('offers to start when the departure is close', () => {

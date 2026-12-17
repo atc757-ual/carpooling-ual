@@ -279,16 +279,6 @@ describe('PublishTripPage', () => {
     expect(page.hasUnsavedChanges()).toBe(false);
   });
 
-  it('asks again for the next trip when coming back to the tab', async () => {
-    await openPage();
-    expect(listMyTripEntries).toHaveBeenCalledTimes(1);
-
-    page.ionViewWillEnter();
-    await harness.fixture.whenStable();
-
-    expect(listMyTripEntries).toHaveBeenCalledTimes(2);
-  });
-
   it('moves forward with the buttons and back to the previous step by its name', async () => {
     await openPage();
     fillTrip();
@@ -668,9 +658,8 @@ describe('PublishTripPage', () => {
     page.ionViewWillEnter();
     expect(page.loadState()).toBe('ready');
     expect(page.vehiclesState()).toBe('ready');
-    await harness.fixture.whenStable();
-
-    expect(page.vehicles()).toEqual(otherCars);
+    // La recarga no la sigue la estabilidad de Angular: se espera a los coches
+    await vi.waitFor(() => expect(page.vehicles()).toEqual(otherCars));
     // El selector pone el primero en lugar del borrado
     expect(page.tripForm.controls.vehicleId.value).toBe('v2');
   });

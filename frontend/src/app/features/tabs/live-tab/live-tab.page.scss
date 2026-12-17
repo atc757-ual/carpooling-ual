@@ -1,0 +1,124 @@
+@use 'breakpoints' as bp;
+
+// Móvil: una columna con el margen de la página; el lado, al final
+.live-tab-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-l) var(--page-gutter);
+
+  ion-card {
+    margin: 0;
+  }
+}
+
+.live-tab-page__main,
+.live-tab-page__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+// Escritorio: la columna de 8 y la de 4, como Buscar; el lado, fijo al bajar
+@include bp.up(md) {
+  .live-tab-page {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .live-tab-page__aside {
+    position: sticky;
+    top: calc(var(--top-nav-height) + var(--space-l));
+  }
+}
+
+.live-tab-page__card {
+  padding-bottom: var(--space-base);
+}
+
+// El día de cada grupo, con el margen de la tarjeta; el primero, pegado al
+// título
+.live-tab-page__day {
+  margin: var(--space-base) var(--space-base) var(--space-xs);
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+// Las filas, dentro del margen de la tarjeta (como el título y el botón)
+.live-tab-page__list {
+  margin: 0 var(--space-base);
+  padding: 0;
+  background: transparent;
+}
+
+// Al pie: en el móvil y la tableta, a todo el ancho (como los demás botones
+// de la pantalla); en el escritorio (md), a la derecha
+.live-tab-page__all {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-base) var(--space-base) 0;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+@include bp.up(md) {
+  .live-tab-page__all {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+// El estado vacío, menos ancho que la columna: el texto en un ancho de
+// lectura (32rem) y los dos botones, uno encima del otro, de 22rem (a todo el
+// ancho en el móvil). El estado vacío ajusta su acción a lo que tiene dentro:
+// aquí la ensancha (::ng-deep, porque es de su plantilla)
+app-empty-state ::ng-deep {
+  .empty-state > * {
+    max-width: 32rem;
+  }
+
+  // A lo ancho (con el tope de 32rem) pero centrada: con align-self: stretch
+  // y el tope se quedaba a la izquierda
+  .empty-state__action {
+    width: 100%;
+    align-items: center;
+  }
+}
+
+.live-tab-page__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  width: 22rem;
+  max-width: 100%;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+// El título de la franja (escritorio), como el de las demás pestañas
+.live-tab-page__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  p {
+    max-width: 70ch;
+    margin: 0;
+  }
+}
+
+.live-tab-page__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}

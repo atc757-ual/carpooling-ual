@@ -25,6 +25,8 @@ describe('authGuard', () => {
   // /tabs redirige a Publicar antes de pasar por el guard
   it('sends a guest landing on Publicar to the welcome screen', () => {
     expect(guard.run(authGuard, '/tabs/publish')).toBe('/auth/welcome');
+    // Inicio, la pestaña de entrada
+    expect(guard.run(authGuard, '/tabs/live')).toBe('/auth/welcome');
   });
 
   // Sin servidor al abrir la app: la ventana «Sin conexión», no la bienvenida

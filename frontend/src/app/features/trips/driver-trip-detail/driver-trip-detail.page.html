@@ -126,11 +126,11 @@
 <ng-template #tripHeading>
   @if (trip(); as trip) {
     <div class="driver-detail__heading">
-      <!-- Una línea con la misma letra: el coche, el papel y cuándo; el
-           estado, a la derecha -->
+      <!-- Una línea con la misma letra: el papel y cuándo; el estado, a la
+           derecha. Debajo, el coche y el código (con el icono en el título,
+           en el móvil se partía por la hora) -->
       <div class="driver-detail__title-row">
         <h1 class="driver-detail__title">
-          <ion-icon class="driver-detail__role-icon" [icon]="carIcon" aria-hidden="true" />
           {{ roleKey() | transloco }}
           · {{ when() }}
         </h1>
@@ -148,7 +148,8 @@
         </span>
       </div>
       <!-- El código, para citarlo en soporte o en una incidencia -->
-      <span class="text-caption text-color-muted">
+      <span class="driver-detail__code text-caption text-color-muted">
+        <ion-icon class="driver-detail__role-icon" [icon]="carIcon" aria-hidden="true" />
         {{ 'common.tripCode' | transloco: { code: trip.code } }}
       </span>
       @if (trip.finishedBy === 'system') {

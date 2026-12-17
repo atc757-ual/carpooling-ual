@@ -29,8 +29,16 @@
   gap: var(--space-s);
 }
 
+// El código, con el icono del papel delante
+.driver-detail__code {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 .driver-detail__role-icon {
   flex: none;
+  font-size: var(--icon-size-s);
   color: var(--color-link);
 }
 

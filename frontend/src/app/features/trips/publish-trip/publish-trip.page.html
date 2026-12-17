@@ -25,11 +25,10 @@
         <!-- Escritorio: los pasos en la columna de 8 y, en la de 4, «Tu
                las preguntas (pasos 1 y 2) o qué pasa después (3 y 4) -->
         <div class="publish__layout">
-          <!-- La columna de 8: arriba, fuera de la tarjeta, los avisos de la
-               pantalla (el viaje en curso o el próximo y la suspensión por
-               cancelaciones tardías); debajo, los pasos -->
+          <!-- La columna de 8: arriba, fuera de la tarjeta, el aviso de la
+               suspensión por cancelaciones tardías; debajo, los pasos. El
+               viaje en curso y el próximo, en la pestaña En curso -->
           <div class="publish__main">
-            <app-next-trip-card class="publish__next-trip" />
             @if (publishingSuspendedUntil(); as until) {
               <div
                 class="notice notice--danger notice--icon publish__suspended-notice"

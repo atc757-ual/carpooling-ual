@@ -75,7 +75,6 @@ import {
   PickupModeControls,
   PickupModeField,
 } from '../pickup-mode-field/pickup-mode-field';
-import { NextTripCard } from '../next-trip-card/next-trip-card';
 import { PublishNextSteps } from '../publish-next-steps/publish-next-steps';
 import { VehiclePicker } from '../vehicle-picker/vehicle-picker';
 import { ReturnTripControls, ReturnTripField } from '../return-trip-field/return-trip-field';
@@ -184,7 +183,6 @@ function getDefaultArrival(now = new Date()): { date: string; time: string } {
     TripRouteMap,
     PublishNextSteps,
     VehiclePicker,
-    NextTripCard,
     TranslocoPipe,
   ],
   templateUrl: './publish-trip.page.html',
@@ -205,7 +203,6 @@ export class PublishTripPage implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly celebration = inject(CelebrationService);
   private readonly publishDraft = inject(PublishDraftService);
-  private readonly nextTrip = viewChild(NextTripCard);
   private readonly stepIndicator = viewChild(StepIndicator);
   private readonly initialDeparture = getDefaultArrival();
 
@@ -680,10 +677,9 @@ export class PublishTripPage implements OnInit {
   };
 
   // Ionic guarda la pantalla: al volver a la pestaña se piden de nuevo el
-  // próximo viaje, el estado del conductor y sus vehículos, que pueden haber
-  // cambiado en Mi perfil. La primera vez los pide ngOnInit
+  // estado del conductor y sus vehículos, que pueden haber cambiado en Mi
+  // perfil. La primera vez los pide ngOnInit
   ionViewWillEnter(): void {
-    this.nextTrip()?.reload();
     if (this.hasEntered) {
       void this.load({ isRefresh: true });
     }

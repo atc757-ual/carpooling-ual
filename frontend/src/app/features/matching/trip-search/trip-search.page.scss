@@ -117,9 +117,3 @@
 .trip-search__criteria {
   min-height: 23.4375rem; // 375px
 }
-
-// El próximo viaje, fuera de la tarjeta: sin él (aún cargando o sin viajes)
-// no ocupa su hueco en la columna
-.trip-search__next-trip:not(:has(.next-trip, app-live-trip-banner)) {
-  display: none;
-}

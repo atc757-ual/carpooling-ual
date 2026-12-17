@@ -1,5 +1,5 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TabHeading } from '../../../../core/models/tab-heading.model';
 
@@ -12,7 +12,12 @@ import { TabHeading } from '../../../../core/models/tab-heading.model';
   imports: [TranslocoPipe],
   host: { class: 'ion-hide-md-up' },
   template: `
-    @if (heading; as heading) {
+    @if (title(); as title) {
+      <h1 class="section-heading__title">{{ title }}</h1>
+      @if (subtitle(); as subtitle) {
+        <p class="section-heading__subtitle text-body-s text-color-muted">{{ subtitle }}</p>
+      }
+    } @else if (heading; as heading) {
       <h1 class="section-heading__title">{{ heading.title | transloco }}</h1>
       @if (heading.subtitle) {
         <p class="section-heading__subtitle text-body-s text-color-muted">
@@ -48,6 +53,11 @@ import { TabHeading } from '../../../../core/models/tab-heading.model';
   `,
 })
 export class SectionHeading {
+  // Un título que cambia con la pantalla (ya traducido), en lugar del de la
+  // ruta: p. ej. Inicio, según haya viaje o no
+  readonly title = input<string | null>(null);
+  readonly subtitle = input<string | null>(null);
+
   // Solo en las listas que lo desplazan con el contenido: en las demás rutas
   // la franja fija ya muestra el título (si no, salía repetido, p. ej. en la
   // conversación de Mensajes en el móvil)
