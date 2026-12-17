@@ -169,6 +169,30 @@ describe('PushNotificationsService', () => {
     reportError.mockRestore();
   });
 
+  it('on start, registers the token without asking when the permission is given but there is no token', async () => {
+    // Tras cerrar sesión (se borra el token) o un registro que falló
+    channel.checkPermission = permission('granted');
+    const starting = push.start();
+    await answerToken();
+    await starting;
+
+    expect(push.status()).toBe('on');
+    expect(stored['push.token']).toBe('device-token');
+    expect(channel.requestPermission).not.toHaveBeenCalled();
+  });
+
+  it('on start, stays off to try again later when that registration fails', async () => {
+    const reportError = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
+    channel.checkPermission = permission('granted');
+    channel.getToken.mockRejectedValue(new Error('no token'));
+    await push.start();
+
+    expect(push.status()).toBe('off');
+    expect(stored['push.token']).toBeUndefined();
+    expect(reportError).toHaveBeenCalledWith(new Error('no token'));
+    reportError.mockRestore();
+  });
+
   it('refreshes the notices when a push arrives with the app open, and opens a pressed one', async () => {
     await push.start();
     await push.start();
