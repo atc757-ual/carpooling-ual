@@ -1,4 +1,4 @@
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   computed,
@@ -29,7 +29,6 @@ import {
   personCircleOutline,
   searchOutline,
 } from 'ionicons/icons';
-import { translate } from '@jsverse/transloco';
 import { TripEntryResponse } from '../../../core/models/my-trips.model';
 import { MyTripsChangesService } from '../../../core/services/trips/my-trips-changes.service';
 import { TripsService } from '../../../core/services/trips/trips.service';
