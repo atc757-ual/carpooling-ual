@@ -96,6 +96,14 @@ describe('ConversationPage', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    // jsdom no tiene ResizeObserver (lo usa el difuminado de las respuestas rápidas)
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     showError = vi.fn();
     showSuccess = vi.fn();
     showInfo = vi.fn();
@@ -121,6 +129,7 @@ describe('ConversationPage', () => {
   afterEach(() => {
     fixture?.destroy();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('shows the messages, mine on the right, and marks the conversation as read', async () => {
