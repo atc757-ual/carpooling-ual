@@ -1768,6 +1768,8 @@
       "legalUpdate": "Documentos actualizados",
       "adminSimulation": "Simulación · Admin",
       "adminSimulationDaily": "Simulación día a día · Admin",
+      "adminSimulationRun": "Ejecución de la simulación · Admin",
+      "adminSimulationDay": "Día simulado · Admin",
       "adminDigitalTwin": "Gemelo digital · Admin",
       "adminTwinDiagram": "Esquema del gemelo · Admin",
       "adminTwinSuggestions": "Sugerencias del gemelo · Admin",

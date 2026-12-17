@@ -10,8 +10,8 @@ const SETTINGS_PATH = 'settings';
 const SECURITY_PATH = 'security';
 
 // Rutas del panel (hijas de /admin), una pantalla por pestaña (con su detalle
-// en Usuarios, Incidencias y Viajes). Se entra por los Viajes, lo que se mira a
-// diario
+// en Usuarios, Incidencias, Viajes y las ejecuciones de Simulación). Se entra
+// por los Viajes, lo que se mira a diario
 export const ADMIN_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: TRIPS_PATH },
   {
@@ -21,12 +21,24 @@ export const ADMIN_ROUTES: Routes = [
       import('./simulation/admin-simulation.page').then((m) => m.AdminSimulationPage),
   },
   {
+    path: `${SIMULATION_PATH}/runs/:id`,
+    title: 'routes.pageTitles.adminSimulationRun',
+    loadComponent: () =>
+      import('./simulation/run/admin-simulation-run.page').then((m) => m.AdminSimulationRunPage),
+  },
+  {
     path: `${SIMULATION_PATH}/daily`,
     title: 'routes.pageTitles.adminSimulationDaily',
     loadComponent: () =>
       import('./simulation/daily/admin-daily-simulation.page').then(
         (m) => m.AdminDailySimulationPage,
       ),
+  },
+  {
+    path: `${SIMULATION_PATH}/daily/:date`,
+    title: 'routes.pageTitles.adminSimulationDay',
+    loadComponent: () =>
+      import('./simulation/daily/day/admin-daily-day.page').then((m) => m.AdminDailyDayPage),
   },
   {
     path: DIGITAL_TWIN_PATH,

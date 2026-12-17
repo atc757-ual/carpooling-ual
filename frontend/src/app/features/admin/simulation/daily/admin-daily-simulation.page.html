@@ -2,8 +2,7 @@
   <div class="admin-heading__text">
     <h1 class="admin-heading__title">Simulación día a día</h1>
     <p class="text-body-s admin-heading__subtitle">
-      Un día simulado por fecha con el calendario de la UAL, el tiempo de AEMET y los ajustes reales
-      de la plataforma.
+      Cada fecha, simulada con el calendario de la UAL, el tiempo de AEMET y los ajustes reales.
     </p>
   </div>
   <app-admin-section-tabs label="Pantallas de Gemelo digital" [tabs]="sectionTabs" />
@@ -19,102 +18,119 @@
       </span>
     </div>
 
-    <section class="daily__card" aria-labelledby="daily-status">
-      <h2 id="daily-status" class="text-title">Simulación diaria</h2>
-      @if (settings.value(); as settings) {
-        <p class="text-body-s daily__status">
-          @if (settings.dailySimulation) {
-            <b>Encendida</b> · {{ settings.dailySimulationScenario }} frente a S0 · desde el
-            {{ startDate }}
-          } @else {
-            <b>Apagada</b>: no se simulan días nuevos.
-          }
-          · {{ simulatedCount() }} días simulados
-          @if (withoutWeatherCount() > 0) {
-            · {{ withoutWeatherCount() }} sin tiempo
-          }
-          · <a class="admin-table__link" routerLink="/admin/settings">Cambiar en Ajustes</a>
-        </p>
-      }
-    </section>
-
-    @if (items().length > 0) {
-      <div class="daily__actions">
-        <ion-button fill="outline" color="danger" [disabled]="isClearing()" (click)="handleClear()">
-          Borrar el historial sintético
-        </ion-button>
-      </div>
-    }
+    <ion-card role="region" class="daily__card" aria-labelledby="daily-status">
+      <ion-card-header>
+        <ion-card-title id="daily-status">Simulación diaria</ion-card-title>
+      </ion-card-header>
+      <ion-card-content class="admin-detail__card">
+        @if (settings.value(); as settings) {
+          <p class="text-body-s daily__status">
+            @if (settings.dailySimulation) {
+              <b>Encendida</b> · {{ settings.dailySimulationScenario }} frente a S0 · desde el
+              {{ startDate }}
+            } @else {
+              <b>Apagada</b>: no se simulan días nuevos.
+            }
+            · {{ simulatedCount() }} días simulados
+            @if (withoutWeatherCount() > 0) {
+              · {{ withoutWeatherCount() }} sin tiempo
+            }
+          </p>
+          <!-- Sin enlace: sacaba de Gemelo digital y en el móvil no había vuelta -->
+          <p class="text-body-s daily__hint">Se enciende y se apaga en Configuración › Ajustes.</p>
+        }
+        <!-- Borrar va en la tarjeta del estado: es lo que se borra -->
+        @if (items().length > 0) {
+          <div class="daily__actions">
+            <ion-button
+              size="small"
+              fill="outline"
+              [disabled]="isClearing()"
+              (click)="handleClear()"
+            >
+              Borrar el historial sintético
+            </ion-button>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
   </aside>
 
   <div class="daily__main">
     @if (items().length > 0) {
-      <section class="daily__card" aria-labelledby="daily-chart">
-        <h2 id="daily-chart" class="text-title">Evolución diaria</h2>
-        <app-daily-chart [days]="items()" />
-      </section>
+      <ion-card role="region" class="daily__card" aria-labelledby="daily-chart">
+        <ion-card-header>
+          <ion-card-title id="daily-chart">Evolución diaria</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="admin-detail__card">
+          <app-daily-chart [days]="items()" />
+        </ion-card-content>
+      </ion-card>
 
       <section aria-labelledby="daily-days">
-        <ion-card class="admin-list admin-list--padded">
-          <div class="admin-list__head">
-            <h2 id="daily-days" class="admin-list__title">Días</h2>
-          </div>
-          <table class="admin-table daily__table">
-            <thead>
-              <tr>
-                <th scope="col">Fecha</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">Tiempo</th>
-                <th scope="col">Evitados</th>
-                <th scope="col">Cubiertas</th>
-                <th scope="col">Ocupación</th>
-                <th scope="col">Estado</th>
-                <th scope="col"><span class="visually-hidden">Acciones</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of rows(); track row.day.date) {
-                <tr [class.daily__row--open]="row.day.date === selectedDate()">
-                  <td class="daily__cell-date">{{ row.date }}</td>
-                  <td class="daily__cell-type">{{ row.type }}</td>
-                  <td class="daily__cell-weather">{{ row.weather }}</td>
-                  <!-- El nombre de la cifra solo se ve en la tarjeta (sin cabecera);
-                       el lector de pantalla ya lo lee de la columna -->
-                  <td class="daily__cell-avoided">
-                    <span class="daily__cell-label" aria-hidden="true">Evitados</span>
-                    {{ row.avoided }}
-                  </td>
-                  <td class="daily__cell-covered">
-                    <span class="daily__cell-label" aria-hidden="true">Cubiertas</span>
-                    {{ row.covered }}
-                  </td>
-                  <td class="daily__cell-occupancy">
-                    <span class="daily__cell-label" aria-hidden="true">Ocupación</span>
-                    {{ row.occupancy }}
-                  </td>
-                  <td class="daily__cell-status">{{ row.status }}</td>
-                  <td class="daily__cell-action">
-                    <ion-button
-                      size="small"
-                      fill="clear"
-                      [attr.aria-label]="'Ver el ' + row.date"
-                      (click)="handleSelect(row.day)"
-                    >
-                      Ver
-                    </ion-button>
-                  </td>
+        <ion-card class="admin-list">
+          <ion-card-header class="admin-list__head card-header--row">
+            <ion-card-title id="daily-days">Días</ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="admin-list--padded">
+            <table class="admin-table daily__table">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Tiempo</th>
+                  <th scope="col">Evitados</th>
+                  <th scope="col">Cubiertas</th>
+                  <th scope="col">Ocupación</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of pageRows(); track row.day.date) {
+                  <tr>
+                    <td class="daily__cell-date">{{ row.date }}</td>
+                    <td class="daily__cell-type">{{ row.type }}</td>
+                    <td class="daily__cell-weather">{{ row.weather }}</td>
+                    <!-- El nombre de la cifra solo se ve en la tarjeta (sin cabecera);
+                       el lector de pantalla ya lo lee de la columna -->
+                    <td class="daily__cell-avoided">
+                      <span class="daily__cell-label" aria-hidden="true">Evitados</span>
+                      {{ row.avoided }}
+                    </td>
+                    <td class="daily__cell-covered">
+                      <span class="daily__cell-label" aria-hidden="true">Cubiertas</span>
+                      {{ row.covered }}
+                    </td>
+                    <td class="daily__cell-occupancy">
+                      <span class="daily__cell-label" aria-hidden="true">Ocupación</span>
+                      {{ row.occupancy }}
+                    </td>
+                    <td class="daily__cell-status">{{ row.status }}</td>
+                    <td class="daily__cell-action">
+                      <ion-button
+                        size="small"
+                        fill="clear"
+                        [attr.aria-label]="'Ver el ' + row.date"
+                        (click)="handleSelect(row.day)"
+                      >
+                        Ver
+                      </ion-button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <app-pagination
+              class="admin-list__pagination"
+              [offset]="tableOffset()"
+              [limit]="pageSize"
+              [total]="rows().length"
+              (offsetChange)="handleTableOffset($event)"
+            />
+          </ion-card-content>
         </ion-card>
       </section>
-
-      @if (selectedDate(); as date) {
-        <div class="daily__card">
-          <app-daily-day-detail [date]="date" />
-        </div>
-      }
     } @else if (days.hasValue()) {
       <p class="text-body-s daily__empty">
         Aún no hay días simulados. Enciende la simulación diaria en Ajustes y se simularán desde el

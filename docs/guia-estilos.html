@@ -1470,7 +1470,8 @@
     <ul class="rules">
       <li>Las secciones con varias pantallas las enseñan como enlaces en la franja del título, bajo el subtítulo, en el color de la franja; la elegida, subrayada con el borde de acento de 4&nbsp;px y en seminegrita.</li>
       <li>Son enlaces con <code>aria-current="page"</code> dentro de un <code>nav</code> con su nombre («Pantallas de Gemelo digital»), no un <code>ion-segment</code>: cada pestaña es una pantalla con su ruta, y las rutas de antes siguen valiendo.</li>
-      <li><b>Gemelo digital:</b> En vivo (<code>/admin/digital-twin</code>), Esquema (<code>/admin/digital-twin/diagram</code>), Simulación (<code>/admin/simulation</code>) y Calibración (<code>/admin/digital-twin/calibration</code>: «Por días», la tabla en una caja que se desplaza de lado si no cabe, en la columna de 8, y «¿Acierta el gemelo?», las cifras en lista, en la de 4, que en el móvil va arriba).</li>
+      <li><b>Una sola fila que se desliza</b> si no caben (no se parten en dos líneas ni van a un submenú): la marcada se centra al entrar, y el borde por el que quedan más se difumina 24&nbsp;px (<code>.section-tabs--more-start</code> / <code>--more-end</code>, con <code>mask-image</code>), para que se vea que hay más.</li>
+      <li><b>Gemelo digital:</b> En vivo (<code>/admin/digital-twin</code>), Esquema (<code>/admin/digital-twin/diagram</code>), Simulación (<code>/admin/simulation</code>) y Calibración (<code>/admin/digital-twin/calibration</code>: «Por días», la tabla de 10 en 10 en la columna de 8 (en el móvil, cada día una tarjeta con «Sintético» a la derecha de la fecha), y «¿Acierta el gemelo?», las cifras en lista, en la de 4, que en el móvil va arriba).</li>
       <li><b>Configuración:</b> Ajustes y Catálogos (con sus listas, las preguntas frecuentes y los documentos legales).</li>
       <li><b>Ajustes, como Catálogos:</b> en la columna de 4 (fija al bajar; arriba en el móvil), la tarjeta «Ajuste» con una pastilla por tarjeta (<code>app-filter-chips</code>: Viajes recurrentes, Avisos del viaje, Plazas máximas y Correos) y el último cambio; en la de 8, solo la tarjeta elegida (en la URL, <code>?section=</code>; sin ella, la primera).</li>
       <li><b>Dentro de cada tarjeta de Ajustes:</b> cada fila con el nombre y su explicación gris en 8 columnas y el control en 4. Los desplegables (<code>ion-select</code> sin etiqueta encima) ocupan sus 4 columnas con <code>justify="space-between"</code>, para que la flecha quede pegada a la derecha; los interruptores, a la derecha de su columna.</li>
@@ -1530,8 +1531,12 @@
           <li>Cada pantalla reparte sus celdas con <code>grid-template-areas</code>.</li>
           <li>Solo lo justo para reconocer la fila, con una flecha y toda la fila pulsable (<code>.admin-table__link--row</code>); el resto, en el detalle.</li>
           <li>Usuarios, en una línea: avatar con las iniciales, nombre, estados y flecha. Viajes: el trayecto y debajo la salida y el estado.</li>
+          <li>Si la tarjeta enseña cifras sin flecha (Calibración, viajes de un día simulado), cada cifra lleva su etiqueta: un <code>&lt;span class="table-card-label" aria-hidden="true"&gt;</code> en la celda, que solo se ve en la lista estrecha (el lector ya lee la cabecera de la columna).</li>
+          <li>Las tablas para comparar valores (análisis de sensibilidad) no pasan a tarjetas: se deslizan de lado con un ancho mínimo que no parte las cifras.</li>
         </ul>
       </li>
+      <li><b>Filas que se despliegan</b> (los eventos de En vivo): el nombre es un botón con <code>aria-expanded</code> en el color del texto, no en azul de enlace (no lleva a otra pantalla); toda la fila se pulsa y una última columna lleva la flecha, que gira al abrir.</li>
+      <li><b>Tarjetas del panel</b>: el título en <code>ion-card-header</code> / <code>ion-card-title</code> (18&nbsp;px; 16&nbsp;px en una tarjeta dentro de otra) y el contenido en <code>ion-card-content</code>; si a la derecha va una etiqueta o una herramienta, <code>ion-card-header.card-header--row</code>. Una lista dentro de una tarjeta (las sugerencias pendientes) va en <code>ion-list lines="full"</code>, no en tarjetas dentro de la tarjeta.</li>
       <li><b>Paginación</b> (<code>app-pagination</code>): «1–20 de 1&nbsp;284» con separador de miles y «Anterior / Siguiente», deshabilitados en los extremos y mientras carga la página.</li>
       <li><b>Chips de estado:</b> las clases <code>.status</code> (texto siempre, no solo color).</li>
       <li><b>Estados de cada lista:</b>

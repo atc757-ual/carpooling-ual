@@ -1,14 +1,40 @@
 // En la franja índigo del título, como la navegación del panel: texto claro
-// y la pestaña marcada subrayada (borde de acento de 4px)
+// y la pestaña marcada subrayada (borde de acento de 4px). En una sola fila
+// que se desliza de lado si no caben (en el móvil, las 6 de Gemelo digital):
+// la que queda cortada dice que hay más
 .section-tabs {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-xs);
   margin-block-start: var(--space-s);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none; // se desliza con el dedo, la rueda o el tabulador
+
+  // El borde con pestañas fuera se difumina (1,5rem, 24px): se ve que hay más
+  --fade-start: 0rem;
+  --fade-end: 0rem;
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+}
+
+.section-tabs--more-start {
+  --fade-start: 1.5rem;
+}
+
+.section-tabs--more-end {
+  --fade-end: 1.5rem;
 }
 
 .section-tabs__link {
   display: flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   min-height: var(--control-height-base);
   padding-inline: var(--space-s);

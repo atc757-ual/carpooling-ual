@@ -14,22 +14,23 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
   IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
   IonInput,
-  IonProgressBar,
   IonRadio,
   IonRadioGroup,
 } from '@ionic/angular';
 import { SimulationRun } from '../../../core/models/admin-simulation.model';
-import { ApiError, rethrowUnlessApiError } from '../../../core/models/api-error.model';
+import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSimulationsService } from '../../../core/services/admin/admin-simulations.service';
-import { ConfirmService } from '../../../core/services/ui/confirm.service';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { AdminSectionTabs } from '../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
+import { Pagination } from '../../../shared/components/ui/pagination/pagination';
 import { HeadingContent } from '../../../shared/directives/heading-content.directive';
 import { draftsOf, readAdjustments } from './adjustments/adjustment-fields';
 import { ScenarioAdjustmentsForm } from './adjustments/scenario-adjustments';
 import { SensitivitySweep } from './sensitivity/sensitivity-sweep';
-import { SimulationResultsView } from './simulation-results/simulation-results';
 import { scenarioGuide, scenarioSettings } from './scenario-guide';
 import { comparisonLabel, formatDateTime, isActive, runStatusLabel } from './simulation-labels';
 import { DIGITAL_TWIN_TABS } from '../admin-sections';
@@ -42,15 +43,16 @@ const DEFAULT_SEED = 20261201;
 const MAX_REPLICAS = 100;
 const MAX_SEED = 2_147_483_647;
 const POLL_MS = 2000;
-const HISTORY_SIZE = 10;
+export const HISTORY_PAGE_SIZE = 10;
+const RUNS_PATH = '/admin/simulation/runs';
 
 function isWholeNumber(value: number, max: number, min = 0): boolean {
   return Number.isInteger(value) && value >= min && value <= max;
 }
 
 // Simulación de escenarios del panel (RF-15 a RF-20, CU-09 y CU-10): configurar
-// y lanzar un escenario frente a la base, seguir su progreso, ver sus
-// resultados y el historial. La ejecución abierta va en la URL (?run=)
+// y lanzar un escenario frente a la base y el historial, de 10 en 10. Cada
+// ejecución (su progreso y sus resultados) se abre en su pantalla
 @Component({
   selector: 'app-admin-simulation-page',
   imports: [
@@ -58,13 +60,15 @@ function isWholeNumber(value: number, max: number, min = 0): boolean {
     HeadingContent,
     IonButton,
     IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
     IonInput,
-    IonProgressBar,
     IonRadio,
     IonRadioGroup,
+    Pagination,
     ScenarioAdjustmentsForm,
     SensitivitySweep,
-    SimulationResultsView,
   ],
   templateUrl: './admin-simulation.page.html',
   styleUrl: './admin-simulation.page.scss',
@@ -72,35 +76,28 @@ function isWholeNumber(value: number, max: number, min = 0): boolean {
 })
 export class AdminSimulationPage {
   protected readonly sectionTabs = DIGITAL_TWIN_TABS;
+  protected readonly pageSize = HISTORY_PAGE_SIZE;
   private readonly simulations = inject(AdminSimulationsService);
-  private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private pollTimer: ReturnType<typeof setInterval> | null = null;
 
-  // Parámetro de la URL (withComponentInputBinding)
-  readonly run = input<string>();
-
   readonly scenarios = resource({ loader: () => this.simulations.scenarios() });
-  // Las últimas ejecuciones (el historial no necesita más)
+  // La página del historial va en la URL (?offset=), como en Usuarios: al
+  // volver de una ejecución se sigue en la misma (withComponentInputBinding)
+  readonly offset = input<string>();
+  readonly historyOffset = computed(() => Math.max(Number(this.offset()) || 0, 0));
   readonly history = resource({
-    loader: () => this.simulations.list({ offset: 0, limit: HISTORY_SIZE }),
+    params: () => this.historyOffset(),
+    loader: ({ params }) => this.simulations.list({ offset: params, limit: HISTORY_PAGE_SIZE }),
   });
-
-  // La abierta en la URL o, si no, la más reciente
-  readonly shownRunId = computed(() => this.run() ?? this.history.value()?.items[0]?.id);
-  readonly shownRun = resource({
-    params: () => this.shownRunId(),
-    loader: ({ params }) => this.simulations.get(params),
+  // La más reciente, para saber si hay una en marcha (solo una a la vez)
+  readonly latest = resource({ loader: () => this.simulations.list({ offset: 0, limit: 1 }) });
+  readonly activeRun = computed(() => {
+    const run = this.latest.value()?.items[0];
+    return run && isActive(run) ? run : null;
   });
-  readonly current = computed(() => (this.shownRun.hasValue() ? this.shownRun.value() : null));
-  readonly results = resource({
-    params: () => {
-      const run = this.current();
-      return run?.status === 'finished' ? run.id : undefined;
-    },
-    loader: ({ params }) => this.simulations.results(params),
-  });
+  readonly isRunning = computed(() => this.activeRun() !== null);
 
   // Formulario: S1 por defecto, con las réplicas de su escenario
   readonly scenario = linkedSignal(() => {
@@ -145,18 +142,7 @@ export class AdminSimulationPage {
   readonly isStarting = signal(false);
   readonly startError = signal<string | null>(null);
 
-  readonly isRunning = computed(() => {
-    const run = this.current();
-    return run !== null && isActive(run);
-  });
-  readonly progressLabel = computed(() => {
-    const run = this.current();
-    return run ? `${run.progress}/${run.replicas} réplicas` : '';
-  });
-  readonly snapshotLabel = computed(() => {
-    const run = this.current();
-    return run ? formatDateTime(run.snapshotAt) : null;
-  });
+  readonly historyTotal = computed(() => this.history.value()?.total ?? 0);
   readonly historyRows = computed(() =>
     (this.history.value()?.items ?? []).map((run) => ({
       run,
@@ -164,17 +150,18 @@ export class AdminSimulationPage {
       comparison: comparisonLabel(run),
       status: runStatusLabel(run.status),
       criterion: criterionLabel(run),
+      action: actionLabel(run),
     })),
   );
 
   protected readonly text = { comparisonLabel };
 
   constructor() {
-    // Mientras la ejecución abierta está en marcha, se consulta cada 2 s; al
-    // terminar, se recarga el historial. Se para al salir de la pantalla
+    // Mientras hay una en marcha, se consulta cada 2 s; al terminar, se
+    // recarga el historial. Se para al salir de la pantalla
     effect(() => {
       if (this.isRunning()) {
-        this.startPolling();
+        this.pollTimer ??= setInterval(() => this.latest.reload(), POLL_MS);
       } else if (this.pollTimer !== null) {
         this.stopPolling();
         this.history.reload();
@@ -192,6 +179,21 @@ export class AdminSimulationPage {
   handleNumber(target: 'replicas' | 'seed', event: CustomEvent<{ value?: string | null }>): void {
     const value = Number(event.detail.value);
     this[target].set(Number.isFinite(value) ? value : Number.NaN);
+  }
+
+  async handleHistoryOffset(offset: number): Promise<void> {
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { offset: offset || null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  // Un barrido lanzado: aparece arriba del historial y bloquea «Ejecutar»
+  async handleSweepStarted(): Promise<void> {
+    await this.handleHistoryOffset(0);
+    this.history.reload();
+    this.latest.reload();
   }
 
   async handleStart(): Promise<void> {
@@ -214,7 +216,6 @@ export class AdminSimulationPage {
         seed: this.seed(),
         ...(adjustments && { adjustments }),
       });
-      this.history.reload();
       await this.openRun(run.id);
     } catch (error) {
       this.startError.set(getErrorMessage(ApiError.fromHttpError(error)));
@@ -223,46 +224,8 @@ export class AdminSimulationPage {
     }
   }
 
-  async handleCancel(): Promise<void> {
-    const run = this.current();
-    const isConfirmed = await this.confirm.ask({
-      header: '¿Cancelar la ejecución?',
-      message: 'Se perderán las réplicas hechas hasta ahora.',
-      confirmText: 'Confirmar cancelación',
-      cancelText: 'Seguir',
-    });
-    if (run && isConfirmed) {
-      await this.simulations.cancel(run.id).catch(rethrowUnlessApiError);
-      this.shownRun.reload();
-    }
-  }
-
-  // El CSV con el token de la sesión: se descarga como blob
-  async handleExport(): Promise<void> {
-    const run = this.current();
-    if (!run) {
-      return;
-    }
-    const blob = await this.simulations.csv(run.id);
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const scenario = run.adjustments ? `${run.scenario}-ajustado` : run.scenario;
-    link.download = `simulacion-${scenario}-${run.seed}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   async openRun(runId: string): Promise<void> {
-    await this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { run: runId },
-      queryParamsHandling: 'merge',
-    });
-  }
-
-  private startPolling(): void {
-    this.pollTimer ??= setInterval(() => this.shownRun.reload(), POLL_MS);
+    await this.router.navigateByUrl(`${RUNS_PATH}/${runId}`);
   }
 
   private stopPolling(): void {
@@ -278,4 +241,13 @@ function criterionLabel(run: SimulationRun): string {
     return '—';
   }
   return run.criterionMet ? 'Cumplido' : 'No cumplido';
+}
+
+// Qué se abre: los resultados de la terminada o el progreso de la que corre;
+// la cancelada o fallida no tiene nada que ver
+function actionLabel(run: SimulationRun): string | null {
+  if (run.status === 'finished') {
+    return 'Ver resultados';
+  }
+  return isActive(run) ? 'Ver progreso' : null;
 }

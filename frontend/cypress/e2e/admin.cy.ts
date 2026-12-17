@@ -539,6 +539,7 @@ for (const viewport of VIEWPORTS) {
           },
         }),
       );
+      cy.intercept('GET', '/api/admin/simulation-sweeps?*', { body: [] });
       cy.intercept('POST', '/api/admin/simulations', (request) => {
         runs = [run];
         request.reply(201, run);
@@ -546,9 +547,10 @@ for (const viewport of VIEWPORTS) {
       let polls = 0;
       cy.intercept('GET', '/api/admin/simulations/r1', (request) => {
         polls += 1;
-        request.reply(
-          polls < 2 ? run : { ...run, status: 'finished', progress: 3, criterionMet: true },
-        );
+        const finished = { ...run, status: 'finished', progress: 3, criterionMet: true };
+        // Al terminar, el historial también la tiene terminada
+        if (polls >= 2) runs = [finished];
+        request.reply(polls < 2 ? run : finished);
       });
       cy.intercept('GET', '/api/admin/simulations/r1/results', {
         href: '/api/admin/simulations/r1/results',
@@ -588,7 +590,16 @@ for (const viewport of VIEWPORTS) {
       cy.get('svg[role="img"]')
         .should('have.attr', 'aria-label')
         .and('contain', '07:30: S0 20, S1 17');
-      cy.contains('.simulation__table', 'S1 frente a S0');
+      // La ejecución se sigue en su pantalla; la ruta vuelve al historial
+      cy.location('pathname').should('eq', '/admin/simulation/runs/r1');
+      cy.contains('h1', 'S1 frente a S0');
+      // En escritorio, la ruta; en el móvil, «Atrás» en la cabecera: las dos
+      // vuelven a la página anterior
+      cy.go('back');
+      cy.contains('.simulation__table tr', 'S1 frente a S0').contains(
+        'ion-button',
+        'Ver resultados',
+      );
     });
 
     it('adjusts the assumptions of a run and tells it is exploratory', () => {

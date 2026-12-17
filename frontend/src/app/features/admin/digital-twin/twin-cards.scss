@@ -22,7 +22,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-base);
-  padding: var(--space-base);
 }
 
 // Las cifras, en lista (caben en la columna de 4): una fila por cifra con su
@@ -75,7 +74,7 @@
 .twin__value {
   grid-area: value;
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-subtitle-m); // 20px
   font-weight: var(--font-weight-semibold);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;

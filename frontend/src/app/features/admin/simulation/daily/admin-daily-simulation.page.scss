@@ -32,39 +32,25 @@
 }
 
 // Como las tarjetas de Simulación
+// Es un ion-card (borde, esquinas y sombra del tema) con .admin-detail__card
+// (columna, relleno de 16px): solo no se ensancha más que su columna
 .daily__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
   min-width: 0;
-  padding: var(--space-base);
-  border: var(--border-width-s) solid var(--color-card-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-subtitle-s);
-  }
 }
 
 .daily__status,
+.daily__hint,
 .daily__empty {
   margin: 0;
 }
 
+.daily__hint,
 .daily__empty {
   color: var(--color-text-muted);
 }
 
 .daily__table {
   overflow-x: auto;
-}
-
-// El día abierto se marca con el borde, no solo con el color
-.daily__row--open td:first-child {
-  box-shadow: inset var(--border-width-l) 0 0 var(--color-admin);
 }
 
 // En la tabla, el nombre de la cifra lo da la cabecera
@@ -83,7 +69,8 @@
       'type weather status status'
       'avoided covered occupancy occupancy';
     align-items: center;
-    padding-inline: 0;
+    row-gap: var(--space-xxs);
+    padding: var(--space-s) 0; // 8px arriba y abajo: la tarjeta no se alarga
   }
 
   .daily__cell-date {
@@ -94,6 +81,11 @@
   .daily__cell-action {
     grid-area: action;
     justify-self: end;
+
+    // «Ver», sin el margen de Ionic: la fila de la fecha no crece
+    ion-button {
+      margin: 0;
+    }
   }
 
   .daily__cell-type {

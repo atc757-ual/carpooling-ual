@@ -4,48 +4,27 @@
   gap: var(--space-base);
 }
 
-.results__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-s);
-
-  h2 {
-    margin: 0;
-  }
-}
-
-.results__chip--success {
-  background: var(--color-success-subtle);
-  color: var(--color-success);
-}
-
-.results__chip--warning {
-  background: var(--color-warning-subtle);
-  color: var(--color-warning);
-}
-
 // Las cifras son las protagonistas (guía, «Administración»)
 .results__kpis {
   display: grid;
   gap: var(--space-s);
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); // 160px
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); // 136px: dos por fila en el móvil
 }
 
 .results__kpi {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-base);
+  gap: var(--space-xxs);
+  padding: var(--space-s);
   border: var(--border-width-s) solid var(--color-border-subtle);
   border-radius: var(--radius-l);
   background: var(--color-surface);
 }
 
+// 20px: destacan sin ocupar media tarjeta
 .results__value {
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-subtitle-m);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }

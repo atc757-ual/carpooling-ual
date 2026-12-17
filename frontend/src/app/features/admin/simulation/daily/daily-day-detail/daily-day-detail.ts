@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/angular';
 import { AdminDailySimulationService } from '../../../../../core/services/admin/admin-daily-simulation.service';
 import {
   clockTime,
@@ -21,7 +21,7 @@ const TRIPS_PAGE = 20;
 // plaza y sus viajes, paginados
 @Component({
   selector: 'app-daily-day-detail',
-  imports: [IonButton],
+  imports: [IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle],
   templateUrl: './daily-day-detail.html',
   styleUrl: './daily-day-detail.scss',
 })

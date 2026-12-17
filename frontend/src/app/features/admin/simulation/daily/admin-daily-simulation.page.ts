@@ -1,16 +1,16 @@
-import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { IonButton, IonCard } from '@ionic/angular';
+import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/angular';
 import { DailySimulationDay } from '../../../../core/models/admin-daily-simulation.model';
 import { rethrowUnlessApiError } from '../../../../core/models/api-error.model';
 import { AdminDailySimulationService } from '../../../../core/services/admin/admin-daily-simulation.service';
 import { AdminSettingsService } from '../../../../core/services/admin/admin-settings.service';
 import { ConfirmService } from '../../../../core/services/ui/confirm.service';
 import { AdminSectionTabs } from '../../../../shared/components/layout/admin-section-tabs/admin-section-tabs';
+import { Pagination } from '../../../../shared/components/ui/pagination/pagination';
 import { HeadingContent } from '../../../../shared/directives/heading-content.directive';
 import { DIGITAL_TWIN_TABS } from '../../admin-sections';
 import { DailyChart } from './daily-chart/daily-chart';
-import { DailyDayDetail } from './daily-day-detail/daily-day-detail';
 import {
   dayTypeLabel,
   formatNumber,
@@ -23,20 +23,24 @@ import {
 // Todo el historial de un curso cabe en una página (unos 280 días)
 const DAYS_LIMIT = 100;
 const START_DATE = '02/12/2026';
+// La tabla, de 20 en 20 como las listas del panel; la gráfica, todos los días
+export const DAYS_PAGE_SIZE = 20;
 
-// Simulación diaria (sintética): la evolución día a día de lo simulado, el
-// detalle de cada día con sus viajes y borrar el historial. No son datos de
+// Simulación diaria (sintética): la evolución día a día de lo simulado, los
+// días (cada uno con su detalle en una ventana) y borrar el historial. No son datos de
 // uso real ni prueban la hipótesis (eso son las 30 réplicas de S0–S5)
 @Component({
   selector: 'app-admin-daily-simulation-page',
   imports: [
     AdminSectionTabs,
     DailyChart,
-    DailyDayDetail,
     HeadingContent,
     IonButton,
     IonCard,
-    RouterLink,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
+    Pagination,
   ],
   templateUrl: './admin-daily-simulation.page.html',
   styleUrl: './admin-daily-simulation.page.scss',
@@ -45,9 +49,11 @@ export class AdminDailySimulationPage {
   private readonly dailySimulation = inject(AdminDailySimulationService);
   private readonly settingsService = inject(AdminSettingsService);
   private readonly confirm = inject(ConfirmService);
+  private readonly router = inject(Router);
 
   protected readonly sectionTabs = DIGITAL_TWIN_TABS;
   protected readonly startDate = START_DATE;
+  protected readonly pageSize = DAYS_PAGE_SIZE;
 
   readonly days = resource({
     loader: () => this.dailySimulation.days({ offset: 0, limit: DAYS_LIMIT }),
@@ -55,11 +61,7 @@ export class AdminDailySimulationPage {
   readonly settings = resource({ loader: () => this.settingsService.get() });
   readonly isClearing = signal(false);
 
-  // El día abierto: por defecto, el último simulado
-  readonly selectedDate = linkedSignal<string | null>(() => {
-    const items = this.days.value()?.items ?? [];
-    return items.find((day) => day.summary !== null)?.date ?? items[0]?.date ?? null;
-  });
+  readonly tableOffset = signal(0);
 
   readonly items = computed(() => this.days.value()?.items ?? []);
   readonly simulatedCount = computed(() => this.items().filter((day) => day.summary).length);
@@ -78,9 +80,17 @@ export class AdminDailySimulationPage {
       status: STATUS_LABELS[day.status],
     })),
   );
+  readonly pageRows = computed(() =>
+    this.rows().slice(this.tableOffset(), this.tableOffset() + DAYS_PAGE_SIZE),
+  );
 
-  handleSelect(day: DailySimulationDay): void {
-    this.selectedDate.set(day.date);
+  // Cada día, en su pantalla: en una ventana, su tabla se cortaba en el móvil
+  async handleSelect(day: DailySimulationDay): Promise<void> {
+    await this.router.navigateByUrl(`/admin/simulation/daily/${day.date}`);
+  }
+
+  handleTableOffset(offset: number): void {
+    this.tableOffset.set(offset);
   }
 
   async handleClear(): Promise<void> {
@@ -95,6 +105,7 @@ export class AdminDailySimulationPage {
     this.isClearing.set(true);
     try {
       await this.dailySimulation.clear().catch(rethrowUnlessApiError);
+      this.tableOffset.set(0);
       this.days.reload();
     } finally {
       this.isClearing.set(false);

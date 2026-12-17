@@ -1,4 +1,4 @@
-// Simulación día a día del panel (sintética): la serie, el detalle de un día
+// Simulación día a día del panel (sintética): la serie, la pantalla de un día
 // y borrar el historial. La API se sustituye con cy.intercept
 
 const DAY = {
@@ -98,11 +98,14 @@ describe('Admin daily simulation', () => {
     });
   });
 
-  it('shows the synthetic notice, the series and the open day with its trips', () => {
+  it('shows the synthetic notice, the series and a day with its trips on its own page', () => {
     cy.contains('.notice--warning', 'Actividad sintética: no son datos de uso real');
     cy.contains('.section-tabs__link', 'Día a día').should('have.attr', 'aria-current', 'page');
     cy.get('app-daily-chart svg[role="img"]').should('have.attr', 'aria-label');
     cy.contains('td', 'Festivo (Inmaculada Concepción)');
+    // Ionic pasa el aria-label («Ver el 09/12») al botón de dentro: se busca por la fila
+    cy.contains('.daily__table tr', '09/12').contains('ion-button', 'Ver').click();
+    cy.location('pathname').should('eq', '/admin/simulation/daily/2026-12-09');
     cy.contains('app-daily-day-detail', 'Lluvia, 3,2 mm');
     cy.contains('app-daily-day-detail td', '08:05');
     cy.contains('app-daily-day-detail td', '7 min');

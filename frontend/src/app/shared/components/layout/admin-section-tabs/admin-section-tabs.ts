@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { AdminTab } from '../../../../features/admin/admin-sections';
 
@@ -19,14 +19,24 @@ const EXACT_PATH: IsActiveMatchOptions = {
   selector: 'app-admin-section-tabs',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="section-tabs" [attr.aria-label]="label()">
+    <nav
+      #nav
+      class="section-tabs"
+      [class.section-tabs--more-start]="hasMoreStart()"
+      [class.section-tabs--more-end]="hasMoreEnd()"
+      [attr.aria-label]="label()"
+      (scroll)="updateEdges(nav)"
+      (window:resize)="updateEdges(nav)"
+    >
       @for (tab of tabs(); track tab.path) {
         <a
+          #link
           class="section-tabs__link"
           [routerLink]="'/admin/' + tab.path"
           routerLinkActive="section-tabs__link--active"
           [routerLinkActiveOptions]="exactPath"
           ariaCurrentWhenActive="page"
+          (isActiveChange)="handleActive($event, link)"
           >{{ tab.label }}</a
         >
       }
@@ -40,4 +50,25 @@ export class AdminSectionTabs {
   readonly label = input.required<string>();
 
   protected readonly exactPath = EXACT_PATH;
+  // Si quedan pestañas fuera a un lado, ese borde se difumina: se ve que hay más
+  readonly hasMoreStart = signal(false);
+  readonly hasMoreEnd = signal(false);
+
+  updateEdges(nav: HTMLElement): void {
+    const hidden = nav.scrollWidth - nav.clientWidth;
+    this.hasMoreStart.set(nav.scrollLeft > 1);
+    this.hasMoreEnd.set(nav.scrollLeft < hidden - 1);
+  }
+
+  // Si la fila se desliza, la pestaña marcada se pone a la vista (centrada)
+  // al marcarse: en Calibración no hay que buscarla deslizando
+  handleActive(isActive: boolean, link: HTMLElement): void {
+    const nav = link.parentElement;
+    if (isActive && nav) {
+      nav.scrollLeft = link.offsetLeft - nav.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    }
+    if (nav) {
+      this.updateEdges(nav);
+    }
+  }
 }
