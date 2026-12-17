@@ -1554,6 +1554,12 @@ ion-searchbar.admin-heading__search {
   white-space: nowrap;
 }
 
+// El nombre de una cifra dentro de su celda: solo en la tarjeta, que no tiene
+// cabecera (aria-hidden: el lector de pantalla ya lo lee de la columna)
+.table-card-label {
+  display: none;
+}
+
 // Lista estrecha (menos de 768px: el móvil o la columna de 8 en anchos
 // intermedios): cada fila, una tarjeta dentro de la lista (cada pantalla
 // reparte sus celdas con grid-template-areas). La tabla sigue siendo la misma
@@ -1583,6 +1589,12 @@ ion-searchbar.admin-heading__search {
       padding: 0;
       border: 0;
     }
+  }
+
+  .table-card-label {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
   }
 }
 
