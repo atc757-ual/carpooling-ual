@@ -96,6 +96,14 @@ describe('ConversationPage', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    // jsdom no tiene ResizeObserver (lo usa el difuminado de las respuestas rápidas)
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     showError = vi.fn();
     showSuccess = vi.fn();
     showInfo = vi.fn();
@@ -121,6 +129,7 @@ describe('ConversationPage', () => {
   afterEach(() => {
     fixture?.destroy();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('shows the messages, mine on the right, and marks the conversation as read', async () => {
@@ -235,6 +244,67 @@ describe('ConversationPage', () => {
 
     expect(enter.defaultPrevented).toBe(true);
     expect(chat['send']).toHaveBeenCalledWith(REF, { text: 'Llego en 5' });
+  });
+
+  it('adds a line break with Alt+Enter or Ctrl+Enter, without sending', async () => {
+    const root = await render();
+    const textarea = document.createElement('textarea');
+    root.appendChild(textarea);
+    textarea.value = 'Llego';
+    textarea.setSelectionRange(5, 5);
+    const onInput = vi.fn();
+    textarea.addEventListener('input', onInput);
+
+    textarea.addEventListener('keydown', (event) => page.handleLineBreak(event));
+
+    const altEnter = new KeyboardEvent('keydown', { key: 'Enter', altKey: true, cancelable: true });
+    textarea.dispatchEvent(altEnter);
+    page.handleEnter(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(altEnter.defaultPrevented).toBe(true);
+    expect(textarea.value).toBe('Llego\n');
+    expect(onInput).toHaveBeenCalled();
+    expect(chat['send']).not.toHaveBeenCalled();
+  });
+
+  it('shows the character counter only near the limit', async () => {
+    const root = await render();
+    page.handleDraft('a'.repeat(399));
+    fixture.detectChanges();
+    expect(root.querySelector('.conversation-footer__counter')).toBeNull();
+
+    page.handleDraft('a'.repeat(400));
+    fixture.detectChanges();
+    expect(root.querySelector('.conversation-footer__counter')?.textContent?.trim()).toBe(
+      '400 / 500',
+    );
+  });
+
+  it('hides the quick replies while typing and shows them again when the box is empty', async () => {
+    const root = await render();
+    expect(root.querySelectorAll('.quick-reply').length).toBeGreaterThan(0);
+
+    page.handleDraft('Hola');
+    fixture.detectChanges();
+    expect(root.querySelector('.quick-reply')).toBeNull();
+
+    page.handleDraft('');
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.quick-reply').length).toBeGreaterThan(0);
+  });
+
+  it('keeps the quick replies large and visible for the driver on a trip, even while typing', async () => {
+    const root = await render({
+      ...CONVERSATION,
+      trip: { ...CONVERSATION.trip, status: 'in_progress' },
+    });
+    page.handleDraft('Hola');
+    fixture.detectChanges();
+
+    const buttons = root.querySelectorAll('.quick-reply');
+    expect(buttons).toHaveLength(7);
+    expect(buttons[0].classList).toContain('quick-reply--large');
   });
 
   it('only clears its own heading from the fixed strip when it leaves', async () => {

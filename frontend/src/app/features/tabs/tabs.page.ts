@@ -183,7 +183,11 @@ export class TabsPage implements OnInit {
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
       map(() => {
-        if (!this.router.url.startsWith('/tabs/messages/')) {
+        // Solo dentro de las pestañas: esta pantalla sigue viva en la pila al
+        // entrar al panel, y allí borraba la franja de Configuración al
+        // cambiar de chip (?section=), que no vuelve a crear la pantalla
+        const url = this.router.url;
+        if (url.startsWith('/tabs/') && !url.startsWith('/tabs/messages/')) {
           this.headingContent.clear();
         }
         return findTabHeading(this.router.routerState.snapshot.root);

@@ -102,6 +102,7 @@ describe('TabsPage', () => {
           },
           { path: 'tabs/profile', component: BlankPage },
           { path: 'tabs/profile/help', component: BlankPage },
+          { path: 'admin/settings', component: BlankPage },
         ]),
         {
           provide: AuthService,
@@ -474,6 +475,23 @@ describe('TabsPage', () => {
     await TestBed.inject(Router).navigateByUrl('/tabs/publish');
     await fixture.whenStable();
     expect(headingService.content()).toBeNull();
+  });
+
+  // Sigue viva en la pila al entrar al panel: allí no borra la franja del
+  // panel al cambiar de sección con las pastillas (?section=)
+  it('keeps the admin heading strip when a section chip changes the query', async () => {
+    render();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/admin/settings?section=general');
+    const headingService = TestBed.inject(HeadingContentService);
+    const content = {} as TemplateRef<unknown>;
+    headingService.show(content);
+
+    await router.navigateByUrl('/admin/settings?section=delay');
+    await fixture.whenStable();
+
+    expect(headingService.content()).toBe(content);
+    headingService.clear();
   });
 
   it('shows the bell and Mi perfil in the mobile header, but not in the details', async () => {

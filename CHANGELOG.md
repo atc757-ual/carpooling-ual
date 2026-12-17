@@ -20,6 +20,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Mensajes, caja de texto y respuestas rápidas:** el botón de enviar va dentro de la caja, en un círculo azul arriba a la derecha, y la caja crece con el texto. Borde gris claro que se pone azul al escribir; el contador de caracteres solo aparece cerca del límite. Alt+Enter y Ctrl+Enter también hacen un salto de línea. Las respuestas rápidas son azul claro, más compactas (se ven de 32 px y se tocan en 44 px), difuminan el borde cuando hay más y se ocultan al escribir, salvo al conductor en viaje, que las ve grandes.
 - **Simulación diaria, la lluvia ya no cambia el reparto modal:** con lluvia, el 15 % de quienes venían a pie, en bici o en moto pasaba al coche o al bus, un supuesto sin fuente. En Granada, la lluvia apenas cambia el modo de ir al centro educativo (Segura et al., 2015, con escolares de 8 a 18 años), así que se quita. AEMET se sigue usando: con lluvia los retrasos son algo mayores y el día se marca en la gráfica. Los días nuevos llevan la versión `day-factors@2026-12-17`. Las réplicas de S0–S5 no cambian, porque no usan el tiempo.
 - **Simulación, semilla por defecto 20261201:** el panel propone la semilla de la evaluación definitiva (sus 30 réplicas usan 20261201–20261230, fijadas el 15/12/2026), en vez de la de la ejecución preliminar (20261101).
 - **Resultados de búsqueda, tarjetas más compactas:** la hora y las plazas libres van en la misma línea y las etiquetas, encima; el margen izquierdo baja a la mitad (#648).
@@ -33,6 +34,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Panel, la franja de Configuración y Catálogos se perdía:** al cambiar de sección con las pastillas (`?section=`) desaparecían el título y las pestañas de arriba, en escritorio y en el móvil.
 - **Permisos al entrar, confirmar los que se dan:** en el aviso de la primera vez, al activar las notificaciones o la ubicación se pasaba al paso siguiente sin decir nada. Ahora sale el mismo toast que al activarlas en Perfil o al publicar un viaje; lo que no se da lo sigue diciendo el propio paso.
 - **Notificaciones, sin volver a ofrecerlas con el permiso ya dado:** al cerrar sesión se borra el token de este dispositivo, pero el permiso del móvil o del navegador sigue dado; al volver a entrar, la app las daba por apagadas y al publicar un viaje o pedir plaza ofrecía activarlas otra vez. Ahora, al entrar, con el permiso dado y sin token lo registra sin preguntar; si falla, siguen apagadas y lo vuelve a intentar en el próximo arranque.
 - **Panel, detalles sin buscarlos por la página en Gemelo digital:** cada ejecución de Simulación (su progreso y sus resultados, con el CSV) y cada día simulado se abren en su pantalla, a dos columnas, con la ruta para volver; antes salían en la misma página (la ejecución arriba y el día debajo de la tabla) y había que buscarlos. El historial de Simulación y Calibración van de 10 en 10, y la tabla de Día a día, de 20 en 20. En Esquema, cada viaje en curso se abre en una ventana.

@@ -28,6 +28,7 @@
   --color-border: #{$neutral-200}; // separadores
   --color-border-subtle: #{$neutral-100};
   --color-border-strong: #{$neutral-500}; // campos de formulario
+  --color-border-soft: #{$neutral-300}; // caja de mensajes (decisión de diseño, < 3:1)
 
   // Marca y acción principal
   --color-primary: #{$blue-500};
@@ -127,6 +128,7 @@
   --color-card-border: #{$neutral-750};
   --color-border-subtle: #{$neutral-750};
   --color-border-strong: #{$neutral-400};
+  --color-border-soft: #{$neutral-500};
 
   // El botón principal se invierte: fondo claro y texto oscuro
   --color-primary: #{$blue-50};
