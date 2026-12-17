@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiError } from '../../models/api-error.model';
 import { AuthService } from '../auth/auth.service';
+import { MyTripsChangesService } from '../trips/my-trips-changes.service';
 import { DriverDelay } from '../../models/driver-delay.model';
 import { RelocationOptions } from '../../models/relocation.model';
 import { SeatRequest } from '../../models/seat-request.model';
@@ -34,6 +35,7 @@ const MY_REQUESTS_LIMIT = 100;
 export class SeatRequestsService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
   private readonly apiUrl = environment.apiUrl;
 
   request(
@@ -41,7 +43,7 @@ export class SeatRequestsService {
     seats: number,
     { pickup, replacesRequestId }: SeatRequestOptions = {},
   ): Promise<SeatRequest> {
-    return this.call(
+    return this.changing(
       this.http.post<SeatRequest>(`${this.apiUrl}/trips/${tripId}/requests`, {
         seats,
         ...(replacesRequestId && { replacesRequestId }),
@@ -79,7 +81,7 @@ export class SeatRequestsService {
   }
 
   cancel(requestId: string): Promise<SeatRequest> {
-    return this.call(
+    return this.changing(
       this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/cancel`, null),
     );
   }
@@ -101,7 +103,7 @@ export class SeatRequestsService {
   }
 
   leaveDelayed(requestId: string): Promise<SeatRequest> {
-    return this.call(
+    return this.changing(
       this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/leave-delayed`, null),
     );
   }
@@ -109,9 +111,16 @@ export class SeatRequestsService {
   // «He llegado»: el pasajero cierra su plaza (vale lo primero que llegue,
   // esto o el «Ha bajado» del conductor)
   arrive(requestId: string): Promise<SeatRequest> {
-    return this.call(
+    return this.changing(
       this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/arrive`, null),
     );
+  }
+
+  // Tras un cambio en los viajes del usuario, el aviso (solo si sale bien)
+  private async changing<T>(response: Observable<T>): Promise<T> {
+    const result = await this.call(response);
+    this.myTripsChanges.notify();
+    return result;
   }
 
   private async call<T>(response: Observable<T>): Promise<T> {

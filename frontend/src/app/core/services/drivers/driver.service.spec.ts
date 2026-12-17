@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../models/api-error.model';
 import { PublishTripRequest } from '../../models/driver.model';
 import { AuthService } from '../auth/auth.service';
+import { MyTripsChangesService } from '../trips/my-trips-changes.service';
 import { DriverService } from './driver.service';
 
 const TRIP: PublishTripRequest = {
@@ -78,6 +79,29 @@ describe('DriverService', () => {
     expect(changeRequest.request.body).toEqual({ tripIds: ['t1'], vehicleId: 'v2' });
     changeRequest.flush([{ id: 't1', vehicleId: 'v2' }]);
     await expect(changed).resolves.toEqual([{ id: 't1', vehicleId: 'v2' }]);
+  });
+
+  // El coche de la navegación depende de estos cambios: avisan al salir bien
+  it('tells that the trips changed after publishing, cancelling, starting or finishing, not on errors', async () => {
+    const version = TestBed.inject(MyTripsChangesService).version;
+    const calls: [Promise<unknown>, string][] = [
+      [driver.publishTrip(TRIP), '/api/trips'],
+      [driver.cancelTrip('t1'), '/api/trips/t1/cancel'],
+      [driver.startTrip('t2'), '/api/trips/t2/start'],
+      [driver.finishTrip('t3'), '/api/trips/t3/finish'],
+    ];
+    for (const [call, url] of calls) {
+      http.expectOne(url).flush({ id: 't' });
+      await call;
+    }
+    expect(version()).toBe(4);
+
+    const failed = driver.cancelTrip('t4');
+    http
+      .expectOne('/api/trips/t4/cancel')
+      .flush({ code: 'TRIP_NOT_FOUND' }, { status: 404, statusText: 'Not Found' });
+    await expect(failed).rejects.toBeInstanceOf(ApiError);
+    expect(version()).toBe(4);
   });
 
   it('starts and finishes a trip', async () => {

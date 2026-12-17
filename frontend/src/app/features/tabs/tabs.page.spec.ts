@@ -22,6 +22,7 @@ import { TabHeading } from '../../core/models/tab-heading.model';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
 import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { NextDeparture, NextDepartureService } from './next-departure.service';
+import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
 import { MESSAGES_REFRESH_MS, TabsPage } from './tabs.page';
 
 @Component({ template: '' })
@@ -270,6 +271,18 @@ describe('TabsPage', () => {
     fixture.detectChanges();
     expect(page.liveTabText()).toBe('En curso');
     expect(fixture.nativeElement.querySelector('.live-tab--next')).toBeNull();
+  });
+
+  // Empezar o terminar un viaje cambia el que está en curso: no espera al sondeo
+  it('asks for the trip in progress as soon as the user changes their trips', () => {
+    render();
+    TestBed.tick();
+    refreshLiveTrip.mockClear();
+
+    TestBed.inject(MyTripsChangesService).notify();
+    TestBed.tick();
+
+    expect(refreshLiveTrip).toHaveBeenCalledTimes(1);
   });
 
   it('opens the trip in progress: the driver, the trip; the passenger, the seat', async () => {
