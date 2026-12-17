@@ -58,6 +58,9 @@ function logIn(profiles: string[]): void {
   cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
+  // Se entra por Inicio; Buscar, en su pestaña (la del móvil o la de escritorio)
+  cy.location('pathname').should('eq', '/tabs/live');
+  cy.contains('app-tabs .top-nav__link:visible, app-tabs ion-tab-button:visible', 'Buscar').click();
   cy.location('pathname').should('eq', '/tabs/search');
 }
 

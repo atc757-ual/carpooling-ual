@@ -96,7 +96,7 @@ for (const viewport of VIEWPORTS) {
       cy.intercept('POST', '/api/auth/refresh', session(['passenger'], false));
 
       login();
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
 
       cy.visit('/protect-account');
       cy.location('pathname').should('eq', '/tabs/profile');

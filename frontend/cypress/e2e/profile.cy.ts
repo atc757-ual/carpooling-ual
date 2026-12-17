@@ -44,7 +44,7 @@ function openProfile(profiles: string[]): void {
   cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
-  cy.location('pathname').should('be.oneOf', ['/tabs/search', '/tabs/publish']);
+  cy.location('pathname').should('eq', '/tabs/live');
   // Mi perfil, en la cabecera (la del móvil o la de escritorio)
   cy.get('app-tabs .profile-button:visible').click();
   cy.location('pathname').should('eq', '/tabs/profile');
