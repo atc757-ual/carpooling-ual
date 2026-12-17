@@ -1,0 +1,28 @@
+// Es un ion-card (borde, esquinas y sombra del tema) con .admin-detail__card
+// (columna, relleno de 16px): solo no se ensancha más que su columna
+.run__card {
+  min-width: 0;
+}
+
+.run__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+// Los datos de la ejecución: el nombre a la izquierda y el valor a su lado
+.run__data {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-xs) var(--space-base);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

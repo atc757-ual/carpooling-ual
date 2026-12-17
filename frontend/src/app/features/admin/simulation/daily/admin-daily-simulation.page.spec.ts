@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { provideAppTransloco } from '../../../../core/i18n/testing-transloco';
 import { AdminDailySimulationService } from '../../../../core/services/admin/admin-daily-simulation.service';
@@ -73,14 +73,29 @@ describe('AdminDailySimulationPage', () => {
     expect(text).toContain('Vacío');
   });
 
-  it('opens the last simulated day and another one when chosen', async () => {
+  it('opens a day on its own page', async () => {
+    await render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    await fixture.componentInstance.handleSelect(HOLIDAY);
+
+    expect(navigate).toHaveBeenCalledWith('/admin/simulation/daily/2026-12-08');
+  });
+
+  it('pages the table 20 by 20, while the chart keeps every day', async () => {
+    const days = Array.from({ length: 25 }, (_, index) =>
+      dayOn(`2026-11-${String(index + 1).padStart(2, '0')}`),
+    );
+    service.days.mockResolvedValue({ items: days, total: 25 });
     const element = await render();
 
-    expect(fixture.componentInstance.selectedDate()).toBe('2026-12-09');
-    fixture.componentInstance.handleSelect(HOLIDAY);
+    expect(element.querySelectorAll('tbody tr')).toHaveLength(20);
+    expect(element.querySelector('app-pagination')?.textContent).toContain('1–20 de 25');
+
+    fixture.componentInstance.handleTableOffset(20);
     await settle();
-    expect(service.day).toHaveBeenLastCalledWith('2026-12-08');
-    expect(element.querySelector('.daily__row--open')?.textContent).toContain('08/12');
+    expect(element.querySelectorAll('tbody tr')).toHaveLength(5);
+    expect(service.days).toHaveBeenCalledTimes(1);
   });
 
   it('asks before clearing the history and reloads it', async () => {
@@ -94,6 +109,7 @@ describe('AdminDailySimulationPage', () => {
 
     expect(service.clear).toHaveBeenCalledTimes(1);
     expect(service.days).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.tableOffset()).toBe(0);
   });
 
   it('explains how to start when there are no days and it is off', async () => {

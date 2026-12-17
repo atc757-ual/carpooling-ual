@@ -46,11 +46,14 @@ describe('application routes', () => {
 
     expect(entry.redirectTo).toBe('trips');
     // Una por pantalla (las pestañas también: la Calibración del gemelo), y
-    // Usuarios, Incidencias y Viajes con su detalle
+    // Usuarios, Incidencias, Viajes, las ejecuciones de Simulación y los días
+    // simulados con su detalle
     expect(sections.map(({ path }) => path).sort()).toEqual(
       [
         'simulation',
         'simulation/daily',
+        'simulation/daily/:date',
+        'simulation/runs/:id',
         'digital-twin',
         'digital-twin/calibration',
         'digital-twin/diagram',

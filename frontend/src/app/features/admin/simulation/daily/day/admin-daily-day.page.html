@@ -1,0 +1,16 @@
+<!-- La franja del panel: el día. En el móvil, la cabecera lleva «Atrás» y el
+     título -->
+<ng-template appHeadingContent mobileTitle="Día simulado" (mobileBack)="handleBack()">
+  <div class="admin-heading__text">
+    <h1 class="admin-heading__title">Día simulado</h1>
+    <p class="text-body-s admin-heading__subtitle">{{ title() }}</p>
+  </div>
+  <!-- En escritorio, la ruta (vuelve a Día a día); en el móvil se vuelve desde
+       la cabecera -->
+  <ion-breadcrumbs class="admin-detail__breadcrumbs ion-hide-md-down">
+    <ion-breadcrumb [href]="dailyPath" (click)="handleBack($event)">Día a día</ion-breadcrumb>
+    <ion-breadcrumb [active]="true">Día simulado</ion-breadcrumb>
+  </ion-breadcrumbs>
+</ng-template>
+
+<app-daily-day-detail [date]="date()" />
