@@ -3,23 +3,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
-  padding: var(--space-base);
-  border: var(--border-width-s) solid var(--color-border-subtle);
-  border-radius: var(--radius-l);
-  background: var(--color-surface);
 
   h3,
   p {
     margin: 0;
   }
-}
-
-.ablation__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-s);
 }
 
 .ablation__chip--success {

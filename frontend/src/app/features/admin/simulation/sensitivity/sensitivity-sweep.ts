@@ -11,7 +11,14 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { IonButton, IonInput, IonProgressBar } from '@ionic/angular';
+import {
+  IonButton,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonInput,
+  IonProgressBar,
+} from '@ionic/angular';
 import { SweepParameter } from '../../../../core/models/admin-simulation.model';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { AdminSimulationSweepsService } from '../../../../core/services/admin/admin-simulation-sweeps.service';
@@ -34,7 +41,15 @@ const POLL_MS = 2000;
 // su progreso y, al terminar, el gráfico y la tabla
 @Component({
   selector: 'app-sensitivity-sweep',
-  imports: [IonButton, IonInput, IonProgressBar, SensitivityChart],
+  imports: [
+    IonButton,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
+    IonInput,
+    IonProgressBar,
+    SensitivityChart,
+  ],
   templateUrl: './sensitivity-sweep.html',
   styleUrl: './sensitivity-sweep.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
