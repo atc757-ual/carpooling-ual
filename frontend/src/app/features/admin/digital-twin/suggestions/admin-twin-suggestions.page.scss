@@ -39,17 +39,25 @@
   }
 }
 
-.suggestions__title {
-  margin: 0;
-  font-size: var(--font-size-subtitle-s);
+// Cada sugerencia, una fila de la lista de «Pendientes» (sin el relleno
+// lateral de ion-item: la tarjeta ya lo pone)
+.suggestions__list {
+  padding: 0;
+  background: transparent;
 }
 
-.suggestions__card {
+.suggestions__item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --background: transparent;
+}
+
+.suggestions__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
-  margin: 0;
-  padding: var(--space-base);
+  width: 100%;
+  padding-block: var(--space-base);
 }
 
 .suggestions__head {
@@ -100,4 +108,34 @@
 
 .suggestions__table {
   overflow-x: auto;
+}
+
+// Lista estrecha (el móvil): cada ajuste, una tarjeta. Arriba el ajuste y su
+// estado; debajo el cambio y, en gris, cuándo se decidió
+@include bp.container-down(admin-list, md) {
+  .suggestions__table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title status'
+      'change change'
+      'decided decided';
+  }
+
+  .suggestions__cell-title {
+    grid-area: title;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .suggestions__cell-status {
+    grid-area: status;
+  }
+
+  .suggestions__cell-change {
+    grid-area: change;
+  }
+
+  .suggestions__cell-decided {
+    grid-area: decided;
+    color: var(--color-text-muted);
+  }
 }

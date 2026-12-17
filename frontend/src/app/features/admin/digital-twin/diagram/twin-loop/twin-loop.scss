@@ -8,10 +8,13 @@
   --loop-pulse: var(--color-link);
   --loop-arrow-size: 0.375rem; // 6px
 
+  position: relative;
   display: grid;
   grid-template-areas: 'platform' 'out' 'sync' 'in' 'twin' 'estimate' 'actions' 'back';
+  padding-inline-start: 1.5rem; // 24px: el carril de la vuelta
 
   @include bp.up(md) {
+    padding-inline-start: 0;
     grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr); // 96px
     grid-template-rows: auto 4rem auto; // 64px
     grid-template-areas:
@@ -86,6 +89,7 @@
 
 .loop__twin {
   display: flex;
+  hyphens: auto; // «progra-mados» con guion en el móvil, no una «s» suelta
   flex-direction: column;
   gap: var(--space-xxs);
   min-width: 0;
@@ -208,6 +212,61 @@
     inset-block: 0 auto;
     border-block: 0;
     border-block-end: var(--loop-arrow-size) solid var(--loop-line);
+  }
+}
+
+// La vuelta en el móvil: sale de «Avisa y reubica», baja, va a la izquierda,
+// sube por el carril y entra en la plataforma con su punta
+.loop__return {
+  position: absolute;
+  inset-block: 2.75rem 0; // 44px: a la altura del título de la plataforma
+  inset-inline: 0.5rem 50%; // 8px
+  border-block-end: var(--border-width-m) solid var(--loop-line);
+  border-inline-start: var(--border-width-m) solid var(--loop-line);
+  transition: border-color 0.3s ease;
+
+  // El tramo de arriba, hasta la caja, y su punta hacia la derecha
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(-1 * var(--border-width-m));
+    width: 1rem; // 16px: del carril a la caja
+    height: var(--border-width-m);
+    background: var(--loop-line);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--border-width-m) / 2);
+    inset-inline-start: calc(1rem - var(--loop-arrow-size));
+    border-block: var(--loop-arrow-size) solid transparent;
+    border-inline-start: var(--loop-arrow-size) solid var(--loop-line);
+    transform: translateY(-50%);
+  }
+
+  @include bp.up(md) {
+    display: none;
+  }
+}
+
+// En el móvil, «Avisa y reubica» sigue por el carril: sin punta abajo
+@include bp.down(md) {
+  .loop__arrow--back .loop__line::after {
+    display: none;
+  }
+}
+
+.loop--action .loop__return {
+  border-color: var(--loop-pulse);
+
+  &::after {
+    background: var(--loop-pulse);
+  }
+
+  &::before {
+    border-inline-start-color: var(--loop-pulse);
   }
 }
 

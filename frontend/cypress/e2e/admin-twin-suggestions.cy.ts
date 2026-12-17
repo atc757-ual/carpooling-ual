@@ -48,8 +48,8 @@ describe('Admin twin suggestions', () => {
     }).as('accept');
 
     cy.contains('.section-tabs__link', 'Sugerencias').should('have.attr', 'aria-current', 'page');
-    cy.contains('.suggestions__card', '5 min → 7 min').should('contain', 'Cambia la app real');
-    cy.contains('.suggestions__card ion-button', 'Aceptar').click();
+    cy.contains('.suggestions__item', '5 min → 7 min').should('contain', 'Cambia la app real');
+    cy.contains('.suggestions__item ion-button', 'Aceptar').click();
     cy.get('ion-modal.confirm-dialog')
       .should('contain', '¿Cambiar el ajuste de la app?')
       .contains('ion-button', 'Aceptar el cambio')

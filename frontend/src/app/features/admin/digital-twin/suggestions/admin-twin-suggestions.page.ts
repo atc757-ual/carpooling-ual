@@ -1,5 +1,13 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import { IonButton, IonCard } from '@ionic/angular';
+import {
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonItem,
+  IonList,
+} from '@ionic/angular';
 import { TwinSuggestion } from '../../../../core/models/admin-twin-suggestion.model';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { AdminTwinSuggestionsService } from '../../../../core/services/admin/admin-twin-suggestions.service';
@@ -19,7 +27,17 @@ const PAGE_LIMIT = 50;
 // Nada se aplica solo
 @Component({
   selector: 'app-admin-twin-suggestions-page',
-  imports: [AdminSectionTabs, HeadingContent, IonButton, IonCard],
+  imports: [
+    AdminSectionTabs,
+    HeadingContent,
+    IonButton,
+    IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
+    IonItem,
+    IonList,
+  ],
   templateUrl: './admin-twin-suggestions.page.html',
   styleUrl: './admin-twin-suggestions.page.scss',
 })

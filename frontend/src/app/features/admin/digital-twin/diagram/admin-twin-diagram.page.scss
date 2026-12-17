@@ -34,16 +34,6 @@
   margin: 0;
 }
 
-.diagram__card-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.diagram__back {
-  margin: 0;
-}
-
 .diagram__sync,
 .diagram__empty {
   margin: 0;
@@ -99,10 +89,6 @@
 
 .diagram__trip {
   --padding-start: 0;
-}
-
-.diagram__trip--selected {
-  --background: var(--color-primary-subtle);
 }
 
 .diagram__skeleton {

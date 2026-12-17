@@ -12,6 +12,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
   IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
   IonIcon,
   IonSelect,
   IonSelectOption,
@@ -20,6 +23,7 @@ import {
 import {
   carOutline,
   checkmarkDoneOutline,
+  chevronDownOutline,
   hourglassOutline,
   megaphoneOutline,
   navigateOutline,
@@ -85,6 +89,9 @@ function errorMessageOf(error: unknown): string | null {
     HeadingContent,
     IonButton,
     IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
     IonIcon,
     IonSelect,
     IonSelectOption,
@@ -153,6 +160,7 @@ export class AdminDigitalTwinPage {
   protected readonly sectionTabs = DIGITAL_TWIN_TABS;
   protected readonly typeGroups = EVENT_TYPE_GROUPS;
   protected readonly refreshIcon = refreshOutline;
+  protected readonly chevronIcon = chevronDownOutline;
 
   protected kpiIcon(label: string): string {
     return KPI_ICONS[label] ?? statsChartOutline;

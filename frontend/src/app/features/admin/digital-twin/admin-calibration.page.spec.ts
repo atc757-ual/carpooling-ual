@@ -92,6 +92,26 @@ describe('AdminCalibrationPage', () => {
     expect(root.querySelector('.twin__panel')).toBeNull();
   });
 
+  it('pages the 30 days 10 by 10', async () => {
+    const day = CALIBRATION.days[0];
+    calibration.mockResolvedValue({
+      ...CALIBRATION,
+      days: Array.from({ length: 30 }, (_, index) => ({
+        ...day,
+        day: `2026-11-${String(index + 1).padStart(2, '0')}`,
+      })),
+    });
+    const root = await render();
+
+    expect(root.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(root.querySelector('app-pagination')?.textContent).toContain('1–10 de 30');
+
+    fixture.componentInstance.tableOffset.set(20);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(root.querySelector('tbody tr')?.textContent).toContain('21 nov');
+  });
+
   it('shows the tabs of Gemelo digital', async () => {
     await render();
 

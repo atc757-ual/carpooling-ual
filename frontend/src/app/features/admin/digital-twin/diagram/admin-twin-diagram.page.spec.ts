@@ -1,16 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular';
+import { provideRouter } from '@angular/router';
+import { ModalController, provideIonicAngular } from '@ionic/angular';
 import { provideAppTransloco } from '../../../../core/i18n/testing-transloco';
 import { ApiError } from '../../../../core/models/api-error.model';
-import { DigitalTwinState, TripTwinState } from '../../../../core/models/digital-twin.model';
+import { DigitalTwinState } from '../../../../core/models/digital-twin.model';
 import { AdminOverviewService } from '../../../../core/services/admin/admin-overview.service';
 import { AdminTripsService } from '../../../../core/services/admin/admin-trips.service';
 import { AdminTwinDiagramPage } from './admin-twin-diagram.page';
 
 const TRIP_ID = '3f2a9c1d-0000-4000-8000-000000000001';
-const ORIGIN = { type: 'Point' as const, coordinates: [-2.46, 36.83] as [number, number] };
-const CAMPUS = { type: 'Point' as const, coordinates: [-2.405, 36.829] as [number, number] };
 
 const TWIN: DigitalTwinState = {
   trips: { published: 4, confirmed: 2, in_progress: 1, finished: 90, cancelled: 5, expired: 1 },
@@ -52,39 +50,6 @@ const TWIN: DigitalTwinState = {
   },
 };
 
-const TRIP_TWIN: TripTwinState = {
-  id: TRIP_ID,
-  status: 'in_progress',
-  departureAt: '2026-12-08T09:30:00.000Z',
-  offeredSeats: 3,
-  availableSeats: 1,
-  passengersOnBoard: 1,
-  position: ORIGIN,
-  positionAt: '2026-12-08T09:42:00.000Z',
-  route: {
-    origin: ORIGIN,
-    destination: CAMPUS,
-    stops: [],
-    pickups: [
-      { requestId: 'r-1', point: ORIGIN, pickupAt: '2026-12-08T09:35:00.000Z', isBoarded: true },
-      { requestId: 'r-2', point: CAMPUS, pickupAt: '2026-12-08T09:45:00.000Z', isBoarded: false },
-    ],
-    track: null,
-    trackPoints: 1,
-    travelledKm: 0,
-  },
-  pickupEstimates: [
-    {
-      requestId: 'r-2',
-      pickupAt: '2026-12-08T09:45:00.000Z',
-      estimatedAt: '2026-12-08T09:52:00.000Z',
-      delayMin: 7,
-    },
-  ],
-  delayThresholdMin: 5,
-  updatedAt: '2026-12-08T09:42:00.000Z',
-};
-
 const TRIP_ROW = {
   id: TRIP_ID,
   href: `/api/admin/trips/${TRIP_ID}`,
@@ -102,24 +67,20 @@ const TRIP_ROW = {
 describe('AdminTwinDiagramPage', () => {
   let fixture: ComponentFixture<AdminTwinDiagramPage>;
   const digitalTwin = vi.fn();
-  const tripTwin = vi.fn();
   const list = vi.fn();
 
-  async function render(trip?: string): Promise<HTMLElement> {
+  async function render(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [AdminTwinDiagramPage],
       providers: [
         provideAppTransloco(),
         provideIonicAngular(),
         provideRouter([]),
-        { provide: AdminOverviewService, useValue: { digitalTwin, tripTwin } },
+        { provide: AdminOverviewService, useValue: { digitalTwin } },
         { provide: AdminTripsService, useValue: { list } },
       ],
     });
     fixture = TestBed.createComponent(AdminTwinDiagramPage);
-    if (trip) {
-      fixture.componentRef.setInput('trip', trip);
-    }
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -133,7 +94,6 @@ describe('AdminTwinDiagramPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     digitalTwin.mockResolvedValue(TWIN);
-    tripTwin.mockResolvedValue(TRIP_TWIN);
     list.mockResolvedValue({ items: [TRIP_ROW], total: 1 });
   });
 
@@ -191,45 +151,23 @@ describe('AdminTwinDiagramPage', () => {
     expect(root.querySelector('.loop__twin--active')?.textContent).toContain('Viajes');
   });
 
-  it('opens a trip in progress from the list', async () => {
+  it('opens a trip in progress from the list in a window, with its code and route', async () => {
     const root = await render();
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const present = vi.fn().mockResolvedValue(undefined);
+    const create = vi
+      .spyOn(TestBed.inject(ModalController), 'create')
+      .mockResolvedValue({ present } as unknown as HTMLIonModalElement);
 
     (root.querySelector('.diagram__trip') as HTMLElement).click();
+    await fixture.whenStable();
 
-    expect(navigate).toHaveBeenCalledWith(['/admin/digital-twin/diagram'], {
-      queryParams: { trip: TRIP_ID },
-    });
-  });
-
-  it('shows what the twin estimates of the trip chosen', async () => {
-    const root = await render(TRIP_ID);
-
-    expect(tripTwin).toHaveBeenCalledWith(TRIP_ID);
-    expect(root.querySelector('.twin__card-title')?.textContent).toContain(
-      'VJ-0042 · Aguadulce → Parking Norte',
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cssClass: 'info-dialog',
+        componentProps: { tripId: TRIP_ID, title: 'VJ-0042 · Aguadulce → Parking Norte' },
+      }),
     );
-    expect(root.querySelector('app-trip-route-map')).not.toBeNull();
-    const pickups = root.querySelectorAll('.trip-view__pickup');
-    expect(pickups).toHaveLength(1);
-    expect(pickups[0].textContent).toContain('Recogida 2');
-    expect(pickups[0].textContent).toContain('7 min tarde');
-    expect(pickups[0].textContent).toContain('El gemelo avisa al pasajero');
-    expect(root.querySelector('.trip-view__hint')?.textContent).toContain('1 ya a bordo');
-  });
-
-  it('tells a closed trip has forgotten its route', async () => {
-    tripTwin.mockResolvedValue({
-      ...TRIP_TWIN,
-      status: 'finished',
-      route: { ...TRIP_TWIN.route, origin: null },
-      pickupEstimates: [],
-    });
-    const root = await render(TRIP_ID);
-
-    expect(root.querySelector('app-trip-route-map')).toBeNull();
-    expect(root.textContent).toContain('El viaje está cerrado');
-    expect(root.textContent).toContain('Solo estima con el viaje en curso.');
+    expect(present).toHaveBeenCalled();
   });
 
   it('shows the error of the twin', async () => {
