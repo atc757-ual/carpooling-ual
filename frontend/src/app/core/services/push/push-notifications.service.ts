@@ -42,8 +42,10 @@ export class PushNotificationsService {
     this.auth.onBeforeLogout(() => this.unregister());
   }
 
-  // Al entrar en la app: el estado de este dispositivo y, si estaban
-  // activadas, renueva el token (puede cambiar)
+  // Al entrar en la app: el estado de este dispositivo y, con el permiso dado,
+  // registra el token (puede cambiar). Sin token guardado pero con el permiso
+  // (tras cerrar sesión, que lo borra, o si el registro falló) también, sin
+  // volver a preguntar: el usuario ya dijo que sí
   async start(): Promise<void> {
     if (!(await this.isAvailable())) {
       this.status.set('unsupported');
@@ -51,14 +53,22 @@ export class PushNotificationsService {
     }
     this.listen();
     const permission = await this.channel.checkPermission();
-    const token = await this.preferences.get(TOKEN_KEY);
-    if (permission === 'granted' && token) {
+    if (permission !== 'granted') {
+      this.status.set(toStatus(permission));
+      return;
+    }
+    if (await this.preferences.get(TOKEN_KEY)) {
       this.status.set('on');
       // Sin red o sin servicio de push: se registra en el próximo arranque
       await bestEffort(this.register(), undefined);
       return;
     }
-    this.status.set(toStatus(permission));
+    // Si falla, siguen apagadas y se vuelve a intentar en el próximo arranque
+    const isRegistered = await bestEffort(
+      this.register().then(() => true),
+      false,
+    );
+    this.status.set(isRegistered ? 'on' : 'off');
   }
 
   // Al cambiar de idioma: si están activadas, vuelve a registrar el token con
