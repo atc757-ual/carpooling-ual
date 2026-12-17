@@ -11,13 +11,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { IonButton, IonIcon, ModalController } from '@ionic/angular';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { alertCircleOutline, warningOutline } from 'ionicons/icons';
 import {
   LocationError,
   LocationService,
 } from '../../../../core/services/location/location.service';
 import { PushNotificationsService } from '../../../../core/services/push/push-notifications.service';
+import { ToastService } from '../../../../core/services/ui/toast.service';
 import { LegalDocumentText } from '../../ui/legal-document/legal-document';
 import { Illustration } from '../../ui/illustration/illustration';
 import { ModalHeader } from '../modal-header/modal-header';
@@ -25,6 +26,12 @@ import { ModalHeader } from '../modal-header/modal-header';
 type PermissionStep = 'push' | 'location';
 // blocked: el sistema no lo ha dado; failed: no se ha podido activar
 type PermissionState = 'idle' | 'busy' | 'done' | 'blocked' | 'failed';
+
+// El toast al darlo, con el mismo texto que al activarlo en Perfil o al publicar
+const GRANTED_KEYS: Record<PermissionStep, string> = {
+  push: 'permissions.enabled',
+  location: 'screens.profileDeviceLocation.ubicacionDispositivoPermitida',
+};
 
 // Los permisos al entrar, uno por paso: primero las notificaciones (las que
 // hacen funcionar la app) y después la ubicación (solo para momentos
@@ -42,6 +49,7 @@ export class PermissionsModal {
   private readonly modalController = inject(ModalController);
   private readonly push = inject(PushNotificationsService);
   private readonly location = inject(LocationService);
+  private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
 
@@ -80,9 +88,13 @@ export class PermissionsModal {
 
   async handleEnable(): Promise<void> {
     this.state.set('busy');
-    const result = this.step === 'push' ? await this.enablePush() : await this.enableLocation();
+    const step = this.step;
+    const result = step === 'push' ? await this.enablePush() : await this.enableLocation();
     await this.waitForPageFocus();
     if (result === 'done') {
+      // Como al activarlo en Perfil o al publicar: lo dado se confirma con un
+      // toast; lo que no, con el aviso del propio paso
+      void this.toast.showSuccess(translate(GRANTED_KEYS[step]));
       await this.handleNext();
       return;
     }
