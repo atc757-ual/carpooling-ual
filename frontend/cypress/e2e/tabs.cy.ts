@@ -165,6 +165,7 @@ for (const viewport of VIEWPORTS) {
       });
 
       it('has the top menu with the greeting and the strip below', () => {
+        cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
         logIn(['passenger']);
 
         // El logotipo y el saludo se turnan, como en el móvil
@@ -173,16 +174,18 @@ for (const viewport of VIEWPORTS) {
         cy.contains('app-tabs .top-nav .bell-button', 'Notificaciones').should('be.visible');
         cy.contains('app-tabs .top-nav .profile-button', 'Mi perfil').should('be.visible');
         cy.contains('app-tabs .top-nav .logout-button', 'Salir').should('be.visible');
-        cy.contains('app-tabs .top-nav__link', 'Buscar').should(
+        // Se entra por Inicio: marcado el destino del centro
+        cy.contains('app-tabs .top-nav .live-tab', 'Inicio').should(
           'have.attr',
           'aria-current',
           'page',
         );
-        cy.contains('app-tabs .greeting-bar', '¿A dónde vamos hoy?').should('be.visible');
+        cy.contains('Aún no tienes viajes').should('be.visible');
         cy.get('app-tabs ion-tab-bar').should('not.be.visible');
       });
     } else {
       it('has the header with the logo and the greeting, and the tabs at the bottom', () => {
+        cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
         logIn(['passenger']);
 
         // El logotipo y el saludo se turnan: los dos están en la cabecera
@@ -192,7 +195,8 @@ for (const viewport of VIEWPORTS) {
         cy.get('app-tabs .app-header .profile-button').should('be.visible');
         cy.get('app-tabs .app-header .logout-button').should('not.exist');
         cy.get('app-tabs .app-header .back-button').should('not.exist');
-        cy.contains('ion-tab-button', 'Buscar').should('have.class', 'tab-selected');
+        // Se entra por Inicio: marcada la pestaña del centro
+        cy.get('app-tabs .live-tab--bar').should('have.attr', 'aria-selected', 'true');
       });
     }
 

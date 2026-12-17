@@ -131,12 +131,11 @@ for (const viewport of VIEWPORTS) {
 
     it('accepts a pending request of an upcoming trip', () => {
       openMyTrips([trip(3, 'published')]);
-      // La flecha solo se ve: el lector oye «Roquetas de Mar a Campus UAL…»
-      cy.contains('app-my-trips app-route-text', 'Roquetas de Mar').should(
+      // Hacia dónde y, debajo, desde dónde (las plazas, en el detalle)
+      cy.contains('app-my-trips app-route-lines', 'Hacia Campus UAL · Parking P1 (Sur)').should(
         'contain.text',
-        'Campus UAL · Parking P1 (Sur)',
+        'Desde Roquetas de Mar',
       );
-      cy.contains('app-my-trips', '3 de 3 libres');
       cy.contains('app-driver-trip-summary', '1 solicitud por responder').should('be.visible');
       openTripDetail();
       cy.contains('app-driver-trip-detail .driver-trip__request', 'Mario Pérez').should(
