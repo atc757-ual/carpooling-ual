@@ -10,8 +10,12 @@
   --#{$var}-hover: color-mix(in srgb, var(--color-surface-subtle) 94%, var(--color-text));
   --#{$var}-color: var(--color-text);
 
+  // Sin leer: azul claro con el borde y el texto en el azul de la marca
   &.#{$block}--unread {
-    border-color: var(--color-border);
+    border-color: var(--color-primary);
+    --#{$var}-bg: var(--color-primary-subtle);
+    --#{$var}-hover: color-mix(in srgb, var(--color-primary) 10%, var(--color-primary-subtle));
+    --#{$var}-color: var(--color-link);
   }
   &.#{$block}--travel {
     --#{$var}-bg: var(--color-primary);
@@ -91,6 +95,10 @@ ion-content {
   align-items: center;
   gap: var(--space-xs);
   width: 100%;
+  // Un fieldset se ensancha por defecto hasta que le cabe todo (min-width:
+  // min-content): sin esto, con «Cuenta» o «Incidencias» elegidas, los chips
+  // se salían de la tarjeta por la derecha
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -100,7 +108,7 @@ ion-content {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 2.125rem; // 34px
+    height: var(--box-size-m); // como los chips de Mensajes y Tus viajes
     padding: var(--space-xs) var(--space-base);
     margin: 0;
     border-radius: var(--radius-full);
@@ -114,18 +122,19 @@ ion-content {
     --ripple-color: transparent;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: flex var(--motion-duration-base) cubic-bezier(0.4, 0, 0.2, 1);
 
     ion-icon {
       flex: none;
-      font-size: var(--icon-size-base); // 20px
+      font-size: 1.375rem; // 22px: algo mayor que el de los botones (20)
       margin: 0;
       color: var(--color-text-muted);
     }
   }
 
   .notifications__filter-chip--selected {
-    flex: 1 1 auto; // En móvil llena el ancho restante
+    // Del ancho de su contenido, como en Gmail (antes llenaba todo el hueco y
+    // se veía demasiado ancho); si no cabe, encoge con …
+    flex: 0 1 auto;
     min-width: 0;
     font-weight: var(--font-weight-semibold);
     @include selected-tones('notifications__filter-chip', 'chip');
@@ -142,6 +151,24 @@ ion-content {
   }
 }
 
+// En el móvil, todos con 16px a los lados (abiertos o no) y la elegida, del
+// ancho de su nombre entero: si no caben, la fila se desplaza de lado con el
+// dedo, sin barra (como los filtros de Tus viajes)
+@include bp.down(md) {
+  .notifications__filters {
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    ion-chip {
+      padding-inline: var(--space-base); // 16px
+    }
+
+    .notifications__filter-chip--selected {
+      flex: none;
+    }
+  }
+}
+
 .notifications__chip-content {
   display: inline-flex;
   align-items: center;
@@ -151,10 +178,10 @@ ion-content {
   overflow: hidden;
   white-space: nowrap;
   pointer-events: none;
-  transition:
-    max-width var(--motion-duration-base) cubic-bezier(0.4, 0, 0.2, 1),
-    opacity var(--motion-duration-fast) ease,
-    margin var(--motion-duration-base) cubic-bezier(0.4, 0, 0.2, 1);
+  // Solo un fundido corto del nombre: el ancho cambia al momento. Animar el
+  // ancho (max-width de 0 a 100%) dentro de un chip que ya había crecido
+  // dejaba ver «C…» antes de «Cuenta» y se veía forzado
+  transition: opacity var(--motion-duration-fast) ease;
 
   .notifications__filter-chip--selected & {
     max-width: 100%;

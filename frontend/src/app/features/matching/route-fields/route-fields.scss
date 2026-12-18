@@ -110,8 +110,18 @@
   font-size: var(--icon-size-l); // Así el icono se ve más grueso
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-hover);
+  // Al pasar el ratón y al pulsarlo, el fondo algo más fuerte: así se nota que
+  // es un botón. El hover, solo con ratón: en una pantalla táctil, tras
+  // tocarlo, el navegador lo daba por «encima» y el color se quedaba pegado
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-primary) 14%, var(--color-primary-subtle));
+      color: var(--color-primary-hover);
+    }
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--color-primary) 24%, var(--color-primary-subtle));
   }
 
   // En el móvil, uno encima del otro: las flechas, arriba y abajo

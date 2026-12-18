@@ -168,7 +168,7 @@ describe('MessagesPage', () => {
 
     const row = root.querySelector('.conversation');
     expect(row?.textContent).toContain('Tú: Estoy en camino');
-    expect(row?.querySelector('.status')?.classList).toContain('status--info');
+    expect(row?.querySelector('.status')?.classList).toContain('status--live');
   });
 
   it('explains when there are no conversations yet', async () => {

@@ -21,6 +21,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **«En curso», en azul sólido:** la etiqueta de un viaje en marcha, en Tus viajes y en Mensajes (la lista y la cabecera del chat), es azul de la marca con texto blanco, para distinguirla de «Publicado», en azul claro. El aviso «Viaje en curso» tiene el fondo azul claro.
+- **Notificaciones, los filtros:** el elegido mide lo que su nombre y se abre poco a poco, como en Gmail (sin movimiento si el sistema pide reducirlo); los demás, solo con el icono. En el móvil, la fila se desplaza de lado si no caben. Los chips tienen el alto de los de Mensajes y Tus viajes, y «Sin leer» elegido es azul claro con el borde azul.
+- **Mensajes, los filtros:** iguales que los de Tus viajes (borde, relleno, color y espaciado).
+- **Direcciones, la lista de sugerencias en escritorio:** la dirección tiene el tamaño del texto del campo (16 px) y cada fila va centrada en vertical.
+- **Cambiar el sentido, el botón:** se oscurece al pasar el ratón y al pulsarlo, para que se note que es un botón.
 - **Origen y destino, cambiar el sentido en el móvil:** el botón va a la derecha de los dos campos, en medio y con las flechas hacia arriba y abajo, en lugar del enlace junto a la etiqueta. No se mueve cuando aparecen «Ajustar en el mapa» o «Ver en el mapa». El error «Elige una dirección de la lista» tiene el tamaño y el sitio de esos enlaces, y el icono del campo de dirección, el del parking. El origen se marca con un círculo con punto (antes, vacío, parecía un botón de radio), también en el chat y en el panel.
 - **Publicar, viaje recuperado:** «Empezar de nuevo» va dentro del aviso, como un enlace, en lugar de un botón suelto debajo.
 - **Tus viajes, filas más simples:** «Hacia» el destino y, debajo, «Desde» el origen. Sin «Ida al campus» ni el código del viaje, que siguen en el detalle; sin las plazas libres del conductor. El pasajero ve quién conduce, sus plazas y la matrícula en la línea del origen.
@@ -40,6 +45,12 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Origen y destino:** la etiqueta del campo vacío va centrada en vertical en todos los campos con etiqueta flotante, también en el iPhone y con la letra del sistema grande; el texto de los dos empieza a la misma distancia del borde, y el hueco entre ellos es el mismo en los dos órdenes.
+- **Cambiar el sentido en el móvil:** el color de pulsar ya no se queda pegado después de tocarlo.
+- **Chips, al pulsarlos:** sin el sombreado gris de Ionic.
+- **Notificaciones:** al cambiar de categoría, lo que se veía se queda hasta la respuesta, sin el spinner en medio que hacía saltar la ilustración. Los filtros ya no se salen de la tarjeta.
+- **Etiquetas de estado:** el mismo alto en todas las pantallas (en Mensajes eran más altas).
+- **Inicio sin viajes:** sin la frase repetida «busca un viaje o publica el tuyo».
 - **En curso, el próximo viaje se quedaba en el anterior:** al publicar uno que sale antes (o cancelar, empezar o terminar uno, o pedir, dejar o cerrar una plaza), el coche de la navegación seguía con el viaje de antes hasta cambiar de pantalla, y al pulsarlo abría ese. Ahora se vuelve a pedir en cuanto el usuario cambia sus viajes, y si llegan dos respuestas cuenta la última.
 - **Panel, la franja de Configuración y Catálogos se perdía:** al cambiar de sección con las pastillas (`?section=`) desaparecían el título y las pestañas de arriba, en escritorio y en el móvil.
 - **Permisos al entrar, confirmar los que se dan:** en el aviso de la primera vez, al activar las notificaciones o la ubicación se pasaba al paso siguiente sin decir nada. Ahora sale el mismo toast que al activarlas en Perfil o al publicar un viaje; lo que no se da lo sigue diciendo el propio paso.

@@ -78,8 +78,9 @@
 }
 
 // El icono del campo (origen o destino), como el del parking (route-fields):
-// 20px, gris y a 8px del texto
-.place-field__icon {
+// 20px, gris y a 8px del texto. Con la clase repetida: Ionic le pone 16px
+// (.sc-ion-input-md-s > [slot=start]:last-of-type) y ganaba a la de una sola
+.place-field__icon.place-field__icon.place-field__icon {
   margin-inline-end: var(--space-s);
   color: var(--color-text-muted);
   font-size: var(--icon-size-base);
@@ -105,10 +106,11 @@
 }
 
 // Cada sugerencia: la dirección y, debajo, la localidad. 48px de alto como
-// mínimo (área táctil)
+// mínimo (área táctil), con el texto centrado en vertical
 .place-field__suggestion {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   width: 100%;
   min-height: var(--control-height-base);
   padding: var(--space-s) var(--space-base);
@@ -135,10 +137,11 @@
   }
 }
 
+// La dirección, del tamaño del texto del campo (16px), como en la búsqueda
+// del móvil
 .place-field__name {
-  font-size: var(--font-size-body-s);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-body-s);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
 // Atribución de los datos, pequeña y gris, al pie de la lista
@@ -247,4 +250,24 @@
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
   line-height: var(--box-size-s); // 32px, el alto del enlace
+}
+
+// Sin error, la fila de debajo de Ionic (vacía) sin sus 8px de arriba: si no,
+// el campo de dirección medía 64px y el desplegable del campus 56, y el hueco
+// entre los dos cambiaba según cuál fuera arriba (11px frente a 8 al
+// intercambiarlos). Con error, se quedan: el texto los usa (regla de arriba)
+:host ::ng-deep ion-input:not(.ion-invalid) .input-bottom.input-bottom.input-bottom {
+  padding-top: 0;
+}
+
+// Y la fila de «Ajustar en el mapa»: sin la fila de Ionic, baja 3px (los 8 de
+// antes menos 5) y no sube, para que el enlace siga a la misma distancia del
+// campo. Vacía (sin enlace ni estado), sin margen: el hueco hasta el campo de
+// abajo es el de la columna, 8px, como cuando el desplegable va arriba
+:host:not(:has(ion-input.ion-invalid)) .place-field__below {
+  margin-top: calc(var(--space-s) - 0.3125rem); // 3px
+
+  &:not(:has(.place-field__adjust, .place-field__status > *)) {
+    margin-top: 0;
+  }
 }

@@ -1,5 +1,14 @@
 import { ChipButton } from '../../shared/directives/chip-button.directive';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EmptyState } from '../../shared/components/ui/empty-state/empty-state';
@@ -118,6 +127,8 @@ export class NotificationsPage implements OnInit {
   private readonly activeMode = inject(ActiveModeService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly modalController = inject(ModalController);
 
   readonly filterOptions = NOTIFICATION_FILTERS;
@@ -128,6 +139,10 @@ export class NotificationsPage implements OnInit {
   readonly total = signal(0);
   readonly all = signal<NotificationItem[]>([]);
   readonly isLoading = signal(true);
+  // Ya llegó una respuesta: al cambiar de filtro, lo que se veía (la lista o
+  // la ilustración de vacío) se queda hasta que llega la nueva, sin el
+  // spinner en medio (la tarjeta encogía y la ilustración parecía saltar)
+  readonly hasLoaded = signal(false);
   readonly error = signal(false);
   readonly unreadCount = this.notifications.unreadCount;
   readonly hasMore = computed(() => this.all().length < this.total());
@@ -207,7 +222,9 @@ export class NotificationsPage implements OnInit {
   }
 
   async handleFilter(filter: NotificationFilter): Promise<void> {
+    const widths = this.chipWidths();
     this.activeFilter.set(filter);
+    afterNextRender(() => this.animateChips(widths), { injector: this.injector });
     if (CATEGORIES.includes(filter as NotificationCategory)) {
       this.category.set(filter as NotificationCategory);
       this.readState.set(undefined);
@@ -231,6 +248,37 @@ export class NotificationsPage implements OnInit {
         ? (value as NotificationCategory)
         : null;
     await this.handleFilter(selected ?? 'all');
+  }
+
+  // El ancho de cada chip de filtro antes del cambio
+  private chipWidths(): Map<HTMLElement, number> {
+    const chips = this.host.nativeElement.querySelectorAll<HTMLElement>(
+      '.notifications__filters ion-chip',
+    );
+    return new Map([...chips].map((chip) => [chip, chip.getBoundingClientRect().width]));
+  }
+
+  // El elegido se abre y el anterior se cierra poco a poco, como en Gmail: el
+  // ancho «automático» de un chip en una fila flex no se puede animar con CSS
+  // (tampoco en Safari), así que se mide antes y después y se anima de uno a
+  // otro (FLIP). Sin movimiento si el sistema pide reducirlo
+  private animateChips(before: Map<HTMLElement, number>): void {
+    // En el móvil la fila se desplaza: la elegida, a la vista
+    this.host.nativeElement
+      .querySelector<HTMLElement>('.notifications__filter-chip--selected')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (const [chip, from] of before) {
+      const to = chip.getBoundingClientRect().width;
+      if (typeof chip.animate !== 'function' || Math.abs(to - from) < 1) continue;
+      chip.animate(
+        [
+          { width: `${from}px`, flex: 'none', boxSizing: 'border-box' },
+          { width: `${to}px`, flex: 'none', boxSizing: 'border-box' },
+        ],
+        { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+      );
+    }
   }
 
   async handleSelectCategory(category: NotificationCategory | null): Promise<void> {
@@ -378,6 +426,7 @@ export class NotificationsPage implements OnInit {
       rethrowUnlessApiError(error);
     } finally {
       this.isLoading.set(false);
+      this.hasLoaded.set(true);
     }
   }
 }

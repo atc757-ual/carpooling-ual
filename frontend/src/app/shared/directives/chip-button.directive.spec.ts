@@ -52,4 +52,11 @@ describe('ChipButton', () => {
 
     expect(fixture.componentInstance.handleClick).not.toHaveBeenCalled();
   });
+
+  // La onda gris de Ionic al pulsarlo, dentro del chip: se quita
+  it('has no ripple when pressed', async () => {
+    await vi.waitFor(() => expect(chip.shadowRoot).not.toBeNull());
+    await vi.waitFor(() => expect(chip.shadowRoot?.querySelector('ion-ripple-effect')).toBeNull());
+    expect(chip.shadowRoot?.querySelector('slot')).not.toBeNull();
+  });
 });
