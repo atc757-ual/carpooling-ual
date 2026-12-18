@@ -54,14 +54,18 @@ for (const viewport of VIEWPORTS) {
       logIn(true);
 
       cy.contains(`${TOUR} h2`, 'Viajar al campus, a un toque').should('be.visible');
-      cy.contains(`${TOUR} .tour__top`, 'Paso 1 de 3');
-      cy.get(`${TOUR} .tour__item`).should('have.length', 4);
+      cy.contains(`${TOUR} .tour__top`, 'Paso 1 de 4');
+      cy.get(`${TOUR} .tour__item`).should('have.length', 3);
       cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
 
-      cy.contains(`${TOUR} h2`, 'Siempre al tanto').should('have.focus');
+      // Inicio, con sus tres estados
+      cy.contains(`${TOUR} h2`, 'Inicio cambia con tu viaje').should('have.focus');
+      cy.get(`${TOUR} .tour__state`).should('have.length', 3);
       cy.contains(`${TOUR} ion-button`, 'Atrás').click();
       cy.contains(`${TOUR} h2`, 'Viajar al campus, a un toque');
       cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
+      cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
+      cy.contains(`${TOUR} h2`, 'Siempre al tanto');
       cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
 
       cy.contains(`${TOUR} h2`, 'Tu cuenta y la ayuda');
