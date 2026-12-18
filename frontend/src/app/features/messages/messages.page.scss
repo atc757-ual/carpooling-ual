@@ -145,29 +145,24 @@ ion-content::part(scroll) {
   padding: 0;
   border: 0;
 
+  // Iguales que las de Tus viajes (app-filter-chips): blancas con borde, del
+  // mismo alto y con el mismo relleno
   ion-chip {
-    display: inline-flex;
-    align-items: center;
-    vertical-align: middle;
     min-height: var(--box-size-m);
     margin: 0;
+    border: var(--border-width-s) solid var(--color-border);
     border-radius: var(--radius-full);
     font-size: var(--font-size-label);
     font-weight: var(--font-weight-medium);
     --background: var(--color-surface);
-    --color: var(--color-text-muted);
-    --border-color: transparent;
-    --border-width: 0;
-    --padding-top: 0;
-    --padding-bottom: 0;
-    --padding-start: var(--space-s);
-    --padding-end: var(--space-s);
+    --color: var(--color-text);
   }
 
   // El elegido, en azul con el texto blanco (como los filtros de Tus viajes).
   // Con una clase y no con color="primary": el color de Ionic pintaba el texto
   // azul sobre un fondo apenas teñido y, en oscuro, no llegaba a 4,5:1
   ion-chip.messages__chip--selected {
+    border-color: var(--color-primary);
     font-weight: var(--font-weight-semibold);
     --background: var(--color-primary);
     --color: var(--color-on-primary);
@@ -318,7 +313,6 @@ ion-content::part(scroll) {
     flex-wrap: nowrap;
     max-width: 100%;
     overflow-x: auto;
-    padding-block: var(--space-xs);
     scroll-snap-type: x proximity;
 
     ion-chip {

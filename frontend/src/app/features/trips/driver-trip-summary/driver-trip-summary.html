@@ -19,9 +19,8 @@
       <span
         class="status"
         [class.status--info]="trip().status === 'published'"
-        [class.status--accepted]="
-          trip().status === 'confirmed' || isInProgress() || trip().status === 'finished'
-        "
+        [class.status--accepted]="trip().status === 'confirmed' || trip().status === 'finished'"
+        [class.status--live]="isInProgress()"
         [class.status--danger]="trip().status === 'cancelled'"
       >
         {{ statusLabel() }}

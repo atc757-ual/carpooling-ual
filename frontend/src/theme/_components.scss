@@ -33,6 +33,13 @@ ion-content::part(scroll) {
 
 // Los chips que se pulsan (directiva appChipButton): el anillo del foco con
 // el teclado, como el resto de botones
+// Al pulsarlos, sin el sombreado gris de Ionic (.ion-activated): con outline
+// pinta el fondo directamente y no lo tapaba nuestro --background. El chip
+// elegido ya cambia de color
+ion-chip[role='button'].ion-activated {
+  background: var(--background);
+}
+
 ion-chip[role='button']:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -326,6 +333,7 @@ ion-select[class] {
 @supports (-webkit-touch-callout: none) {
   ion-input[class],
   ion-textarea[class],
+  ion-select[class],
   ion-searchbar[class] .searchbar-input,
   // El campo de verdad (iOS mira su tamaño, no el del componente): con dos
   // clases para ganar a las reglas de Ionic (.native-input.sc-ion-input-md)
@@ -338,6 +346,22 @@ ion-select[class] {
     // sistema (-apple-system-body), así que con la letra pequeña bajaría de 16px
     font-size: max(var(--font-size-body), 1em, 16px);
   }
+}
+
+// La etiqueta flotante en reposo (campo vacío), centrada en vertical en la
+// caja de 56px. Ionic la baja tanto como su propio alto (translateY(100%)),
+// lo que solo la centra con una letra concreta: con la de 14px quedaba 2,5px
+// alta y, en el iPhone (otra letra en el campo y en el desplegable), mucho
+// más. Así queda centrada con cualquier tamaño: la mitad de la caja menos la
+// mitad de la etiqueta. En px y no con --control-height-l: la caja de Ionic
+// mide 56px fijos, y en el iPhone 1rem crece con la letra del sistema
+ion-input.input-fill-outline.input-label-placement-floating:not(.label-floating)
+  .label-text-wrapper.label-text-wrapper {
+  transform: translateY(calc(28px - 50%)) scale(1);
+}
+
+ion-select.select-fill-outline.select-label-placement-floating:not(.label-floating)::part(label) {
+  transform: translateY(calc(28px - 50%)) scale(1);
 }
 
 // Edge añade su propio ojo (y una ✕ para borrar) a los campos de contraseña;
@@ -1018,6 +1042,9 @@ ion-card-header + ion-card-content[class] {
   color: var(--color-text);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
+  // Fijo, y no el heredado: así mide lo mismo en todas partes (en una lista
+  // de Ionic, como Mis mensajes, heredaba otro alto que en Tus viajes)
+  line-height: var(--line-height-caption);
   white-space: nowrap;
 
   ion-icon {
@@ -1029,6 +1056,7 @@ ion-card-header + ion-card-content[class] {
 .status--heading {
   padding: var(--space-xs) var(--space-s); // 4px 8px
   font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
 }
 
 // El origen y el destino uno debajo del otro, cada uno con su icono (como el
@@ -1060,40 +1088,20 @@ ion-card-header + ion-card-content[class] {
   white-space: nowrap;
 }
 
-// Tarjeta del estado de un viaje («Viaje en curso», «Próximo viaje»): fondo
-// con un tinte suave y borde del color del estado, y el estado como la
-// etiqueta de un campo, sobre la línea de arriba, a la izquierda. El marco
-// deja sitio arriba a la etiqueta; la tarjeta, dentro, pinta el borde con
-// --status-card-tone y el fondo con --status-card-background. Azul (en curso),
-// índigo (publicado), ámbar (pendiente) o verde (confirmado)
+// Tarjeta del estado de un viaje («Viaje en curso»): fondo azul claro y borde
+// del azul de la marca, y el estado como la etiqueta de un campo, sobre la
+// línea de arriba, a la izquierda. El marco deja sitio arriba a la etiqueta;
+// la tarjeta, dentro, pinta el borde con --status-card-tone y el fondo con
+// --status-card-background
 .status-card-frame {
   --status-card-tone: var(--color-primary);
   --status-card-text: var(--color-link);
-  // El fondo: un tinte muy suave del color del estado (el de antes del hover)
-  --status-card-background: color-mix(in srgb, var(--status-card-tone) 6%, var(--color-surface));
+  // El fondo: el azul claro de la marca
+  --status-card-background: var(--color-primary-subtle);
 
   position: relative;
   display: block;
   padding-top: 0.625rem; // 10px: la mitad de la etiqueta
-}
-
-.status-card-frame--pending {
-  --status-card-tone: var(--color-warning);
-  --status-card-text: var(--color-warning-text); // el ámbar puro no llega a 2:1
-}
-
-.status-card-frame--accepted {
-  --status-card-tone: var(--color-success);
-  --status-card-text: var(--color-success);
-}
-
-// Publicado (aún sin plazas confirmadas): en índigo, el color de la guía que
-// no usa ningún otro estado (el del panel; en oscuro, índigo-300 y su texto,
-// índigo-200), con el
-// mismo tinte suave de fondo
-.status-card-frame--published {
-  --status-card-tone: var(--color-admin);
-  --status-card-text: var(--color-admin-text);
 }
 
 // La etiqueta: sin pastilla. La línea se corta a su paso con el fondo de la
@@ -1175,9 +1183,9 @@ ion-card-header + ion-card-content[class] {
   color: var(--color-link);
 }
 
-// La informativa en sólido, para un fondo azul claro (p. ej. «Próximo viaje»),
-// donde la suave no se distinguiría
-.status--info-strong {
+// En curso: el azul de la marca, relleno, como el coche de la pestaña con el
+// viaje en marcha (distinto del azul claro de «Publicado»)
+.status--live {
   border-color: transparent;
   background: var(--color-primary);
   color: var(--color-on-primary);

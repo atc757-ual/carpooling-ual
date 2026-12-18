@@ -45,6 +45,10 @@ export class PassengerTripCard {
       this.tab() !== 'cancelled' &&
       (this.item().request.status === 'accepted' || this.item().request.status === 'completed'),
   );
+  // Con su plaza en un viaje en marcha: «En curso», en el azul de la marca
+  readonly isLive = computed(
+    () => this.item().request.status === 'accepted' && this.item().trip.status === 'in_progress',
+  );
 
   // Lo que lee el lector de pantalla del enlace (cubre toda la tarjeta)
   readonly linkLabel = localizedComputed(() => {

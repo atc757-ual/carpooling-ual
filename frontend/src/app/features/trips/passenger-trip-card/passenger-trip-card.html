@@ -17,7 +17,8 @@
       <span
         class="status"
         [class.status--pending]="isPending()"
-        [class.status--accepted]="isAccepted()"
+        [class.status--accepted]="isAccepted() && !isLive()"
+        [class.status--live]="isLive()"
         [class.status--danger]="tab() === 'cancelled'"
       >
         {{ statusLabel() }}

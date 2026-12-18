@@ -34,7 +34,7 @@
               </fieldset>
             </div>
 
-            @if (isLoading() && all().length === 0) {
+            @if (isLoading() && all().length === 0 && !hasLoaded()) {
               <app-loading-state
                 class="notifications__state"
                 [label]="'notifications.loading' | transloco"

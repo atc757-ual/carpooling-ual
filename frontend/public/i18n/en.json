@@ -61,7 +61,7 @@
     },
     "liveTripIntro": {
       "title": "Your trip, live",
-      "description": "Here you will see when your next trip leaves and, once it starts, the live map. To get going, find a trip or publish yours.",
+      "description": "Here you will see when your next trip leaves and, once it starts, the live map.",
       "search": "Find a trip",
       "publish": "Publish a trip"
     },

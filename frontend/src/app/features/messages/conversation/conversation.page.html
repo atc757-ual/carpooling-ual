@@ -232,7 +232,7 @@
       <span
         class="conversation__trip-status status"
         [class.status--accepted]="current.trip.status === 'confirmed'"
-        [class.status--info]="current.trip.status === 'in_progress'"
+        [class.status--live]="current.trip.status === 'in_progress'"
         >{{ statusLabel() }}</span
       >
     }
