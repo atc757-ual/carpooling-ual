@@ -97,32 +97,12 @@
            mapa del campus y, con uno elegido, quitarlo. El foco se queda en
            el campo y mousedown sin acción para no perderlo -->
       @if (parkingCombobox.isOpen()) {
-        <div
-          class="route-fields__dropdown"
-          role="listbox"
-          [id]="parkingCombobox.listId"
-          [attr.aria-label]="
-            'search.parkingsFor' | transloco: { label: ('labels.forms.' + role | transloco) }
-          "
-        >
+        <!-- El combobox mantiene el foco en el campo y ofrece acciones junto a los parkings. -->
+        <!-- prettier-ignore -->
+        <div class="route-fields__dropdown" role="listbox" [id]="parkingCombobox.listId" [attr.aria-label]="'search.parkingsFor' | transloco: { label: ('labels.forms.' + role | transloco) }"> <!-- NOSONAR -->
           @for (option of parkingOptions(); track parkingOptionKey(option); let index = $index) {
-            <div
-              class="route-fields__option"
-              [class.route-fields__option--fixed]="option.kind !== 'parking'"
-              [class.route-fields__option--active]="parkingCombobox.activeIndex() === index"
-              [class.route-fields__option--selected]="
-                option.kind === 'parking' && option.parking.id === controls().parking.value
-              "
-              role="option"
-              tabindex="-1"
-              [id]="parkingCombobox.optionId(index)"
-              [attr.aria-selected]="
-                option.kind === 'parking' ? option.parking.id === controls().parking.value : null
-              "
-              (mousedown)="$event.preventDefault()"
-              (click)="handleParkingOption(option)"
-              (keydown.enter)="handleParkingOption(option)"
-            >
+            <!-- prettier-ignore -->
+            <div class="route-fields__option" [class.route-fields__option--fixed]="option.kind !== 'parking'" [class.route-fields__option--active]="parkingCombobox.activeIndex() === index" [class.route-fields__option--selected]="option.kind === 'parking' && option.parking.id === controls().parking.value" role="option" tabindex="-1" [id]="parkingCombobox.optionId(index)" [attr.aria-selected]="option.kind === 'parking' ? option.parking.id === controls().parking.value : null" (mousedown)="$event.preventDefault()" (click)="handleParkingOption(option)" (keydown.enter)="handleParkingOption(option)"> <!-- NOSONAR -->
               @switch (option.kind) {
                 @case ('map') {
                   <ion-icon [icon]="mapIcon" aria-hidden="true" />

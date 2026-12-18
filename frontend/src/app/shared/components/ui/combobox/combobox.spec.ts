@@ -24,6 +24,20 @@ describe('Combobox', () => {
   let field: HTMLInputElement;
   let ionInput: HTMLElement;
 
+  beforeEach(async () => {
+    document
+      .querySelectorAll('ion-popover, ion-modal, .datetime-popover')
+      .forEach((el) => el.remove());
+    TestBed.configureTestingModule({ imports: [HostComponent] });
+    fixture = TestBed.createComponent(HostComponent);
+    host = fixture.componentInstance;
+    field = document.createElement('input');
+    ionInput = fixture.nativeElement.querySelector('ion-input') as HTMLElement;
+    Object.assign(ionInput, { getInputElement: () => Promise.resolve(field) });
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
   it('leaves the first option inactive when automatic selection is disabled', () => {
     const choose = vi.fn();
     const combobox = new ComboboxState(
@@ -38,20 +52,6 @@ describe('Combobox', () => {
     combobox.chooseActive();
     expect(choose).toHaveBeenCalledWith(0);
     expect(combobox.activeId()).toBeNull();
-  });
-
-  beforeEach(async () => {
-    document
-      .querySelectorAll('ion-popover, ion-modal, .datetime-popover')
-      .forEach((el) => el.remove());
-    TestBed.configureTestingModule({ imports: [HostComponent] });
-    fixture = TestBed.createComponent(HostComponent);
-    host = fixture.componentInstance;
-    field = document.createElement('input');
-    ionInput = fixture.nativeElement.querySelector('ion-input') as HTMLElement;
-    Object.assign(ionInput, { getInputElement: () => Promise.resolve(field) });
-    fixture.detectChanges();
-    await fixture.whenStable();
   });
 
   function press(key: string): KeyboardEvent {
