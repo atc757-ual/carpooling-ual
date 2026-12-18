@@ -2,11 +2,13 @@ import { translate, TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -80,6 +82,15 @@ export function missingRouteText(route: {
   });
 }
 
+const SHAKE_FRAMES: Keyframe[] = [
+  { transform: 'translateX(0)' },
+  { transform: 'translateX(-4px)' },
+  { transform: 'translateX(4px)' },
+  { transform: 'translateX(-4px)' },
+  { transform: 'translateX(4px)' },
+  { transform: 'translateX(0)' },
+];
+
 // Lo que ofrece el desplegable del parking en escritorio
 type ParkingOption = { kind: 'parking'; parking: CampusParking } | { kind: 'map' | 'clear' };
 
@@ -111,6 +122,9 @@ export class RouteFields implements OnInit {
   // Tras intentar enviar sin algo: los campos que faltan, con el borde rojo
   // (sin texto debajo: qué falta lo dice la alerta junto al botón)
   readonly showErrors = input(false);
+  // Cada intento de enviar sin el trayecto (sube de uno en uno): los campos
+  // que faltan se sacuden un instante. Sin movimiento si el sistema lo pide
+  readonly errorAttempt = input(0);
 
   // La ubicación del momento está en el campus: lo más seguro es que vuelva a
   // casa, y se le propone cambiar el sentido
@@ -177,6 +191,30 @@ export class RouteFields implements OnInit {
     (index) => void this.handleParkingOption(this.parkingOptions()[index]),
     () => false,
   );
+
+  constructor() {
+    effect(() => {
+      if (this.errorAttempt() > 0) {
+        untracked(() => this.shakeMissing());
+      }
+    });
+  }
+
+  // Una sacudida corta (4px a cada lado, 300ms) en los campos que faltan
+  private shakeMissing(): void {
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const { place, parking } = this.controls();
+    const host = this.host.nativeElement;
+    const fields = [
+      place.value ? null : host.querySelector<HTMLElement>('app-place-field ion-input'),
+      parking.value ? null : host.querySelector<HTMLElement>('.route-fields__parking-input'),
+    ];
+    for (const field of fields) {
+      field?.animate?.(SHAKE_FRAMES, { duration: 300, easing: 'ease-in-out' });
+    }
+  }
 
   ngOnInit(): void {
     void this.prefillOrigin();

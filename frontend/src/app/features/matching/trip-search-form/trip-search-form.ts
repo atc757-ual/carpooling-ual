@@ -156,6 +156,8 @@ export class TripSearchForm {
   // «Buscar viaje» está siempre activo: al pulsarlo sin el trayecto completo,
   // los campos que faltan se ponen en rojo y la alerta de encima dice cuáles
   readonly hasTriedSubmit = signal(false);
+  // Cuántas veces se ha intentado: cada una sacude los campos que faltan
+  readonly submitAttempts = signal(0);
   readonly missingRoute = computed(() =>
     this.hasTriedSubmit() ? missingRouteText(this.value()) : null,
   );
@@ -283,6 +285,7 @@ export class TripSearchForm {
     const parking = this.parkings().find(({ id }) => id === parkingId);
     if (this.form.invalid || !place || !parking) {
       this.hasTriedSubmit.set(true);
+      this.submitAttempts.update((count) => count + 1);
       this.form.markAllAsTouched();
       return;
     }

@@ -103,6 +103,7 @@
                         [controls]="tripForm.controls"
                         [showLabel]="false"
                         [showErrors]="hasTriedNext()"
+                        [errorAttempt]="nextAttempts()"
                       />
                       <div class="publish__grid">
                         <app-datetime-field

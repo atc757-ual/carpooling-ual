@@ -323,6 +323,8 @@ export class PublishTripPage implements OnInit {
   // «Siguiente» no espera al trayecto: al pulsarlo sin él, los campos que
   // faltan se ponen en rojo y la alerta de encima dice cuáles
   readonly hasTriedNext = signal(false);
+  // Cuántas veces se ha intentado: cada una sacude los campos que faltan
+  readonly nextAttempts = signal(0);
   readonly missingRoute = computed(() =>
     this.hasTriedNext() ? missingRouteText(this.tripValue()) : null,
   );
@@ -876,6 +878,7 @@ export class PublishTripPage implements OnInit {
     const { place, parking } = this.tripForm.controls;
     if (step === 1 && (place.invalid || parking.invalid)) {
       this.hasTriedNext.set(true);
+      this.nextAttempts.update((count) => count + 1);
       place.markAsTouched();
       return;
     }
