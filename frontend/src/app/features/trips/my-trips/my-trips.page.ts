@@ -1,10 +1,20 @@
 import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { Component, computed, inject, resource, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  resource,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { IonButton, IonCard, IonCardContent, IonContent, IonList } from '@ionic/angular';
 import { alertCircleOutline, carOutline } from 'ionicons/icons';
 import { TRIP_ENTRIES_PAGE_SIZE, TripEntryResponse } from '../../../core/models/my-trips.model';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { DriverService } from '../../../core/services/drivers/driver.service';
+import { MyTripsChangesService } from '../../../core/services/trips/my-trips-changes.service';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { ActiveModeService } from '../../../core/services/users/active-mode.service';
 import { UsersService } from '../../../core/services/users/users.service';
@@ -77,6 +87,7 @@ export class MyTripsPage {
   private readonly users = inject(UsersService);
   private readonly activeMode = inject(ActiveModeService);
   private readonly auth = inject(AuthService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
   private readonly content = viewChild(IonContent);
 
   readonly canDrive = computed(() => {
@@ -115,7 +126,12 @@ export class MyTripsPage {
     loader: () => this.loadPage('upcoming', 0),
   });
 
-  readonly isLoading = computed(() => this.page.isLoading());
+  // Solo la carga de verdad (la primera vez, otra pestaña u otra página): al
+  // recargar la misma se queda la lista que había, sin parpadeo (tras un
+  // error no hay lista: el reintento sí enseña la carga)
+  readonly isLoading = computed(
+    () => this.page.status() === 'loading' || (this.page.isLoading() && !this.page.hasValue()),
+  );
   readonly hasError = computed(() => !!this.page.error());
   readonly total = computed(() => (this.page.hasValue() ? this.page.value().total : 0));
   private readonly pageEntries = computed(() =>
@@ -263,9 +279,24 @@ export class MyTripsPage {
     this.page.reload();
   }
 
+  constructor() {
+    // Un cambio en los viajes, hecho aquí o por otro (llega con un aviso),
+    // recarga la página abierta sin esperar a volver a la pestaña
+    const initialVersion = this.myTripsChanges.version();
+    effect(() => {
+      if (this.myTripsChanges.version() > initialVersion) {
+        untracked(() => this.reloadLoaded());
+      }
+    });
+  }
+
   // Al volver a la pestaña (p. ej. tras terminar un viaje en su pantalla), la
   // página al día; la primera vez ya se está cargando
   ionViewWillEnter(): void {
+    this.reloadLoaded();
+  }
+
+  private reloadLoaded(): void {
     for (const loaded of [this.page, this.upcomingStart, this.impact]) {
       if (loaded.status() !== 'loading' && loaded.status() !== 'idle') {
         loaded.reload();

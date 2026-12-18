@@ -78,11 +78,13 @@ export class DriverService {
   // Pasa esos viajes a otro coche suyo, todos o ninguno; sus pasajeros
   // aceptados reciben el aviso
   changeTripsVehicle(tripIds: readonly string[], vehicleId: string): Promise<DriverTrip[]> {
-    return this.request(
-      this.http.post<DriverTrip[]>(`${this.apiUrl}/trips/vehicle-changes`, {
-        tripIds,
-        vehicleId,
-      }),
+    return this.changing(
+      this.request(
+        this.http.post<DriverTrip[]>(`${this.apiUrl}/trips/vehicle-changes`, {
+          tripIds,
+          vehicleId,
+        }),
+      ),
     );
   }
 
@@ -110,30 +112,38 @@ export class DriverService {
 
   // RF-09: aceptar (resta sus plazas) o rechazar una solicitud
   decideRequest(requestId: string, decision: 'accept' | 'reject'): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/${decision}`, null),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/${decision}`, null),
+      ),
     );
   }
 
   // Validar subida del pasajero con su código de recogida de 4 cifras
   boardPassenger(requestId: string, code: string): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/board`, { code }),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/board`, { code }),
+      ),
     );
   }
 
   // «Ha bajado»: cierra la plaza de un pasajero a bordo; al bajarse el
   // último, el viaje termina solo
   dropOffPassenger(requestId: string): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/drop-off`, null),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/drop-off`, null),
+      ),
     );
   }
 
   // Marcar «No se presentó» tras esperar 5 minutos de cortesía
   markNoShow(requestId: string): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/no-show`, null),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/no-show`, null),
+      ),
     );
   }
 
