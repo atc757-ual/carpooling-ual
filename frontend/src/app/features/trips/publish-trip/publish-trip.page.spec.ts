@@ -249,11 +249,14 @@ describe('PublishTripPage', () => {
     await harness.fixture.whenStable();
     expect(page.step()).toBe(2);
     expect(page.tripForm.controls.time.value).toBe('07:40');
-    expect(harness.routeNativeElement?.textContent).toContain(
-      'Hemos recuperado el viaje que dejaste a medias.',
-    );
+    // «Empezar de nuevo», dentro de la frase y como botón (borra el borrador)
+    const notice = harness.routeNativeElement?.querySelector('.notice--info p');
+    expect(notice?.textContent).toContain('Hemos recuperado el viaje que dejaste a medias.');
+    const discard = notice?.querySelector<HTMLButtonElement>('button.publish-draft__discard');
+    expect(discard?.textContent?.trim()).toBe('Empezar de nuevo');
 
-    await page.handleDiscardDraft();
+    discard?.click();
+    await harness.fixture.whenStable();
     TestBed.tick();
 
     expect(page.step()).toBe(1);

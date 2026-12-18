@@ -35,11 +35,11 @@ import {
   alertCircleOutline,
   arrowForwardOutline,
   callOutline,
-  ellipseOutline,
   ellipsisVertical,
   locationOutline,
   lockClosedOutline,
   paperPlane,
+  radioButtonOnOutline,
 } from 'ionicons/icons';
 import { map } from 'rxjs';
 import { ApiError, rethrowUnlessApiError } from '../../../core/models/api-error.model';
@@ -203,7 +203,7 @@ export class ConversationPage {
     translate('screens.conversation.masOpciones'),
   );
   protected readonly callIcon = callOutline;
-  protected readonly originIcon = ellipseOutline;
+  protected readonly originIcon = radioButtonOnOutline;
   protected readonly destinationIcon = locationOutline;
   protected readonly arrowIcon = arrowForwardOutline;
   protected readonly closedIcon = lockClosedOutline;

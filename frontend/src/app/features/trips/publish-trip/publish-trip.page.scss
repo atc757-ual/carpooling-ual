@@ -277,3 +277,31 @@
     gap: var(--space-xxs);
   }
 }
+
+// «Empezar de nuevo» del aviso del borrador: dentro de la frase, como un
+// enlace (subrayado, en el color de los enlaces). Es un botón porque borra el
+// borrador; algo de relleno arriba y abajo para tocarlo mejor
+.publish-draft__discard {
+  display: inline;
+  padding: var(--space-xxs) 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+
+  @media (any-hover: hover) {
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-xs);
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

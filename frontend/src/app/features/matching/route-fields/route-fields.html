@@ -16,11 +16,6 @@
       @if (showLabel()) {
         <span class="text-label text-label--strong">{{ 'search.route' | transloco }}</span>
       }
-      <!-- En el móvil: enlace pequeño junto a la etiqueta -->
-      <button class="route-fields__swap-link" type="button" (click)="handleSwap()">
-        <ion-icon [icon]="swapIcon" aria-hidden="true" />
-        {{ 'search.swap' | transloco }}
-      </button>
     </div>
     <div class="route-fields__route">
       @if (isToCampus()) {
@@ -34,7 +29,8 @@
           [ngTemplateOutletContext]="{ role: 'origin' }"
         />
       }
-      <!-- Con sitio (escritorio): el botón gris entre los dos campos -->
+      <!-- Entre los dos campos: en el móvil, a la derecha y en medio de los
+           dos (flechas arriba y abajo); con sitio, en la fila, entre ellos -->
       <button
         class="route-fields__swap"
         type="button"

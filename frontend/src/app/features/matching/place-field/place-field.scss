@@ -77,6 +77,14 @@
   position: relative;
 }
 
+// El icono del campo (origen o destino), como el del parking (route-fields):
+// 20px, gris y a 8px del texto
+.place-field__icon {
+  margin-inline-end: var(--space-s);
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-base);
+}
+
 .place-field__dropdown {
   position: absolute;
   z-index: var(--z-dropdown);
@@ -225,4 +233,18 @@
   .place-field__locate--active {
     animation: none;
   }
+}
+
+// El error del campo, como «Ver en el mapa» y «Ajustar en el mapa», que van
+// en el mismo sitio: 12px, en una fila de 32px pegada al campo (-5px) y con
+// el texto centrado. Así el hueco hasta el campo de abajo es el mismo con
+// error o con enlace. Solo en el texto del error, que Ionic enseña o esconde:
+// sin error, nada cambia. En el resto de formularios, el error va en 14px
+// (_components.scss). Las clases repetidas ganan a la regla global
+:host ::ng-deep ion-input .input-bottom.input-bottom .error-text.error-text.error-text.error-text {
+  // Sube los 8px de la fila de Ionic y 5px más, como .place-field__below
+  margin-top: calc(-1 * (var(--space-s) + 0.3125rem));
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--box-size-s); // 32px, el alto del enlace
 }

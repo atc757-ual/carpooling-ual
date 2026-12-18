@@ -22,9 +22,9 @@ import {
   carOutline,
   checkmarkDoneOutline,
   documentTextOutline,
-  ellipseOutline,
   locationOutline,
   peopleOutline,
+  radioButtonOnOutline,
 } from 'ionicons/icons';
 import { ApiError } from '../../../core/models/api-error.model';
 import { AdminIncident } from '../../../core/models/admin-incident.model';
@@ -118,7 +118,7 @@ export class AdminIncidentDetailPage {
     report: documentTextOutline,
     review: checkmarkDoneOutline,
     trip: carOutline,
-    origin: ellipseOutline,
+    origin: radioButtonOnOutline,
     destination: locationOutline,
     people: peopleOutline,
   };
