@@ -239,6 +239,39 @@ describe('HelpCenterPage', () => {
     expect(page.isSearchOpen()).toBe(false);
   });
 
+  it('restores an open search and refreshes incidents when returning', async () => {
+    const fixture = await render([myIncident('open')]);
+    const page = fixture.componentInstance;
+    const listMine = TestBed.inject(IncidentsService).listMine;
+    const initialCalls = vi.mocked(listMine).mock.calls.length;
+
+    page.ionViewWillEnter();
+    page.handleSearch('plaza');
+    page.ionViewWillLeave();
+    expect(page.isSearchOpen()).toBe(false);
+    page.ionViewWillEnter();
+    await settle(fixture);
+
+    expect(page.isSearchOpen()).toBe(true);
+    expect(vi.mocked(listMine).mock.calls.length).toBeGreaterThan(initialCalls);
+  });
+
+  it('clears the search and ignores the immediate refocus from Ionic', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    const input = document.createElement('input');
+    const blur = vi.spyOn(input, 'blur');
+    const searchbar = { getInputElement: () => Promise.resolve(input) } as unknown as IonSearchbar;
+
+    page.handleSearch('plaza');
+    page.handleClearSearch(searchbar);
+    page.handleOpenSearch(searchbar);
+    await settle(fixture);
+
+    expect(page.search()).toBe('');
+    expect(page.isSearchOpen()).toBe(false);
+    expect(blur).toHaveBeenCalled();
+  });
   it('shows the error and tries again', async () => {
     const fixture = await render();
     const page = fixture.componentInstance;
