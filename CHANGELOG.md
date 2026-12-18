@@ -21,6 +21,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Parking del campus:** en el móvil se elige en una hoja y en escritorio en el desplegable del campo. Se puede quitar la selección o elegir una marca en el mapa del campus.
+- **Direcciones:** el escritorio ofrece ubicación y mapa en el desplegable del campo, como la hoja del móvil. Al salir sin elegir se recupera la dirección anterior o se borra lo escrito; una calle sin número pide el portal.
+- **Mapa de ubicación:** con permiso concedido, el botón de centrar lleva el mapa a la posición actual.
+- **Tarjetas:** los títulos usan peso 600.
 - **Ayuda, sección propia:** está en `/tabs/help` y no dentro de Mi perfil, como Notificaciones. Pasar de Mi perfil a Ayuda ya no desliza la pantalla de lado. Los enlaces antiguos (`/tabs/profile/help`, también de los correos de incidencias ya enviados) llevan a la nueva.
 - **Buscador de Ayuda:** al escribir se oscurece solo el contenido, y la franja fija queda encima. La lista de resultados sale justo debajo de la franja, sin borde arriba. En el móvil ocupa todo el ancho, con 16 px a los lados. Al volver de una pregunta, los resultados se ven como se dejaron. La X borra sin abrir el teclado ni volver a enseñar los resultados.
 - **Pregunta de Ayuda:** la categoría va al pie de la tarjeta, bajo la respuesta, en vez de encima de la pregunta.
@@ -32,7 +36,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Mensajes, los filtros:** iguales que los de Tus viajes (borde, relleno, color y espaciado).
 - **Direcciones, la lista de sugerencias en escritorio:** la dirección tiene el tamaño del texto del campo (16 px) y cada fila va centrada en vertical.
 - **Cambiar el sentido, el botón:** se oscurece al pasar el ratón y al pulsarlo, para que se note que es un botón.
-- **Origen y destino, cambiar el sentido en el móvil:** el botón va a la derecha de los dos campos, en medio y con las flechas hacia arriba y abajo, en lugar del enlace junto a la etiqueta. No se mueve cuando aparecen «Ajustar en el mapa» o «Ver en el mapa». El error «Elige una dirección de la lista» tiene el tamaño y el sitio de esos enlaces, y el icono del campo de dirección, el del parking. El origen se marca con un círculo con punto (antes, vacío, parecía un botón de radio), también en el chat y en el panel.
+- **Origen y destino, cambiar el sentido en el móvil:** el botón va a la derecha de los dos campos, en medio y con las flechas hacia arriba y abajo. El origen se marca con un círculo con punto, también en el chat y en el panel.
 - **Publicar, viaje recuperado:** «Empezar de nuevo» va dentro del aviso, como un enlace, en lugar de un botón suelto debajo.
 - **Tus viajes, filas más simples:** «Hacia» el destino y, debajo, «Desde» el origen. Sin «Ida al campus» ni el código del viaje, que siguen en el detalle; sin las plazas libres del conductor. El pasajero ve quién conduce, sus plazas y la matrícula en la línea del origen.
 - **Detalle del viaje, cabecera:** el icono del papel va delante del código, debajo del título, para que en el móvil el título con la fecha y la hora no se parta.
@@ -51,6 +55,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Publicar, borrador con la hora pasada:** al recuperarlo se vuelve a Trayecto y se propone otra fecha y hora con la antelación mínima. Se conserva el resto y el aviso explica el cambio.
 - **Ayuda, al volver con la flecha:** el buscador y los resultados ya están al entrar la pantalla, en vez de aparecer al terminar la animación.
 - **Tus incidencias, al volver a Ayuda:** se vuelven a pedir, así salen la que se acaba de abrir y los cambios de estado. Antes se veía lo cargado la primera vez.
 - **iPhone, «Search» en inglés al cambiar de pantalla:** la copia de la franja que queda durante la animación ya no repite el buscador con el texto por defecto de Ionic.

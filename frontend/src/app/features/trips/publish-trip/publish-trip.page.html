@@ -64,6 +64,9 @@
                     <output class="notice notice--info">
                       <p>
                         {{ 'publish.draft.restored' | transloco }}
+                        @if (isDraftTimeReplaced()) {
+                          {{ 'publish.draft.timeReplaced' | transloco }}
+                        }
                         <button
                           type="button"
                           class="publish-draft__discard"

@@ -72,7 +72,11 @@ describe('RouteFields', () => {
 
   it('offers the campus parkings, none chosen until one is picked', async () => {
     const root = await render();
-    const options = root.querySelectorAll('.route-fields__parking ion-select-option');
+    fields.isParkingFocused.set(true);
+    fixture.detectChanges();
+    const options = root.querySelectorAll(
+      '.route-fields__option:not(.route-fields__option--fixed)',
+    );
 
     expect(Array.from(options, (option) => option.textContent?.trim())).toEqual([
       'Campus UAL · Parking P1',
@@ -81,22 +85,33 @@ describe('RouteFields', () => {
     expect(controls.parking.value).toBe('');
   });
 
-  it('shows «Ver en el mapa» only once a parking is chosen', async () => {
+  it('offers the campus map and adds removal only after choosing a parking', async () => {
     const root = await render();
 
     expect(controls.parking.value).toBe('');
-    expect(root.querySelector('.route-fields__map-link')).toBeNull();
+    fields.isParkingFocused.set(true);
+    fixture.detectChanges();
+    expect(fields.parkingOptions().map(({ kind }) => kind)).toEqual(['parking', 'parking', 'map']);
 
     controls.parking.setValue('p3');
-    fixture.detectChanges();
+    TestBed.tick();
 
-    expect(root.querySelector('.route-fields__map-link')).not.toBeNull();
+    expect(fields.parkingOptions().map(({ kind }) => kind)).toEqual([
+      'parking',
+      'parking',
+      'map',
+      'clear',
+    ]);
+    expect(root.querySelector('.route-fields__option--selected')?.textContent).toContain(
+      'Parking P3',
+    );
   });
 
   it('shows the chosen parking on the map', async () => {
     await render();
     const create = vi.spyOn(TestBed.inject(ModalController), 'create').mockResolvedValue({
       present: vi.fn(),
+      onDidDismiss: vi.fn().mockResolvedValue({ role: 'cancel' }),
     } as unknown as HTMLIonModalElement);
     controls.parking.setValue('p3');
 
@@ -104,9 +119,37 @@ describe('RouteFields', () => {
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        componentProps: { viewPoint: [-2.4, 36.83], viewTitle: 'Campus UAL · Parking P3' },
+        componentProps: expect.objectContaining({ startOnMap: true, selectedId: 'p3' }),
       }),
     );
+  });
+
+  it('switches from the mobile sheet to the desktop dropdown when resized', async () => {
+    const media = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue(media));
+    try {
+      const root = await render();
+      const create = vi.spyOn(TestBed.inject(ModalController), 'create').mockResolvedValue({
+        present: vi.fn(),
+        onDidDismiss: vi.fn().mockResolvedValue({ role: 'select', data: 'p3' }),
+      } as unknown as HTMLIonModalElement);
+      fields.isParkingFocused.set(true);
+      expect(fields.parkingOptions()).toEqual([]);
+      fields.handleParkingClick('destination');
+      await vi.waitFor(() => expect(controls.parking.value).toBe('p3'));
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({ componentProps: expect.objectContaining({ startOnMap: false }) }),
+      );
+      expect(controls.parking.value).toBe('p3');
+
+      media.matches = true;
+      media.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
+      fields.isParkingFocused.set(true);
+      fixture.detectChanges();
+      expect(root.querySelector('.route-fields__dropdown')).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   // Un solo botón, en el móvil y con sitio (antes, en el móvil, un enlace
@@ -175,11 +218,9 @@ describe('RouteFields', () => {
       expect(controls.isToCampus.value).toBe(false);
     });
 
-    it('shows the chosen address as the current location when they are the same place', async () => {
+    it('keeps the chosen address without requesting the current location', async () => {
       await render({ permission: 'granted', place: ROQUETAS });
-      const field = fields['placeField']();
-
-      await vi.waitFor(() => expect(field?.isFromLocation()).toBe(true));
+      expect(controls.place.value).toEqual(ROQUETAS);
       expect(reverse).not.toHaveBeenCalled();
     });
   });

@@ -7,9 +7,11 @@
   padding: var(--space-s) var(--space-base) var(--space-l);
 }
 
+// El icono a 16px del texto (Ionic, en md, deja 32px)
 .place-search__clear ion-icon,
 .place-search__shortcuts ion-icon,
 .place-search__results ion-icon {
+  margin-inline-end: var(--space-base);
   color: var(--color-primary);
   font-size: var(--icon-size-base);
 }

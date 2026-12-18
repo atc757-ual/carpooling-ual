@@ -160,14 +160,14 @@ for (const viewport of VIEWPORTS) {
     it('highlights the trip in progress at the top', () => {
       openMyTrips([trip(1, 'in_progress', -10)]);
 
-      cy.contains('app-live-trip-banner', 'Viaje en curso')
+      cy.contains('app-my-trips app-live-trip-banner', 'Viaje en curso')
         .should('be.visible')
         // Ya en marcha, solo adónde va, y si conduce o viaja
         .and('contain', 'Hacia Campus UAL · Parking P1 (Sur)')
         .and('contain', 'Conduces')
         .and('contain', '2 de 3 plazas ocupadas');
       // El aviso entero (un ion-item con enlace) lleva al viaje en curso
-      cy.get('app-live-trip-banner ion-item.live-trip-banner').should(
+      cy.get('app-my-trips app-live-trip-banner ion-item.live-trip-banner').should(
         'have.attr',
         'href',
         '/tabs/trips/drive/t1',

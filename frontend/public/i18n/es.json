@@ -180,11 +180,18 @@
     "swapLabel": "Cambiar el sentido del viaje",
     "route": "Trayecto",
     "parkingPlaceholder": "Elige un parking del campus",
-    "viewOnMap": "Ver en el mapa",
     "cartoCredit": "CartoCiudad cedido por © Instituto Geográfico Nacional",
     "adjustOnMap": "Ajustar en el mapa",
     "arrivalTime": "Hora de llegada",
-    "departureTime": "Hora de salida"
+    "departureTime": "Hora de salida",
+    "clearParking": "Quitar el parking",
+    "parkingsFor": "Parkings para {{ label }}",
+    "campusParkings": "Parkings del campus",
+    "viewCampusMap": "Ver mapa del campus",
+    "campusMap": "Mapa del campus con sus parkings",
+    "pickParking": "Elegir {{ name }}",
+    "pickParkingHint": "Toca un parking para elegirlo.",
+    "backToList": "Volver a la lista"
   },
   "searchFilters": {
     "title": "Filtros",
@@ -250,7 +257,6 @@
     }
   },
   "location": {
-    "mapAria": "Mapa: {{ title }}",
     "gotIt": "Entendido",
     "introTitle": "Rellenamos la dirección con tu ubicación",
     "introPermission": "Al pulsar «Continuar», si aún no has dado permiso, tu navegador o el móvil te lo pedirán.",
@@ -262,6 +268,7 @@
     "continue": "Continuar",
     "locating": "Buscando tu ubicación…",
     "mapLabel": "Mapa con tu ubicación",
+    "centerOnMe": "Centrar en mi ubicación",
     "mapHint": "¿No es justo tu sitio? Arrastra el punto o toca el mapa.",
     "resolving": "Buscando la dirección…",
     "notCovered": "Aún no llegamos a {{ municipality }}",
@@ -699,6 +706,7 @@
   "publish": {
     "draft": {
       "restored": "Hemos recuperado el viaje que dejaste a medias.",
+      "timeReplaced": "La hora que elegiste ya ha pasado: revisa la nueva.",
       "discard": "Empezar de nuevo"
     },
     "preparandoFormulario": "Preparando el formulario…",
@@ -1836,9 +1844,13 @@
     "placeSearch": {
       "pickOnMap": "Elegir en el mapa",
       "yourLocation": "Tu ubicación",
-      "clear": "Quitar la dirección"
+      "clear": "Quitar la dirección",
+      "searching": "Buscando direcciones…",
+      "noResults": "No encontramos esa dirección. Prueba con otra o elígela en el mapa."
     },
     "placeField": {
+      "addNumber": "Añade el número del portal para seguir.",
+      "missingNumber": "Sin número: añádelo para que el punto sea exacto, o ajústalo en el mapa.",
       "comprobandoDireccion": "Comprobando la dirección…",
       "buscandoUbicacion": "Buscando tu ubicación…",
       "buscandoDireccion": "Buscando la dirección…",

@@ -180,11 +180,18 @@
     "swapLabel": "Switch the direction of the trip",
     "route": "Route",
     "parkingPlaceholder": "Choose a campus car park",
-    "viewOnMap": "View on the map",
     "cartoCredit": "CartoCiudad courtesy of © Instituto Geográfico Nacional",
     "adjustOnMap": "Adjust on the map",
     "arrivalTime": "Arrival time",
-    "departureTime": "Departure time"
+    "departureTime": "Departure time",
+    "clearParking": "Remove the car park",
+    "parkingsFor": "Car parks for {{ label }}",
+    "campusParkings": "Campus car parks",
+    "viewCampusMap": "See the campus map",
+    "campusMap": "Campus map with its car parks",
+    "pickParking": "Choose {{ name }}",
+    "pickParkingHint": "Tap a car park to choose it.",
+    "backToList": "Back to the list"
   },
   "searchFilters": {
     "title": "Filters",
@@ -250,7 +257,6 @@
     }
   },
   "location": {
-    "mapAria": "Map: {{ title }}",
     "gotIt": "Got it",
     "introTitle": "We'll fill in the address based on your location",
     "introPermission": "When you tap «Continue», if you haven't given permission yet, your browser or phone will ask for it.",
@@ -262,6 +268,7 @@
     "continue": "Continue",
     "locating": "Finding your location…",
     "mapLabel": "Map with your location",
+    "centerOnMe": "Centre on my location",
     "mapHint": "Not quite your spot? Drag the pin or tap the map.",
     "resolving": "Finding the address…",
     "notCovered": "We don't serve {{ municipality }} yet",
@@ -699,6 +706,7 @@
   "publish": {
     "draft": {
       "restored": "We've restored the trip you left halfway.",
+      "timeReplaced": "The time you chose has passed: check the new one.",
       "discard": "Start again"
     },
     "preparandoFormulario": "Getting the form ready…",
@@ -1836,9 +1844,13 @@
     "placeSearch": {
       "pickOnMap": "Pick on the map",
       "yourLocation": "Your location",
-      "clear": "Remove the address"
+      "clear": "Remove the address",
+      "searching": "Searching addresses…",
+      "noResults": "We can't find that address. Try another one or pick it on the map."
     },
     "placeField": {
+      "addNumber": "Add the street number to continue.",
+      "missingNumber": "No number: add it so the point is exact, or adjust it on the map.",
       "comprobandoDireccion": "Checking the address…",
       "buscandoUbicacion": "Finding your location…",
       "buscandoDireccion": "Looking up the address…",

@@ -202,7 +202,7 @@ for (const viewport of VIEWPORTS) {
           seats: 1,
           direction: 'to-campus',
           pickupLocation: { type: 'Point', coordinates: [-2.46, 36.84] },
-          pickupName: 'Roquetas de Mar',
+          pickupName: 'Roquetas de Mar, 1',
         });
       cy.location('pathname').should('eq', '/tabs/trips/requests/r1');
       cy.contains('app-passenger-request-detail', 'Tu solicitud está en manos de Lucía').should(
@@ -275,7 +275,7 @@ for (const viewport of VIEWPORTS) {
         cy.get('app-tabs .app-header .back-button').click();
       }
       cy.location('pathname').should('eq', '/tabs/search');
-      cy.get('app-trip-search app-place-field input').should('have.value', 'Roquetas de Mar');
+      cy.get('app-trip-search app-place-field input').should('have.value', 'Roquetas de Mar, 1');
 
       cy.contains('app-trip-search .search-form__new', 'Nueva búsqueda').click();
 

@@ -265,6 +265,24 @@ describe('PublishTripPage', () => {
     await vi.waitFor(() => expect(draftStore.remove).toHaveBeenCalled());
   });
 
+  it('replaces an expired draft time and returns to the first step', async () => {
+    await openPage('/publish', {
+      draft: {
+        savedAt: '2020-01-01T00:00:00.000Z',
+        step: 2,
+        value: { place: PLACE, parking: 'p1', date: '2020-01-01', time: '07:40', seats: 2 },
+      },
+    });
+
+    expect(page.step()).toBe(1);
+    expect(page.tripForm.controls.date.value).not.toBe('2020-01-01');
+    expect(page.tripForm.controls.place.value).toEqual(PLACE);
+    expect(page.tripForm.controls.parking.value).toBe('p1');
+    expect(page.isDraftTimeReplaced()).toBe(true);
+    await page.handleDiscardDraft();
+    expect(page.isDraftTimeReplaced()).toBe(false);
+  });
+
   it('has nothing to lose once published, nor when starting another trip', async () => {
     await openPage();
     fillTrip({ withVehicle: true });

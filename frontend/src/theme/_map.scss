@@ -85,3 +85,45 @@
     color: var(--color-link);
   }
 }
+
+// Los lugares que solo se ven a la vez (los parkings del campus): un círculo
+// blanco con su marca (P1…) y, el elegido, relleno del azul principal
+// La marca es la zona que se toca (44px, transparente); el círculo, de 32px,
+// va dentro (.view-place__mark)
+.view-place {
+  display: grid;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  place-items: center;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.view-place__mark {
+  display: grid;
+  box-sizing: border-box;
+  width: 2rem; // 32px
+  height: 2rem;
+  border: var(--border-width-m) solid $blue-500;
+  border-radius: var(--radius-full);
+  background: $neutral-0;
+  box-shadow: var(--shadow-s);
+  color: $blue-500;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  place-items: center;
+}
+
+// Con el foco del teclado, el anillo alrededor del círculo
+.view-place:focus-visible .view-place__mark {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-xxs);
+}
+
+.view-place--highlighted .view-place__mark {
+  border-color: $neutral-0;
+  background: $blue-500;
+  color: $neutral-0;
+}

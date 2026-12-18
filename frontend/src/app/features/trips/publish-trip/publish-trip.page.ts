@@ -135,6 +135,13 @@ function toLocalTime(iso: string): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
+// La hora elegida (la llegada o, desde el campus, la salida) ya pasó o queda
+// a menos de la antelación mínima: no se podría publicar
+function isTimeGone(date: string, time: string, now = new Date()): boolean {
+  const chosen = new Date(`${date}T${time}`).getTime();
+  return Number.isNaN(chosen) || chosen - now.getTime() < PUBLISH_LEAD_MINUTES * 60_000;
+}
+
 function getDefaultArrival(now = new Date()): { date: string; time: string } {
   const departure = new Date(
     now.getTime() + (PUBLISH_LEAD_MINUTES + 1 + DEFAULT_ARRIVAL_MARGIN_MINUTES) * 60_000,
@@ -281,6 +288,9 @@ export class PublishTripPage implements OnInit {
   // se recuperó uno (el aviso con «Empezar de nuevo»)
   private readonly isDraftReady = signal(false);
   readonly isDraftRestored = signal(false);
+  // El borrador tenía una hora que ya ha pasado (o sin la antelación mínima):
+  // vuelve al primer paso con otra propuesta y el aviso lo dice
+  readonly isDraftTimeReplaced = signal(false);
   readonly step = computed(() => {
     if (this.published()) {
       return PUBLISHED_STEP;
@@ -706,7 +716,21 @@ export class PublishTripPage implements OnInit {
     } else {
       this.tripForm.patchValue(draft.value);
       this.isDraftRestored.set(true);
-      await this.goToStep(draft.step, { replaceUrl: true });
+      const { date = '', time = '' } = this.tripForm.getRawValue();
+      if (isTimeGone(date, time)) {
+        // La ruta, el vehículo y lo demás se quedan; la hora, otra vez la
+        // propuesta, y desde el primer paso, que es donde se elige
+        const arrival = getDefaultArrival();
+        this.tripForm.patchValue({
+          date: arrival.date,
+          time: arrival.time,
+          returnTime: defaultReturnTime(arrival.time),
+        });
+        this.isDraftTimeReplaced.set(true);
+        await this.goToStep(1, { replaceUrl: true });
+      } else {
+        await this.goToStep(draft.step, { replaceUrl: true });
+      }
     }
     this.isDraftReady.set(true);
   }
@@ -715,6 +739,7 @@ export class PublishTripPage implements OnInit {
   async handleDiscardDraft(): Promise<void> {
     this.tripForm.reset(JSON.parse(this.startingValue()) as typeof this.tripForm.value);
     this.isDraftRestored.set(false);
+    this.isDraftTimeReplaced.set(false);
     await this.goToStep(1, { replaceUrl: true });
     this.stepIndicator()?.focusCurrentIfLost();
   }

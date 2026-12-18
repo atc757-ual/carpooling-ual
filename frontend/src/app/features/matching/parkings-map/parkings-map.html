@@ -1,0 +1,6 @@
+<!-- Una sección con nombre (región): un div no admite aria-label, y
+     role="img" ocultaría los botones del zoom y las marcas -->
+<section #map class="parkings-map" [attr.aria-label]="'search.campusMap' | transloco"></section>
+<p class="parkings-map__hint text-caption text-color-muted">
+  {{ 'search.pickParkingHint' | transloco }}
+</p>

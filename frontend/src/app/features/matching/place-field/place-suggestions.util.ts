@@ -14,7 +14,7 @@ import { lazyLabels } from '../../../core/i18n/lazy-labels';
 
 // Letras a partir de las que se sugieren direcciones, y la espera tras la
 // última tecla (para no pedir una búsqueda por letra)
-const MIN_LETTERS = 3;
+export const MIN_LETTERS = 3;
 const DEBOUNCE_MS = 300;
 
 // Las sugerencias de lo que se va escribiendo: a partir de 3 letras y tras
@@ -41,6 +41,13 @@ export function streamSuggestions(
           ),
     ),
   );
+}
+
+// La API escribe el número de portal al final, tras una coma («Calle Profesor
+// Mulian, 20»; formatAddress en el backend). Sin él, es la calle entera y el
+// punto puede quedar lejos de la puerta
+export function hasPortalNumber(name: string): boolean {
+  return /, \d+$/.test(name.trim());
 }
 
 // Por qué no se pudo usar la ubicación (el campo y la ventana de búsqueda)
