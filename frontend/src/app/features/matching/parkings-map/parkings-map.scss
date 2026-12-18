@@ -1,0 +1,26 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// Como el mapa de la ubicación: cuadrado en el móvil y, en escritorio, de
+// 448px de alto
+.parkings-map {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+@include bp.up(md) {
+  .parkings-map {
+    height: 28rem; // 448px
+    aspect-ratio: auto;
+  }
+}
+
+.parkings-map__hint {
+  margin: var(--space-s) 0 0;
+}

@@ -147,6 +147,27 @@ describe('LocationModal', () => {
     expect(modalController.dismiss).toHaveBeenCalledWith(PLACE, 'select');
   });
 
+  it('keeps centering available after a temporary location error', async () => {
+    location.getCurrentPoint.mockRejectedValueOnce(new LocationError('unavailable'));
+    modal.canCenterOnUser.set(true);
+
+    await modal.handleCenterOnUser();
+
+    expect(modal.canCenterOnUser()).toBe(true);
+    expect(modal.addressError()).toBeTruthy();
+    expect(modal.isCentering()).toBe(false);
+  });
+
+  it('hides centering when permission has been revoked', async () => {
+    location.getCurrentPoint.mockRejectedValueOnce(new LocationError('revoked'));
+    modal.canCenterOnUser.set(true);
+
+    await modal.handleCenterOnUser();
+
+    expect(modal.canCenterOnUser()).toBe(false);
+    expect(modal.addressError()).toBeTruthy();
+  });
+
   it('picks a point on the map without looking for its address', async () => {
     fixture = TestBed.createComponent(LocationModal);
     modal = fixture.componentInstance;
@@ -211,19 +232,6 @@ describe('LocationModal', () => {
     await reopenWith('granted');
 
     expect(modalController.dismiss).toHaveBeenCalledWith([-2.4637, 36.8381], 'located');
-  });
-
-  it('shows a place on the map without letting it move', async () => {
-    fixture = TestBed.createComponent(LocationModal);
-    modal = fixture.componentInstance;
-    modal.viewPoint = [-2.4045, 36.8322];
-    modal.viewTitle = 'Campus UAL · Parking P1';
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(modal.title).toBe('Campus UAL · Parking P1');
-    expect(modal.step()).toBe('view');
-    expect(places.reverse).not.toHaveBeenCalled();
   });
 
   it('says how to give the permission when it was denied before', async () => {

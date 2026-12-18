@@ -24,6 +24,22 @@ describe('Combobox', () => {
   let field: HTMLInputElement;
   let ionInput: HTMLElement;
 
+  it('leaves the first option inactive when automatic selection is disabled', () => {
+    const choose = vi.fn();
+    const combobox = new ComboboxState(
+      () => 3,
+      choose,
+      () => false,
+    );
+    combobox.reset();
+    expect(combobox.activeId()).toBeNull();
+    combobox.move(1);
+    expect(combobox.activeId()).toBe(combobox.optionId(0));
+    combobox.chooseActive();
+    expect(choose).toHaveBeenCalledWith(0);
+    expect(combobox.activeId()).toBeNull();
+  });
+
   beforeEach(async () => {
     document
       .querySelectorAll('ion-popover, ion-modal, .datetime-popover')

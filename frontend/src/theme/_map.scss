@@ -85,3 +85,25 @@
     color: var(--color-link);
   }
 }
+
+// Los lugares que solo se ven a la vez (los parkings del campus): un círculo
+// blanco con su marca (P1…) y, el elegido, relleno del azul principal
+.view-place {
+  display: grid;
+  box-sizing: border-box;
+  border: var(--border-width-m) solid $blue-500;
+  border-radius: var(--radius-full);
+  background: $neutral-0;
+  box-shadow: var(--shadow-s);
+  color: $blue-500;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  place-items: center;
+  cursor: pointer;
+}
+
+.view-place--highlighted {
+  border-color: $neutral-0;
+  background: $blue-500;
+  color: $neutral-0;
+}

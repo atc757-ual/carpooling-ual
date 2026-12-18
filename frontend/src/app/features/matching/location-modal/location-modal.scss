@@ -46,6 +46,56 @@
 // El mapa: cuadrado y a todo el ancho en el móvil; en la ventana de
 // escritorio, a todo el ancho y con el mismo alto (448px), para que quepa con
 // la dirección y el botón. Con el borde y las esquinas de las tarjetas
+// El mapa y, encima, «Centrar en mi ubicación»
+.location__map-frame {
+  position: relative;
+}
+
+// Arriba a la derecha (el zoom va a la izquierda), redondo y blanco como el
+// de En curso; 44px, lo mínimo para el dedo
+.location__center {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  z-index: var(--z-map-control); // por encima de las capas de Leaflet
+  display: grid;
+  place-items: center;
+  width: var(--control-height-s);
+  height: var(--control-height-s);
+  padding: 0;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-base);
+  color: var(--color-link);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: var(--icon-size-l);
+  }
+
+  @media (any-hover: hover) {
+    &:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-subtle);
+    }
+  }
+
+  &:active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+  }
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-m) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
 .location__map {
   width: 100%;
   max-width: 28rem; // 448px

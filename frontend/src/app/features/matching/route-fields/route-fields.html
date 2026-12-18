@@ -67,34 +67,83 @@
     />
   </ng-template>
 
-  <!-- El parking del campus (P1–P5, de la API) -->
+  <!-- El parking del campus (P1–P5, de la API), de solo lectura como el de la
+       dirección. En el móvil, tocarlo abre la hoja de los parkings; en
+       escritorio, el desplegable de debajo (combobox, como el de la dirección) -->
   <ng-template #parkingField let-role="role">
     <div class="route-fields__parking">
-      <ion-select
-        [formControl]="controls().parking"
-        interface="popover"
+      <ion-input
+        class="route-fields__parking-input"
         fill="outline"
+        [readonly]="true"
+        [appCombobox]="parkingCombobox"
+        [value]="parkingLabel()"
         [label]="'labels.forms.' + role | transloco"
         labelPlacement="floating"
         [placeholder]="'search.parkingPlaceholder' | transloco"
+        [attr.aria-haspopup]="isMobile() ? 'dialog' : null"
+        (click)="handleParkingClick(role)"
+        (keydown.enter)="isMobile() && handleOpenParkings(role)"
+        (ionFocus)="isParkingFocused.set(true)"
+        (ionBlur)="isParkingFocused.set(false); controls().parking.markAsTouched()"
       >
         <ion-icon
           slot="start"
           [icon]="role === 'origin' ? originIcon : destinationIcon"
           aria-hidden="true"
         />
-        @for (parking of parkings(); track parking.id) {
-          <ion-select-option [value]="parking.id">
-            {{ campusName }} · {{ parking.name }}
-          </ion-select-option>
-        }
-      </ion-select>
-      <!-- Dónde está el parking (dónde te dejan, o de dónde sales al volver),
-         en el mapa y sin poder moverlo -->
-      @if (hasParking()) {
-        <button type="button" class="route-fields__map-link" (click)="handleViewParking()">
-          {{ 'search.viewOnMap' | transloco }}
-        </button>
+      </ion-input>
+      <!-- Escritorio: los parkings (el elegido, con la marca) y, debajo, ver el
+           mapa del campus y, con uno elegido, quitarlo. El foco se queda en
+           el campo y mousedown sin acción para no perderlo -->
+      @if (parkingCombobox.isOpen()) {
+        <div
+          class="route-fields__dropdown"
+          role="listbox"
+          [id]="parkingCombobox.listId"
+          [attr.aria-label]="
+            'search.parkingsFor' | transloco: { label: ('labels.forms.' + role | transloco) }
+          "
+        >
+          @for (option of parkingOptions(); track parkingOptionKey(option); let index = $index) {
+            <div
+              class="route-fields__option"
+              [class.route-fields__option--fixed]="option.kind !== 'parking'"
+              [class.route-fields__option--active]="parkingCombobox.activeIndex() === index"
+              [class.route-fields__option--selected]="
+                option.kind === 'parking' && option.parking.id === controls().parking.value
+              "
+              role="option"
+              tabindex="-1"
+              [id]="parkingCombobox.optionId(index)"
+              [attr.aria-selected]="
+                option.kind === 'parking' ? option.parking.id === controls().parking.value : null
+              "
+              (mousedown)="$event.preventDefault()"
+              (click)="handleParkingOption(option)"
+              (keydown.enter)="handleParkingOption(option)"
+            >
+              @switch (option.kind) {
+                @case ('map') {
+                  <ion-icon [icon]="mapIcon" aria-hidden="true" />
+                  <span>{{ 'search.viewCampusMap' | transloco }}</span>
+                }
+                @case ('clear') {
+                  <ion-icon [icon]="clearIcon" aria-hidden="true" />
+                  <span>{{ 'search.clearParking' | transloco }}</span>
+                }
+                @case ('parking') {
+                  @if (option.kind === 'parking') {
+                    <span>{{ campusName }} · {{ option.parking.name }}</span>
+                    @if (option.parking.id === controls().parking.value) {
+                      <ion-icon class="route-fields__check" [icon]="checkIcon" aria-hidden="true" />
+                    }
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
       }
     </div>
   </ng-template>

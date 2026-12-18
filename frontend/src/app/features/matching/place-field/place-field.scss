@@ -3,74 +3,6 @@
   min-width: 0;
 }
 
-// «Usar mi ubicación» al final del campo, en el color de los enlaces, como
-// los botones − y + de las plazas (32px)
-.place-field__locate {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--box-size-s);
-  height: var(--box-size-s);
-  margin-inline-end: calc(-1 * var(--space-s));
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--color-link);
-  font-size: var(--icon-size-base);
-  cursor: pointer;
-
-  &:disabled {
-    color: var(--color-text-disabled);
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline: var(--focus-ring);
-  }
-}
-
-// Tooltip del botón: encima, alineado a la derecha, en el color del texto
-// sobre la superficie (invertido), y solo al pasar el ratón o con el foco del
-// teclado. Aparece con un fundido corto (sin él si se reduce el movimiento)
-.place-field__locate-wrap {
-  position: relative;
-  display: flex;
-}
-
-.place-field__tooltip {
-  position: absolute;
-  z-index: var(--z-dropdown-anchor);
-  right: calc(-1 * var(--space-s));
-  bottom: calc(100% + var(--space-s));
-  padding: var(--space-xs) var(--space-s);
-  border-radius: var(--radius-s);
-  background: var(--color-text);
-  color: var(--color-surface);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--motion-duration-fast) ease-out;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-// Al llegar con el teclado, y al pasar el ratón solo si lo hay: en pantallas
-// táctiles el hover se queda «pegado» al tocar y el tooltip no se iría
-.place-field__locate:focus-visible + .place-field__tooltip {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .place-field__locate:hover + .place-field__tooltip {
-    opacity: 1;
-  }
-}
-
 // La lista de sugerencias se coloca sobre el formulario, justo debajo del
 // campo y de su mismo ancho
 .place-field__control {
@@ -154,6 +86,41 @@
   line-height: var(--line-height-caption);
 }
 
+// Las opciones (mi ubicación, el mapa, quitarla): el icono en azul y el
+// texto en una línea, como en la ventana de búsqueda del móvil
+.place-field__suggestion.place-field__option {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-base);
+
+  ion-icon {
+    flex: none;
+    color: var(--color-primary);
+    font-size: var(--icon-size-base);
+  }
+}
+
+// Arriba de la lista: buscando, sin resultados o el aviso (en su color)
+.place-field__note {
+  margin: 0;
+  padding: var(--space-s) var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.place-field__note--warning {
+  color: var(--color-warning-text);
+}
+
+// «Añade el número del portal para seguir»: lo que toca hacer, en azul
+.place-field__note--ask {
+  color: var(--color-link);
+  font-weight: var(--font-weight-semibold);
+}
+
 // Debajo del campo: «Comprobando la dirección…» o el aviso
 .place-field__status {
   display: block;
@@ -170,28 +137,6 @@
   line-height: var(--line-height-caption);
 }
 
-// «Ajustar en el mapa»: enlace pequeño bajo el campo, en el color de los
-// enlaces (como «Editar» en Buscar), con 32px de alto para tocarlo bien
-.place-field__adjust {
-  min-height: var(--box-size-s);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-link);
-  font: inherit;
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: var(--focus-ring);
-  }
-}
-
-// «Ajustar en el mapa» a la izquierda (como «Ver en el mapa» del parking) y,
-// a su lado, el estado si lo hay. Subida 5px: Ionic deja ese hueco bajo el
-// campo para el texto de error aunque no se vea, y así queda a la altura de
-// «Ver en el mapa»
 .place-field__below {
   display: flex;
   flex-wrap: wrap;
@@ -199,47 +144,13 @@
   column-gap: var(--space-base);
   margin-top: -0.3125rem; // -5px
 
-  .place-field__adjust {
-    flex: none;
-    order: -1;
-  }
-
   .place-field__status {
     flex: 1;
     min-width: 0;
   }
 }
 
-// Rellenado con la ubicación del momento: la flecha de navegación en un
-// círculo azul muy claro que late suave (sin animación con «reducir
-// movimiento»)
-.place-field__locate--active {
-  border-radius: var(--radius-full);
-  background: var(--color-primary-subtle);
-  animation: place-field-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes place-field-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    background: var(--color-primary-subtle);
-  }
-
-  50% {
-    transform: scale(1.15);
-    background: color-mix(in srgb, var(--color-link) 10%, var(--color-primary-subtle));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .place-field__locate--active {
-    animation: none;
-  }
-}
-
-// El error del campo, como «Ver en el mapa» y «Ajustar en el mapa», que van
-// en el mismo sitio: 12px, en una fila de 32px pegada al campo (-5px) y con
+// El error del campo va en una fila de 32px pegada al campo (-5px) y con
 // el texto centrado. Así el hueco hasta el campo de abajo es el mismo con
 // error o con enlace. Solo en el texto del error, que Ionic enseña o esconde:
 // sin error, nada cambia. En el resto de formularios, el error va en 14px
@@ -260,14 +171,12 @@
   padding-top: 0;
 }
 
-// Y la fila de «Ajustar en el mapa»: sin la fila de Ionic, baja 3px (los 8 de
-// antes menos 5) y no sube, para que el enlace siga a la misma distancia del
-// campo. Vacía (sin enlace ni estado), sin margen: el hueco hasta el campo de
-// abajo es el de la columna, 8px, como cuando el desplegable va arriba
+// Con estado, la fila de debajo baja 3px. Vacía, sin margen: el hueco hasta el
+// campo de abajo es el de la columna, 8px
 :host:not(:has(ion-input.ion-invalid)) .place-field__below {
   margin-top: calc(var(--space-s) - 0.3125rem); // 3px
 
-  &:not(:has(.place-field__adjust, .place-field__status > *)) {
+  &:not(:has(.place-field__status > *)) {
     margin-top: 0;
   }
 }

@@ -108,12 +108,11 @@ for (const viewport of VIEWPORTS) {
     });
 
     it('goes through the steps: route, first vehicle, review with the declaration and published', () => {
-      // 1 · Trayecto: «Siguiente» espera a la dirección y al parking (vacío
-      // y sin «Ver en el mapa» hasta elegirlo)
+      // 1 · Trayecto: «Siguiente» espera a la dirección y al parking
       cy.get('app-publish-trip [aria-current="step"]').should('contain', 'Trayecto');
       cy.contains('app-publish-trip ion-button', 'Siguiente').should('have.attr', 'disabled');
       choosePlace('app-publish-trip', 'Roquetas de Mar');
-      cy.get('app-publish-trip .route-fields__map-link').should('not.exist');
+      cy.get('app-publish-trip .route-fields__parking-input').should('have.prop', 'value', '');
       cy.contains('app-publish-trip ion-button', 'Siguiente').should('have.attr', 'disabled');
       chooseParking('app-publish-trip', 'Parking P1');
       cy.contains('app-publish-trip ion-button', 'Siguiente').should('not.have.attr', 'disabled');

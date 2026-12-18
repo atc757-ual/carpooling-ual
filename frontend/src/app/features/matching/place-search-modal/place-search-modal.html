@@ -8,13 +8,15 @@
       [placeholder]="placeholder"
       [appSearchbarLabels]="title"
       [clearLabel]="'common.clearSearch' | transloco"
+      [clearIcon]="clearTextIcon"
       [debounce]="0"
       autocomplete="off"
       (ionInput)="handleInput($event.detail.value ?? '')"
     />
 
-    <!-- Antes de escribir: los atajos. Al escribir, la lista ocupa su sitio -->
-    @if (text().trim().length === 0) {
+    <!-- Antes de escribir (o con la dirección que ya tenía): los atajos. Al
+         escribir, la lista ocupa su sitio -->
+    @if (isShowingOptions()) {
       <ion-list class="place-search__shortcuts" lines="full">
         <!-- La dirección de la ubicación del momento, para confirmarla -->
         @if (located(); as place) {
@@ -41,7 +43,9 @@
         }
         <ion-item button [detail]="false" (click)="handleMap()">
           <ion-icon slot="start" [icon]="mapIcon" aria-hidden="true" />
-          <ion-label>{{ 'screens.placeSearch.pickOnMap' | transloco }}</ion-label>
+          <ion-label>{{
+            (initialText ? 'search.adjustOnMap' : 'screens.placeSearch.pickOnMap') | transloco
+          }}</ion-label>
         </ion-item>
         <!-- Con una dirección ya puesta en el campo: dejarlo vacío. La última:
              es secundaria y no debe competir con lo que se busca -->
@@ -54,14 +58,24 @@
       </ion-list>
     }
 
-    <!-- Lo que se está haciendo («Buscando tu ubicación…»): lo leen los lectores -->
-    <output class="place-search__status text-caption text-color-muted">{{ status() }}</output>
+    <!-- Lo que se está haciendo («Buscando tu ubicación…», «Buscando
+         direcciones…») o que no se encontró nada: lo leen los lectores -->
+    <output class="place-search__status text-caption text-color-muted">{{
+      status() ??
+        (isAskingNumber()
+          ? ('screens.placeField.addNumber' | transloco)
+          : isSearching() && !isShowingOptions()
+            ? ('screens.placeSearch.searching' | transloco)
+            : hasNoResults()
+              ? ('screens.placeSearch.noResults' | transloco)
+              : '')
+    }}</output>
 
     @if (message(); as message) {
       <p class="place-search__message" role="alert">{{ message }}</p>
     }
 
-    @if (suggestions().length > 0) {
+    @if (suggestions().length > 0 && !isShowingOptions()) {
       <ion-list
         class="place-search__results"
         lines="full"
@@ -77,20 +91,32 @@
           </ion-item>
         }
       </ion-list>
-      <!-- Lo exige la licencia de los datos de CartoCiudad -->
+    }
+
+    <!-- Al escribir, al final de la lista: el mapa (sobre todo si no aparece
+         la dirección) y, si había una, quitarla -->
+    @if (!isShowingOptions()) {
+      <ion-list class="place-search__shortcuts" lines="full">
+        <ion-item button [detail]="false" (click)="handleMap()">
+          <ion-icon slot="start" [icon]="mapIcon" aria-hidden="true" />
+          <ion-label>{{
+            (initialText ? 'search.adjustOnMap' : 'screens.placeSearch.pickOnMap') | transloco
+          }}</ion-label>
+        </ion-item>
+        @if (initialText) {
+          <ion-item class="place-search__clear" button [detail]="false" (click)="handleClear()">
+            <ion-icon slot="start" [icon]="clearIcon" aria-hidden="true" />
+            <ion-label>{{ 'screens.placeSearch.clear' | transloco }}</ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    }
+
+    <!-- Al pie, con sugerencias: lo exige la licencia de los datos de CartoCiudad -->
+    @if (suggestions().length > 0 && !isShowingOptions()) {
       <p class="place-search__credit text-caption text-color-muted">
         {{ 'search.cartoCredit' | transloco }}
       </p>
-    }
-
-    <!-- Al escribir, «Quitar la dirección» sigue a mano, al final de la lista -->
-    @if (initialText && text().trim().length > 0) {
-      <ion-list class="place-search__shortcuts" lines="full">
-        <ion-item class="place-search__clear" button [detail]="false" (click)="handleClear()">
-          <ion-icon slot="start" [icon]="clearIcon" aria-hidden="true" />
-          <ion-label>{{ 'screens.placeSearch.clear' | transloco }}</ion-label>
-        </ion-item>
-      </ion-list>
     }
   </div>
 </ion-content>

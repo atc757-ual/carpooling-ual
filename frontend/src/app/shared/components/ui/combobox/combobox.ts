@@ -18,9 +18,12 @@ export class ComboboxState {
     return this.isOpen() && index >= 0 && index < this.count() ? this.optionId(index) : null;
   });
 
+  // autoSelect: si la primera sale resaltada al abrirse (sin ella, Tab y Enter
+  // no eligen nada hasta moverse con las flechas)
   constructor(
     private readonly count: () => number,
     private readonly choose: (index: number) => void,
+    private readonly autoSelect: () => boolean = () => true,
   ) {}
 
   optionId(index: number): string {
@@ -37,9 +40,11 @@ export class ComboboxState {
     this.activeIndex.update((index) => (index + step + count) % count);
   }
 
+  // Antes de elegir se deja como al abrirse: así quien elige puede cerrarla
   chooseActive(): void {
-    this.choose(this.activeIndex());
+    const index = this.activeIndex();
     this.reset();
+    this.choose(index);
   }
 
   dismiss(): void {
@@ -51,7 +56,7 @@ export class ComboboxState {
   // primera resaltada
   reset(): void {
     this.isDismissed.set(false);
-    this.activeIndex.set(0);
+    this.activeIndex.set(this.autoSelect() ? 0 : -1);
   }
 }
 

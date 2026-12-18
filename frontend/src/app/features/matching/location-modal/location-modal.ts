@@ -28,11 +28,10 @@ import { LoadingState } from '../../../shared/components/ui/loading-state/loadin
 import { translateMapAttribution } from '../../../shared/utils/map-attribution.util';
 import { Illustration } from '../../../shared/components/ui/illustration/illustration';
 import { zoomControlOptions } from '../../../shared/utils/map-zoom.util';
+import { LOCATION_MESSAGES } from '../place-field/place-suggestions.util';
 
-// Acercamiento del mapa: el de una calle al ajustar un punto, y uno menos
-// al ver un lugar (para que se vea lo que tiene alrededor)
+// Acercamiento del mapa al ajustar un punto
 const STREET_ZOOM = 17;
-const CONTEXT_ZOOM = 16;
 const MAX_ZOOM = 19;
 const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILES_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -40,7 +39,7 @@ const TILES_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">
 const PIN_SIZE = 24;
 
 export type LocationStep =
-  'checking' | 'intro' | 'locating' | 'map' | 'view' | 'denied' | 'unavailable' | 'revoked';
+  'checking' | 'intro' | 'locating' | 'map' | 'denied' | 'unavailable' | 'revoked';
 
 // Lo que devuelve al cerrarse: el punto de la ubicación (role 'located'), la
 // dirección elegida en el mapa (role 'select') o el punto elegido (role
@@ -82,14 +81,13 @@ export class LocationModal implements OnInit, OnDestroy {
 
   // Con un punto, se abre directamente el mapa para ajustarlo
   @Input() adjustPoint: [number, number] | null = null;
-  // Solo para ver un lugar (p. ej. el parking del campus): el mapa con el pin
-  // fijo y el nombre del lugar como título
-  @Input() viewPoint: [number, number] | null = null;
-  @Input() viewTitle = '';
   // El título al ajustar en el mapa (p. ej. al elegir una parada)
   @Input() adjustTitle = translate('screens.locationModal.ajustarMapa');
   // Con adjustPoint: elegir un punto (el del pin), no una dirección
   @Input() pickPoint = false;
+  // Con adjustPoint de relleno (no había dirección): el mapa se lleva a donde
+  // está el usuario en cuanto se sabe, si ya dio el permiso
+  @Input() centerOnUser = false;
 
   // Mientras se comprueba el permiso no se enseña nada (es inmediato)
   readonly step = signal<LocationStep>('checking');
@@ -104,6 +102,10 @@ export class LocationModal implements OnInit, OnDestroy {
   readonly isResolving = signal(false);
   // No hay dirección cerca del pin, o el servicio falla
   readonly addressError = signal<string | null>(null);
+  // «Centrar en mi ubicación», solo con el permiso ya dado (sin él, se da
+  // desde «Usar mi ubicación»)
+  readonly canCenterOnUser = signal(false);
+  readonly isCentering = signal(false);
 
   private readonly mapElement = viewChild<ElementRef<HTMLElement>>('map');
   // Para llevar el foco al texto al abrirlo y al enlace al volver
@@ -132,9 +134,6 @@ export class LocationModal implements OnInit, OnDestroy {
     if (this.isReadingTerms()) {
       return LEGAL_DOCUMENT_TITLES.location;
     }
-    if (this.viewPoint) {
-      return this.viewTitle;
-    }
     if (this.pickPoint) {
       return translate('screens.locationModal.elegirPunto');
     }
@@ -146,17 +145,13 @@ export class LocationModal implements OnInit, OnDestroy {
     void this.start();
   }
 
-  // Al ver, el mapa con el pin fijo; al ajustar, el mapa. Al pedir la
+  // Al ajustar, se abre el mapa. Al pedir la
   // ubicación, la explicación solo si aún no se ha dado el permiso; con él,
   // se busca directamente; sin él (denegado), cómo activarlo
   private async start(): Promise<void> {
-    if (this.viewPoint) {
-      this.step.set('view');
-      this.point.set(this.viewPoint);
-      return;
-    }
     if (this.adjustPoint) {
       this.step.set('map');
+      void this.checkCenterOnUser();
       await this.movePin(this.adjustPoint);
       return;
     }
@@ -215,6 +210,39 @@ export class LocationModal implements OnInit, OnDestroy {
     await this.handleLocate();
   }
 
+  private async checkCenterOnUser(): Promise<void> {
+    const isGranted = (await this.location.checkPermission()) === 'granted';
+    this.canCenterOnUser.set(isGranted);
+    if (isGranted && this.centerOnUser) {
+      await this.handleCenterOnUser();
+    }
+  }
+
+  // El mapa y el pin, donde está el usuario
+  async handleCenterOnUser(): Promise<void> {
+    if (this.isCentering()) {
+      return;
+    }
+    this.isCentering.set(true);
+    try {
+      const point = await this.location.getCurrentPoint();
+      this.map?.setView([point[1], point[0]], STREET_ZOOM);
+      await this.movePin(point);
+    } catch (error) {
+      if (!(error instanceof LocationError)) {
+        throw error;
+      }
+      // Solo sin permiso (quitado en el sistema o en Perfil) se va el botón;
+      // si no ha podido (sin señal, tarda), se queda y se dice por qué
+      if (error.reason === 'denied' || error.reason === 'revoked') {
+        this.canCenterOnUser.set(false);
+      }
+      this.addressError.set(LOCATION_MESSAGES[error.reason]);
+    } finally {
+      this.isCentering.set(false);
+    }
+  }
+
   // El pin en ese punto y su dirección (al llegar la ubicación, al soltar el
   // pin o al tocar el mapa)
   async movePin(point: [number, number]): Promise<void> {
@@ -263,22 +291,17 @@ export class LocationModal implements OnInit, OnDestroy {
       default?: typeof Leaflet;
     };
     const leaflet = leafletModule.default ?? leafletModule;
-    this.map = leaflet
-      .map(element, { zoomControl: false })
-      .setView([lat, lon], this.step() === 'view' ? CONTEXT_ZOOM : STREET_ZOOM);
+    this.map = leaflet.map(element, { zoomControl: false }).setView([lat, lon], STREET_ZOOM);
     leaflet.control.zoom(zoomControlOptions()).addTo(this.map);
     translateMapAttribution(this.map);
     leaflet
       .tileLayer(TILES_URL, { maxZoom: MAX_ZOOM, attribution: TILES_ATTRIBUTION })
       .addTo(this.map);
-    const isEditable = this.step() !== 'view';
     this.pin = leaflet
       .marker([lat, lon], {
-        draggable: isEditable,
-        keyboard: isEditable,
-        title: isEditable
-          ? translate('screens.locationModal.ubicacionArrastralaAjustarla')
-          : this.viewTitle,
+        draggable: true,
+        keyboard: true,
+        title: translate('screens.locationModal.ubicacionArrastralaAjustarla'),
         icon: leaflet.divIcon({
           className: 'map-pin',
           iconSize: [PIN_SIZE, PIN_SIZE],
@@ -289,9 +312,6 @@ export class LocationModal implements OnInit, OnDestroy {
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
       this.resizeObserver.observe(element);
-    }
-    if (!isEditable) {
-      return;
     }
     this.pin.on('dragend', () => {
       const { lat: pinLat, lng: pinLon } = this.pin!.getLatLng();

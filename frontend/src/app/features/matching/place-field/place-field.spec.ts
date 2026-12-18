@@ -66,6 +66,7 @@ describe('PlaceField', () => {
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
   function type(text: string): void {
+    field().isFocused.set(true);
     field().handleInput(text);
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
@@ -129,6 +130,27 @@ describe('PlaceField', () => {
     expect(fixture.componentInstance.place.value).toBeNull();
   });
 
+  it('restores the previous address when leaving an unfinished edit', () => {
+    fixture.componentInstance.place.setValue(ROQUETAS);
+    fixture.detectChanges();
+    field().handleInput('Otra calle');
+    field().handleBlur();
+    expect(fixture.componentInstance.place.value).toEqual(ROQUETAS);
+    expect(field().text()).toBe(ROQUETAS.name);
+  });
+
+  it('asks for a portal number instead of selecting a street without one', async () => {
+    field().isFocused.set(true);
+    await field().handleOption({
+      kind: 'suggestion',
+      suggestion: { id: 'street', name: 'Calle Real', locality: 'Almería' },
+    });
+    expect(field().text()).toBe('Calle Real, ');
+    expect(field().isAskingNumber()).toBe(true);
+    expect(places.getPlace).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.place.value).toBeNull();
+  });
+
   // La ventana de la ubicación, simulada: se cierra con ese resultado
   function stubModal(data: unknown, role: string) {
     return vi.spyOn(TestBed.inject(ModalController), 'create').mockResolvedValue({
@@ -138,12 +160,22 @@ describe('PlaceField', () => {
   }
 
   it('offers the location only on the origin', () => {
-    expect(root().querySelector('.place-field__locate')).not.toBeNull();
+    field().isFocused.set(true);
+    fixture.detectChanges();
+    expect(
+      field()
+        .options()
+        .some(({ kind }) => kind === 'locate'),
+    ).toBe(true);
 
     fixture.componentInstance.canLocate.set(false);
     fixture.detectChanges();
 
-    expect(root().querySelector('.place-field__locate')).toBeNull();
+    expect(
+      field()
+        .options()
+        .some(({ kind }) => kind === 'locate'),
+    ).toBe(false);
   });
 
   it('fills the address in straight away when the permission was given', async () => {
@@ -194,10 +226,12 @@ describe('PlaceField', () => {
     fixture.detectChanges();
     const create = stubModal(PLACE, 'select');
 
-    await field().handleAdjust();
+    await field().handleOption({ kind: 'map' });
 
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ componentProps: { adjustPoint: ROQUETAS.coordinates } }),
+      expect.objectContaining({
+        componentProps: { adjustPoint: ROQUETAS.coordinates, centerOnUser: false },
+      }),
     );
     expect(fixture.componentInstance.place.value).toMatchObject({ id: 'a1' });
   });
@@ -209,8 +243,7 @@ describe('PlaceField', () => {
     expect(root().querySelector('ion-input')?.classList).toContain('ion-invalid');
   });
 
-  // Pasar con Tab por el campo vacío no enciende el error; escribir y salir, sí
-  it('counts as touched only when something was typed', () => {
+  it('clears unfinished text on blur without marking the field touched', () => {
     const { place } = fixture.componentInstance;
 
     field().handleBlur();
@@ -218,10 +251,11 @@ describe('PlaceField', () => {
 
     type('Aven');
     field().handleBlur();
-    expect(place.touched).toBe(true);
+    expect(place.touched).toBe(false);
+    expect(field().text()).toBe('');
   });
 
-  it('fills in quietly with the current location and shows it on the button', async () => {
+  it('fills in quietly with the current location', async () => {
     const field = fixture.debugElement.query(By.directive(PlaceField))
       .componentInstance as PlaceField;
     places.reverse.mockResolvedValue(PLACE);
@@ -230,13 +264,8 @@ describe('PlaceField', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.place.value).toMatchObject({ id: 'a1' });
-    expect(field.isFromLocation()).toBe(true);
-    expect(root().querySelector('.place-field__locate--active')?.getAttribute('aria-label')).toBe(
-      'Usando tu ubicación actual',
-    );
-
     field.handleInput('Otra');
-    expect(field.isFromLocation()).toBe(false);
+    expect(fixture.componentInstance.place.value).toBeNull();
   });
 
   it('leaves the field empty, without warnings, outside the service area or on errors', async () => {
@@ -250,24 +279,6 @@ describe('PlaceField', () => {
 
     expect(fixture.componentInstance.place.value).toBeNull();
     expect(field.message()).toBeNull();
-    expect(field.isFromLocation()).toBe(false);
-  });
-
-  it('marks the address it has as the current location, only if it has one', () => {
-    const field = fixture.debugElement.query(By.directive(PlaceField))
-      .componentInstance as PlaceField;
-
-    field.markFromLocation();
-    expect(field.isFromLocation()).toBe(false);
-
-    fixture.componentInstance.place.setValue({
-      id: 'a1',
-      name: 'Avenida del Mediterraneo, 120',
-      locality: 'Almería',
-      coordinates: [-2.4, 36.83],
-    });
-    field.markFromLocation();
-    expect(field.isFromLocation()).toBe(true);
   });
 
   it('keeps the inline list on desktop: touching the field opens no window', async () => {
@@ -335,7 +346,7 @@ describe('PlaceField on mobile', () => {
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        initialBreakpoint: 1,
+        initialBreakpoint: 0.75,
         componentProps: expect.objectContaining({
           title: 'Origen',
           canLocate: true,
@@ -403,7 +414,7 @@ describe('PlaceField on mobile', () => {
     await field().handleOpenSearch();
 
     expect(fixture.componentInstance.place.value).toMatchObject({ id: 'a1' });
-    expect(field().isFromLocation()).toBe(true);
+    expect(field().selected()?.id).toBe('a1');
   });
 
   it('removes the address when asked to', async () => {
@@ -423,20 +434,20 @@ describe('PlaceField on mobile', () => {
     await field().handleOpenSearch();
 
     expect(create).toHaveBeenLastCalledWith(
-      expect.objectContaining({ componentProps: { adjustPoint: [-2.4637, 36.8381] } }),
+      expect.objectContaining({
+        componentProps: { adjustPoint: [-2.4637, 36.8381], centerOnUser: true },
+      }),
     );
     expect(fixture.componentInstance.place.value).toMatchObject({ id: 'a1' });
   });
 
-  it('uses the location from its button inside the field without opening the sheet', async () => {
+  it('uses an already permitted location without opening another sheet', async () => {
     location.checkPermission.mockResolvedValue('granted');
     location.getCurrentPoint.mockResolvedValue([-2.45, 36.837]);
     places.reverse.mockResolvedValue(PLACE);
     const create = stubModals();
 
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLButtonElement>('.place-field__locate')
-      ?.click();
+    await field().handleUseLocation();
     await fixture.whenStable();
 
     expect(create).not.toHaveBeenCalled();

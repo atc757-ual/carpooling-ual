@@ -2046,3 +2046,12 @@ ion-toggle {
     min-height: var(--control-height-s);
   }
 }
+
+// Las tarjetas con el trayecto (Buscar, Publicar): sin recortar, para que los
+// desplegables de la dirección y del parking puedan salir por debajo de la
+// tarjeta. Ionic le pone a ion-card overflow: hidden y contain: content, y
+// las dos recortan lo que sale de ella
+ion-card:has(app-route-fields) {
+  overflow: visible;
+  contain: none;
+}

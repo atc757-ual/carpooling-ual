@@ -1,0 +1,56 @@
+// La lista a todo el ancho, con el texto del cuerpo
+.parking-sheet__list {
+  padding-block: 0 var(--space-l);
+}
+
+// El nombre: ocupa la fila y, si es el elegido, la marca al final, en el azul
+// de los enlaces. 48px de alto, el de las filas de las listas
+.parking-sheet__choose {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-height: var(--control-height-base);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body);
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+  }
+}
+
+// El elegido: celeste claro, como en el desplegable de escritorio
+.parking-sheet__item--selected {
+  --background: var(--color-primary-subtle);
+}
+
+.parking-sheet__check {
+  flex: none;
+  color: var(--color-link);
+  font-size: var(--icon-size-base);
+}
+
+// Las opciones fijas (el mapa, quitarlo): el icono en azul delante, como en
+// la búsqueda de la dirección
+.parking-sheet__option {
+  justify-content: flex-start;
+  gap: var(--space-base);
+
+  ion-icon {
+    flex: none;
+    color: var(--color-primary);
+    font-size: var(--icon-size-base);
+  }
+}
+
+// «Volver a la lista», bajo el mapa
+.parking-sheet__back {
+  margin: var(--space-base) 0 0;
+}

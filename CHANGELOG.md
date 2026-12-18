@@ -21,6 +21,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Parking del campus:** en el móvil se elige en una hoja y en escritorio en el desplegable del campo. Se puede quitar la selección o elegir una marca en el mapa del campus.
+- **Direcciones:** el escritorio ofrece ubicación y mapa en el desplegable del campo, como la hoja del móvil. Al salir sin elegir se recupera la dirección anterior o se borra lo escrito; una calle sin número pide el portal.
+- **Mapa de ubicación:** con permiso concedido, el botón de centrar lleva el mapa a la posición actual.
+- **Tarjetas:** los títulos usan peso 600.
 - **«En curso», relleno de azul también en el móvil:** con un viaje en marcha, el círculo de la barra de abajo es azul con el coche en blanco y late, como en el menú de escritorio (antes, borde azul sobre blanco). Abierta, sin el fondo azul claro de la pestaña seleccionada.
 - **Recorrido de bienvenida, un paso para Inicio:** cuatro pasos en vez de tres. Inicio sale del primero y tiene uno propio con sus tres estados en dibujo, como en la barra: la casa sin viajes, el coche con la hora del próximo y «En curso» en azul con su pulso.
 - **Publicar, los botones de los pasos:** «‹ Atrás» a la izquierda (el lector oye «Atrás, volver a Trayecto») y «Siguiente ›» a la derecha, también en el paso del vehículo, que antes decía «Revisar detalle». En el móvil, en la misma fila. El subtítulo queda en «Comparte tu recorrido con la comunidad.»
@@ -29,7 +33,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Mensajes, los filtros:** iguales que los de Tus viajes (borde, relleno, color y espaciado).
 - **Direcciones, la lista de sugerencias en escritorio:** la dirección tiene el tamaño del texto del campo (16 px) y cada fila va centrada en vertical.
 - **Cambiar el sentido, el botón:** se oscurece al pasar el ratón y al pulsarlo, para que se note que es un botón.
-- **Origen y destino, cambiar el sentido en el móvil:** el botón va a la derecha de los dos campos, en medio y con las flechas hacia arriba y abajo, en lugar del enlace junto a la etiqueta. No se mueve cuando aparecen «Ajustar en el mapa» o «Ver en el mapa». El error «Elige una dirección de la lista» tiene el tamaño y el sitio de esos enlaces, y el icono del campo de dirección, el del parking. El origen se marca con un círculo con punto (antes, vacío, parecía un botón de radio), también en el chat y en el panel.
+- **Origen y destino, cambiar el sentido en el móvil:** el botón va a la derecha de los dos campos, en medio y con las flechas hacia arriba y abajo. El origen se marca con un círculo con punto, también en el chat y en el panel.
 - **Publicar, viaje recuperado:** «Empezar de nuevo» va dentro del aviso, como un enlace, en lugar de un botón suelto debajo.
 - **Tus viajes, filas más simples:** «Hacia» el destino y, debajo, «Desde» el origen. Sin «Ida al campus» ni el código del viaje, que siguen en el detalle; sin las plazas libres del conductor. El pasajero ve quién conduce, sus plazas y la matrícula en la línea del origen.
 - **Detalle del viaje, cabecera:** el icono del papel va delante del código, debajo del título, para que en el móvil el título con la fecha y la hora no se parta.
@@ -48,6 +52,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Publicar, borrador con la hora pasada:** al recuperarlo se vuelve a Trayecto y se propone otra fecha y hora con la antelación mínima. Se conserva el resto y el aviso explica el cambio.
 - **Flecha de volver:** vuelve a la pantalla anterior de la misma pestaña, igual que el gesto de deslizar del iPhone, en lugar de ir a la de por defecto. Si la pestaña no tiene pantallas debajo, usa el historial.
 - **Origen y destino:** la etiqueta del campo vacío va centrada en vertical en todos los campos con etiqueta flotante, también en el iPhone y con la letra del sistema grande; el texto de los dos empieza a la misma distancia del borde, y el hueco entre ellos es el mismo en los dos órdenes.
 - **Cambiar el sentido en el móvil:** el color de pulsar ya no se queda pegado después de tocarlo.

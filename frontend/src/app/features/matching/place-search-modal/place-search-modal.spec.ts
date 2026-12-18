@@ -56,14 +56,14 @@ describe('PlaceSearchModal', () => {
     return [...root.querySelectorAll('ion-item')].at(-1);
   }
 
-  it('opens with the address it had and offers removing it, last, without clearing the text first', () => {
+  it('offers map adjustment and removal for the initial address', () => {
     const root = create({ canLocate: true, initialText: 'Calle Real, 3' });
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
     expect(modal().text()).toBe('Calle Real, 3');
-    expect(root.textContent).not.toContain('Elegir en el mapa');
-    expect(root.querySelector('.place-search__results')).not.toBeNull();
+    expect(root.textContent).toContain('Ajustar en el mapa');
+    expect(root.querySelector('.place-search__results')).toBeNull();
     expect(lastItem(root)?.textContent).toContain('Quitar la dirección');
 
     modal().handleInput('');
@@ -71,7 +71,7 @@ describe('PlaceSearchModal', () => {
     fixture.detectChanges();
 
     expect(root.textContent).toContain('Usar mi ubicación');
-    expect(root.textContent).toContain('Elegir en el mapa');
+    expect(root.textContent).toContain('Ajustar en el mapa');
     expect(root.textContent?.match(/Quitar la dirección/g)).toHaveLength(1);
     expect(lastItem(root)?.textContent).toContain('Quitar la dirección');
   });
