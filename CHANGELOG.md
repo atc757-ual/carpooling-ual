@@ -25,6 +25,9 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Direcciones:** el escritorio ofrece ubicación y mapa en el desplegable del campo, como la hoja del móvil. Al salir sin elegir se recupera la dirección anterior o se borra lo escrito; una calle sin número pide el portal.
 - **Mapa de ubicación:** con permiso concedido, el botón de centrar lleva el mapa a la posición actual.
 - **Tarjetas:** los títulos usan peso 600.
+- **Ayuda, sección propia:** está en `/tabs/help` y no dentro de Mi perfil, como Notificaciones. Pasar de Mi perfil a Ayuda ya no desliza la pantalla de lado. Los enlaces antiguos (`/tabs/profile/help`, también de los correos de incidencias ya enviados) llevan a la nueva.
+- **Buscador de Ayuda:** al escribir se oscurece solo el contenido, y la franja fija queda encima. La lista de resultados sale justo debajo de la franja, sin borde arriba. En el móvil ocupa todo el ancho, con 16 px a los lados. Al volver de una pregunta, los resultados se ven como se dejaron. La X borra sin abrir el teclado ni volver a enseñar los resultados.
+- **Pregunta de Ayuda:** la categoría va al pie de la tarjeta, bajo la respuesta, en vez de encima de la pregunta.
 - **«En curso», relleno de azul también en el móvil:** con un viaje en marcha, el círculo de la barra de abajo es azul con el coche en blanco y late, como en el menú de escritorio (antes, borde azul sobre blanco). Abierta, sin el fondo azul claro de la pestaña seleccionada.
 - **Recorrido de bienvenida, un paso para Inicio:** cuatro pasos en vez de tres. Inicio sale del primero y tiene uno propio con sus tres estados en dibujo, como en la barra: la casa sin viajes, el coche con la hora del próximo y «En curso» en azul con su pulso.
 - **Publicar, los botones de los pasos:** «‹ Atrás» a la izquierda (el lector oye «Atrás, volver a Trayecto») y «Siguiente ›» a la derecha, también en el paso del vehículo, que antes decía «Revisar detalle». En el móvil, en la misma fila. El subtítulo queda en «Comparte tu recorrido con la comunidad.»
@@ -53,6 +56,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Fixed
 
 - **Publicar, borrador con la hora pasada:** al recuperarlo se vuelve a Trayecto y se propone otra fecha y hora con la antelación mínima. Se conserva el resto y el aviso explica el cambio.
+- **Ayuda, al volver con la flecha:** el buscador y los resultados ya están al entrar la pantalla, en vez de aparecer al terminar la animación.
+- **Tus incidencias, al volver a Ayuda:** se vuelven a pedir, así salen la que se acaba de abrir y los cambios de estado. Antes se veía lo cargado la primera vez.
+- **iPhone, «Search» en inglés al cambiar de pantalla:** la copia de la franja que queda durante la animación ya no repite el buscador con el texto por defecto de Ionic.
+- **Dibujos de las pantallas vacías:** reservan su sitio mientras cargan, y el texto de debajo ya no baja de golpe (por ejemplo, en Notificaciones → Cuenta).
 - **Flecha de volver:** vuelve a la pantalla anterior de la misma pestaña, igual que el gesto de deslizar del iPhone, en lugar de ir a la de por defecto. Si la pestaña no tiene pantallas debajo, usa el historial.
 - **Origen y destino:** la etiqueta del campo vacío va centrada en vertical en todos los campos con etiqueta flotante, también en el iPhone y con la letra del sistema grande; el texto de los dos empieza a la misma distancia del borde, y el hueco entre ellos es el mismo en los dos órdenes.
 - **Cambiar el sentido en el móvil:** el color de pulsar ya no se queda pegado después de tocarlo.

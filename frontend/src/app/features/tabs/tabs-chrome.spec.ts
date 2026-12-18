@@ -70,6 +70,32 @@ describe('keepChromeInActivePage', () => {
     expect(contentOf(leaving)?.firstElementChild).toBe(chrome);
   });
 
+  it('lets Ionic render the searchbar of the copy once, with our text', () => {
+    const leaving = page();
+    const { chrome, stackWillChange } = setUp(leaving);
+    chrome.innerHTML =
+      '<ion-searchbar class="help-heading__search">' +
+      '<div class="searchbar-input-container"><input placeholder="Busca tu duda"></div>' +
+      '</ion-searchbar>';
+    const searchbar = chrome.querySelector('ion-searchbar') as HTMLElement & {
+      placeholder?: string;
+      value?: string;
+    };
+    searchbar.placeholder = 'Busca tu duda';
+    searchbar.value = 'pagar';
+
+    stackWillChange.next({ enteringView: { element: page() } });
+
+    // Clonado con lo ya pintado, Ionic lo pintaba otra vez al lado y con su
+    // texto por defecto («Search»): vacío y con el texto del original
+    const snapshot = contentOf(leaving)?.firstElementChild as HTMLElement;
+    const copy = snapshot.querySelector('ion-searchbar') as typeof searchbar;
+    expect(copy.childElementCount).toBe(0);
+    expect(copy.classList).toContain('help-heading__search');
+    expect(copy.placeholder).toBe('Busca tu duda');
+    expect(copy.value).toBe('pagar');
+  });
+
   it('removes the copy once the animation is over', () => {
     const leaving = page();
     const { tabsElement, stackWillChange, stackDidChange } = setUp(leaving);

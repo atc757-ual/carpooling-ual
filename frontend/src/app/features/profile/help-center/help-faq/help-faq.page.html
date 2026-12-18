@@ -19,17 +19,9 @@
             }
           </ion-card>
         } @else if (current(); as faq) {
-          <!-- Una sola tarjeta: la categoría, la pregunta y su respuesta -->
+          <!-- Una sola tarjeta: la pregunta, su respuesta y, al pie, la categoría -->
           <ion-card class="help-answer">
-            <div class="help-answer__header">
-              @if (topic(); as topic) {
-                <p class="help-answer__topic">
-                  <ion-icon [icon]="topic.icon" aria-hidden="true" />
-                  {{ topic.name }}
-                </p>
-              }
-              <h2 class="help-answer__question">{{ faq.question }}</h2>
-            </div>
+            <h2 class="help-answer__question">{{ faq.question }}</h2>
             <p class="help-answer__text">{{ faq.answer }}</p>
             @if (faq.points.length > 0) {
               <ul class="help-answer__points">
@@ -37,6 +29,12 @@
                   <li>{{ point }}</li>
                 }
               </ul>
+            }
+            @if (topic(); as topic) {
+              <p class="help-answer__topic">
+                <ion-icon [icon]="topic.icon" aria-hidden="true" />
+                {{ topic.name }}
+              </p>
             }
           </ion-card>
         }

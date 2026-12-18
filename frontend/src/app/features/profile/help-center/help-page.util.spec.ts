@@ -76,9 +76,7 @@ describe('help-page.util', () => {
 
     // Navigation within help shows heading
     component.heading.enter();
-    routerEvents$.next(
-      new NavigationEnd(2, '/tabs/profile/help/faq/1', '/tabs/profile/help/faq/1'),
-    );
+    routerEvents$.next(new NavigationEnd(2, '/tabs/help/faq/1', '/tabs/help/faq/1'));
     expect(headingContent.show).toHaveBeenCalledWith(template);
 
     // Destroy clears

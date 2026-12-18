@@ -91,7 +91,7 @@ for (const viewport of VIEWPORTS) {
       cy.get(TOUR).should('not.exist');
 
       cy.get('app-tabs .help-button').filter(':visible').click();
-      cy.location('pathname').should('eq', '/tabs/profile/help');
+      cy.location('pathname').should('eq', '/tabs/help');
       cy.contains('app-help-tour-card ion-button', 'Ver el recorrido').click();
       cy.contains(`${TOUR} h2`, 'Viajar al campus, a un toque').should('be.visible');
     });

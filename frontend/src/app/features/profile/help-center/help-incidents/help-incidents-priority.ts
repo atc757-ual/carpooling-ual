@@ -42,6 +42,8 @@ export interface HelpIncidentsPriority {
   isReady: Signal<boolean>;
   // «Tus incidencias» y la columna de contacto van primero
   isFirst: Signal<boolean>;
+  // Las vuelve a pedir (al volver a la pantalla, que sigue viva en su pestaña)
+  reload: () => void;
 }
 
 // Para la página de Ayuda: si las incidencias van primero (con las más
@@ -54,6 +56,7 @@ export function injectHelpIncidentsPriority(): HelpIncidentsPriority {
     isFirst: computed(
       () => recent.hasValue() && hasPriorityIncidents(recent.value().items, new Date()),
     ),
+    reload: () => recent.reload(),
   };
 }
 

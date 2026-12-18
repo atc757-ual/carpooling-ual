@@ -33,7 +33,7 @@ describe('incident mails', () => {
       name: 'Pia',
       code: 'INC-0007',
       resolution: 'We spoke to the driver <b>today</b>',
-      helpUrl: 'https://carpooling.test/tabs/profile/help?incident=i7',
+      helpUrl: 'https://carpooling.test/tabs/help?incident=i7',
     });
 
     expect(mail.subject).toBe('We have resolved your report INC-0007');

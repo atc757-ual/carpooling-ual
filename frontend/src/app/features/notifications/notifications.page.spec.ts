@@ -302,9 +302,7 @@ describe('NotificationsPage', () => {
 
     await fixture.componentInstance.handleOpen(fixture.componentInstance.all()[0]);
 
-    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith(
-      '/tabs/profile/help?incident=i1',
-    );
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/tabs/help?incident=i1');
   });
 
   it('tells an admin who is reviewing it and opens it in the panel', async () => {

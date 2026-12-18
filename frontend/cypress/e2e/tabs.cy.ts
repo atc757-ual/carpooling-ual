@@ -40,10 +40,11 @@ for (const viewport of VIEWPORTS) {
   // Los destinos: el menú superior en escritorio y la barra de abajo en el móvil
   const DESTINATION = isDesktop ? 'app-tabs .top-nav__link' : 'app-tabs ion-tab-button';
 
-  function destinationLabels(): Cypress.Chainable<string[]> {
-    return cy
-      .get(DESTINATION)
-      .then(($items) => [...$items].map((item) => item.textContent?.trim() ?? ''));
+  function destinationLabels(expected: string[]): void {
+    cy.get(DESTINATION).should(($items) => {
+      const labels = [...$items].map((item) => item.textContent?.trim() ?? '');
+      expect(labels).to.deep.equal(expected);
+    });
   }
 
   // Un botón de la cabecera. Mientras dura la animación de Ionic queda una copia
@@ -74,8 +75,7 @@ for (const viewport of VIEWPORTS) {
 
       cy.location('pathname').should('eq', '/tabs/live');
       // En medio, Inicio (sin viajes; con uno, la hora o «En curso»)
-      destinationLabels().should(
-        'deep.equal',
+      destinationLabels(
         isDesktop
           ? ['Buscar', 'Publicar', 'Inicio', 'Tus viajes', 'Mensajes']
           : ['Buscar', 'Publicar', 'Tus viajes', 'Mensajes'],

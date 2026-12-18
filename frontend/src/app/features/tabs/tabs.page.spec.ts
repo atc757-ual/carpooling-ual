@@ -107,7 +107,7 @@ describe('TabsPage', () => {
             data: { heading: { ...HEADING, scrollsWithContent: true } },
           },
           { path: 'tabs/profile', component: BlankPage },
-          { path: 'tabs/profile/help', component: BlankPage },
+          { path: 'tabs/help', component: BlankPage },
           { path: 'admin/settings', component: BlankPage },
         ]),
         {
@@ -401,7 +401,7 @@ describe('TabsPage', () => {
     const page = render();
     const router = TestBed.inject(Router);
 
-    await router.navigateByUrl('/tabs/profile/help');
+    await router.navigateByUrl('/tabs/help');
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.isOnHelp()).toBe(true);

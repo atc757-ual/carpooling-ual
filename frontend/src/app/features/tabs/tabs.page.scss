@@ -97,8 +97,10 @@ ion-tab-button {
   z-index: var(--z-sticky-header);
 
   // Pantallas bajas: baja con el contenido (--top-nav-height pasa a 0)
+  // En pantallas muy bajas, baja con el contenido, pero sigue por encima del
+  // oscurecido de la búsqueda de Ayuda
   @media (max-height: 31.25rem) {
-    position: static;
+    position: relative;
   }
   display: grid;
   grid-template-areas:

@@ -15,6 +15,8 @@ import { EmptyState, EmptyStateRole, EmptyStateTone } from './empty-state';
       [tone]="tone()"
       [headingLevel]="headingLevel()"
       [hasArt]="hasArt()"
+      [illustration]="illustration()"
+      [illustrationRatio]="illustrationRatio()"
     >
       @if (hasArt()) {
         <svg emptyStateArt class="test-art"></svg>
@@ -39,6 +41,8 @@ class Host {
   readonly hasTop = signal(false);
   readonly hasAction = signal(false);
   readonly hasArt = signal(false);
+  readonly illustration = signal<string | null>(null);
+  readonly illustrationRatio = signal('4 / 3');
 }
 
 describe('EmptyState', () => {
@@ -73,6 +77,28 @@ describe('EmptyState', () => {
     expect(root.querySelector('.text-color-muted')?.textContent).toBe('Comprueba tu conexión.');
     expect(root.querySelector('.empty-state__action .test-action')).not.toBeNull();
     expect(root.querySelector('.empty-state__top .test-top')).not.toBeNull();
+  });
+
+  it('keeps the room of the illustration while it downloads, so the text does not jump', () => {
+    const root = render((host) => host.illustration.set('/images/notifications-empty-inbox.svg'));
+    const image = root.querySelector<HTMLImageElement>('img.empty-state__illustration')!;
+
+    expect(image.getAttribute('src')).toBe('/images/notifications-empty-inbox.svg');
+    expect(image.style.getPropertyValue('--empty-state-illustration-ratio')).toBe('4 / 3');
+    expect(root.querySelector('.empty-state__icon')).toBeNull();
+  });
+
+  it('takes the ratio of an illustration that is not 4:3', () => {
+    const root = render((host) => {
+      host.illustration.set('/images/search-no-results.svg');
+      host.illustrationRatio.set('243 / 164');
+    });
+
+    expect(
+      root
+        .querySelector<HTMLImageElement>('img.empty-state__illustration')!
+        .style.getPropertyValue('--empty-state-illustration-ratio'),
+    ).toBe('243 / 164');
   });
 
   it('puts the role on the host so errors are announced', () => {
