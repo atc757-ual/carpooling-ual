@@ -44,9 +44,14 @@
           {{ 'screens.placeField.addNumber' | transloco }}
         </p>
       } @else if (isSearching() && !isShowingOptions()) {
-        <p class="place-field__note">{{ 'screens.placeSearch.searching' | transloco }}</p>
+        <!-- Ya lo lee el lector en el output de debajo, como el aviso -->
+        <p class="place-field__note" aria-hidden="true">
+          {{ 'screens.placeSearch.searching' | transloco }}
+        </p>
       } @else if (hasNoResults()) {
-        <p class="place-field__note">{{ 'screens.placeSearch.noResults' | transloco }}</p>
+        <p class="place-field__note" aria-hidden="true">
+          {{ 'screens.placeSearch.noResults' | transloco }}
+        </p>
       }
       <div
         class="place-field__suggestions"
@@ -111,6 +116,12 @@
     } @else if (message(); as message) {
       <!-- En escritorio se ve arriba del desplegable: aquí, solo para el lector -->
       <span class="place-field__message" [class.visually-hidden]="!isMobile()">{{ message }}</span>
+    } @else if (isSearching() && !isShowingOptions() && isFocused()) {
+      <!-- Buscando o sin resultados: se ven arriba del desplegable; aquí, solo
+           para el lector (una región viva, que el párrafo no es) -->
+      <span class="visually-hidden">{{ 'screens.placeSearch.searching' | transloco }}</span>
+    } @else if (hasNoResults()) {
+      <span class="visually-hidden">{{ 'screens.placeSearch.noResults' | transloco }}</span>
     } @else if (isMissingNumber()) {
       <span class="text-caption text-color-muted">{{
         'screens.placeField.missingNumber' | transloco

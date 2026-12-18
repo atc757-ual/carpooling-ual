@@ -12,6 +12,9 @@ const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILES_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 // Las marcas (P1…): un círculo con sitio para el texto
 const MARK_SIZE = 32;
+// Lo que se puede tocar alrededor de cada marca: 44px, el mínimo táctil del
+// móvil (el círculo dibujado sigue siendo de 32)
+const HIT_SIZE = 44;
 
 // El mapa del campus con sus parkings: cada uno, un círculo con su marca (P1…,
 // sacada del nombre «Parking P1 (Sur)») y el elegido, relleno de azul. Tocar
@@ -82,9 +85,11 @@ export class ParkingsMap implements OnDestroy {
           zIndexOffset: isSelected ? 1000 : 0,
           icon: leaflet.divIcon({
             className: isSelected ? 'view-place view-place--highlighted' : 'view-place',
-            html: /P\d+/.exec(parking.name)?.[0] ?? parking.name.slice(0, 2),
-            iconSize: [MARK_SIZE, MARK_SIZE],
-            iconAnchor: [MARK_SIZE / 2, MARK_SIZE / 2],
+            html: `<span class="view-place__mark" aria-hidden="true">${
+              /P\d+/.exec(parking.name)?.[0] ?? parking.name.slice(0, 2)
+            }</span>`,
+            iconSize: [HIT_SIZE, HIT_SIZE],
+            iconAnchor: [HIT_SIZE / 2, HIT_SIZE / 2],
           }),
         })
         .addTo(map)

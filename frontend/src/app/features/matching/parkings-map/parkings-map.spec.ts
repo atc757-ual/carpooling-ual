@@ -71,7 +71,11 @@ describe('ParkingsMap', () => {
       [36.84, -2.41],
     ]);
     expect(leaflet.divIcon).toHaveBeenLastCalledWith(
-      expect.objectContaining({ className: 'view-place view-place--highlighted', html: 'P3' }),
+      expect.objectContaining({
+        className: 'view-place view-place--highlighted',
+        html: expect.stringContaining('>P3</span>'),
+        iconSize: [44, 44],
+      }),
     );
     const picked = vi.fn();
     fixture.componentInstance.picked.subscribe(picked);
