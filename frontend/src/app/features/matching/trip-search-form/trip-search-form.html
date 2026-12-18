@@ -22,7 +22,11 @@
 
     <div class="search-form__fields">
       <!-- Trayecto: una dirección y un parking del campus (RouteFields) -->
-      <app-route-fields [controls]="form.controls" [showLabel]="false" />
+      <app-route-fields
+        [controls]="form.controls"
+        [showLabel]="false"
+        [showErrors]="hasTriedSubmit()"
+      />
 
       <!-- Fecha, hora, margen y plazas: en una cuadrícula de dos columnas -->
       <div class="search-form__details">
@@ -80,8 +84,15 @@
             {{ 'search.newSearch' | transloco }}
           </button>
         }
-        <!-- Se activa al elegir la dirección y el parking -->
-        <ion-button type="submit" [disabled]="!isRouteComplete()">
+        <!-- Tras pulsar «Buscar viaje» sin el trayecto: qué falta (los campos, solo
+             en rojo). Se anuncia al aparecer y al cambiar -->
+        @if (missingRoute(); as missing) {
+          <div class="notice notice--danger notice--icon search-form__missing" role="alert">
+            <ion-icon [icon]="alertIcon" aria-hidden="true" />
+            <p>{{ missing }}</p>
+          </div>
+        }
+        <ion-button type="submit">
           <ion-icon slot="start" [icon]="searchIcon" aria-hidden="true" />
           {{ 'search.submit' | transloco }}
         </ion-button>

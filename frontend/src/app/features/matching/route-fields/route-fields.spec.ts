@@ -7,7 +7,7 @@ import { SearchPlace } from '../../../core/models/trip-search.model';
 import { LocationError, LocationService } from '../../../core/services/location/location.service';
 import { PlacesService } from '../../../core/services/places/places.service';
 import { PLACES_SERVICE_STUB, ROQUETAS, stubIntersectionObserver } from '../trip-search.testing';
-import { RouteControls, RouteFields } from './route-fields';
+import { missingRouteText, RouteControls, RouteFields } from './route-fields';
 
 const PARKING_POINT: [number, number] = [-2.4, 36.83];
 
@@ -223,5 +223,24 @@ describe('RouteFields', () => {
       expect(controls.place.value).toEqual(ROQUETAS);
       expect(reverse).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('missingRouteText', () => {
+  it('names what is missing in route order and by direction', () => {
+    const place = { name: 'Calle Real, 1' };
+    expect(missingRouteText({ place: null, parking: '', isToCampus: true })).toBe(
+      'Falta elegir el origen y el destino.',
+    );
+    expect(missingRouteText({ place, parking: '', isToCampus: true })).toBe(
+      'Falta elegir el destino.',
+    );
+    expect(missingRouteText({ place, parking: '', isToCampus: false })).toBe(
+      'Falta elegir el origen.',
+    );
+    expect(missingRouteText({ place: null, parking: 'p1', isToCampus: false })).toBe(
+      'Falta elegir el destino.',
+    );
+    expect(missingRouteText({ place, parking: 'p1', isToCampus: true })).toBeNull();
   });
 });

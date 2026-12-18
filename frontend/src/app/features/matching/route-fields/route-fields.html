@@ -84,6 +84,10 @@
         [attr.aria-haspopup]="isMobile() ? 'dialog' : null"
         (click)="handleParkingClick(role)"
         (keydown.enter)="isMobile() && handleOpenParkings(role)"
+        [class.ion-touched]="isParkingInvalid()"
+        [class.ion-invalid]="isParkingInvalid()"
+        [class.ng-touched]="isParkingInvalid()"
+        [class.ng-invalid]="isParkingInvalid()"
         (ionFocus)="isParkingFocused.set(true)"
         (ionBlur)="isParkingFocused.set(false); controls().parking.markAsTouched()"
       >

@@ -57,6 +57,29 @@ export interface RouteControls {
 // Como en el campo de dirección: por debajo, el móvil
 const DESKTOP_QUERY = '(min-width: 768px)';
 
+// Qué falta del trayecto para enviar, para la alerta junto al botón («Falta
+// elegir el origen y el destino.»), con los nombres según el sentido; null si
+// no falta nada
+export function missingRouteText(route: {
+  place?: unknown;
+  parking?: string | null;
+  isToCampus?: boolean | null;
+}): string | null {
+  const isToCampus = route.isToCampus ?? true;
+  // Al ir, la dirección es el origen y el parking el destino; al volver, al revés
+  const isMissing = {
+    origin: isToCampus ? !route.place : !route.parking,
+    destination: isToCampus ? !route.parking : !route.place,
+  };
+  // Siempre en el orden del trayecto: el origen antes que el destino
+  const missing = (['origin', 'destination'] as const).filter((role) => isMissing[role]);
+  if (missing.length === 0) return null;
+  const fields = missing.map((role) => translate(`search.missing.${role}`));
+  return translate('search.missing.text', {
+    fields: fields.join(translate('search.missing.and')),
+  });
+}
+
 // Lo que ofrece el desplegable del parking en escritorio
 type ParkingOption = { kind: 'parking'; parking: CampusParking } | { kind: 'map' | 'clear' };
 
@@ -85,6 +108,9 @@ export class RouteFields implements OnInit {
   readonly controls = input.required<RouteControls>();
   // La etiqueta «Trayecto»: sin ella cuando el paso ya se llama así (Publicar)
   readonly showLabel = input(true);
+  // Tras intentar enviar sin algo: los campos que faltan, con el borde rojo
+  // (sin texto debajo: qué falta lo dice la alerta junto al botón)
+  readonly showErrors = input(false);
 
   // La ubicación del momento está en el campus: lo más seguro es que vuelva a
   // casa, y se le propone cambiar el sentido
@@ -204,10 +230,12 @@ export class RouteFields implements OnInit {
     isToCampus.setValue(!isToCampus.value);
   }
 
-  // En rojo con «Elige una dirección de la lista.»
   protected isPlaceInvalid(): boolean {
-    const { place } = this.controls();
-    return place.touched && place.invalid;
+    return this.showErrors() && !this.controls().place.value;
+  }
+
+  protected isParkingInvalid(): boolean {
+    return this.showErrors() && !this.parkingId();
   }
 
   // Móvil: los parkings en una ventana desde abajo, como las demás

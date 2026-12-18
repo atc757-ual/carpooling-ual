@@ -1,4 +1,5 @@
-<!-- El error lo decide el formulario (showError). Van también las clases
+<!-- El error lo decide el formulario (showError): solo el borde rojo; qué falta
+     lo dice la alerta junto al botón de enviar (missingRouteText). Van las clases
      ng-*: Ionic recalcula las ion-* a partir de ellas al perder el foco, y sin
      ellas quitaría el rojo -->
 <div class="place-field__control">
@@ -16,7 +17,6 @@
     [label]="label()"
     labelPlacement="floating"
     autocomplete="off"
-    [errorText]="'labels.forms.pickAddress' | transloco"
     [class.ion-touched]="hasError()"
     [class.ion-invalid]="hasError()"
     [class.ng-touched]="hasError()"

@@ -219,6 +219,31 @@ describe('TripSearchForm', () => {
     TestBed.inject(TripSearchStateService).clear();
   });
 
+  it('says which route fields are missing after trying to search, and only then', async () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const alert = () => root.querySelector('.search-form__missing');
+    fixture.detectChanges();
+    expect(alert()).toBeNull();
+
+    await form.handleSubmit();
+    fixture.detectChanges();
+    expect(alert()?.getAttribute('role')).toBe('alert');
+    expect(alert()?.textContent?.trim()).toBe('Falta elegir el origen y el destino.');
+
+    form.form.patchValue({ place: ROQUETAS });
+    fixture.detectChanges();
+    expect(alert()?.textContent?.trim()).toBe('Falta elegir el destino.');
+
+    // Al volver, la dirección es el destino y el parking, el origen
+    form.form.controls.isToCampus.setValue(false);
+    fixture.detectChanges();
+    expect(alert()?.textContent?.trim()).toBe('Falta elegir el origen.');
+
+    form.form.patchValue({ parking: 'p1' });
+    fixture.detectChanges();
+    expect(alert()).toBeNull();
+  });
+
   it('asks for the arrival time going to the campus and the departure time coming back', () => {
     const root = fixture.nativeElement as HTMLElement;
     const label = () =>
@@ -228,9 +253,10 @@ describe('TripSearchForm', () => {
     const impact = () => root.querySelector('.search-form__impact')?.textContent;
     fixture.detectChanges();
 
-    // Sin dirección, el botón espera y aún no se muestra la tarjeta de impacto
+    // Sin dirección aún no se muestra la tarjeta de impacto, y el botón está
+    // activo: al pulsarlo dice qué falta
     expect(impact()).toBeUndefined();
-    expect(root.querySelector('ion-button[type="submit"]')?.hasAttribute('disabled')).toBe(true);
+    expect(root.querySelector('ion-button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
 
     form.form.patchValue({ place: ROQUETAS, parking: 'p1', time: '08:00' });
     fixture.detectChanges();

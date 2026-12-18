@@ -8,6 +8,7 @@ import {
   input,
   output,
   resource,
+  signal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,7 +20,7 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonButton, IonIcon, IonSelect, IonSelectOption } from '@ionic/angular';
-import { leafOutline, searchOutline } from 'ionicons/icons';
+import { alertCircleOutline, leafOutline, searchOutline } from 'ionicons/icons';
 import { SearchPlace, TripSearch } from '../../../core/models/trip-search.model';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { PlacesService } from '../../../core/services/places/places.service';
@@ -27,7 +28,7 @@ import { PlatformSettingsService } from '../../../core/services/settings/platfor
 import { DatetimeField } from '../../../shared/components/ui/datetime-field/datetime-field';
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { toIsoDate } from '../../../shared/utils/date.util';
-import { RouteFields } from '../route-fields/route-fields';
+import { missingRouteText, RouteFields } from '../route-fields/route-fields';
 import { MARGINS, MAX_SEATS, MIN_SEATS } from '../trip-search';
 import { TripSearchStateService } from '../trip-search-state.service';
 import { estimateTripImpact } from '../trip-impact';
@@ -152,9 +153,12 @@ export class TripSearchForm {
 
   readonly isToCampus = computed(() => this.value().isToCampus ?? true);
 
-  // Con la dirección y el parking elegidos se puede buscar (el parking no
-  // viene elegido: cada uno sabe a cuál va)
-  readonly isRouteComplete = computed(() => Boolean(this.value().place && this.value().parking));
+  // «Buscar viaje» está siempre activo: al pulsarlo sin el trayecto completo,
+  // los campos que faltan se ponen en rojo y la alerta de encima dice cuáles
+  readonly hasTriedSubmit = signal(false);
+  readonly missingRoute = computed(() =>
+    this.hasTriedSubmit() ? missingRouteText(this.value()) : null,
+  );
 
   // Lo que importa del horario: al ir, a qué hora se llega; al volver, a qué
   // hora se sale (cuando acaban las clases)
@@ -200,6 +204,7 @@ export class TripSearchForm {
   protected readonly canChooseSeats = computed(() => this.maxSeats() > MIN_SEATS);
   protected readonly impactIcon = leafOutline;
   protected readonly searchIcon = searchOutline;
+  protected readonly alertIcon = alertCircleOutline;
 
   constructor() {
     // Con la última búsqueda, o vacío si no hay (nueva búsqueda)
@@ -250,6 +255,7 @@ export class TripSearchForm {
   // Limpiar: olvida la búsqueda (también en Buscar) y deja el formulario como
   // nuevo (aunque no se hubiera buscado lo escrito)
   clear(): void {
+    this.hasTriedSubmit.set(false);
     this.searchState.clear();
     this.fill(null);
   }
@@ -276,6 +282,7 @@ export class TripSearchForm {
     const { place, parking: parkingId, isToCampus, seats, ...values } = this.form.getRawValue();
     const parking = this.parkings().find(({ id }) => id === parkingId);
     if (this.form.invalid || !place || !parking) {
+      this.hasTriedSubmit.set(true);
       this.form.markAllAsTouched();
       return;
     }

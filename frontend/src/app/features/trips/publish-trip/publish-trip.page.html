@@ -99,7 +99,11 @@
                     @case (1) {
                       <!-- Ruta: trayecto, fecha y hora y, a la derecha del desvío,
                        «Siguiente» -->
-                      <app-route-fields [controls]="tripForm.controls" [showLabel]="false" />
+                      <app-route-fields
+                        [controls]="tripForm.controls"
+                        [showLabel]="false"
+                        [showErrors]="hasTriedNext()"
+                      />
                       <div class="publish__grid">
                         <app-datetime-field
                           formControlName="date"
@@ -154,12 +158,22 @@
                       <!-- El margen para recoger lo calcula el sistema (con las
                          plazas y los metros, o con las paradas): sin campo -->
                       <div class="publish__actions">
+                        <!-- Tras pulsar «Siguiente» sin el trayecto: qué falta (los
+                             campos, solo en rojo). Se anuncia al aparecer y al cambiar -->
+                        @if (missingRoute(); as missing) {
+                          <div
+                            class="notice notice--danger notice--icon publish__missing"
+                            role="alert"
+                          >
+                            <ion-icon [icon]="icons.suspended" aria-hidden="true" />
+                            <p>{{ missing }}</p>
+                          </div>
+                        }
                         <ion-button
                           class="publish__next"
                           type="submit"
                           [disabled]="
                             isSuspended() ||
-                            !isRouteComplete() ||
                             departureTooSoon() ||
                             isMissingStops() ||
                             isReturnTooEarly() ||

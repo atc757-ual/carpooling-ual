@@ -105,6 +105,16 @@
 // «Nueva búsqueda» a la izquierda y «Buscar viaje» a la derecha, centrados en
 // vertical y del mismo alto; en el móvil (estrecho), uno debajo del otro a
 // todo el ancho, «Buscar viaje» primero
+// La alerta de lo que falta, junto al botón: en el móvil, encima de él (en la
+// columna invertida, order la sube); con sitio, a su izquierda
+.search-form__missing {
+  order: 1;
+
+  p {
+    margin: 0;
+  }
+}
+
 .search-form__actions {
   display: flex;
   flex-direction: column-reverse;
@@ -137,6 +147,11 @@
 }
 
 @container (min-width: 600px) {
+  .search-form__missing {
+    flex: 1;
+    order: 0;
+  }
+
   // Botón corto alineado abajo a la derecha; «Nueva búsqueda» queda a su
   // izquierda cuando aparece.
   .search-form__actions {

@@ -81,9 +81,20 @@
   }
 }
 
-// «‹ Atrás» a la izquierda y «Siguiente ›» (o «Publicar viaje») a la derecha
+// «‹ Atrás» a la izquierda y «Siguiente ›» (o «Publicar viaje») a la derecha.
+// La alerta de lo que falta, a la izquierda de «Siguiente»; en estrecho, en su
+// propia línea encima (flex-wrap)
+.publish__missing {
+  flex: 1;
+
+  p {
+    margin: 0;
+  }
+}
+
 .publish__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-s);
@@ -99,6 +110,10 @@
   .publish__actions .publish__next {
     flex: 1;
     min-width: 0;
+  }
+
+  .publish__missing {
+    flex-basis: 100%;
   }
 }
 
