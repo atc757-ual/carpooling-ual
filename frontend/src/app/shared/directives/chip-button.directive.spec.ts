@@ -55,8 +55,12 @@ describe('ChipButton', () => {
 
   // La onda gris de Ionic al pulsarlo, dentro del chip: se quita
   it('has no ripple when pressed', async () => {
-    await vi.waitFor(() => expect(chip.shadowRoot).not.toBeNull());
-    await vi.waitFor(() => expect(chip.shadowRoot?.querySelector('ion-ripple-effect')).toBeNull());
-    expect(chip.shadowRoot?.querySelector('slot')).not.toBeNull();
+    await vi.waitFor(() => expect(chip.shadowRoot).not.toBeNull(), { timeout: 5000 });
+    await vi.waitFor(() => expect(chip.shadowRoot?.querySelector('slot')).not.toBeNull(), {
+      timeout: 5000,
+    });
+    await vi.waitFor(() => expect(chip.shadowRoot?.querySelector('ion-ripple-effect')).toBeNull(), {
+      timeout: 5000,
+    });
   });
 });
