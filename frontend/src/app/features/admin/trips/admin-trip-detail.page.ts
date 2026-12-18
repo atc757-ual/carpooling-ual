@@ -18,10 +18,10 @@ import {
 } from '@ionic/angular';
 import {
   carOutline,
-  ellipseOutline,
   handRightOutline,
   locationOutline,
   mapOutline,
+  radioButtonOnOutline,
   timeOutline,
 } from 'ionicons/icons';
 import { ApiError } from '../../../core/models/api-error.model';
@@ -158,7 +158,7 @@ export class AdminTripDetailPage {
 
   protected readonly icons = {
     trip: carOutline,
-    origin: ellipseOutline,
+    origin: radioButtonOnOutline,
     destination: locationOutline,
     requests: handRightOutline,
     timeline: timeOutline,

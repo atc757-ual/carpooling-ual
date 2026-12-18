@@ -5,7 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { IonIcon, IonSelect, IonSelectOption, ModalController } from '@ionic/angular';
 import { presentOverParent } from '../../../shared/utils/modal-stack.util';
-import { ellipseOutline, locationOutline, swapHorizontal } from 'ionicons/icons';
+import { locationOutline, radioButtonOnOutline, swapHorizontal } from 'ionicons/icons';
 import { map, startWith, switchMap } from 'rxjs';
 import { SearchPlace } from '../../../core/models/trip-search.model';
 import { rethrowUnlessApiError } from '../../../core/models/api-error.model';
@@ -86,7 +86,7 @@ export class RouteFields implements OnInit {
 
   protected readonly parkings = this.places.parkings;
   protected readonly campusName = CAMPUS_NAME;
-  protected readonly originIcon = ellipseOutline;
+  protected readonly originIcon = radioButtonOnOutline;
   protected readonly destinationIcon = locationOutline;
   protected readonly swapIcon = swapHorizontal;
 

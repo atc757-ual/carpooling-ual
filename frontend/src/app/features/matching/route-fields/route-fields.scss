@@ -26,8 +26,8 @@
 }
 
 // La etiqueta y, debajo, origen y destino. En el móvil (estrecho), uno
-// encima del otro y «Cambiar sentido» como enlace pequeño a la derecha de la
-// etiqueta; con sitio, los tres en una fila con el botón gris en medio
+// encima del otro y el botón de cambiar el sentido a su derecha, en medio de
+// los dos; con sitio, los tres en una fila con el botón en medio
 .route-fields__head {
   display: flex;
   align-items: center;
@@ -36,60 +36,13 @@
 }
 
 .route-fields__route {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-s);
   align-items: start;
-}
-
-// Chip del móvil, con los colores del botón de escritorio (fondo azul claro,
-// azul de los enlaces, esquinas de 8px) y el azul más oscuro al pulsarlo (y
-// al pasar el ratón, si lo hay). Se ve de 32px y se toca en 44px (franja
-// invisible arriba y abajo)
-.route-fields__swap-link {
-  position: relative;
-  display: inline-flex;
-  // A la derecha, también cuando no hay etiqueta (Publicar)
-  margin-inline-start: auto;
-  align-items: center;
-  gap: var(--space-xs);
-  min-height: var(--box-size-s);
-  padding: 0 var(--space-s);
-  border: 0;
-  border-radius: var(--radius-s);
-  background: var(--color-primary-subtle);
-  color: var(--color-link);
-  font: inherit;
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-
-  &::after {
-    position: absolute;
-    inset: calc((var(--box-size-s) - var(--control-height-s)) / 2) 0;
-    content: '';
-  }
-
-  ion-icon {
-    font-size: var(--icon-size-s);
-    transform: rotate(90deg);
-  }
-
-  // Al pulsar o pasar el ratón, subrayado y no otro azul: el azul más claro
-  // se quedaba en 4,38:1 sobre el fondo azul claro (WCAG 1.4.3)
-  &:active {
-    text-decoration: underline;
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  &:focus-visible {
-    outline: var(--focus-ring);
-  }
+  // En el móvil, el hueco de la derecha para el botón
+  padding-inline-end: calc(var(--control-height-s) + var(--space-s));
 }
 
 // El parking y, debajo, «Ver en el mapa»: enlace pequeño como «Ajustar en el
@@ -134,15 +87,21 @@
   }
 }
 
-// Botón de escritorio: del alto de los campos, con el fondo azul muy claro y el
-// icono en el color de los enlaces (el único toque de color del bloque: los
-// campos van en blanco). 44px de ancho, el mínimo táctil
+// Cambiar el sentido: fondo azul muy claro y el icono en el color de los
+// enlaces (el único toque de color del bloque: los campos van en blanco).
+// 44px, el mínimo táctil; con sitio, del alto de los campos
 .route-fields__swap {
-  display: none;
+  display: flex;
+  // En el móvil, a la derecha y fijo: medido desde arriba (el campo de origen
+  // mide siempre 56px), con su centro al pie del origen. Así no se mueve
+  // cuando aparecen «Ajustar en el mapa» o «Ver en el mapa»
+  position: absolute;
+  top: calc(var(--control-height-l) + (var(--space-s) - var(--control-height-s)) / 2);
+  right: 0;
   align-items: center;
   justify-content: center;
   width: var(--control-height-s); // 44px
-  height: var(--control-height-l); // 56px
+  height: var(--control-height-s);
   padding: 0;
   border: 0;
   border-radius: var(--radius-s);
@@ -155,6 +114,11 @@
     color: var(--color-primary-hover);
   }
 
+  // En el móvil, uno encima del otro: las flechas, arriba y abajo
+  ion-icon {
+    transform: rotate(90deg);
+  }
+
   &:focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
@@ -165,14 +129,17 @@
   // 448px
   .route-fields__route {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-inline-end: 0;
   }
 
+  // En la fila, del alto de los campos y con las flechas a los lados
   .route-fields__swap {
-    display: flex;
-  }
+    position: static;
+    height: var(--control-height-l); // 56px
 
-  .route-fields__swap-link {
-    display: none;
+    ion-icon {
+      transform: none;
+    }
   }
 }
 

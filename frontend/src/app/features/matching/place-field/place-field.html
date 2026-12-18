@@ -24,7 +24,7 @@
     (ionInput)="handleInput($event.detail.value ?? '')"
     (ionBlur)="handleBlur()"
   >
-    <ion-icon slot="start" [icon]="icon()" aria-hidden="true" />
+    <ion-icon slot="start" class="place-field__icon" [icon]="icon()" aria-hidden="true" />
     <!-- «Usar mi ubicación» (solo en el origen): botón nativo dentro del
          campo, como − y + de las plazas, con su nombre en un tooltip al pasar
          el ratón o llegar con el teclado (los lectores de pantalla ya lo leen

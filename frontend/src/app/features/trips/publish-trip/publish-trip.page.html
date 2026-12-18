@@ -57,13 +57,21 @@
                     (selected)="goToStep($event)"
                     [isComplete]="published() !== null"
                   />
-                  <!-- El viaje que se dejó a medias, recuperado del dispositivo -->
+                  <!-- El viaje que se dejó a medias, recuperado del dispositivo.
+                       «Empezar de nuevo», en la misma frase con aspecto de
+                       enlace (es un botón: borra el borrador, no navega) -->
                   @if (isDraftRestored() && published() === null) {
                     <output class="notice notice--info">
-                      <span>{{ 'publish.draft.restored' | transloco }}</span>
-                      <ion-button fill="clear" size="small" (click)="handleDiscardDraft()">
-                        {{ 'publish.draft.discard' | transloco }}
-                      </ion-button>
+                      <p>
+                        {{ 'publish.draft.restored' | transloco }}
+                        <button
+                          type="button"
+                          class="publish-draft__discard"
+                          (click)="handleDiscardDraft()"
+                        >
+                          {{ 'publish.draft.discard' | transloco }}
+                        </button>
+                      </p>
                     </output>
                   }
                   <!-- Volver al paso anterior, por su nombre, junto al botón de

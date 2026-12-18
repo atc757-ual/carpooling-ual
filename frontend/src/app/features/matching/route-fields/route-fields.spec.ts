@@ -109,6 +109,19 @@ describe('RouteFields', () => {
     );
   });
 
+  // Un solo botón, en el móvil y con sitio (antes, en el móvil, un enlace
+  // junto a la etiqueta): su nombre dice qué hace
+  it('swaps the direction with its one button between the fields', async () => {
+    const root = await render();
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.route-fields__swap');
+
+    expect(buttons).toHaveLength(1);
+    expect(root.querySelector('.route-fields__swap-link')).toBeNull();
+    expect(buttons[0].getAttribute('aria-label')).toBe('Cambiar el sentido del viaje');
+    buttons[0].click();
+    expect(controls.isToCampus.value).toBe(false);
+  });
+
   it('swaps the direction: to the campus or back from it', async () => {
     await render();
 

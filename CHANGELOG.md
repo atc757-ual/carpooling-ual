@@ -21,6 +21,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Origen y destino, cambiar el sentido en el móvil:** el botón va a la derecha de los dos campos, en medio y con las flechas hacia arriba y abajo, en lugar del enlace junto a la etiqueta. No se mueve cuando aparecen «Ajustar en el mapa» o «Ver en el mapa». El error «Elige una dirección de la lista» tiene el tamaño y el sitio de esos enlaces, y el icono del campo de dirección, el del parking. El origen se marca con un círculo con punto (antes, vacío, parecía un botón de radio), también en el chat y en el panel.
+- **Publicar, viaje recuperado:** «Empezar de nuevo» va dentro del aviso, como un enlace, en lugar de un botón suelto debajo.
 - **Tus viajes, filas más simples:** «Hacia» el destino y, debajo, «Desde» el origen. Sin «Ida al campus» ni el código del viaje, que siguen en el detalle; sin las plazas libres del conductor. El pasajero ve quién conduce, sus plazas y la matrícula en la línea del origen.
 - **Detalle del viaje, cabecera:** el icono del papel va delante del código, debajo del título, para que en el móvil el título con la fecha y la hora no se parta.
 - **Viaje en curso, el mapa:** en la tableta y el escritorio crece con la ventana, entre 420 y 480 px. El botón de centrar se pone azul claro al pasar o pulsar.
