@@ -81,8 +81,7 @@
   }
 }
 
-// El botón de seguir y, a su izquierda, «Volver a…»; en el móvil estrecho,
-// los dos a todo el ancho, el de volver debajo
+// «‹ Atrás» a la izquierda y «Siguiente ›» (o «Publicar viaje») a la derecha
 .publish__actions {
   display: flex;
   align-items: center;
@@ -94,14 +93,32 @@
   }
 }
 
+// En estrecho, en la misma fila: «‹ Atrás» a su ancho y «Siguiente ›»
+// ocupando el resto (solo, todo el ancho)
 @container (max-width: 419px) {
-  .publish__actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
+  .publish__actions .publish__next {
+    flex: 1;
+    min-width: 0;
   }
 }
 
-// Botón secundario («Volver a Trayecto», «Publicar otro viaje»): borde azul, como
+// «‹ Atrás», pegado a la izquierda, con la flecha delante: algo más ancho
+// que su texto, pero siempre menos que «Siguiente»
+.publish__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7rem; // 112px
+  gap: var(--space-xs);
+  margin-inline-end: auto;
+  padding-inline-start: var(--space-s);
+
+  ion-icon {
+    font-size: var(--icon-size-m);
+  }
+}
+
+// Botón secundario («Atrás», «Publicar otro viaje»): borde azul, como
 // los de Ionic en contorno (mismo
 // alto, radio y letra que el de seguir). Nativo: dentro del formulario no
 // debe enviarlo

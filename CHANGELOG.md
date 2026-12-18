@@ -21,6 +21,9 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **«En curso», relleno de azul también en el móvil:** con un viaje en marcha, el círculo de la barra de abajo es azul con el coche en blanco y late, como en el menú de escritorio (antes, borde azul sobre blanco). Abierta, sin el fondo azul claro de la pestaña seleccionada.
+- **Recorrido de bienvenida, un paso para Inicio:** cuatro pasos en vez de tres. Inicio sale del primero y tiene uno propio con sus tres estados en dibujo, como en la barra: la casa sin viajes, el coche con la hora del próximo y «En curso» en azul con su pulso.
+- **Publicar, los botones de los pasos:** «‹ Atrás» a la izquierda (el lector oye «Atrás, volver a Trayecto») y «Siguiente ›» a la derecha, también en el paso del vehículo, que antes decía «Revisar detalle». En el móvil, en la misma fila. El subtítulo queda en «Comparte tu recorrido con la comunidad.»
 - **«En curso», en azul sólido:** la etiqueta de un viaje en marcha, en Tus viajes y en Mensajes (la lista y la cabecera del chat), es azul de la marca con texto blanco, para distinguirla de «Publicado», en azul claro. El aviso «Viaje en curso» tiene el fondo azul claro.
 - **Notificaciones, los filtros:** el elegido mide lo que su nombre y se abre poco a poco, como en Gmail (sin movimiento si el sistema pide reducirlo); los demás, solo con el icono. En el móvil, la fila se desplaza de lado si no caben. Los chips tienen el alto de los de Mensajes y Tus viajes, y «Sin leer» elegido es azul claro con el borde azul.
 - **Mensajes, los filtros:** iguales que los de Tus viajes (borde, relleno, color y espaciado).
@@ -45,6 +48,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Flecha de volver:** vuelve a la pantalla anterior de la misma pestaña, igual que el gesto de deslizar del iPhone, en lugar de ir a la de por defecto. Si la pestaña no tiene pantallas debajo, usa el historial.
 - **Origen y destino:** la etiqueta del campo vacío va centrada en vertical en todos los campos con etiqueta flotante, también en el iPhone y con la letra del sistema grande; el texto de los dos empieza a la misma distancia del borde, y el hueco entre ellos es el mismo en los dos órdenes.
 - **Cambiar el sentido en el móvil:** el color de pulsar ya no se queda pegado después de tocarlo.
 - **Chips, al pulsarlos:** sin el sombreado gris de Ionic.

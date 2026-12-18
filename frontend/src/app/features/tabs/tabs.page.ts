@@ -23,6 +23,7 @@ import {
   IonIcon,
   IonLabel,
   IonRouterLink,
+  type IonRouterOutlet,
   IonSpinner,
   IonTabBar,
   IonTabButton,
@@ -382,9 +383,17 @@ export class TabsPage implements OnInit {
     return null;
   }
 
-  // La flecha de volver: a la pantalla anterior de la app (también si es de
-  // otra pestaña) o, si no hay ninguna, a la sección de la ruta
+  // La flecha de volver, como el gesto de deslizar del iPhone: a la pantalla
+  // de debajo en la pila de la pestaña (del detalle de un viaje, a Tus
+  // viajes, aunque se abriera desde el chat). Si la pestaña no tiene ninguna
+  // debajo (se abrió desde otra o desde un enlace), a la anterior de la app
+  // o, si tampoco la hay, a la sección de la ruta
   handleBack(fallbackUrl: string): void {
+    const outlet = this.ionTabs().outlet as IonRouterOutlet | undefined;
+    if (outlet?.canGoBack()) {
+      void outlet.pop();
+      return;
+    }
     this.history.back(fallbackUrl);
   }
 

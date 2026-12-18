@@ -717,7 +717,6 @@
     "viajeDebeSalirMenos": "The trip must leave at least one hour from now.",
     "cargandoTusVehiculos": "Loading your vehicles…",
     "hemosPodidoCargarTus": "We couldn't load your vehicles. Check your connection and try again.",
-    "revisarDetalle": "Review details",
     "declaracionDelConductorAceptada": "Driver declaration accepted",
     "tienesPermisoConducirVigor": "You hold a valid driving licence and the car has insurance and a valid MOT. You share costs, you don't charge anyone for the trip.",
     "publicarViaje": "Publish trip",
@@ -766,6 +765,7 @@
     "ida": "There",
     "vuelta": "Back",
     "suspended": "You can't publish trips until {{ date }} because of late cancellations.",
+    "previousStep": "Back",
     "backTo": "Back to {{ step }}",
     "departureHint": "You'll leave around <b>{{ time }}</b> to arrive on time even if you pick someone up.",
     "impact": {
@@ -1708,7 +1708,7 @@
     },
     "publish": {
       "title": "Publish a trip",
-      "subtitle": "Share your route with the community. You accept each request."
+      "subtitle": "Share your route with the community."
     },
     "request": {
       "title": "Your request",
@@ -2444,18 +2444,32 @@
     "step": "Step {{ current }} of {{ total }}",
     "steps": {
       "main": "Getting to campus, one tap away",
+      "home": "Home changes with your trip",
       "updates": "Always in the loop",
       "account": "Your account and help"
     },
     "items": {
       "search": "Find a car passing nearby and request a seat.",
       "publish": "Driving? Offer your free seats.",
-      "liveTrip": "The time of your next trip and, once it starts, the live map.",
       "trips": "The ones you publish and the ones you have a seat on.",
       "notifications": "Requests, accepted seats, changes and delays.",
       "messages": "Talk to the driver or to the people travelling with you.",
       "profile": "Your details, your vehicle, your preferences and your privacy.",
       "help": "FAQs, support and this tour, in case you want to see it again."
+    },
+    "homeStates": {
+      "none": {
+        "tab": "Home",
+        "when": "No trips"
+      },
+      "next": {
+        "tab": "Today 8:30",
+        "when": "Trip coming up"
+      },
+      "live": {
+        "tab": "Live",
+        "when": "Trip under way"
+      }
     }
   },
   "liveTab": {
