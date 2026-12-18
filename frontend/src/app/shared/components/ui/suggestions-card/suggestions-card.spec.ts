@@ -18,7 +18,7 @@ describe('SuggestionsCard', () => {
     const root = render([
       { link: '/tabs/search', title: 'Buscar viaje', detail: 'Al campus', icon: searchOutline },
       {
-        link: '/tabs/profile/help',
+        link: '/tabs/help',
         title: '¿Tienes dudas?',
         detail: 'FAQ',
         icon: helpCircleOutline,

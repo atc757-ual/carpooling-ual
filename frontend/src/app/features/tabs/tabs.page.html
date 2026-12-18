@@ -6,7 +6,7 @@
   <ion-button
     class="header-action help-button"
     fill="clear"
-    routerLink="/tabs/profile/help"
+    routerLink="/tabs/help"
     [routerDirection]="isOnHelp() ? 'back' : 'forward'"
     routerLinkActive="header-action--active"
     [attr.aria-label]="'common.nav.help' | transloco"
@@ -23,7 +23,7 @@
     fill="clear"
     routerLink="/tabs/profile"
     [routerDirection]="isOnProfileDetail() ? 'back' : 'forward'"
-    [routerLinkActive]="isOnHelp() ? '' : 'header-action--active'"
+    routerLinkActive="header-action--active"
     [attr.aria-label]="'common.nav.profile' | transloco"
   >
     <span class="header-action__icon">

@@ -10,7 +10,7 @@ import { FaqsService } from '../../../../core/services/help/faqs.service';
 import { ActiveModeService } from '../../../../core/services/users/active-mode.service';
 import { FaqCard } from '../faq-card/faq-card';
 
-export const HELP_CENTER_PATH = '/tabs/profile/help';
+export const HELP_CENTER_PATH = '/tabs/help';
 const SKELETON_ROWS = [1, 2, 3];
 // Las preguntas de cada pantalla son de su papel, tenga el usuario ese
 // perfil o no (quien solo es pasajero también mira Publicar): las de

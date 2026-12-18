@@ -110,9 +110,8 @@ const LIVE_TAB_INDEX = 2;
 // conductor): estas cuelgan de Tus viajes, pero en la navegación se marca el
 // coche, no Tus viajes
 const LIVE_TRIP_URL = /^\/tabs\/(live(\?|$)|trips\/(ride|drive)\/)/;
-// Ayuda vive bajo Mi perfil, pero en la cabecera es su propio botón: con
-// Ayuda abierta, Mi perfil no se marca
-const HELP_URL = /^\/tabs\/profile\/help(\/|\?|$)/;
+// Ayuda, con su botón en la cabecera
+const HELP_URL = /^\/tabs\/help(\/|\?|$)/;
 // Los destinos de Mi perfil con subruta se alcanzan volviendo a la sección,
 // no apilando de nuevo la ruta principal
 const PROFILE_DETAIL_URL = /^\/tabs\/profile\/[^/?]+(?:[/?]|$)/;

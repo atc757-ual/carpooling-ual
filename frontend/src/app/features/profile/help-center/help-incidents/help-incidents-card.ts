@@ -66,6 +66,12 @@ export class HelpIncidentsCard {
     this.page.reload();
   }
 
+  // Al volver a Ayuda: la que se acaba de abrir o la que ha cambiado de
+  // estado. Mientras llega, se sigue viendo la lista de antes
+  refresh(): void {
+    this.page.reload();
+  }
+
   handlePage(offset: number): void {
     this.offset.set(offset);
   }
