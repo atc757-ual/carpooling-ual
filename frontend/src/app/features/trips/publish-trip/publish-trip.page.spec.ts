@@ -299,6 +299,26 @@ describe('PublishTripPage', () => {
     expect(page.previousStep()).toEqual({ number: 2, name: 'Vehículo' });
   });
 
+  it('shows «Atrás» on the left, whose name starts with what it says and tells where it goes', async () => {
+    await openPage();
+    fillTrip({ withVehicle: true });
+    await submit();
+    await submit();
+    expect(page.step()).toBe(3);
+
+    const back = (harness.fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '.publish__back',
+    )!;
+    expect(back.textContent?.trim()).toBe('Atrás');
+    // El nombre que oye el lector empieza por el texto visible (WCAG 2.5.3)
+    expect(back.getAttribute('aria-label')).toBe('Atrás, volver a Vehículo');
+    expect(back.querySelector('ion-icon')?.getAttribute('aria-hidden')).toBe('true');
+
+    back.click();
+    await harness.fixture.whenStable();
+    expect(page.step()).toBe(2);
+  });
+
   it('marks the address in red instead of moving on without it', async () => {
     await openPage();
 

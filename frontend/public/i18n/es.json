@@ -717,7 +717,6 @@
     "viajeDebeSalirMenos": "El viaje debe salir al menos dentro de una hora.",
     "cargandoTusVehiculos": "Cargando tus vehículos…",
     "hemosPodidoCargarTus": "No hemos podido cargar tus vehículos. Comprueba la conexión e inténtalo de nuevo.",
-    "revisarDetalle": "Revisar detalle",
     "declaracionDelConductorAceptada": "Declaración del conductor aceptada",
     "tienesPermisoConducirVigor": "Tienes el permiso de conducir en vigor y el coche con seguro e ITV al día. Compartes gastos, no cobras por llevar a nadie.",
     "publicarViaje": "Publicar viaje",
@@ -766,7 +765,8 @@
     "ida": "Ida",
     "vuelta": "Vuelta",
     "suspended": "No puedes publicar viajes hasta el {{ date }} por cancelaciones tardías.",
-    "backTo": "Volver a {{ step }}",
+    "previousStep": "Atrás",
+    "backTo": "Atrás, volver a {{ step }}",
     "departureHint": "Saldrás hacia las <b>{{ time }}</b> para llegar a tiempo aunque recojas a alguien.",
     "impact": {
       "one": "Llevando a <b>1 pasajero</b> evitáis hasta <b>unos {{ co2 }} kg de CO₂</b> en este trayecto de <b>unos {{ km }} km</b>.",
@@ -1708,7 +1708,7 @@
     },
     "publish": {
       "title": "Publicar viaje",
-      "subtitle": "Comparte tu recorrido con la comunidad. Tú aceptas cada solicitud."
+      "subtitle": "Comparte tu recorrido con la comunidad."
     },
     "request": {
       "title": "Tu solicitud",
@@ -2444,18 +2444,32 @@
     "step": "Paso {{ current }} de {{ total }}",
     "steps": {
       "main": "Viajar al campus, a un toque",
+      "home": "Inicio cambia con tu viaje",
       "updates": "Siempre al tanto",
       "account": "Tu cuenta y la ayuda"
     },
     "items": {
       "search": "Encuentra un coche que pase cerca y pide plaza.",
       "publish": "¿Vas en coche? Ofrece tus plazas libres.",
-      "liveTrip": "La hora de tu próximo viaje y, cuando empieza, el mapa en directo.",
       "trips": "Los que publicas y en los que tienes plaza.",
       "notifications": "Solicitudes, plazas aceptadas, cambios y retrasos.",
       "messages": "Habla con el conductor o con quienes van contigo.",
       "profile": "Tus datos, tu vehículo, tus preferencias y tu privacidad.",
       "help": "Preguntas frecuentes, soporte y este recorrido, por si quieres volver a verlo."
+    },
+    "homeStates": {
+      "none": {
+        "tab": "Inicio",
+        "when": "Sin viajes"
+      },
+      "next": {
+        "tab": "Hoy 8:30",
+        "when": "Viaje a la vista"
+      },
+      "live": {
+        "tab": "En curso",
+        "when": "Viaje en marcha"
+      }
     }
   },
   "liveTab": {

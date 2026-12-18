@@ -55,25 +55,40 @@ describe('WelcomeTourModal', () => {
     fixture.detectChanges();
   });
 
-  it('starts with the navigation: step 1 of 3, Skip and only Next', () => {
-    expect(element().querySelector('.tour__top')?.textContent).toContain('Paso 1 de 3');
+  it('starts with the navigation: step 1 of 4, Skip and only Next', () => {
+    expect(element().querySelector('.tour__top')?.textContent).toContain('Paso 1 de 4');
     expect(element().querySelector('.tour__skip')?.textContent?.trim()).toBe('Omitir');
     expect(title().textContent?.trim()).toBe('Viajar al campus, a un toque');
-    expect(itemNames()).toEqual(['Buscar', 'Publicar', 'En curso', 'Tus viajes']);
-    expect(highlighted()).toBe(4);
+    expect(itemNames()).toEqual(['Buscar', 'Publicar', 'Tus viajes']);
+    expect(highlighted()).toBe(3);
     expect(buttons()).toEqual(['Siguiente']);
-    expect(element().querySelectorAll('.permissions__dot')).toHaveLength(3);
+    expect(element().querySelectorAll('.permissions__dot')).toHaveLength(4);
     expect(element().querySelector('.tour__screen')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('goes forward with Back available, and moves the focus to the title', async () => {
+  it('goes forward to Home with its three states, Back available and the focus on the title', async () => {
     await page.handleNext();
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(title().textContent?.trim()).toBe('Siempre al tanto');
-    expect(itemNames()).toEqual(['Notificaciones', 'Mensajes']);
-    expect(highlighted()).toBe(2);
+    expect(title().textContent?.trim()).toBe('Inicio cambia con tu viaje');
+    expect(itemNames()).toEqual([]);
+    const states = [...element().querySelectorAll('.tour__state')].map((state) =>
+      [...state.querySelectorAll('.tour__state-label, .tour__state-tab + span')]
+        .map((text) => text.textContent?.trim())
+        .join(' '),
+    );
+    expect(states).toEqual([
+      'Inicio Sin viajes',
+      'Hoy 8:30 Viaje a la vista',
+      'En curso Viaje en marcha',
+    ]);
+    // Solo el último, en azul y con su pulso, como en la barra
+    expect(element().querySelectorAll('.tour__state--live')).toHaveLength(1);
+    expect(element().querySelector('.tour__state:last-child')?.classList).toContain(
+      'tour__state--live',
+    );
+    expect(highlighted()).toBe(1);
     expect(buttons()).toEqual(['Atrás', 'Siguiente']);
     expect(document.activeElement).toBe(title());
 
@@ -82,8 +97,15 @@ describe('WelcomeTourModal', () => {
     expect(title().textContent?.trim()).toBe('Viajar al campus, a un toque');
   });
 
-  it('ends with the account and help, and closes with Got it', async () => {
+  it('then the updates, and ends with the account and help, closing with Got it', async () => {
     await page.handleNext();
+    await page.handleNext();
+    fixture.detectChanges();
+
+    expect(title().textContent?.trim()).toBe('Siempre al tanto');
+    expect(itemNames()).toEqual(['Notificaciones', 'Mensajes']);
+    expect(highlighted()).toBe(2);
+
     await page.handleNext();
     fixture.detectChanges();
 
@@ -114,10 +136,11 @@ describe('WelcomeTourModal', () => {
     swipe(200, 100);
     swipe(200, 100);
     swipe(200, 100);
-    expect(page.stepIndex()).toBe(2);
+    swipe(200, 100);
+    expect(page.stepIndex()).toBe(3);
     expect(dismiss).not.toHaveBeenCalled();
     // Sin haber empezado a deslizar, no hace nada
     page.handleSwipeEnd({ clientX: 0 } as PointerEvent);
-    expect(page.stepIndex()).toBe(2);
+    expect(page.stepIndex()).toBe(3);
   });
 });

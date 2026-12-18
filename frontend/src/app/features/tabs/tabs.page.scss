@@ -397,7 +397,8 @@ ion-tab-button {
 }
 
 // El coche del viaje en curso: un círculo con borde. Apagado (gris) hasta
-// que empieza el viaje; entonces, en azul y con un pulso suave
+// que empieza el viaje; entonces, relleno de azul (el coche en blanco) y con
+// un pulso suave, en la barra de abajo y en el menú de escritorio
 .live-tab {
   display: flex;
   align-items: center;
@@ -435,8 +436,8 @@ ion-tab-button {
 
   .live-tab__circle {
     border-color: var(--color-primary);
-    background: var(--color-surface);
-    color: var(--color-link);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     animation: live-tab-pulse 2s ease-out infinite;
   }
 }
@@ -503,18 +504,12 @@ ion-tab-button {
   font-weight: var(--font-weight-semibold);
 
   // Abierta sin viaje en marcha: como las demás pestañas seleccionadas, el
-  // icono azul sobre azul claro, sin relleno ni latido
-  .live-tab__circle {
+  // icono azul sobre azul claro, sin relleno ni latido (con el viaje en
+  // marcha sigue relleno de azul)
+  &:not(.live-tab--on) .live-tab__circle {
     border-color: var(--color-primary);
     background: var(--color-primary-subtle);
     color: var(--color-link);
-  }
-
-  // Con el viaje en marcha: el círculo azul relleno, con su latido (--on).
-  // El azul fuerte y el latido son solo del viaje en curso
-  &.live-tab--on .live-tab__circle {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
   }
 }
 
@@ -564,8 +559,9 @@ ion-tab-button {
   }
 }
 
-// En la barra de abajo, el fondo azul claro de la pestaña seleccionada
-.live-tab--bar.live-tab--active {
+// En la barra de abajo, el fondo azul claro de la pestaña seleccionada (con
+// el viaje en marcha no: ya destacan el círculo azul y su pulso)
+.live-tab--bar.live-tab--active:not(.live-tab--on) {
   background: var(--color-primary-subtle);
 }
 

@@ -2,7 +2,9 @@ import { setAppLocale } from '../../core/i18n/app-locale';
 import { Component, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { NavController, provideIonicAngular } from '@ionic/angular';
+import { IonTabs, NavController, provideIonicAngular } from '@ionic/angular';
+import { By } from '@angular/platform-browser';
+import { NavigationHistoryService } from '../../core/services/ui/navigation-history.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { carSportOutline, homeOutline } from 'ionicons/icons';
 import { vi } from 'vitest';
@@ -554,6 +556,40 @@ describe('TabsPage', () => {
     expect(header().querySelector('.back-button')).not.toBeNull();
     expect(header().querySelector('.bell-button')).toBeNull();
     expect(header().querySelector('.profile-button')).toBeNull();
+  });
+
+  // Volver, como el gesto del iPhone: primero la pila de la pestaña
+  describe('the back arrow', () => {
+    function outlet(canGoBack: boolean): { pop: ReturnType<typeof vi.fn> } {
+      const tabs = fixture.debugElement.query(By.directive(IonTabs)).injector.get(IonTabs);
+      const pop = vi.fn().mockResolvedValue(true);
+      tabs.outlet = { canGoBack: () => canGoBack, pop } as unknown as IonTabs['outlet'];
+      return { pop };
+    }
+
+    it('goes to the screen below in the tab, like the swipe back', () => {
+      const page = render();
+      const back = vi.spyOn(TestBed.inject(NavigationHistoryService), 'back');
+      const { pop } = outlet(true);
+
+      page.handleBack('/tabs/search');
+
+      expect(pop).toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('goes to the previous screen of the app when the tab has none below', () => {
+      const page = render();
+      const back = vi
+        .spyOn(TestBed.inject(NavigationHistoryService), 'back')
+        .mockImplementation(() => undefined);
+      const { pop } = outlet(false);
+
+      page.handleBack('/tabs/search');
+
+      expect(pop).not.toHaveBeenCalled();
+      expect(back).toHaveBeenCalledWith('/tabs/search');
+    });
   });
 
   it('labels the desktop actions with text and keeps their accessible names', async () => {

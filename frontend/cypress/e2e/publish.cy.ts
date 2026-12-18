@@ -163,12 +163,14 @@ for (const viewport of VIEWPORTS) {
       });
       cy.get('app-publish-trip .vehicle-card--selected').should('contain', 'SEAT Ibiza');
       cy.get('app-publish-trip .vehicle-card--selected').should('contain', 'Azul');
-      cy.contains('app-publish-trip ion-button', 'Revisar detalle').click();
+      cy.contains('app-publish-trip ion-button', 'Siguiente').click();
 
       // 3 · Revisión: el resumen y, la primera vez, la declaración
       cy.get('app-publish-trip [aria-current="step"]').should('contain', 'Revisión');
       cy.get('app-publish-trip .route-timeline__stop').first().should('contain', 'Roquetas de Mar');
-      cy.contains('app-publish-trip button', 'Volver a Vehículo');
+      cy.get('app-publish-trip .publish__back')
+        .should('contain', 'Atrás')
+        .and('have.attr', 'aria-label', 'Atrás, volver a Vehículo');
       cy.contains('app-publish-trip ion-button', 'Publicar viaje').should('have.attr', 'disabled');
       cy.get('app-publish-trip app-declaration-field ion-checkbox').click();
       cy.contains('app-publish-trip ion-button', 'Publicar viaje').click();

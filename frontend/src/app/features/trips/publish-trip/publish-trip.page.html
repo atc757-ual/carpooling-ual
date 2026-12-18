@@ -74,17 +74,20 @@
                       </p>
                     </output>
                   }
-                  <!-- Volver al paso anterior, por su nombre, junto al botón de
-                   seguir (también se puede desde los pasos hechos o con
+                  <!-- Volver al paso anterior: «‹ Atrás» a la izquierda, frente a
+                   «Siguiente ›» a la derecha. El lector de pantalla oye adónde
+                   vuelve (también se puede desde los pasos hechos o con
                    «Atrás» del navegador) -->
                   <ng-template #back>
                     @if (previousStep(); as previous) {
                       <button
-                        class="publish__secondary"
+                        class="publish__secondary publish__back"
                         type="button"
+                        [attr.aria-label]="'publish.backTo' | transloco: { step: previous.name }"
                         (click)="goToStep(previous.number)"
                       >
-                        {{ 'publish.backTo' | transloco: { step: previous.name } }}
+                        <ion-icon [icon]="icons.back" aria-hidden="true" />
+                        {{ 'publish.previousStep' | transloco }}
                       </button>
                     }
                   </ng-template>
@@ -161,6 +164,7 @@
                           "
                         >
                           {{ 'publish.next' | transloco }}
+                          <ion-icon slot="end" [icon]="icons.next" aria-hidden="true" />
                         </ion-button>
                       </div>
                     }
@@ -202,8 +206,10 @@
                                 class="publish__next"
                                 type="submit"
                                 [disabled]="isSuspended() || !selectedVehicle()"
-                                >{{ 'publish.revisarDetalle' | transloco }}</ion-button
                               >
+                                {{ 'publish.next' | transloco }}
+                                <ion-icon slot="end" [icon]="icons.next" aria-hidden="true" />
+                              </ion-button>
                             </div>
                           </app-vehicle-picker>
                         }

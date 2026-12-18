@@ -15,6 +15,7 @@ import {
   carSportOutline,
   chatbubblesOutline,
   helpCircleOutline,
+  homeOutline,
   mapOutline,
   notificationsOutline,
   personOutline,
@@ -29,7 +30,7 @@ interface TourItem {
 }
 
 interface TourStep {
-  key: 'main' | 'updates' | 'account';
+  key: 'main' | 'home' | 'updates' | 'account';
   items: readonly TourItem[];
 }
 
@@ -41,9 +42,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
     items: [
       { key: 'search', icon: searchOutline },
       { key: 'publish', icon: addCircleOutline },
-      { key: 'liveTrip', icon: carSportOutline },
       { key: 'trips', icon: mapOutline },
     ],
+  },
+  // Inicio, aparte: la pestaña cambia con tu próximo viaje (sus tres estados,
+  // en dibujo, en vez de la lista)
+  {
+    key: 'home',
+    items: [{ key: 'home', icon: homeOutline }],
   },
   {
     key: 'updates',
@@ -67,7 +73,15 @@ const ICONS: Record<string, string> = Object.fromEntries(
   TOUR_STEPS.flatMap((step) => step.items.map((item) => [item.key, item.icon])),
 );
 const HEADER_KEYS = ['help', 'profile', 'notifications'];
-const NAV_KEYS = ['search', 'publish', 'liveTrip', 'trips', 'messages'];
+const NAV_KEYS = ['search', 'publish', 'home', 'trips', 'messages'];
+
+// Los tres estados de Inicio, como se ven en la barra: la casa; el coche con la
+// salida; y el coche en su círculo con «En curso»
+export const HOME_STATES = [
+  { key: 'none', icon: homeOutline },
+  { key: 'next', icon: carSportOutline },
+  { key: 'live', icon: carSportOutline },
+] as const;
 
 function toSlots(keys: string[]): TourItem[] {
   return keys.map((key) => ({ key, icon: ICONS[key] }));
@@ -97,6 +111,7 @@ export class WelcomeTourModal {
   protected readonly headerSlots = toSlots(HEADER_KEYS);
   protected readonly navSlots = toSlots(NAV_KEYS);
   protected readonly logoIcon = carSportOutline;
+  protected readonly homeStates = HOME_STATES;
   readonly stepIndex = signal(0);
   readonly step = computed(() => TOUR_STEPS[this.stepIndex()]);
   readonly isFirst = computed(() => this.stepIndex() === 0);

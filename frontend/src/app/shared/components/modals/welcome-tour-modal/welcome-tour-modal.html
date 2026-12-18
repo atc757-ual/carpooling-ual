@@ -40,11 +40,7 @@
     <div class="tour__screen-page"></div>
     <div class="tour__screen-nav">
       @for (slot of navSlots; track slot.key) {
-        <span
-          class="tour__slot"
-          [class.tour__slot--on]="isHighlighted(slot.key)"
-          [class.tour__slot--text]="slot.key !== 'liveTrip'"
-        >
+        <span class="tour__slot tour__slot--text" [class.tour__slot--on]="isHighlighted(slot.key)">
           <ion-icon [icon]="slot.icon" />
           <span class="tour__slot-label">{{ 'common.nav.' + slot.key | transloco }}</span>
         </span>
@@ -56,24 +52,47 @@
     {{ 'tour.steps.' + step().key | transloco }}
   </h2>
 
-  <!-- Cada parte con el icono de la navegación, su nombre y para qué sirve -->
-  <ion-list class="tour__items" lines="none">
-    @for (item of step().items; track item.key) {
-      <ion-item class="tour__item">
-        <span slot="start" class="tour__icon" aria-hidden="true">
-          <ion-icon [icon]="item.icon" />
-        </span>
-        <ion-label class="tour__item-text">
-          <span class="text-body text-body--strong">{{
-            'common.nav.' + item.key | transloco
-          }}</span>
+  @if (step().key === 'home') {
+    <!-- Inicio en sus tres estados, cada uno como en la barra y debajo cuándo.
+         El lector oye el texto de la pestaña y cuándo sale (el icono es
+         decorativo) -->
+    <ul class="tour__states">
+      @for (state of homeStates; track state.key) {
+        <li class="tour__state" [class.tour__state--live]="state.key === 'live'">
+          <span class="tour__state-tab">
+            <span class="tour__state-circle" aria-hidden="true"
+              ><ion-icon [icon]="state.icon"
+            /></span>
+            <span class="tour__state-label">{{
+              'tour.homeStates.' + state.key + '.tab' | transloco
+            }}</span>
+          </span>
           <span class="text-body-s text-color-muted">{{
-            'tour.items.' + item.key | transloco
+            'tour.homeStates.' + state.key + '.when' | transloco
           }}</span>
-        </ion-label>
-      </ion-item>
-    }
-  </ion-list>
+        </li>
+      }
+    </ul>
+  } @else {
+    <!-- Cada parte con el icono de la navegación, su nombre y para qué sirve -->
+    <ion-list class="tour__items" lines="none">
+      @for (item of step().items; track item.key) {
+        <ion-item class="tour__item">
+          <span slot="start" class="tour__icon" aria-hidden="true">
+            <ion-icon [icon]="item.icon" />
+          </span>
+          <ion-label class="tour__item-text">
+            <span class="text-body text-body--strong">{{
+              'common.nav.' + item.key | transloco
+            }}</span>
+            <span class="text-body-s text-color-muted">{{
+              'tour.items.' + item.key | transloco
+            }}</span>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
 
   <div class="tour__footer">
     <!-- El relleno y el hueco se distinguen por la forma (no solo el color);

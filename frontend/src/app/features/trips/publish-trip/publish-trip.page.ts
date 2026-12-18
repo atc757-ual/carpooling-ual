@@ -34,6 +34,8 @@ import {
   carOutline,
   checkmarkCircle,
   checkmarkCircleOutline,
+  chevronBackOutline,
+  chevronForwardOutline,
   leafOutline,
 } from 'ionicons/icons';
 import { map } from 'rxjs';
@@ -555,7 +557,8 @@ export class PublishTripPage implements OnInit {
     await modal.present();
   }
 
-  // «Volver a Trayecto»: el paso anterior, por su nombre (al publicar, no hay)
+  // «Atrás, volver a Trayecto»: el paso anterior, por su nombre (al publicar,
+  // no hay)
   readonly previousStep = computed(() => {
     const step = this.step();
     return step > 1 && step < PUBLISHED_STEP ? { number: step - 1, name: STEPS[step - 2] } : null;
@@ -674,6 +677,8 @@ export class PublishTripPage implements OnInit {
     published: checkmarkCircleOutline,
     declared: checkmarkCircle,
     suspended: alertCircleOutline,
+    back: chevronBackOutline,
+    next: chevronForwardOutline,
   };
 
   // Ionic guarda la pantalla: al volver a la pestaña se piden de nuevo el
@@ -826,7 +831,7 @@ export class PublishTripPage implements OnInit {
   }
 
   // El botón de cada paso envía el formulario: «Siguiente» (sin trayecto, lo
-  // marca en rojo), «Revisar detalle» y, en el último, «Publicar viaje»
+  // marca en rojo) y, en el último, «Publicar viaje»
   async handleSubmit(): Promise<void> {
     if (this.isSuspended()) {
       return;

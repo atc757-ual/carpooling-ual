@@ -129,7 +129,7 @@
 }
 
 // La barra de abajo del móvil, como la de verdad: el icono con su nombre
-// debajo, en un recuadro, y el coche en su círculo sin nombre
+// debajo, en un recuadro (también Inicio, en el centro)
 @include bp.down(md) {
   .tour__screen-nav .tour__slot--text {
     display: flex;
@@ -147,10 +147,6 @@
       font-weight: var(--font-weight-semibold);
       white-space: nowrap;
     }
-  }
-
-  .tour__screen-nav .tour__slot:not(.tour__slot--text) {
-    border: var(--border-width-m) solid var(--color-border);
   }
 }
 
@@ -269,5 +265,84 @@
 @media (prefers-reduced-motion: reduce) {
   .tour__slot {
     transition: none;
+  }
+}
+
+// Inicio en sus tres estados, en fila: cada uno como en la barra de abajo (el
+// icono en su círculo y el texto debajo) y, más abajo, cuándo se ve
+.tour__states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+// Sin viajes y con uno a la vista, en gris como en la barra: el azul es del
+// viaje en curso
+.tour__state-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xxs);
+  color: var(--color-text-muted);
+}
+
+.tour__state-circle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem; // 40px
+  height: 2.5rem;
+  border: var(--border-width-m) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-subtle);
+  font-size: 1.25rem; // 20px
+}
+
+.tour__state-label {
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+// En curso, como en la barra: el círculo relleno de azul con el coche en
+// blanco, el texto en azul (en negrita) y el mismo pulso suave
+.tour__state--live {
+  .tour__state-tab {
+    color: var(--color-link);
+  }
+
+  .tour__state-circle {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    animation: tour-live-pulse 2s ease-out infinite;
+  }
+
+  .tour__state-label {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+@keyframes tour-live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0.625rem transparent; // 10px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__state--live .tour__state-circle {
+    animation: none;
   }
 }
