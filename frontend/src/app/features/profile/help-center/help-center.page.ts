@@ -40,6 +40,8 @@ import { SearchbarLabels } from '../../../shared/directives/searchbar-labels.dir
 const SKELETON_ROWS = [1, 2, 3, 4];
 // Las que caben en el desplegable del buscador
 const MAX_SEARCH_ITEMS = 8;
+// Ionic devuelve el foco al campo 64 ms después de pulsar la X; con margen
+const CLEAR_REFOCUS_MS = 250;
 
 // «Ayuda y soporte»: el buscador en la franja fija, que despliega las
 // preguntas que coinciden (de pasajero y de conductor), y una tarjeta grande
@@ -78,6 +80,11 @@ export class HelpCenterPage {
   readonly audience = inject(HelpAudienceService).audience;
   readonly search = signal('');
   private readonly isSearchFocused = signal(false);
+  // Si se fue con los resultados abiertos (a una pregunta, a otra sección),
+  // a la vuelta se abren otra vez
+  private isSearchOpenOnReturn = false;
+  // Cuándo se pulsó la X, para no abrir con el foco que Ionic pone después
+  private clearedAt = Number.NEGATIVE_INFINITY;
   readonly isSearching = computed(() => this.search().trim().length >= MIN_FAQ_SEARCH_LENGTH);
   // El desplegable: con texto que buscar y sin haberlo cerrado
   readonly isSearchOpen = computed(() => this.isSearchFocused() && this.isSearching());
@@ -133,15 +140,35 @@ export class HelpCenterPage {
   // «Tus incidencias» arriba: ya cargadas y con alguna activa o reciente
   readonly isIncidentsFirst = computed(() => this.incidents.isReady() && this.incidents.isFirst());
   private readonly openIncidentLink = injectHelpIncidentLink();
+  private readonly incidentsCard = viewChild(HelpIncidentsCard);
+  // La pantalla sigue viva al cambiar de pestaña: al volver, las incidencias
+  // se piden otra vez (la primera vez ya se están pidiendo)
+  private hasEntered = false;
+
+  // Antes de la animación (no al terminar): al volver, la pantalla entra ya
+  // con el buscador en la franja y, si estaban, los resultados
+  ionViewWillEnter(): void {
+    if (this.isSearchOpenOnReturn) {
+      this.isSearchOpenOnReturn = false;
+      this.isSearchFocused.set(true);
+    }
+    this.heading.enter();
+    if (this.hasEntered) {
+      this.incidents.reload();
+      this.incidentsCard()?.refresh();
+    }
+    this.hasEntered = true;
+  }
 
   ionViewDidEnter(): void {
-    this.heading.enter();
     void this.openIncidentLink();
   }
 
-  // Al ir a una pregunta, el desplegable se cierra pero lo buscado se queda:
-  // a la vuelta, tocar el buscador vuelve a mostrar los resultados
+  // Al irse (a una pregunta u otra sección), el desplegable se cierra, pero lo
+  // buscado se queda y, si estaba abierto, se vuelve a abrir al volver: se ve
+  // como se dejó (sin el teclado, que tampoco estaba)
   ionViewWillLeave(): void {
+    this.isSearchOpenOnReturn = this.isSearchOpen();
     this.heading.leave();
     this.handleCloseSearch();
   }
@@ -151,8 +178,21 @@ export class HelpCenterPage {
     this.isSearchFocused.set(true);
   }
 
-  handleOpenSearch(): void {
+  handleOpenSearch(searchbar: IonSearchbar): void {
+    if (performance.now() - this.clearedAt < CLEAR_REFOCUS_MS) {
+      void blurSearchbar(searchbar);
+      return;
+    }
     this.isSearchFocused.set(true);
+  }
+
+  // La X borra y ya está: sin esperar a la pausa de lo escrito (los resultados
+  // no se vuelven a ver) y sin el foco ni el teclado que Ionic pone al borrar
+  handleClearSearch(searchbar: IonSearchbar): void {
+    this.clearedAt = performance.now();
+    this.search.set('');
+    this.handleCloseSearch();
+    void blurSearchbar(searchbar);
   }
 
   handleCloseSearch(): void {
@@ -164,4 +204,8 @@ export class HelpCenterPage {
     this.faqs.reload();
     this.results.reload();
   }
+}
+
+async function blurSearchbar(searchbar: IonSearchbar): Promise<void> {
+  (await searchbar.getInputElement()).blur();
 }

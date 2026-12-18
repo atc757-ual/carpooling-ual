@@ -107,7 +107,7 @@ export class LiveTabPage {
     this.auth.currentUser();
     const items: Suggestion[] = this.isEmpty() ? this.setupSuggestions() : this.tripSuggestions();
     items.push({
-      link: '/tabs/profile/help',
+      link: '/tabs/help',
       title: translate('labels.suggestions.helpTitle'),
       detail: translate('labels.suggestions.helpDetail'),
       icon: helpCircleOutline,

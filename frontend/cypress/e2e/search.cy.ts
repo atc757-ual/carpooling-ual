@@ -293,7 +293,7 @@ for (const viewport of VIEWPORTS) {
       cy.contains('app-trip-search .quick-faqs__more', 'Ver todas las preguntas').should(
         'have.attr',
         'href',
-        '/tabs/profile/help',
+        '/tabs/help',
       );
     });
   });

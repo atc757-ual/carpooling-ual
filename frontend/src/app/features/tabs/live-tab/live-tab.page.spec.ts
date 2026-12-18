@@ -81,7 +81,7 @@ describe('LiveTabPage', () => {
     expect(page.suggestions().map(({ link }) => link)).toEqual([
       '/tabs/profile/preferences',
       '/tabs/profile',
-      '/tabs/profile/help',
+      '/tabs/help',
     ]);
     // Sin trayecto habitual guardado, su tarjeta no se enseña
     expect(root.querySelector('app-usual-trip-card')).toBeNull();
@@ -100,10 +100,7 @@ describe('LiveTabPage', () => {
     expect(root.querySelectorAll('.live-tab-page__list app-driver-trip-summary')).toHaveLength(1);
     expect(root.querySelector('.live-tab-page__all ion-button')).not.toBeNull();
     // Con viajes: publicar (conduce) y la ayuda
-    expect(page.suggestions().map(({ link }) => link)).toEqual([
-      '/tabs/publish',
-      '/tabs/profile/help',
-    ]);
+    expect(page.suggestions().map(({ link }) => link)).toEqual(['/tabs/publish', '/tabs/help']);
   });
 
   it('opens the map of a trip in progress once on screen, without keeping Inicio', async () => {

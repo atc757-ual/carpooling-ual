@@ -28,7 +28,7 @@ import { localizedComputed } from '../../../../core/i18n/localized-computed';
 
 const SKELETON_ROWS = [1, 2, 3];
 
-// Una pregunta de «Ayuda y soporte» (/tabs/profile/help/:id): su categoría
+// Una pregunta de «Ayuda y soporte» (/tabs/help/:id): su categoría
 // en la franja fija y, debajo, la pregunta y su respuesta en una tarjeta; a
 // un lado, el acceso a soporte
 @Component({
@@ -84,7 +84,8 @@ export class HelpFaqPage {
   protected readonly helpCenterPath = HELP_CENTER_PATH;
   protected readonly skeletonRows = SKELETON_ROWS;
 
-  ionViewDidEnter(): void {
+  // Antes de la animación, como en Ayuda y soporte
+  ionViewWillEnter(): void {
     this.heading.enter();
   }
 

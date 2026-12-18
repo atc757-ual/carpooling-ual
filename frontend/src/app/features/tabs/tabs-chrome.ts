@@ -76,10 +76,27 @@ function moveInto(chrome: HTMLElement, content: HTMLElement): void {
     snapshot.setAttribute('aria-hidden', 'true');
     snapshot.inert = true;
     snapshot.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+    freezeComponents(chrome, snapshot);
     chrome.replaceWith(snapshot);
   }
   content.querySelector(`:scope > .${SNAPSHOT_CLASS}`)?.remove();
   content.prepend(chrome);
+}
+
+// El buscador de Ayuda se pinta dentro de sí mismo: clonado, Ionic lo volvía
+// a pintar al entrar en la página junto a lo ya pintado y con su texto por
+// defecto (salía «Search» al lado del nuestro). En la copia se vacía y lleva
+// el texto y lo escrito del original, para que Ionic lo pinte una sola vez
+type Searchbar = HTMLElement & { placeholder?: string; value?: string | null };
+
+function freezeComponents(chrome: HTMLElement, snapshot: HTMLElement): void {
+  const originals = [...chrome.querySelectorAll<Searchbar>('ion-searchbar')];
+  snapshot.querySelectorAll<Searchbar>('ion-searchbar').forEach((copy, index) => {
+    const original = originals[index];
+    copy.replaceChildren();
+    copy.placeholder = original?.placeholder;
+    copy.value = original?.value;
+  });
 }
 
 // La pantalla que se ve ahora

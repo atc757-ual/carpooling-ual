@@ -110,7 +110,7 @@ export class IncidentEmailsListener implements EntitySubscriberInterface {
               name: reporter.firstName,
               code,
               resolution: incident.resolution,
-              helpUrl: `${publicWebUrl}/tabs/profile/help?incident=${incident.id}`,
+              helpUrl: `${publicWebUrl}/tabs/help?incident=${incident.id}`,
             }),
           ];
     }
