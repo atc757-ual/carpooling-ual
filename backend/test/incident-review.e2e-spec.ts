@@ -244,7 +244,7 @@ describe('Incident review (e2e)', () => {
     const answer = await mailAbout(`${EMAIL_PREFIX}dan@ual.es`, id);
     expect(answer.subject).toMatch(/^Hemos atendido tu reporte INC-\d{4,}$/);
     expect(answer.text).toContain(RESOLUTION);
-    expect(answer.text).toContain(`/tabs/profile/help?incident=${id}`);
+    expect(answer.text).toContain(`/tabs/help?incident=${id}`);
   });
 
   it('reminds the admins once of an incident nobody has taken', async () => {
