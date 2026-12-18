@@ -6,13 +6,20 @@ import { ParkingsMap } from './parkings-map';
 
 const leaflet = vi.hoisted(() => {
   const map = { fitBounds: vi.fn(), invalidateSize: vi.fn(), remove: vi.fn() };
+  const elements: HTMLElement[] = [];
   const marker = {
     addTo: vi.fn().mockReturnThis(),
     on: vi.fn<(event: string, callback: () => void) => void>().mockReturnThis(),
+    getElement: vi.fn(() => {
+      const element = document.createElement('div');
+      elements.push(element);
+      return element;
+    }),
   };
   return {
     instance: map,
     markerInstance: marker,
+    elements,
     map: vi.fn(() => map),
     marker: vi.fn(() => marker),
     divIcon: vi.fn((options: unknown) => options),
@@ -34,11 +41,27 @@ describe('ParkingsMap', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    leaflet.elements.length = 0;
     TestBed.configureTestingModule({ imports: [ParkingsMap], providers: [provideAppTransloco()] });
     fixture = TestBed.createComponent(ParkingsMap);
     fixture.componentRef.setInput('parkings', PARKINGS);
     fixture.componentRef.setInput('selectedId', 'p3');
     fixture.detectChanges();
+  });
+
+  it('names markers and selects them with Enter or Space', async () => {
+    await vi.waitFor(() => expect(leaflet.elements).toHaveLength(2));
+    const picked = vi.fn();
+    fixture.componentInstance.picked.subscribe(picked);
+    const marker = leaflet.elements[1];
+    expect(marker.getAttribute('aria-label')).toBeTruthy();
+    for (const key of ['Enter', ' ']) {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      marker.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(picked).toHaveBeenCalledTimes(2);
+    expect(picked).toHaveBeenCalledWith('p3');
   });
 
   it('fits all markers, highlights the selection and emits the chosen id', async () => {

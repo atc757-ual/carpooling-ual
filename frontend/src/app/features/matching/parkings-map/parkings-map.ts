@@ -61,12 +61,24 @@ export class ParkingsMap implements OnDestroy {
     leaflet.control.zoom(zoomControlOptions()).addTo(map);
     translateMapAttribution(map);
     leaflet.tileLayer(TILES_URL, { maxZoom: MAX_ZOOM, attribution: TILES_ATTRIBUTION }).addTo(map);
+    this.bounds = leaflet.latLngBounds(
+      this.parkings().map(
+        ({
+          location: {
+            coordinates: [lon, lat],
+          },
+        }) => [lat, lon],
+      ),
+    );
+    // Leaflet crea las marcas cuando el mapa ya tiene una vista.
+    this.fit();
     for (const parking of this.parkings()) {
       const [lon, lat] = parking.location.coordinates;
       const isSelected = parking.id === this.selectedId();
-      leaflet
+      const title = translate('search.pickParking', { name: `${CAMPUS_NAME} · ${parking.name}` });
+      const marker = leaflet
         .marker([lat, lon], {
-          title: translate('search.pickParking', { name: `${CAMPUS_NAME} · ${parking.name}` }),
+          title,
           zIndexOffset: isSelected ? 1000 : 0,
           icon: leaflet.divIcon({
             className: isSelected ? 'view-place view-place--highlighted' : 'view-place',
@@ -77,17 +89,18 @@ export class ParkingsMap implements OnDestroy {
         })
         .addTo(map)
         .on('click', () => this.picked.emit(parking.id));
+      const element = marker.getElement();
+      if (element) {
+        element.setAttribute('aria-label', title);
+        element.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.picked.emit(parking.id);
+          }
+        });
+      }
     }
-    this.bounds = leaflet.latLngBounds(
-      this.parkings().map(
-        ({
-          location: {
-            coordinates: [lon, lat],
-          },
-        }) => [lat, lon],
-      ),
-    );
-    this.fit();
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
         map.invalidateSize();
