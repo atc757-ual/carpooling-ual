@@ -63,7 +63,7 @@ import { DatetimeField } from '../../../shared/components/ui/datetime-field/date
 import { RouteTimeline } from '../../../shared/components/ui/route-timeline/route-timeline';
 import { QuickFaqs } from '../../../shared/components/ui/quick-faqs/quick-faqs';
 import { StepIndicator } from '../../../shared/components/ui/step-indicator/step-indicator';
-import { RouteFields } from '../../matching/route-fields/route-fields';
+import { missingRouteText, RouteFields } from '../../matching/route-fields/route-fields';
 import { estimateDurationMin } from '../../matching/trip-impact';
 import {
   RoutePoint,
@@ -315,11 +315,19 @@ export class PublishTripPage implements OnInit {
     () => !this.published() && (this.isFormChanged() || this.step() > 1),
   );
 
-  // Con el origen (o destino) y el parking elegidos, «Siguiente» se activa
+  // Con el origen (o destino) y el parking elegidos se puede pasar al paso 2
   readonly isRouteComplete = computed(() => {
     const { place, parking } = this.tripValue();
     return Boolean(place && parking);
   });
+  // «Siguiente» no espera al trayecto: al pulsarlo sin él, los campos que
+  // faltan se ponen en rojo y la alerta de encima dice cuáles
+  readonly hasTriedNext = signal(false);
+  // Cuántas veces se ha intentado: cada una sacude los campos que faltan
+  readonly nextAttempts = signal(0);
+  readonly missingRoute = computed(() =>
+    this.hasTriedNext() ? missingRouteText(this.tripValue()) : null,
+  );
   // Hacia el campus se elige la llegada (como en Buscar); desde él, la salida
   readonly isArrivalTime = computed(() => this.tripValue().isToCampus ?? true);
   // Donde se abre el mapa al elegir una parada: la dirección de salida
@@ -740,6 +748,7 @@ export class PublishTripPage implements OnInit {
     this.tripForm.reset(JSON.parse(this.startingValue()) as typeof this.tripForm.value);
     this.isDraftRestored.set(false);
     this.isDraftTimeReplaced.set(false);
+    this.hasTriedNext.set(false);
     await this.goToStep(1, { replaceUrl: true });
     this.stepIndicator()?.focusCurrentIfLost();
   }
@@ -868,6 +877,8 @@ export class PublishTripPage implements OnInit {
     }
     const { place, parking } = this.tripForm.controls;
     if (step === 1 && (place.invalid || parking.invalid)) {
+      this.hasTriedNext.set(true);
+      this.nextAttempts.update((count) => count + 1);
       place.markAsTouched();
       return;
     }

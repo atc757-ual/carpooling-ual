@@ -191,7 +191,13 @@
     "campusMap": "Mapa del campus con sus parkings",
     "pickParking": "Elegir {{ name }}",
     "pickParkingHint": "Toca un parking para elegirlo.",
-    "backToList": "Volver a la lista"
+    "backToList": "Volver a la lista",
+    "missing": {
+      "text": "Falta elegir {{ fields }}.",
+      "and": " y ",
+      "origin": "el origen",
+      "destination": "el destino"
+    }
   },
   "searchFilters": {
     "title": "Filtros",
@@ -1673,7 +1679,6 @@
       "useLocation": "Usar mi ubicación",
       "usingLocation": "Usando tu ubicación actual",
       "addressesFor": "Direcciones para {{ label }}",
-      "pickAddress": "Elige una dirección de la lista.",
       "origin": "Origen",
       "destination": "Destino",
       "fromWhere": "¿Desde dónde sales?",

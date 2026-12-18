@@ -21,6 +21,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Buscar y Publicar, qué falta del trayecto:** «Buscar viaje» y «Siguiente» ya no esperan desactivados a que se elijan la dirección y el parking. Al pulsarlos sin ellos, los campos que faltan se ponen en rojo y se sacuden un instante (sin movimiento si el sistema pide reducirlo), y un aviso junto al botón dice cuáles («Falta elegir el origen y el destino.», según el sentido), que el lector de pantalla anuncia. Se actualiza al rellenar y desaparece cuando no falta nada. El campo de dirección ya no repite «Elige una dirección de la lista.» debajo.
 - **Parking del campus:** en el móvil se elige en una hoja y en escritorio en el desplegable del campo. Se puede quitar la selección o elegir una marca en el mapa del campus.
 - **Direcciones:** el escritorio ofrece ubicación y mapa en el desplegable del campo, como la hoja del móvil. Al salir sin elegir se recupera la dirección anterior o se borra lo escrito; una calle sin número pide el portal.
 - **Mapa de ubicación:** con permiso concedido, el botón de centrar lleva el mapa a la posición actual.

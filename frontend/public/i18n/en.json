@@ -191,7 +191,13 @@
     "campusMap": "Campus map with its car parks",
     "pickParking": "Choose {{ name }}",
     "pickParkingHint": "Tap a car park to choose it.",
-    "backToList": "Back to the list"
+    "backToList": "Back to the list",
+    "missing": {
+      "text": "Choose {{ fields }} to continue.",
+      "and": " and ",
+      "origin": "the origin",
+      "destination": "the destination"
+    }
   },
   "searchFilters": {
     "title": "Filters",
@@ -1673,7 +1679,6 @@
       "useLocation": "Use my location",
       "usingLocation": "Using your current location",
       "addressesFor": "Addresses for {{ label }}",
-      "pickAddress": "Choose an address from the list.",
       "origin": "Origin",
       "destination": "Destination",
       "fromWhere": "Where are you leaving from?",
