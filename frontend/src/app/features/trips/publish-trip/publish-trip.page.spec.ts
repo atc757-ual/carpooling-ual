@@ -683,8 +683,11 @@ describe('PublishTripPage', () => {
     expect(page.vehiclesState()).toBe('ready');
     // La recarga no la sigue la estabilidad de Angular: se espera a los coches
     await vi.waitFor(() => expect(page.vehicles()).toEqual(otherCars));
-    // El selector pone el primero en lugar del borrado
-    expect(page.tripForm.controls.vehicleId.value).toBe('v2');
+    // El efecto del selector elige el primero al actualizarse la vista
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(page.tripForm.controls.vehicleId.value).toBe('v2');
+    });
   });
 
   it('keeps the cars it had when refreshing them fails', async () => {
