@@ -370,14 +370,12 @@ export class NotificationsPage implements OnInit {
     }
   }
 
-  // Sin range, la página de offset; replace, si sustituye a lo que se veía
+  // Sin pageRange, la página de offset; replace, si sustituye a lo que se veía
   private async loadPage(
     replace: boolean,
-    range: { offset: number; limit: number } = {
-      offset: this.offset(),
-      limit: NOTIFICATIONS_PAGE_SIZE,
-    },
+    pageRange?: { offset: number; limit: number },
   ): Promise<void> {
+    const range = pageRange ?? { offset: this.offset(), limit: NOTIFICATIONS_PAGE_SIZE };
     if (replace) {
       this.windowStart = range.offset;
     }
