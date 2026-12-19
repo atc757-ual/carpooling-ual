@@ -25766,6 +25766,14 @@
             "example": 20261101,
             "description": "Initial seed; replica i uses seed + i (paired seeds)"
           },
+          "adjustments": {
+            "description": "Assumptions changed only for this run, which becomes exploratory: the scenario stays the same",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioAdjustmentsDto"
+              }
+            ]
+          },
           "parameter": {
             "type": "string",
             "enum": [
