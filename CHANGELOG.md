@@ -9,6 +9,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- **Simulación, escenario S6 «Intervalo de la app» (exploratorio):** S1 con el margen de hora como lo pide la app: 30 min hacia un solo lado (llegar a la hora o antes; salir a la hora o después), según el planteamiento de hora más temprana y más tarde de Correia y Viegas (2010) y Tafreshian et al. (2020). Fuera de la familia de comparaciones de S1–S5. Migración `AddAppWindowScenario`. Scripts de medición `measure:time-offsets` y `measure:window-ceiling` (#NNN).
 - **Inicio, la pestaña de entrada:** la pestaña del centro abre una pantalla propia, que es también la de entrada a la app. Enseña el próximo viaje (con la hora, el estado, el papel, la ruta y un botón a su pantalla), los siguientes y, al lado, el trayecto habitual si lo hay y «Te puede interesar». Sin viajes, invita a buscar o publicar y a preparar la cuenta. Con un viaje en marcha, abre directamente su mapa. En la barra, «Inicio» con la casa sin viajes, el coche con la hora del próximo y, en marcha, el coche azul que late con «En curso»; mientras se pregunta, un indicador de carga. Desaparecen la ventana que explicaba el coche y la tarjeta del próximo viaje de Buscar y Publicar.
 - **Retraso del conductor, buscar otro viaje sin soltar la plaza (API):** con el aviso de retraso, `GET /api/requests/{id}/relocation-options` da las alternativas con la plaza aún aceptada, y la petición de plaza admite `replacesRequestId`: el pasajero conserva su plaza hasta que le aceptan la nueva, que entonces se cancela sin penalización, como al dejar el viaje. Si sube antes al coche retrasado, la petición nueva se cancela. Error nuevo `REQUEST_NOT_REPLACEABLE` (409) y migración `AddReplacesRequestId` (#649).
 - **Retraso del conductor, otros viajes en «En curso»:** el aviso de retraso lleva a «Opciones»: esperar, los dos viajes que mejor encajan (o todos en Resultados) y dejar el viaje, con la confirmación en el mismo sitio. En el móvil se abren en la hoja; en escritorio, en una ventana estrecha. Cada viaje abre su detalle, desde donde se pide la plaza. El pasajero conserva su plaza mientras espera; cuando le aceptan la nueva, la app se lo dice y le lleva a ella, sin ofrecerle valorar el viaje que no hizo (#650).
@@ -56,6 +57,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Simulación, barridos con supuestos ajustados:** el análisis de sensibilidad del panel envía los supuestos ajustados y cada variante del barrido los repite; antes se lanzaba con los valores del escenario (#NNN).
 - **Publicar, borrador con la hora pasada:** al recuperarlo se vuelve a Trayecto y se propone otra fecha y hora con la antelación mínima. Se conserva el resto y el aviso explica el cambio.
 - **Ayuda, al volver con la flecha:** el buscador y los resultados ya están al entrar la pantalla, en vez de aparecer al terminar la animación.
 - **Tus incidencias, al volver a Ayuda:** se vuelven a pedir, así salen la que se acaba de abrir y los cambios de estado. Antes se veía lo cargado la primera vez.
