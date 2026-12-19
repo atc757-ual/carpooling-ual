@@ -28,6 +28,9 @@
     "measure:window-ceiling": "ts-node src/measure-window-ceiling.ts",
     "openapi": "ts-node src/generate-openapi.ts",
     "seed": "ts-node src/database/seed.ts",
+    "demo:setup": "ts-node src/demo/demo-setup.ts",
+    "demo:dev": "ts-node src/demo/demo-serve.ts",
+    "demo:drive": "ts-node src/demo/demo-drive.ts",
     "test:watch": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --watch",
     "test:cov": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --coverage"
   },
@@ -107,6 +110,10 @@
       "!src/create-admin.ts",
       "!src/measure-time-offsets.ts",
       "!src/measure-window-ceiling.ts",
+      "!src/demo/demo-env.ts",
+      "!src/demo/demo-setup.ts",
+      "!src/demo/demo-drive.ts",
+      "!src/demo/demo-serve.ts",
       "!src/**/*.spec.ts",
       "!src/database/**"
     ],
