@@ -10,6 +10,7 @@ import { AuthService } from '../../../core/services/auth/auth.service';
 import { provideCatalogsForTests } from '../../../core/services/catalogs/catalogs.testing';
 import { DriverTrackingService } from '../../../core/services/drivers/driver-tracking.service';
 import { DriverService } from '../../../core/services/drivers/driver.service';
+import { MyTripsChangesService } from '../../../core/services/trips/my-trips-changes.service';
 import { TripsService } from '../../../core/services/trips/trips.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { ActiveModeService } from '../../../core/services/users/active-mode.service';
@@ -266,6 +267,39 @@ describe('MyTripsPage', () => {
 
     expect(listMyTripEntries).toHaveBeenCalledTimes(2);
     expect(getImpact).toHaveBeenCalledTimes(2);
+  });
+
+  it('reloads the open page when the trips change, keeping the list instead of the loading', async () => {
+    await render(['driver'], { upcoming: [driving(trip('t1', 'published'))] });
+    const page = fixture.componentInstance;
+    expect(page.isLoading()).toBe(false);
+    let answer: (value: unknown) => void = () => undefined;
+    listMyTripEntries.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+
+    TestBed.inject(MyTripsChangesService).notify();
+    TestBed.tick();
+
+    // La misma recarga que al volver a la pestaña: la página y el impacto
+    expect(listMyTripEntries).toHaveBeenCalledTimes(2);
+    expect(getImpact).toHaveBeenCalledTimes(2);
+    expect(page.isLoading()).toBe(false);
+    expect(ids()).toEqual(['driver-t1']);
+
+    answer({ items: [driving(trip('t1', 'confirmed'))], total: 1 });
+    await settle();
+    expect(page.tabEntries()).toHaveLength(1);
+    expect(listMyTripEntries).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the loading the first time', async () => {
+    await render(['driver']);
+    listMyTripEntries.mockImplementationOnce(() => new Promise(() => undefined));
+
+    const first = TestBed.createComponent(MyTripsPage);
+    first.detectChanges();
+    TestBed.tick();
+
+    expect(first.componentInstance.isLoading()).toBe(true);
   });
 
   it('offers to retry when the trips cannot be loaded', async () => {
