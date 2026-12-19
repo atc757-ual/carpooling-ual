@@ -19,6 +19,12 @@ export interface CandidateQuery {
   // Salidas que pueden encajar (la ventana exacta la aplica la puntuación)
   departureFrom: Date;
   departureTo: Date;
+  // Hacia el campus, las llegadas que pueden encajar: deja fuera, antes de
+  // quedarse con los más cercanos, los viajes que no pueden llegar a tiempo
+  // ni con todo su desvío (sin él, los más cercanos que llegan a otra hora
+  // ocupaban los MAX_CANDIDATES y dejaban fuera a los que sí encajan)
+  arrivalFrom?: Date;
+  arrivalTo?: Date;
   seats: number;
 }
 
