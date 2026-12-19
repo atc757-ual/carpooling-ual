@@ -57,6 +57,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Buscar, sin perder viajes cuando hay muchos:** a la ida al campus, la búsqueda ya solo tiene en cuenta los viajes que pueden llegar en el margen de la hora, y empieza por los que llegan más cerca de ella. Antes se quedaba con los 10 más cercanos a la dirección, aunque llegaran a otra hora, y con muchos viajes dejaba fuera a los que sí encajaban. Las reglas del matching no cambian.
 - **Mis viajes, al día sin salir de la pantalla:** se actualiza cuando llega un aviso (plaza aceptada, retraso, cancelación…) y tras las acciones del conductor (decidir una solicitud, cambiar el vehículo, marcar subida, bajada o no presentado), sin que vuelva a aparecer la carga inicial (#668).
 - **Simulación, barridos con supuestos ajustados:** el análisis de sensibilidad del panel envía los supuestos ajustados y cada variante del barrido los repite; antes se lanzaba con los valores del escenario (#667).
 - **Publicar, borrador con la hora pasada:** al recuperarlo se vuelve a Trayecto y se propone otra fecha y hora con la antelación mínima. Se conserva el resto y el aviso explica el cambio.
