@@ -57,7 +57,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
-- **Mis viajes, al día sin salir de la pantalla:** se actualiza cuando llega un aviso (plaza aceptada, retraso, cancelación…) y tras las acciones del conductor (decidir una solicitud, cambiar el vehículo, marcar subida, bajada o no presentado), sin que vuelva a aparecer la carga inicial (#NNN).
+- **Mis viajes, al día sin salir de la pantalla:** se actualiza cuando llega un aviso (plaza aceptada, retraso, cancelación…) y tras las acciones del conductor (decidir una solicitud, cambiar el vehículo, marcar subida, bajada o no presentado), sin que vuelva a aparecer la carga inicial (#668).
 - **Simulación, barridos con supuestos ajustados:** el análisis de sensibilidad del panel envía los supuestos ajustados y cada variante del barrido los repite; antes se lanzaba con los valores del escenario (#667).
 - **Publicar, borrador con la hora pasada:** al recuperarlo se vuelve a Trayecto y se propone otra fecha y hora con la antelación mínima. Se conserva el resto y el aviso explica el cambio.
 - **Ayuda, al volver con la flecha:** el buscador y los resultados ya están al entrar la pantalla, en vez de aparecer al terminar la animación.
