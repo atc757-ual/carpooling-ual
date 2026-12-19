@@ -151,6 +151,8 @@
         [replicas]="replicas()"
         [seed]="seed()"
         [isBlocked]="isRunning()"
+        [adjustments]="adjustments()"
+        [isAdjustmentsValid]="isAdjustmentsValid()"
         (started)="handleSweepStarted()"
       />
     </ion-card>

@@ -78,6 +78,7 @@ export class SimulationSweepsController {
         seed: dto.seed,
         parameter: dto.parameter,
         values: dto.values,
+        ...(dto.adjustments && { adjustments: dto.adjustments }),
       }),
     );
     response.setHeader('Location', sweep.href);

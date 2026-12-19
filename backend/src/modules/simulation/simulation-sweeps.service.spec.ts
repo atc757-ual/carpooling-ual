@@ -93,3 +93,81 @@ describe('SimulationSweepsService.get', () => {
     expect(findResults).not.toHaveBeenCalled();
   });
 });
+
+describe('SimulationSweepsService with adjusted assumptions', () => {
+  const adoptionPlan = {
+    parameter: 'adoptionRate' as const,
+    values: [0.37, 0.38],
+  };
+
+  function service(): {
+    sweeps: SimulationSweepsService;
+    start: jest.Mock;
+    endRun: (run: SimulationRun) => Promise<void>;
+  } {
+    let onEnded: (run: SimulationRun) => Promise<void> = () =>
+      Promise.resolve();
+    const start = jest.fn().mockResolvedValue({});
+    const simulations = {
+      start,
+      onRunEnded: (listener: (run: SimulationRun) => Promise<void>) => {
+        onEnded = listener;
+      },
+    } as unknown as SimulationsService;
+    const firstRun = {
+      id: 'r1',
+      status: 'queued',
+      scenarioConfig: { sweep: adoptionPlan },
+    } as SimulationRun;
+    const sweeps = new SimulationSweepsService(
+      simulations,
+      {
+        find: jest.fn().mockResolvedValue([firstRun]),
+        countBy: jest.fn().mockResolvedValue(1),
+      } as unknown as Repository<SimulationRun>,
+      { find: jest.fn() } as unknown as Repository<SimulationResult>,
+    );
+    return { sweeps, start, endRun: (run) => onEnded(run) };
+  }
+
+  it('runs every value with the same adjustments, without the one it varies', async () => {
+    const { sweeps, start, endRun } = service();
+
+    await sweeps.start('admin', {
+      scenarioCode: 'S6',
+      baselineCode: 'S0',
+      seed: 20261201,
+      replicas: 30,
+      parameter: 'adoptionRate',
+      values: adoptionPlan.values,
+      adjustments: { timeWindowMin: 60, adoptionRate: 0.5 },
+    });
+    expect(start).toHaveBeenLastCalledWith(
+      'admin',
+      expect.objectContaining({ adjustments: { timeWindowMin: 60 } }),
+    );
+
+    await endRun({
+      sweepId: 'sweep',
+      status: 'finished',
+      requestedBy: 'admin',
+      replicas: 30,
+      seed: 20261201,
+      scenarioConfig: {
+        scenario: { code: 'S6' },
+        baseline: { code: 'S0' },
+        sweep: adoptionPlan,
+        adjustments: { timeWindowMin: 60 },
+      },
+    } as unknown as SimulationRun);
+    const [, next] = start.mock.lastCall as [
+      string,
+      { adjustments?: unknown; sweep?: { variant: unknown } },
+    ];
+    expect(next.adjustments).toEqual({ timeWindowMin: 60 });
+    expect(next.sweep?.variant).toEqual({
+      parameter: 'adoptionRate',
+      value: 0.38,
+    });
+  });
+});

@@ -19,7 +19,10 @@ import {
   IonInput,
   IonProgressBar,
 } from '@ionic/angular';
-import { SweepParameter } from '../../../../core/models/admin-simulation.model';
+import {
+  ScenarioAdjustments,
+  SweepParameter,
+} from '../../../../core/models/admin-simulation.model';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { AdminSimulationSweepsService } from '../../../../core/services/admin/admin-simulation-sweeps.service';
 import { getErrorMessage } from '../../../../shared/utils/error-message.util';
@@ -64,6 +67,11 @@ export class SensitivitySweep {
   readonly seed = input.required<number>();
   // Otra ejecución en marcha: el simulador atiende una a la vez
   readonly isBlocked = input(false);
+  // Los supuestos ajustados arriba («Ajustar supuestos»): cada variante los
+  // usa; si se ajusta el mismo que se varía, manda el barrido. Con algún
+  // ajuste mal escrito no se puede lanzar
+  readonly adjustments = input<ScenarioAdjustments | null>(null);
+  readonly isAdjustmentsValid = input(true);
   readonly started = output<void>();
 
   readonly parameter = signal<SweepParameter>('ownCarShare');
@@ -122,11 +130,24 @@ export class SensitivitySweep {
     return sweep ? sweepProgress(sweep) : 0;
   });
   readonly rows = computed(() => this.current()?.variants.map(sweepRow) ?? []);
-  readonly startLabel = computed(() => `Analizar ${this.scenario()} con estos valores`);
+  // Los ajustes que de verdad se envían: sin el supuesto que se varía
+  private readonly sentAdjustments = computed(() => {
+    const adjustments = this.adjustments();
+    if (!adjustments) return null;
+    const kept = Object.fromEntries(
+      Object.entries(adjustments).filter(([name]) => name !== this.parameter()),
+    ) as ScenarioAdjustments;
+    return Object.keys(kept).length > 0 ? kept : null;
+  });
+  readonly isAdjusted = computed(() => this.sentAdjustments() !== null);
+  readonly startLabel = computed(
+    () => `Analizar ${this.scenario()}${this.isAdjusted() ? ' ajustado' : ''} con estos valores`,
+  );
   readonly canStart = computed(
     () =>
       this.values() !== null &&
       this.scenario() !== '' &&
+      this.isAdjustmentsValid() &&
       !this.isBlocked() &&
       !this.isRunning() &&
       !this.isStarting(),
@@ -170,6 +191,7 @@ export class SensitivitySweep {
         seed: this.seed(),
         parameter: this.parameter(),
         values,
+        ...(this.sentAdjustments() && { adjustments: this.sentAdjustments()! }),
       });
       this.sweepId.set(sweep.id);
       this.started.emit();
