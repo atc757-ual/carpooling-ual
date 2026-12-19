@@ -108,6 +108,10 @@ export class MatchingService {
         Math.max(desiredMs - earliestMin * MS_PER_MINUTE, cutoffMs),
       ),
       departureTo: new Date(desiredMs + marginMin * MS_PER_MINUTE),
+      ...(timeReference === 'arrival' && {
+        arrivalFrom: new Date(desiredMs - marginMin * MS_PER_MINUTE),
+        arrivalTo: new Date(desiredMs + marginMin * MS_PER_MINUTE),
+      }),
       seats,
     });
     const busyUntil = this.driverAvailability.busyUntil([

@@ -98,6 +98,9 @@ describe('MatchingService', () => {
       direction: 'to-campus',
       departureFrom: new Date('2026-10-28T05:50:00Z'),
       departureTo: new Date('2026-10-28T08:30:00Z'),
+      // Y solo los que pueden llegar en la ventana de ±20 min
+      arrivalFrom: new Date('2026-10-28T07:50:00Z'),
+      arrivalTo: new Date('2026-10-28T08:30:00Z'),
       seats: 1,
     });
     expect(result.driverName).toBe('Lucía Cortés');
@@ -134,6 +137,9 @@ describe('MatchingService', () => {
       departureTo: new Date('2026-10-28T07:50:00Z'),
       seats: 2,
     });
+    // Al volver se compara la salida: no hay ventana de llegada
+    expect(query.arrivalFrom).toBeUndefined();
+    expect(query.arrivalTo).toBeUndefined();
     expect(results).toHaveLength(1);
   });
 

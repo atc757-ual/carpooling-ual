@@ -187,6 +187,14 @@ export class TripCandidatesService implements CandidateSource {
          AND t.driver_id <> $5
          AND t.available_seats >= $6
          AND t.departure_at BETWEEN $7 AND $8
+         -- Hacia el campus: que pueda llegar en la ventana. Llega entre la
+         -- salida más la ruta directa y eso más todo su desvío
+         AND ($14::timestamptz IS NULL OR (
+               t.departure_at + make_interval(mins => r.direct_duration_min)
+                 <= $15::timestamptz
+               AND t.departure_at
+                 + make_interval(mins => r.direct_duration_min + t.max_detour_min)
+                 >= $14::timestamptz))
          -- Al ir, el campus es el destino del viaje; al volver, el origen
          AND ST_DWithin(
                CASE WHEN $9 THEN t.destination ELSE t.origin END,
@@ -197,7 +205,14 @@ export class TripCandidatesService implements CandidateSource {
              ELSE ST_DWithin(r.geometry, input.place,
                     CASE WHEN $9 THEN COALESCE(t.max_detour_m, $11) ELSE $11 END)
              END
-       ORDER BY distance_km, t.departure_at
+       -- Hacia el campus, primero los que llegan más cerca de la hora pedida
+       -- (el centro de la ventana); después, los más cercanos
+       ORDER BY CASE WHEN $14::timestamptz IS NULL THEN 0
+                ELSE abs(extract(epoch FROM
+                       t.departure_at + make_interval(mins => r.direct_duration_min)
+                       - ($14::timestamptz + ($15::timestamptz - $14::timestamptz) / 2)))
+                END,
+                distance_km, t.departure_at
        LIMIT $12`,
       [
         placeLon,
@@ -213,6 +228,8 @@ export class TripCandidatesService implements CandidateSource {
         PICKUP_RADIUS_M,
         MAX_CANDIDATES,
         WALK_RADIUS_M,
+        query.arrivalFrom ?? null,
+        query.arrivalTo ?? null,
       ],
     );
   }

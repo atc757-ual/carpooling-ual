@@ -189,6 +189,61 @@ describe('Matching API (e2e)', () => {
     expect(await ids({ seats: 3 })).not.toContain(tripId);
   });
 
+  // Con más de MAX_CANDIDATES viajes cerca, los que no pueden llegar a la hora
+  // no ocupan el sitio de los que sí: 11 conductores pasan justo por la
+  // dirección del pasajero, pero llegan más de una hora antes; el viaje que
+  // encaja pasa algo más lejos y tiene que salir igual
+  it('keeps the trip that arrives on time when many closer ones arrive too early', async () => {
+    const earlyDeparture = new Date(departureAt.getTime() - 80 * MINUTES);
+    const earlyDrivers = [
+      'ana',
+      'bruno',
+      'carla',
+      'diego',
+      'eva',
+      'fran',
+      'gema',
+      'hugo',
+      'ines',
+      'jaime',
+      'karen',
+    ];
+    for (const [i, name] of earlyDrivers.entries()) {
+      const token = await tokenFor(name, ['driver']);
+      await api('put', '/users/me/driver-declaration', token).expect(200);
+      const vehicle = await api('post', '/vehicles', token)
+        .send({
+          plate: `${8800 + i}KLM`,
+          capacity: 3,
+          brand: 'Seat',
+          model: 'Ibiza',
+          color: 'blue',
+          engine: 'other',
+          declarationVersion: '1.0',
+        })
+        .expect(201);
+      await api('post', '/trips', token)
+        .send({
+          originName: 'En el camino',
+          destinationName: 'Campus UAL',
+          vehicleId: (vehicle.body as { id: string }).id,
+          origin: ON_THE_WAY,
+          destination: campusLocation,
+          departureAt: earlyDeparture,
+          offeredSeats: 2,
+          maxDetourM: 500,
+        })
+        .expect(201);
+    }
+
+    // Con el margen por defecto (±20 min)
+    const response = await search({ marginMin: undefined }).expect(200);
+
+    const ids = (response.body as TripMatchBody[]).map(({ id }) => id);
+    expect(ids).toContain(tripId);
+    // Registra a 11 conductores: tarda más que el límite por defecto
+  }, 60_000);
+
   it('returns offered seats and the driver completed-trip count', async () => {
     await dataSource.query(
       `UPDATE trips
