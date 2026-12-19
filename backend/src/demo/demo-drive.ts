@@ -16,7 +16,7 @@ import { LIVE_DRIVER_EMAIL, pointsAlong, type LngLat } from './demo-plan';
 // como haría el móvil del conductor:
 //   1. acepta las solicitudes pendientes (la de la pasajera que graba);
 //   2. adelanta la salida a dentro de un minuto, solo en la base de la demo
-//      (la plataforma no deja publicar con menos de una hora ni iniciar antes
+//      (la plataforma no deja publicar con menos de 30 minutos ni iniciar antes
 //      de 10 minutos de la salida);
 //   3. inicia el viaje y manda una posición cada --interval segundos,
 //      avanzando --step metros por la ruta de OSRM, hasta el destino.

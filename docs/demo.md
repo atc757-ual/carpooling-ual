@@ -51,7 +51,7 @@ Buscar solo enseña los viajes cuya ruta pasa a menos de lo que se aparta el con
 
 ## Grabar el viaje en curso
 
-1. `npm run demo:setup`, el mismo día de la grabación. El viaje de hoy sale una hora después; la plataforma no deja publicar con menos antelación.
+1. `npm run demo:setup`, el mismo día de la grabación. El viaje de hoy sale algo más de una hora después (65 min); la plataforma pide al menos 30 min de antelación.
 2. Para tu `npm run dev` y arranca `npm run demo:dev`. El frontend no cambia.
 3. Entra como Lucía. Busca el viaje de Carlos de hoy (Aguadulce → Campus) y pide plaza.
 4. `npm run demo:drive`. El comando:

@@ -306,7 +306,8 @@ export const LIVE_TRIP_PLACE: DemoPlace = {
   location: [-2.572, 36.816],
 };
 export const LIVE_TRIP_PARKING_INDEX = 0;
-// Con al menos una hora de antelación, como pide la plataforma
+// Con más de los 30 min de antelación que pide la plataforma (MIN_DEPARTURE_LEAD_MIN),
+// y margen para pedir plaza antes del corte
 export const LIVE_TRIP_LEAD_MIN = 65;
 
 // Matrícula española con el formato actual (cuatro cifras y tres consonantes)
