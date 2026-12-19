@@ -413,7 +413,7 @@ describe('getDefaultTime', () => {
     expect(getDefaultTime(new Date(2026, 9, 27, hours, minutes))).toBe(proposed);
   });
 
-  it('uses another lead when given (Publicar: one hour)', () => {
+  it('uses another lead when given', () => {
     expect(getDefaultTime(new Date(2026, 9, 27, 10, 52), 60)).toBe('11:55');
   });
 });

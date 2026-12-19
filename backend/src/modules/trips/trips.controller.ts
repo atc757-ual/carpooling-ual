@@ -101,7 +101,7 @@ export class TripsController {
   @ApiOperation({
     summary: 'Publish a trip',
     description:
-      'RF-04. The driver must be ready (RF-21): responsible declaration accepted and at least one active vehicle. The departure must be at least one hour away, and publishing is suspended for 7 days after 3 late cancellations in 30 days. The trip cannot overlap another active trip of the driver (departure to arrival plus the maximum detour), and a driver can have at most 4 trips that are not cancelled on the same day. With returnTrip, the return trip is published in the same transaction, with the same rules (it cannot overlap the outbound trip either): both or none. With repeatDates (only when multi-day publishing is on), the same trip and its return are also published on those days, at the same local time, with the rules of each day: all or none.',
+      'RF-04. The driver must be ready (RF-21): responsible declaration accepted and at least one active vehicle. The departure must be at least 30 minutes away, and publishing is suspended for 7 days after 3 late cancellations in 30 days. The trip cannot overlap another active trip of the driver (departure to arrival plus the maximum detour), and a driver can have at most 4 trips that are not cancelled on the same day. With returnTrip, the return trip is published in the same transaction, with the same rules (it cannot overlap the outbound trip either): both or none. With repeatDates (only when multi-day publishing is on), the same trip and its return are also published on those days, at the same local time, with the rules of each day: all or none.',
   })
   @ApiCreatedResponse({
     type: PublishedTripResource,

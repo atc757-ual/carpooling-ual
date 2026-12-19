@@ -346,10 +346,10 @@ describe('PublishTripPage', () => {
     expect(page.tripForm.controls.place.touched).toBe(true);
   });
 
-  it('requires the trip to depart at least one hour from now', async () => {
+  it('requires the trip to depart at least 30 minutes from now', async () => {
     await openPage();
     fillTrip();
-    const departure = new Date(Date.now() + 30 * 60_000);
+    const departure = new Date(Date.now() + 20 * 60_000);
     const localDate = [
       departure.getFullYear(),
       String(departure.getMonth() + 1).padStart(2, '0'),

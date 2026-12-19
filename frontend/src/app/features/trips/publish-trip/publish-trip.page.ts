@@ -109,8 +109,9 @@ import { lazyList } from '../../../core/i18n/lazy-labels';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
 // Plazo mínimo para publicar; el valor inicial se redondea al siguiente
-// intervalo de 5 min para mantener al menos una hora de antelación.
-const PUBLISH_LEAD_MINUTES = 60;
+// intervalo de 5 min para mantener al menos 30 min de antelación (como
+// MIN_DEPARTURE_LEAD_MIN en el backend).
+const PUBLISH_LEAD_MINUTES = 30;
 const DEFAULT_TIME_STEP_MINUTES = 5;
 export const STEPS: readonly string[] = lazyList([
   'screens.publishSteps.route',
