@@ -105,6 +105,8 @@
       "!src/main.ts",
       "!src/generate-openapi.ts",
       "!src/create-admin.ts",
+      "!src/measure-time-offsets.ts",
+      "!src/measure-window-ceiling.ts",
       "!src/**/*.spec.ts",
       "!src/database/**"
     ],
