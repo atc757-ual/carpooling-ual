@@ -34,7 +34,12 @@ function readOptions(): { stepM: number; intervalS: number } {
   });
   const stepM = Number(values.step);
   const intervalS = Number(values.interval);
-  if (!(stepM > 0) || !(intervalS >= 3)) {
+  if (
+    Number.isNaN(stepM) ||
+    Number.isNaN(intervalS) ||
+    stepM <= 0 ||
+    intervalS < 3
+  ) {
     throw new Error('Use --step greater than 0 and --interval of 3 or more');
   }
   return { stepM, intervalS };

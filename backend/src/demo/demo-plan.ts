@@ -4,7 +4,9 @@
 // y plazas son de ejemplo, no datos de la evaluación. El azar va con una
 // semilla fija: cada demo:setup da la misma demo.
 
-export const DEMO_PASSWORD = 'demo-ual-2026';
+// Clave común de las cuentas inventadas de la demo (no es un secreto: está en
+// docs/demo.md y la base de datos solo existe en local)
+export const DEMO_LOGIN_KEY = 'demo-ual-2026';
 export const DEFAULT_DEMO_DRIVERS = 1000;
 export const MAX_DEMO_DRIVERS = 5000;
 const DEMO_SEED = 20261219;
@@ -230,78 +232,27 @@ const SURNAMES: readonly string[] = [
   'Reyes',
 ];
 
-const VEHICLES: readonly DemoVehicle[] = [
-  {
-    brand: 'Seat',
-    model: 'León',
-    color: 'white',
-    capacity: 5,
-    engine: 'other',
-  },
-  {
-    brand: 'Toyota',
-    model: 'Corolla',
-    color: 'grey',
-    capacity: 5,
-    engine: 'hybrid',
-  },
-  {
-    brand: 'Renault',
-    model: 'Clio',
-    color: 'red',
-    capacity: 5,
-    engine: 'other',
-  },
-  {
-    brand: 'Kia',
-    model: 'Niro',
-    color: 'blue',
-    capacity: 5,
-    engine: 'electric',
-  },
-  {
-    brand: 'Peugeot',
-    model: '208',
-    color: 'black',
-    capacity: 5,
-    engine: 'other',
-  },
-  {
-    brand: 'Dacia',
-    model: 'Sandero',
-    color: 'silver',
-    capacity: 5,
-    engine: 'other',
-  },
-  {
-    brand: 'Volkswagen',
-    model: 'Golf',
-    color: 'grey',
-    capacity: 5,
-    engine: 'other',
-  },
-  {
-    brand: 'Fiat',
-    model: '500',
-    color: 'white',
-    capacity: 4,
-    engine: 'hybrid',
-  },
-  {
-    brand: 'Hyundai',
-    model: 'Kona',
-    color: 'green',
-    capacity: 5,
-    engine: 'electric',
-  },
-  {
-    brand: 'Citroën',
-    model: 'C3',
-    color: 'blue',
-    capacity: 5,
-    engine: 'other',
-  },
-];
+// Marca, modelo, color, plazas y motor
+const VEHICLES: readonly DemoVehicle[] = (
+  [
+    ['Seat', 'León', 'white', 5, 'other'],
+    ['Toyota', 'Corolla', 'grey', 5, 'hybrid'],
+    ['Renault', 'Clio', 'red', 5, 'other'],
+    ['Kia', 'Niro', 'blue', 5, 'electric'],
+    ['Peugeot', '208', 'black', 5, 'other'],
+    ['Dacia', 'Sandero', 'silver', 5, 'other'],
+    ['Volkswagen', 'Golf', 'grey', 5, 'other'],
+    ['Fiat', '500', 'white', 4, 'hybrid'],
+    ['Hyundai', 'Kona', 'green', 5, 'electric'],
+    ['Citroën', 'C3', 'blue', 5, 'other'],
+  ] as const
+).map(([brand, model, color, capacity, engine]) => ({
+  brand,
+  model,
+  color,
+  capacity,
+  engine,
+}));
 
 export function demoDriverEmail(index: number): string {
   return `demo.conductor${String(index + 1).padStart(4, '0')}@ual.es`;
@@ -387,7 +338,7 @@ function pick<T extends { weight: number }>(items: readonly T[], r: number): T {
       return item;
     }
   }
-  return items[items.length - 1];
+  return items.at(-1)!;
 }
 
 const METERS_PER_DEGREE_LAT = 111_320;
@@ -590,8 +541,8 @@ export function pointsAlong(path: readonly LngLat[], stepM: number): LngLat[] {
     }
     sinceLast += segment - covered;
   }
-  const last = path[path.length - 1];
-  const tail = points[points.length - 1];
+  const last = path.at(-1)!;
+  const tail = points.at(-1)!;
   if (tail[0] !== last[0] || tail[1] !== last[1]) {
     points.push(last);
   }

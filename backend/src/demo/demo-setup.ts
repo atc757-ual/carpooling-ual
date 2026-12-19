@@ -18,7 +18,7 @@ import {
   DEFAULT_DEMO_DRIVERS,
   DEMO_ADMIN,
   DEMO_PASSENGER,
-  DEMO_PASSWORD,
+  DEMO_LOGIN_KEY,
   DEMO_RIDER,
   LIVE_DRIVER_EMAIL,
   LIVE_DRIVER_INDEX,
@@ -190,6 +190,9 @@ async function seed(
     progress('Publicaciones', index + 1, plans.length);
   }
   const skippedCount = [...skipped.values()].reduce((sum, n) => sum + n, 0);
+  const skippedSummary = [...skipped]
+    .map(([reason, n]) => reason + ' ' + n)
+    .join(', ');
 
   // El viaje de hoy: de Aguadulce al campus, con Pablo ya aceptado
   const liveIndex = LIVE_DRIVER_INDEX;
@@ -206,16 +209,14 @@ async function seed(
   process.stdout.write(
     [
       `Demo lista en la base de datos ${DEMO_DATABASE_NAME}:`,
-      `  ${drivers.length} conductores y ${tripCount} viajes del ${localDate(days[0])} al ${localDate(days[days.length - 1])} (días laborables), más el viaje de hoy de ${drivers[liveIndex].firstName}.`,
+      `  ${drivers.length} conductores y ${tripCount} viajes del ${localDate(days[0])} al ${localDate(days.at(-1)!)} (días laborables), más el viaje de hoy de ${drivers[liveIndex].firstName}.`,
       ...(skippedCount > 0
-        ? [
-            `  Publicaciones saltadas (la app no las acepta): ${[...skipped].map(([reason, n]) => `${reason} ${n}`).join(', ')}`,
-          ]
+        ? [`  Publicaciones saltadas (la app no las acepta): ${skippedSummary}`]
         : []),
       '',
       `Para buscar: ${MEETING_POINT_ADDRESS}, ida al campus.`,
       '',
-      `Contraseña de todas las cuentas: ${DEMO_PASSWORD}`,
+      `Contraseña de todas las cuentas: ${DEMO_LOGIN_KEY}`,
       `  Pasajera para grabar: ${DEMO_PASSENGER.email}`,
       `  Conductor del viaje de hoy: ${LIVE_DRIVER_EMAIL}`,
       `  Ya va en ese viaje: ${DEMO_RIDER.email}`,
@@ -267,7 +268,7 @@ async function setupDemo(): Promise<void> {
         trips: app.get(TripsService),
         requests: app.get(RequestsService),
         settings: app.get(SettingsService),
-        passwordHash: await hash(DEMO_PASSWORD, BCRYPT_COST),
+        passwordHash: await hash(DEMO_LOGIN_KEY, BCRYPT_COST),
       },
       parkings,
       driverCount,
