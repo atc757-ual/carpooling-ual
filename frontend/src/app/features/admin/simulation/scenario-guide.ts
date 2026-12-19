@@ -48,6 +48,12 @@ const GUIDES: Record<string, ScenarioGuide> = {
       'Una parte de los conductores cancela su viaje. Sus pasajeros pierden la plaza y buscan otro viaje; si no lo encuentran, van en su coche.',
     question: '¿Cuántos pasajeros afectados por una cancelación encuentran otro viaje?',
   },
+  S6: {
+    summary: 'El margen de hora como lo pide la app (exploratorio)',
+    description:
+      'Igual que S1, pero el margen va solo hacia un lado, como en la app: a la ida se llega a la hora deseada o antes, y a la vuelta se sale a la hora deseada o después. Es exploratorio: no entra en el criterio de éxito.',
+    question: '¿Cuántos coches evita el carpooling con el margen de la app?',
+  },
 };
 
 // Sin texto propio (un escenario nuevo), solo se ven sus cifras
@@ -69,11 +75,15 @@ function numberParameter(config: ScenarioConfig, name: string): number | null {
   return config.parameters[name] === undefined || !Number.isFinite(value) ? null : value;
 }
 
-// El margen de hora: el mismo para todos o, en S3, al azar en un rango
+// El margen de hora: el mismo para todos o, en S3, al azar en un rango; en
+// S6, solo hacia un lado (como en la app)
 function windowSetting(config: ScenarioConfig): string {
   const range = config.parameters['timeWindowRangeMin'];
   if (Array.isArray(range) && range.length === 2) {
     return `De ${range[0]} a ${range[1]} min, distinto para cada persona`;
+  }
+  if (config.parameters['oneSidedWindow'] === true) {
+    return `${config.timeWindowMin} min, solo hacia un lado: llegar a la hora o antes, salir a la hora o después`;
   }
   return `${config.timeWindowMin} min, para todos`;
 }

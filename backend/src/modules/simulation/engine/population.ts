@@ -50,6 +50,10 @@ export interface Commuter {
   // Hora a la que quiere salir del campus para volver, en minutos del día
   desiredDepartureMin: number;
   windowMin: number;
+  // S6: la ventana va solo hacia un lado, como en la app: a la ida, llegar a
+  // su hora o antes; a la vuelta, salir a su hora o después. Sin el dato, la
+  // ventana es simétrica (± windowMin), como en S1-S5
+  isOneSidedWindow?: boolean;
   // Iba en transporte público o de otra forma (no en su coche): si se queda
   // sin compartir, sigue en su modo y no suma ningún coche
   isOtherMode?: boolean;
@@ -208,6 +212,9 @@ function addCommuter(
     desiredArrivalMin: stay.arrivalMin,
     desiredDepartureMin: stay.departureMin,
     windowMin: windowOf(config, traits()),
+    ...(config.parameters.oneSidedWindow === true && {
+      isOneSidedWindow: true,
+    }),
     occupancy: group.occupancy,
   };
   const capacity = capacityOf(config, traits());

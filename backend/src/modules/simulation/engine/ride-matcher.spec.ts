@@ -101,6 +101,7 @@ describe('findRide', () => {
     expect(findRide(passenger(5), [far, near])).toEqual({
       offer: near,
       meetingPoint: { x: 5, y: 0 },
+      timeDifferenceMin: 2,
     });
   });
 
