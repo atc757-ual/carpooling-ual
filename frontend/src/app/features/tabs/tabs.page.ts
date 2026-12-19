@@ -314,6 +314,9 @@ export class TabsPage implements OnInit {
       const version = this.notifications.arrivalVersion();
       if (version > previousVersion) {
         previousVersion = version;
+        // Un aviso nuevo suele ser un cambio hecho por otro (una plaza
+        // aceptada, un viaje cancelado o empezado): los viajes, al día
+        untracked(() => this.myTripsChanges.notify());
         this.bellPulse.set(true);
         setTimeout(() => this.bellPulse.set(false), 900);
       }

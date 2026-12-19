@@ -104,6 +104,31 @@ describe('DriverService', () => {
     expect(version()).toBe(4);
   });
 
+  it('tells that the trips changed after the driver decides, moves trips or handles a passenger, not on errors', async () => {
+    const version = TestBed.inject(MyTripsChangesService).version;
+    const calls: [() => Promise<unknown>, string][] = [
+      [() => driver.changeTripsVehicle(['t1'], 'v2'), '/api/trips/vehicle-changes'],
+      [() => driver.decideRequest('r1', 'accept'), '/api/requests/r1/accept'],
+      [() => driver.boardPassenger('r1', '1234'), '/api/requests/r1/board'],
+      [() => driver.dropOffPassenger('r1'), '/api/requests/r1/drop-off'],
+      [() => driver.markNoShow('r2'), '/api/requests/r2/no-show'],
+    ];
+    for (const [call, url] of calls) {
+      const before = version();
+      const done = call();
+      http.expectOne(url).flush({ id: 'x' });
+      await done;
+      expect(version()).toBe(before + 1);
+
+      const failed = call();
+      http
+        .expectOne(url)
+        .flush({ code: 'REQUEST_NOT_FOUND' }, { status: 404, statusText: 'Not Found' });
+      await expect(failed).rejects.toBeInstanceOf(ApiError);
+      expect(version()).toBe(before + 1);
+    }
+  });
+
   it('starts and finishes a trip', async () => {
     const started = driver.startTrip('t1');
     const startRequest = http.expectOne('/api/trips/t1/start');

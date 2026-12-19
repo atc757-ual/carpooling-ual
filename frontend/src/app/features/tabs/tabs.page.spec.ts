@@ -318,6 +318,29 @@ describe('TabsPage', () => {
     expect(refreshLiveTrip).toHaveBeenCalledTimes(1);
   });
 
+  // Un aviso nuevo suele ser un cambio de otro (una plaza aceptada, un viaje
+  // cancelado): las pantallas de viajes se ponen al día
+  it('tells that the trips changed when a new notice arrives, not on the first value', () => {
+    vi.useFakeTimers();
+    try {
+      render();
+      TestBed.tick();
+      const version = TestBed.inject(MyTripsChangesService).version;
+      expect(version()).toBe(0);
+
+      arrivalVersion.set(1);
+      TestBed.tick();
+      expect(version()).toBe(1);
+
+      // Sin avisos nuevos, nada
+      TestBed.tick();
+      expect(version()).toBe(1);
+      vi.advanceTimersByTime(900);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens the trip in progress: the driver, the trip; the passenger, the seat', async () => {
     const page = render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
