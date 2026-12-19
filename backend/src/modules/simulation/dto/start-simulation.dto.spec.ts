@@ -91,12 +91,15 @@ describe('StartSimulationDto', () => {
 });
 
 describe('StartSweepDto', () => {
-  // El barrido ya varía un supuesto: no admite más cambios
-  it('rejects adjustments', async () => {
+  // Con los supuestos ajustados de la ejecución, validados igual
+  it('accepts valid adjustments and rejects invalid ones', async () => {
     const sweep = { ...RUN, parameter: 'adoptionRate', values: [0.1, 0.3] };
     await expect(validate(StartSweepDto, sweep)).resolves.toMatchObject(sweep);
     await expect(
-      validate(StartSweepDto, { ...sweep, adjustments: { users: 500 } }),
+      validate(StartSweepDto, { ...sweep, adjustments: { timeWindowMin: 60 } }),
+    ).resolves.toMatchObject({ adjustments: { timeWindowMin: 60 } });
+    await expect(
+      validate(StartSweepDto, { ...sweep, adjustments: { timeWindowMin: 90 } }),
     ).rejects.toThrow();
   });
 });

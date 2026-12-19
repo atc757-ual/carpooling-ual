@@ -13,6 +13,7 @@ import type { SweepParameter, SweepPlan } from './sensitivity';
 import { ACTIVE_RUN_STATUSES } from './simulation-run-status';
 import { SimulationsService } from './simulations.service';
 import type { StartSimulationInput } from './simulations.service';
+import type { ScenarioAdjustments } from './scenario-adjustments';
 
 export type SweepStatus = 'running' | 'finished' | 'stopped';
 
@@ -33,6 +34,21 @@ export interface SimulationSweep {
 }
 
 const ACTIVE: ReadonlySet<string> = new Set(ACTIVE_RUN_STATUSES);
+
+// Si se ajusta el mismo supuesto que se varía, manda el barrido: ese ajuste
+// se quita para que la ejecución no lo guarde como si se hubiera usado
+export function withoutSwept(
+  adjustments: ScenarioAdjustments | undefined,
+  parameter: SweepParameter,
+): ScenarioAdjustments | undefined {
+  if (adjustments === undefined) {
+    return undefined;
+  }
+  const kept = Object.fromEntries(
+    Object.entries(adjustments).filter(([name]) => name !== parameter),
+  ) as ScenarioAdjustments;
+  return Object.keys(kept).length === 0 ? undefined : kept;
+}
 
 // En curso mientras quede alguna variante por terminar y la última siga viva;
 // parado si una falló, se canceló o no se pudo lanzar la siguiente
@@ -69,11 +85,13 @@ export class SimulationSweepsService {
     adminId: string,
     input: StartSweepInput,
   ): Promise<SimulationSweep> {
-    const { parameter, values, ...run } = input;
+    const { parameter, values, adjustments, ...run } = input;
     const plan: SweepPlan = { parameter, values };
     const id = randomUUID();
+    const kept = withoutSwept(adjustments, parameter);
     await this.simulationsService.start(adminId, {
       ...run,
+      ...(kept && { adjustments: kept }),
       sweep: { id, plan, variant: { parameter, value: values[0] } },
     });
     return this.get(id);
@@ -178,6 +196,10 @@ export class SimulationSweepsService {
         baselineCode: run.scenarioConfig.baseline.code,
         replicas: run.replicas,
         seed: run.seed,
+        // Cada variante, con los mismos supuestos ajustados que la primera
+        ...(run.scenarioConfig.adjustments && {
+          adjustments: run.scenarioConfig.adjustments,
+        }),
         sweep: { id: run.sweepId, plan, variant },
       });
     } catch (error) {

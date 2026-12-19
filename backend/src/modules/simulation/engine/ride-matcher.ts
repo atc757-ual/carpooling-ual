@@ -1,4 +1,8 @@
-import { MatchCandidate, scoreCandidates } from '../../matching/compatibility';
+import {
+  MatchCandidate,
+  scoreCandidates,
+  TimeWindow,
+} from '../../matching/compatibility';
 import { fitsBudget, usedDetourMin } from '../../trips/pickup-plan';
 import {
   MAX_TRIP_STOPS,
@@ -238,6 +242,20 @@ export interface RideMatch {
   offer: RideOffer;
   // Donde sube a la ida (su origen o una parada) o baja a la vuelta
   meetingPoint: PlanePoint;
+  // Minutos entre la hora del viaje y la deseada (llegada a la ida, salida a
+  // la vuelta): negativo si es antes
+  timeDifferenceMin: number;
+}
+
+// S6: a la ida, llegar a la hora deseada o hasta windowMin antes; a la
+// vuelta, salir a la hora deseada o hasta windowMin después
+export function oneSidedWindow(
+  windowMin: number,
+  isToCampus: boolean,
+): TimeWindow {
+  return isToCampus
+    ? { beforeMin: windowMin, afterMin: 0 }
+    : { beforeMin: 0, afterMin: windowMin };
 }
 
 // El mejor viaje para un pasajero con la misma puntuación pura que usa la
@@ -263,10 +281,17 @@ export function findRide(
     ),
     timeReference: isToCampus ? 'arrival' : 'departure',
     marginMin: passenger.windowMin,
+    ...(passenger.isOneSidedWindow && {
+      window: oneSidedWindow(passenger.windowMin, isToCampus),
+    }),
     seats: 1,
     detourWeight,
   });
   return best
-    ? { offer: best.candidate.offer, meetingPoint: best.candidate.meetingPoint }
+    ? {
+        offer: best.candidate.offer,
+        meetingPoint: best.candidate.meetingPoint,
+        timeDifferenceMin: best.timeDifferenceMin,
+      }
     : null;
 }

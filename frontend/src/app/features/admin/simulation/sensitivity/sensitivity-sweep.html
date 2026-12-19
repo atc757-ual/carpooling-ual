@@ -7,6 +7,11 @@
     Repite {{ scenario() }} con varios valores de un supuesto, con las mismas semillas, para ver a
     partir de cuál se cumple el criterio.
   </p>
+  @if (isAdjusted()) {
+    <p class="text-body-s">
+      Cada valor se ejecuta con los supuestos ajustados arriba, en «Ajustar supuestos».
+    </p>
+  }
 
   <div class="sweep__form">
     <!-- El supuesto que se varía: pestañas segmentadas del tema -->

@@ -11,6 +11,7 @@ import {
   departureMinOf,
   findRide,
   type RideMatch,
+  type Leg,
   type RideOffer,
 } from './ride-matcher';
 import { type SimulatedTripRecord, tripRecordsOf } from './trip-log';
@@ -28,6 +29,28 @@ export interface DayOptions {
   delays?: { settings: DelaySettings; random: Random };
   // Se suman los afectados por los retrasos y su espera en la recogida
   delayExposure?: DelayExposure;
+  // Se cuentan los emparejados que llegan (ida) o salen (vuelta) antes, a la
+  // hora o después de la deseada: solo para medir, no cambia el día
+  timeOffsets?: Record<Leg, TimeOffsetTally>;
+}
+
+export interface TimeOffsetTally {
+  before: number;
+  onTime: number;
+  after: number;
+}
+
+export function emptyTimeOffsetTally(): TimeOffsetTally {
+  return { before: 0, onTime: 0, after: 0 };
+}
+
+export function tallyTimeOffset(
+  tally: TimeOffsetTally,
+  timeDifferenceMin: number,
+): void {
+  if (timeDifferenceMin < 0) tally.before += 1;
+  else if (timeDifferenceMin > 0) tally.after += 1;
+  else tally.onTime += 1;
 }
 
 // Lo que el tramo pone para los retrasos: sus ofertas y pasajeros, el peso

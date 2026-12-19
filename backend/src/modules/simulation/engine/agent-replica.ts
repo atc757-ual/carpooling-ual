@@ -48,6 +48,7 @@ import {
 import {
   type DayOptions,
   recordLeg,
+  tallyTimeOffset,
   runDelays,
   sumDelays,
 } from './day-options';
@@ -218,7 +219,7 @@ function matchAll(
   {
     passengers,
     offers,
-    context: { searchMs, detourWeight },
+    context: { searchMs, detourWeight, options },
   }: {
     passengers: readonly Commuter[];
     offers: readonly RideOffer[];
@@ -239,6 +240,12 @@ function matchAll(
       unmatched.push(passenger);
     } else {
       board(feed, passenger, match);
+      if (options.timeOffsets) {
+        tallyTimeOffset(
+          options.timeOffsets[match.offer.leg],
+          match.timeDifferenceMin,
+        );
+      }
     }
   }
   return unmatched;
