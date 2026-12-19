@@ -112,6 +112,56 @@ describe('compatibility', () => {
     ).toBe(1);
   });
 
+  describe('with a one-sided window (arrive on time or earlier)', () => {
+    const ON_TIME_OR_EARLIER: MatchCriteria = {
+      ...ARRIVE_AT_810,
+      window: { beforeMin: 30, afterMin: 0 },
+    };
+    // Llega a las 08:10 más estos minutos (negativo: antes)
+    const arrivingBy = (minutes: number) =>
+      candidate({
+        departureAt: new Date(
+          CANDIDATE.departureAt.getTime() + minutes * 60_000,
+        ),
+      });
+
+    it.each([-30, 0])('accepts a trip %i min off', (minutes) => {
+      expect(
+        scoreCandidate(arrivingBy(minutes), ON_TIME_OR_EARLIER),
+      ).toMatchObject({ timeDifferenceMin: minutes });
+    });
+
+    it.each([-31, 1])('rejects a trip %i min off', (minutes) => {
+      expect(
+        scoreCandidate(arrivingBy(minutes), ON_TIME_OR_EARLIER),
+      ).toBeNull();
+    });
+
+    it('measures the time fit against the open side', () => {
+      // 15 min antes, la mitad del lado abierto: 0,6 + 0,4 × 0,5
+      expect(scoreCandidate(arrivingBy(-15), ON_TIME_OR_EARLIER)).toMatchObject(
+        { score: 0.8 },
+      );
+    });
+
+    it('gives no time fit when the expected delay crosses the closed side', () => {
+      // A su hora, pero con 5 min de retraso previsto llegaría tarde
+      expect(
+        scoreCandidate(candidate({ expectedDelayMin: 5 }), ON_TIME_OR_EARLIER),
+      ).toMatchObject({ score: 0.6, timeDifferenceMin: 0 });
+    });
+
+    it('keeps the symmetric margin without a window', () => {
+      expect(scoreCandidate(arrivingBy(1), ARRIVE_AT_810)).not.toBeNull();
+      expect(scoreCandidate(arrivingBy(-20), ARRIVE_AT_810)).not.toBeNull();
+      expect(scoreCandidate(arrivingBy(-21), ARRIVE_AT_810)).toBeNull();
+      // 5 de 20 min de margen: 0,6 + 0,4 × 0,75
+      expect(
+        scoreCandidate(candidate({ expectedDelayMin: 5 }), ARRIVE_AT_810),
+      ).toMatchObject({ score: 0.9 });
+    });
+  });
+
   it('sorts by score and then by departure, dropping the rest', () => {
     const late = candidate({
       tripId: 'late',

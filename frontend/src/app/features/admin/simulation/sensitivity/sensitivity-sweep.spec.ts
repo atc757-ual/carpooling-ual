@@ -1,6 +1,7 @@
 import { provideAppTransloco } from '../../../../core/i18n/testing-transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
+import { ScenarioAdjustments } from '../../../../core/models/admin-simulation.model';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { AdminSimulationSweepsService } from '../../../../core/services/admin/admin-simulation-sweeps.service';
 import { SensitivitySweep } from './sensitivity-sweep';
@@ -10,7 +11,13 @@ describe('SensitivitySweep', () => {
   let fixture: ComponentFixture<SensitivitySweep>;
   const sweeps = { latest: vi.fn(), get: vi.fn(), start: vi.fn() };
 
-  async function render(inputs: { isBlocked?: boolean } = {}): Promise<HTMLElement> {
+  async function render(
+    inputs: {
+      isBlocked?: boolean;
+      adjustments?: ScenarioAdjustments | null;
+      isAdjustmentsValid?: boolean;
+    } = {},
+  ): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [SensitivitySweep],
       providers: [
@@ -24,6 +31,8 @@ describe('SensitivitySweep', () => {
     fixture.componentRef.setInput('replicas', 30);
     fixture.componentRef.setInput('seed', 7);
     fixture.componentRef.setInput('isBlocked', inputs.isBlocked ?? false);
+    fixture.componentRef.setInput('adjustments', inputs.adjustments ?? null);
+    fixture.componentRef.setInput('isAdjustmentsValid', inputs.isAdjustmentsValid ?? true);
     await settle();
     return fixture.nativeElement as HTMLElement;
   }
@@ -133,6 +142,44 @@ describe('SensitivitySweep', () => {
 
     await sweep.handleStart();
     expect(sweeps.start).not.toHaveBeenCalled();
+  });
+
+  it('runs every value with the adjusted assumptions, without the one it varies', async () => {
+    const root = await render({ adjustments: { timeWindowMin: 60, adoptionRate: 0.5 } });
+    const sweep = fixture.componentInstance;
+    sweeps.start.mockResolvedValue(SWEEP);
+    sweeps.get.mockResolvedValue(SWEEP);
+
+    expect(sweep.startLabel()).toBe('Analizar S1 ajustado con estos valores');
+    expect(root.textContent).toContain('con los supuestos ajustados arriba');
+    sweep.handleParameter('adoptionRate');
+    await sweep.handleStart();
+
+    expect(sweeps.start).toHaveBeenCalledWith(
+      expect.objectContaining({
+        parameter: 'adoptionRate',
+        adjustments: { timeWindowMin: 60 },
+      }),
+    );
+  });
+
+  it('sends no adjustments when only the varied assumption was adjusted', async () => {
+    await render({ adjustments: { adoptionRate: 0.5 } });
+    const sweep = fixture.componentInstance;
+    sweeps.start.mockResolvedValue(SWEEP);
+    sweeps.get.mockResolvedValue(SWEEP);
+
+    sweep.handleParameter('adoptionRate');
+    expect(sweep.startLabel()).toBe('Analizar S1 con estos valores');
+    await sweep.handleStart();
+
+    expect(sweeps.start.mock.lastCall?.[0]).not.toHaveProperty('adjustments');
+  });
+
+  it('does not start with invalid adjustments', async () => {
+    await render({ adjustments: { timeWindowMin: 60 }, isAdjustmentsValid: false });
+
+    expect(fixture.componentInstance.canStart()).toBe(false);
   });
 
   it('says why the sweep could not start', async () => {

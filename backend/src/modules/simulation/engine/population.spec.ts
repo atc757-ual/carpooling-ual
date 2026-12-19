@@ -158,6 +158,23 @@ describe('generatePopulation', () => {
     expect(new Set(drivers.map((d) => d.seats))).toEqual(new Set([1, 5]));
   });
 
+  it('marks everybody with the one-sided window only in its scenario (S6)', () => {
+    const adopters = (parameters: ScenarioConfig['parameters']) => {
+      const { drivers, passengers } = generatePopulation(
+        config({ parameters }),
+        createDayRandom(4),
+      );
+      return [...drivers, ...passengers];
+    };
+    const ids = (people: readonly { id: string }[]) => people.map((c) => c.id);
+
+    const oneSided = adopters({ oneSidedWindow: true });
+    expect(oneSided.length).toBeGreaterThan(0);
+    expect(oneSided.every((c) => c.isOneSidedWindow === true)).toBe(true);
+    expect(adopters({}).some((c) => 'isOneSidedWindow' in c)).toBe(false);
+    expect(ids(oneSided)).toEqual(ids(adopters({})));
+  });
+
   it('keeps the same people when every car has the same capacity', () => {
     const origins = (parameters: ScenarioConfig['parameters']) => {
       const { drivers, passengers } = generatePopulation(

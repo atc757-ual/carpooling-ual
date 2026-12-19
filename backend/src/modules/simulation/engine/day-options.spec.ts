@@ -1,6 +1,12 @@
 import type { ScenarioConfig } from '../scenario-config';
 import { simulateDay } from './agent-replica';
-import { type DayOptions, runDelays } from './day-options';
+import {
+  type DayOptions,
+  emptyTimeOffsetTally,
+  runDelays,
+  tallyTimeOffset,
+  type TimeOffsetTally,
+} from './day-options';
 import { LEAVE_RATE } from './delays';
 import { createDayRandom, createRandom } from './population';
 import type { RideOffer } from './ride-matcher';
@@ -233,5 +239,62 @@ describe('simulateDay with the daily options', () => {
     expect(tally.relocated).toBeLessThanOrEqual(tally.searched);
     expect(day.coveredPassengers).toBe(plain.coveredPassengers);
     expect(options.tripLog!.some((trip) => trip.delayMin > 0)).toBe(true);
+  });
+});
+
+describe('tallyTimeOffset', () => {
+  it('counts before, on time and after the desired time', () => {
+    const tally = emptyTimeOffsetTally();
+
+    for (const minutes of [-12, -1, 0, 3]) tallyTimeOffset(tally, minutes);
+
+    expect(tally).toEqual({ before: 2, onTime: 1, after: 1 });
+  });
+});
+
+describe('simulateDay counting the time offsets', () => {
+  // Un día con bastantes emparejados en los dos tramos
+  const BIG_S1: ScenarioConfig = { ...S1, users: 4000 };
+  const S6: ScenarioConfig = {
+    ...BIG_S1,
+    code: 'S6',
+    timeWindowMin: 30,
+    parameters: { ...S1.parameters, oneSidedWindow: true },
+  };
+  const total = ({ before, onTime, after }: TimeOffsetTally) =>
+    before + onTime + after;
+  const emptyOffsets = () => ({
+    'to-campus': emptyTimeOffsetTally(),
+    'from-campus': emptyTimeOffsetTally(),
+  });
+
+  it('counts the matched passengers without changing the day', () => {
+    const timeOffsets = emptyOffsets();
+
+    const day = simulateDay(BIG_S1, createDayRandom(3), null, {
+      timeOffsets,
+    });
+
+    // Todo igual salvo el tiempo de búsqueda, que es de reloj
+    const withoutClock = (result: ReturnType<typeof simulateDay>) => ({
+      ...result,
+      matchingP95Ms: 0,
+    });
+    const counted = withoutClock(day);
+    const plain = withoutClock(simulateDay(BIG_S1, createDayRandom(3)));
+    expect(counted).toEqual(plain);
+    expect(total(timeOffsets['to-campus'])).toBeGreaterThan(0);
+    expect(total(timeOffsets['from-campus'])).toBeGreaterThan(0);
+  });
+
+  it('with the app window, nobody arrives late or leaves early', () => {
+    const timeOffsets = emptyOffsets();
+
+    simulateDay(S6, createDayRandom(3), null, { timeOffsets });
+
+    expect(total(timeOffsets['to-campus'])).toBeGreaterThan(0);
+    expect(timeOffsets['to-campus'].after).toBe(0);
+    expect(total(timeOffsets['from-campus'])).toBeGreaterThan(0);
+    expect(timeOffsets['from-campus'].before).toBe(0);
   });
 });

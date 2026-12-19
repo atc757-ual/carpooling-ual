@@ -5,6 +5,7 @@ import type { SimulationRunStatus } from './simulation-run-status';
 import {
   SimulationSweepsService,
   sweepStatus,
+  withoutSwept,
 } from './simulation-sweeps.service';
 import type { SimulationsService } from './simulations.service';
 
@@ -169,5 +170,18 @@ describe('SimulationSweepsService with adjusted assumptions', () => {
       parameter: 'adoptionRate',
       value: 0.38,
     });
+  });
+});
+
+describe('withoutSwept', () => {
+  it('drops only the adjustment of the swept assumption', () => {
+    expect(withoutSwept(undefined, 'adoptionRate')).toBeUndefined();
+    expect(
+      withoutSwept({ timeWindowMin: 60, adoptionRate: 0.5 }, 'adoptionRate'),
+    ).toEqual({ timeWindowMin: 60 });
+    expect(withoutSwept({ timeWindowMin: 60 }, 'ownCarShare')).toEqual({
+      timeWindowMin: 60,
+    });
+    expect(withoutSwept({ adoptionRate: 0.5 }, 'adoptionRate')).toBeUndefined();
   });
 });
