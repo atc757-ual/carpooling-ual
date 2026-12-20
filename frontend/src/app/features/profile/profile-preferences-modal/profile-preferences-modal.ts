@@ -9,8 +9,6 @@ import {
   MusicPreference,
   PetsPreference,
   SmokingPreference,
-  TIME_TOLERANCES_MIN,
-  TimeToleranceMin,
   TravelPreferences,
 } from '../../../core/models/travel-preferences.model';
 import { TravelPreferencesStore } from '../../../core/services/catalogs/travel-preferences.store';
@@ -19,9 +17,9 @@ import { AuthService } from '../../../core/services/auth/auth.service';
 import { UsersService } from '../../../core/services/users/users.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
-import { PREFERENCE_ICONS, TIME_TOLERANCE_ICON } from '../preference-icons';
+import { PREFERENCE_ICONS } from '../preference-icons';
 
-// Ventana para editar las preferencias de viaje y el margen de búsqueda
+// Ventana para editar las preferencias de viaje
 @Component({
   selector: 'app-profile-preferences-modal',
   imports: [ModalHeader, IonButton, IonIcon, IonSpinner, TranslocoPipe],
@@ -35,23 +33,19 @@ export class ProfilePreferencesModal implements OnInit {
   private readonly toast = inject(ToastService);
 
   @Input() user: User | null = null;
-  @Input() showTolerance = true;
 
   readonly conversation = signal<ConversationPreference | null>(null);
   readonly music = signal<MusicPreference | null>(null);
   readonly smoking = signal<SmokingPreference | null>(null);
   readonly pets = signal<PetsPreference | null>(null);
-  readonly timeTolerance = signal<TimeToleranceMin>(15);
 
   readonly isSaving = signal(false);
 
-  protected readonly tolerances = TIME_TOLERANCES_MIN;
   private readonly travelPreferences = inject(TravelPreferencesStore);
   protected readonly groups = computed(() =>
     this.travelPreferences.groupsFor(this.user?.preferences),
   );
   protected readonly groupIcons = PREFERENCE_ICONS;
-  protected readonly toleranceIcon = TIME_TOLERANCE_ICON;
 
   ngOnInit(): void {
     const prefs = this.user?.preferences;
@@ -59,11 +53,6 @@ export class ProfilePreferencesModal implements OnInit {
     this.music.set(prefs?.music ?? null);
     this.smoking.set(prefs?.smoking ?? null);
     this.pets.set(prefs?.pets ?? null);
-    const userTolerance = this.user?.timeToleranceMin;
-    const validTolerance = (TIME_TOLERANCES_MIN as readonly number[]).includes(userTolerance ?? -1)
-      ? (userTolerance as TimeToleranceMin)
-      : 15;
-    this.timeTolerance.set(validTolerance);
   }
 
   isSelected(groupKey: keyof TravelPreferences, value: string): boolean {
@@ -89,10 +78,6 @@ export class ProfilePreferencesModal implements OnInit {
     }
   }
 
-  handleSelectTolerance(val: TimeToleranceMin): void {
-    this.timeTolerance.set(val);
-  }
-
   async handleSubmit(): Promise<void> {
     if (this.isSaving()) {
       return;
@@ -105,10 +90,7 @@ export class ProfilePreferencesModal implements OnInit {
         smoking: this.smoking(),
         pets: this.pets(),
       };
-      const payload: UpdateMeRequest = {
-        preferences,
-        ...(this.showTolerance ? { timeToleranceMin: this.timeTolerance() } : {}),
-      };
+      const payload: UpdateMeRequest = { preferences };
       const updated = await this.usersService.updateMe(payload);
       this.auth.updateUser(updated);
       void this.toast.showSuccess(

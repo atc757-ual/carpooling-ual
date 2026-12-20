@@ -28,7 +28,6 @@ describe('ProfilePreferencesModal', () => {
       smoking: 'no',
       pets: 'none',
     },
-    timeToleranceMin: 15,
   };
 
   const updateMe = vi.fn().mockResolvedValue(mockUser);
@@ -65,7 +64,6 @@ describe('ProfilePreferencesModal', () => {
     expect(component.music()).toBe('soft');
     expect(component.smoking()).toBe('no');
     expect(component.pets()).toBe('none');
-    expect(component.timeTolerance()).toBe(15);
   });
 
   it('toggles preference option', () => {
@@ -76,14 +74,8 @@ describe('ProfilePreferencesModal', () => {
     expect(component.conversation()).toBeNull();
   });
 
-  it('selects time tolerance', () => {
-    component.handleSelectTolerance(20);
-    expect(component.timeTolerance()).toBe(20);
-  });
-
   it('submits updated preferences', async () => {
     component.toggleOption('music', 'none');
-    component.handleSelectTolerance(10);
 
     await component.handleSubmit();
 
@@ -92,25 +84,6 @@ describe('ProfilePreferencesModal', () => {
         conversation: 'chatty',
         music: 'none',
         smoking: 'no',
-        pets: 'none',
-      },
-      timeToleranceMin: 10,
-    });
-    expect(showSuccess).toHaveBeenCalled();
-    expect(dismiss).toHaveBeenCalledWith(null, 'saved');
-  });
-
-  it('submits updated preferences without timeToleranceMin when showTolerance is false', async () => {
-    component.showTolerance = false;
-    component.toggleOption('smoking', 'yes');
-
-    await component.handleSubmit();
-
-    expect(updateMe).toHaveBeenCalledWith({
-      preferences: {
-        conversation: 'chatty',
-        music: 'soft',
-        smoking: 'yes',
         pets: 'none',
       },
     });
@@ -123,17 +96,16 @@ describe('ProfilePreferencesModal', () => {
     expect(dismiss).toHaveBeenCalledWith(null, 'cancel');
   });
 
-  it('covers pets toggle, selected checks, default tolerances, and submit error path', async () => {
+  it('covers pets toggle, selected checks, a null user, and submit error path', async () => {
     expect(component.isSelected('pets', 'none')).toBe(true);
     component.toggleOption('pets', 'small');
     expect(component.pets()).toBe('small');
     expect(component.isSelected('pets', 'small')).toBe(true);
 
-    // Re-init with null user to cover null preference & invalid tolerance fallback
+    // Re-init with null user to cover null preferences
     component.user = null;
     component.ngOnInit();
     expect(component.conversation()).toBeNull();
-    expect(component.timeTolerance()).toBe(15);
 
     // Error handling in handleSubmit
     updateMe.mockRejectedValueOnce(new Error('save failed'));

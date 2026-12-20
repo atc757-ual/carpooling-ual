@@ -28,10 +28,10 @@ import { DEFAULT_MARGIN_MIN, SearchTripsDto } from './dto/search-trips.dto';
 // (la zona de servicio mide 30 km; sobra para la ruta y el desvío)
 const MAX_TRAVEL_MIN = 120;
 const MS_PER_MINUTE = 60_000;
-// Sin viajes en el rango de Buscar: los más cercanos de ese mismo día fuera
-// de él (al ir, los que llegan antes; al volver, los que salen después), como
-// mucho estos. Los que ya pasaron el corte de solicitudes no salen nunca
-const MAX_OUTSIDE_RANGE_MATCHES = 3;
+// Sin viajes en el rango de Buscar, salen todos los de ese mismo día fuera
+// de él (al ir, los que llegan antes; al volver, los que salen después), del
+// más cercano al más lejano. Los que ya pasaron el corte de solicitudes no
+// salen nunca
 const MINUTES_PER_DAY = 24 * 60;
 // El día de una hora en Almería (AAAA-MM-DD), no en UTC
 const MADRID_DATE = new Intl.DateTimeFormat('en-CA', {
@@ -153,8 +153,7 @@ export class MatchingService {
         (a, b) =>
           Math.abs(a.minutesOutsideRange) - Math.abs(b.minutesOutsideRange) ||
           a.match.candidate.detourMin - b.match.candidate.detourMin,
-      )
-      .slice(0, MAX_OUTSIDE_RANGE_MATCHES);
+      );
   }
 
   // Los viajes que encajan con unos criterios, del más compatible al menos,

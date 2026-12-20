@@ -60,7 +60,7 @@ describe('Users entities (e2e)', () => {
       relations: { driverProfile: true, passengerProfile: true },
     });
 
-    expect(user).toMatchObject({ email: 'ana@ual.es', timeToleranceMin: 15 });
+    expect(user).toMatchObject({ email: 'ana@ual.es' });
     expect(user.driverProfile).toMatchObject({
       isActive: true,
       averageRating: 4.5,

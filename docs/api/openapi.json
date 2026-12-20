@@ -18123,11 +18123,6 @@
             "description": "The mode the user travels with now, the same on every device; null until chosen",
             "example": "passenger"
           },
-          "timeToleranceMin": {
-            "type": "number",
-            "description": "Default time margin of my searches, in minutes (± around the time)",
-            "example": 15
-          },
           "avatarKey": {
             "type": "string",
             "nullable": true,
@@ -18162,7 +18157,6 @@
           "isAccessRevoked",
           "isPrincipalAdmin",
           "activeMode",
-          "timeToleranceMin",
           "avatarKey",
           "bio",
           "preferences",
@@ -18759,17 +18753,6 @@
             "type": "boolean",
             "description": "Let the other person of my trips call me while the trip is in progress. Needs a verified phone (409 PHONE_NOT_VERIFIED)",
             "example": true
-          },
-          "timeToleranceMin": {
-            "type": "number",
-            "enum": [
-              5,
-              10,
-              15,
-              20
-            ],
-            "description": "Default time margin of my searches, in minutes (± around the time)",
-            "example": 15
           },
           "avatarKey": {
             "type": "string",

@@ -512,8 +512,7 @@
     "avatar": "Elige tu avatar",
     "travelPreferences": "Preferencias de viaje",
     "editPreferences": "Editar preferencias de viaje",
-    "emptyPreferences": "Sin especificar",
-    "timeTolerance": "Margen de búsqueda",
+    "emptyPreferences": "Sin indicar",
     "reviews": "Reseñas",
     "emptyReviews": "Aún no tienes reseñas.",
     "reviewsSubtitle": "Aparecerán después de tus primeros viajes.",
@@ -616,8 +615,7 @@
       "conversation": "Conversación",
       "music": "Música",
       "smoking": "Fumar",
-      "pets": "Mascotas",
-      "searchTolerance": "Margen horario en búsquedas"
+      "pets": "Mascotas"
     },
     "phoneModal": {
       "confirmTitle": "Verifica tu teléfono",
@@ -1719,8 +1717,7 @@
       "editVehicle": "Editar vehículo",
       "editPlate": "Editar {{ plate }}",
       "deletePlate": "Eliminar {{ plate }}",
-      "timeMargin": "Margen horario de búsqueda",
-      "preferencesHelp": "Ayudan a coincidir con personas afines, como conductor y como pasajero.",
+      "preferencesHelp": "Las ve quien viaja contigo, conduzcas o vayas de pasajero.",
       "appLanguage": "Idioma de la app",
       "appTheme": "Tema de la app",
       "modelError": "Escribe el modelo, como Ibiza.",

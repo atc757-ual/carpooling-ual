@@ -30,7 +30,7 @@ import { DatetimeField } from '../../../shared/components/ui/datetime-field/date
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { toIsoDate } from '../../../shared/utils/date.util';
 import { missingRouteText, RouteFields } from '../route-fields/route-fields';
-import { DEFAULT_RANGE_MIN, MARGINS, MAX_SEATS, MIN_SEATS } from '../trip-search';
+import { DEFAULT_RANGE_MIN, MAX_SEATS, MIN_SEATS } from '../trip-search';
 import { TimeRangeField } from '../time-range-field/time-range-field';
 import { TripSearchStateService } from '../trip-search-state.service';
 import { estimateTripImpact } from '../trip-impact';
@@ -43,7 +43,6 @@ const LEAD_MINUTES = 30;
 const MINUTE_STEP = 5;
 const LAST_TIME = '23:55';
 const DEFAULT_MARGIN = 20;
-const ALLOWED_MARGINS: ReadonlySet<number> = new Set(MARGINS);
 const MINUTES_PER_DAY = 24 * 60;
 
 export type TimeType = 'arrival' | 'departure';
@@ -126,15 +125,6 @@ export class TripSearchForm {
     () => this.showNewSearch() && this.searchState.search() !== null,
   );
 
-  // Un computed: solo avisa si cambia el número, no con cada cambio del usuario
-  // (editar el nombre no debe tocar el margen)
-  private readonly defaultMargin = computed(() => {
-    const userTolerance = this.auth.currentUser()?.timeToleranceMin;
-    return typeof userTolerance === 'number' && ALLOWED_MARGINS.has(userTolerance)
-      ? userTolerance
-      : DEFAULT_MARGIN;
-  });
-
   readonly form = inject(NonNullableFormBuilder).group({
     // La dirección de fuera del campus (origen al ir, destino al volver),
     // elegida de las sugerencias; null mientras no se elige
@@ -144,7 +134,7 @@ export class TripSearchForm {
     isToCampus: [true],
     // Hoy, dentro de media hora
     date: [toIsoDate(new Date())],
-    margin: [this.defaultMargin()],
+    margin: [DEFAULT_MARGIN],
     // Al ir, la llegada más tarde; al volver, la salida más temprana. El
     // otro lado del rango, range minutos antes (al ir) o después (al volver)
     // Vacía al empezar: la elige el pasajero (con una hora ya puesta, se busca
@@ -263,24 +253,6 @@ export class TripSearchForm {
         untracked(() => this.form.controls.time.setValue(earliest));
       }
     });
-
-    // Al cambiar la tolerancia en Mi perfil, el margen la toma (también si hay
-    // una búsqueda recordada), salvo que se haya cambiado a mano en el
-    // formulario. La primera vez no: al abrir manda la búsqueda recordada o,
-    // sin ella, ya es la tolerancia (fill)
-    let isFirstMargin = true;
-    effect(() => {
-      const margin = this.defaultMargin();
-      if (isFirstMargin) {
-        isFirstMargin = false;
-        return;
-      }
-      untracked(() => {
-        if (!this.form.controls.margin.dirty) {
-          this.form.controls.margin.setValue(margin);
-        }
-      });
-    });
   }
 
   // Limpiar: olvida la búsqueda (también en Buscar) y deja el formulario como
@@ -297,7 +269,7 @@ export class TripSearchForm {
       this.form.patchValue({
         date: toIsoDate(new Date()),
         time: '',
-        margin: this.defaultMargin(),
+        margin: DEFAULT_MARGIN,
         range: DEFAULT_RANGE_MIN,
       });
       return;

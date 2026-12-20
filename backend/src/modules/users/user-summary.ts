@@ -89,8 +89,6 @@ export interface UserSummary {
   isPrincipalAdmin: boolean;
   // NULL hasta que elige con qué modo viaja (ver User.activeMode)
   activeMode: RegistrableProfile | null;
-  // Margen horario por defecto de sus búsquedas, en minutos
-  timeToleranceMin: number;
   avatarKey: string | null;
   bio: string | null;
   preferences: TravelPreferences;

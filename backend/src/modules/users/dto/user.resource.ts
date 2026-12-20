@@ -122,13 +122,6 @@ export class UserResource {
   activeMode: RegistrableProfile | null;
 
   @ApiProperty({
-    description:
-      'Default time margin of my searches, in minutes (± around the time)',
-    example: 15,
-  })
-  timeToleranceMin: number;
-
-  @ApiProperty({
     type: String,
     nullable: true,
     description:
@@ -174,7 +167,6 @@ export function toUserResource(user: UserSummary): UserResource {
     isAccessRevoked: user.isAccessRevoked,
     isPrincipalAdmin: user.isPrincipalAdmin,
     activeMode: user.activeMode,
-    timeToleranceMin: user.timeToleranceMin,
     avatarKey: user.avatarKey,
     bio: user.bio,
     preferences: user.preferences,

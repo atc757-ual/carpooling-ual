@@ -512,8 +512,7 @@
     "avatar": "Choose your avatar",
     "travelPreferences": "Travel preferences",
     "editPreferences": "Edit travel preferences",
-    "emptyPreferences": "Not specified",
-    "timeTolerance": "Search margin",
+    "emptyPreferences": "Not set",
     "reviews": "Reviews",
     "emptyReviews": "You don't have any reviews yet.",
     "reviewsSubtitle": "They will appear after your first trips.",
@@ -616,8 +615,7 @@
       "conversation": "Conversation",
       "music": "Music",
       "smoking": "Smoking",
-      "pets": "Pets",
-      "searchTolerance": "Search time flexibility"
+      "pets": "Pets"
     },
     "phoneModal": {
       "confirmTitle": "Verify your phone",
@@ -1719,8 +1717,7 @@
       "editVehicle": "Edit vehicle",
       "editPlate": "Edit {{ plate }}",
       "deletePlate": "Delete {{ plate }}",
-      "timeMargin": "Search time margin",
-      "preferencesHelp": "They help you match with like-minded people, as a driver and as a passenger.",
+      "preferencesHelp": "Seen by whoever travels with you, whether you drive or ride.",
       "appLanguage": "App language",
       "appTheme": "App theme",
       "modelError": "Enter the model, such as Ibiza.",

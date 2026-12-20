@@ -18,7 +18,7 @@ import { AuthService } from '../../../core/services/auth/auth.service';
 import { UsersService } from '../../../core/services/users/users.service';
 import { TRAVEL_PREFERENCE_GROUPS } from '../../../core/models/travel-preferences.model';
 import { TravelPreferencesStore } from '../../../core/services/catalogs/travel-preferences.store';
-import { PREFERENCE_ICONS, TIME_TOLERANCE_ICON } from '../preference-icons';
+import { PREFERENCE_ICONS } from '../preference-icons';
 import { RATING_ICON } from '../../../shared/utils/rating.util';
 import { ProfileVehicles } from '../profile-vehicles/profile-vehicles';
 import { ProfilePreferencesModal } from '../profile-preferences-modal/profile-preferences-modal';
@@ -81,7 +81,6 @@ export class ProfilePreferencesPage implements OnInit {
       };
     }),
   );
-  readonly timeToleranceLabel = computed(() => `± ${this.user()?.timeToleranceMin ?? 15} min`);
 
   readonly reviewRows = localizedComputed<ReviewRow[]>(() => {
     const ratings = this.user()?.ratings;
@@ -104,7 +103,6 @@ export class ProfilePreferencesPage implements OnInit {
 
   protected readonly editIcon = createOutline;
   protected readonly medalIcon = RATING_ICON;
-  protected readonly toleranceIcon = TIME_TOLERANCE_ICON;
 
   ngOnInit(): void {
     void this.refreshData();

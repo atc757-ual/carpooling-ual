@@ -50,7 +50,7 @@ describe('TravelPreferencesStore', () => {
 
     expect(petsOf(null)).toEqual(['none', 'small_carrier']);
     expect(petsOf('pet_friendly')).toEqual(['none', 'small_carrier', 'pet_friendly']);
-    expect(store.label('pets', 'pet_friendly')).toBe('Se admiten mascotas');
+    expect(store.label('pets', 'pet_friendly')).toBe('Mascotas bienvenidas');
   });
 
   it('has no texts until the options arrive', async () => {

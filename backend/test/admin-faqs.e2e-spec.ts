@@ -286,7 +286,7 @@ describe('Admin FAQs (e2e)', () => {
 
     expect(byEnglish.body).toHaveLength(1);
     expect(bySpanish.body).toHaveLength(1);
-    expect(published.body).toHaveLength(18);
+    expect(published.body).toHaveLength(19);
   });
 
   it('rejects what does not exist or is not valid', async () => {
