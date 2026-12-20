@@ -68,4 +68,5 @@ Si el viaje ya está en marcha, `demo:drive` solo sigue moviendo el coche desde 
 
 - **«No demo driver… run demo:setup»:** no existe la base de la demo, o se borró. Ejecuta `npm run demo:setup`.
 - **«The demo trip is not active»:** el viaje de hoy ya terminó o se canceló. Ejecuta `npm run demo:setup`.
+- **«La base de la demo no se creó con las migraciones de esta copia del código»:** `demo:dev` compara las migraciones de la base con las del código y no arranca si no coinciden. Pasa al montar la demo desde una rama y arrancarla desde otra copia, más vieja o más nueva. El mensaje dice qué migraciones faltan o sobran. Ejecuta `npm run demo:setup` desde la copia con la que vas a arrancar: borra y crea de nuevo la base de la demo.
 - **OSRM:** las rutas salen del OSRM de `OSRM_URL` (por defecto `http://localhost:5000`). Sin él, la publicación usa la ruta aproximada.
