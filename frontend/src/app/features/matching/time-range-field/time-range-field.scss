@@ -231,6 +231,12 @@
   position: relative;
 }
 
+// El foco del range nativo (oculto) se ve en la cinta
+.time-range__tape-wrap:has(.time-range__tape-input:focus-visible) .time-range__tape {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 // El margen: azul claro, fijo junto a la aguja (al ir, a su izquierda; al
 // volver, a su derecha); la regla pasa por detrás
 .time-range__band {
@@ -352,10 +358,17 @@
   }
 }
 
+// El margen: un fieldset sin su marco; la leyenda, como la etiqueta de un campo
 .time-range__margin {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-s);
+    padding: 0;
+  }
 }
 
 .time-range__chips {
@@ -364,7 +377,10 @@
   gap: var(--space-s);
 }
 
+// Cada margen: la etiqueta de un radio nativo (oculto), con aspecto de botón
 .time-range__chip {
+  display: inline-flex;
+  align-items: center;
   min-height: 2.5rem;
   padding: 0 var(--space-base);
   border: var(--border-width-s) solid var(--color-border-strong, var(--ion-border-color));
@@ -375,14 +391,14 @@
   font-size: var(--font-size-body-s);
   cursor: pointer;
 
-  &:focus-visible {
+  &:has(input:focus-visible) {
     outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
   }
 }
 
 // Un margen que no cabe (hoy, más que el tiempo que queda hasta la hora)
-.time-range__chip:disabled {
+.time-range__chip--disabled {
   border-color: var(--color-border, var(--ion-border-color));
   color: var(--color-text-muted);
   opacity: 0.5;

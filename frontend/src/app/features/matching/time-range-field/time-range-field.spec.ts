@@ -135,6 +135,12 @@ describe('TimeRangeField', () => {
     expect(field.anchorTime()).toBe('10:45');
     press('Enter');
     expect(field.anchorTime()).toBe('10:45');
+
+    // Inicio, Fin o el lector de pantalla cambian el range nativo
+    field.handleTapeInput('720');
+    expect(field.anchorTime()).toBe('12:00');
+    field.handleTapeInput('0');
+    expect(field.anchorTime()).toBe('10:45');
   });
 
   it('marks the field in red when the time is missing', () => {

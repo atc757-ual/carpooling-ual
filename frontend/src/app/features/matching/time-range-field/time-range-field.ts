@@ -152,11 +152,10 @@ export class TimeRangeField {
     if (anchor === null) {
       return MAX_RANGE_MIN;
     }
-    return this.isToCampus()
-      ? this.minTime()
-        ? anchor - this.nowMinutes()
-        : anchor
-      : LAST_MINUTE - anchor;
+    if (!this.isToCampus()) {
+      return LAST_MINUTE - anchor;
+    }
+    return this.minTime() ? anchor - this.nowMinutes() : anchor;
   });
   // El margen que se aplica: el elegido si cabe; si no, el botón más grande
   // que cabe. El elegido se recuerda: al mover la hora más tarde, vuelve
@@ -172,6 +171,7 @@ export class TimeRangeField {
 
   // B: la regla
   protected readonly tapeTicks = TAPE_TICKS;
+  protected readonly lastMinute = LAST_MINUTE;
   protected readonly toTime = toTime;
   private readonly tape = viewChild<ElementRef<HTMLElement>>('tape');
   private settleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -276,7 +276,8 @@ export class TimeRangeField {
     }
   }
 
-  // B: con el teclado, de 5 en 5 min (flechas) o de hora en hora (Re Pág/Av Pág)
+  // B: con el teclado, en el range nativo: de 5 en 5 min (flechas) o de hora
+  // en hora (Re Pág/Av Pág; el navegador saltaría un 10 % del día)
   handleTapeKey(event: KeyboardEvent): void {
     const steps: Record<string, number> = {
       ArrowLeft: -5,
@@ -294,6 +295,13 @@ export class TimeRangeField {
     event.preventDefault();
     this.anchor.set(Math.min(Math.max(anchor + step, this.earliestMinutes()), LAST_MINUTE));
     // Sin animación: con ella, el lector de pantalla leería cada hora de paso
+    this.scrollTape('instant');
+  }
+
+  // B: el range nativo cambiado de otra forma (Inicio, Fin, el lector de
+  // pantalla)
+  handleTapeInput(value: string): void {
+    this.anchor.set(Math.min(Math.max(Number(value), this.earliestMinutes()), LAST_MINUTE));
     this.scrollTape('instant');
   }
 

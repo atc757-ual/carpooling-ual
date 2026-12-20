@@ -172,11 +172,10 @@ export class TripSearchForm {
       return null;
     }
     const route = missingRouteText(this.value());
-    const time = this.value().time
-      ? null
-      : translate(
-          this.isToCampus() ? 'search.missing.arrivalTime' : 'search.missing.departureTime',
-        );
+    const timeKey = this.isToCampus()
+      ? 'search.missing.arrivalTime'
+      : 'search.missing.departureTime';
+    const time = this.value().time ? null : translate(timeKey);
     return [route, time].filter(Boolean).join(' ') || null;
   });
   readonly isTimeMissing = computed(() => this.hasTriedSubmit() && !this.value().time);

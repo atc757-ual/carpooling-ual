@@ -38,7 +38,7 @@
     <div class="modal-body time-range__dialog">
       @if (mode() === 'question') {
         <!-- A: la pregunta (en el cuerpo: en la cabecera se cortaba) y la rueda
-             abierta, a todo el ancho -->
+             abierta, a lo ancho de la ventana -->
         <h2 class="time-range__question">
           {{
             (isToCampus() ? 'search.range.questionArrival' : 'search.range.questionDeparture')
@@ -73,31 +73,35 @@
            uno debajo de otro; en el escritorio, en una fila, con «Aceptar» a
            la derecha -->
       <div class="time-range__footer">
-        <div
-          class="time-range__margin"
-          role="radiogroup"
-          [attr.aria-labelledby]="labelId + '-other'"
-        >
-          <span [id]="labelId + '-other'" class="text-label text-label--strong">{{
-            (isToCampus() ? 'search.range.canArriveEarlier' : 'search.range.canLeaveLater')
-              | transloco
-          }}</span>
+        <fieldset class="time-range__margin">
+          <legend class="text-label text-label--strong">
+            {{
+              (isToCampus() ? 'search.range.canArriveEarlier' : 'search.range.canLeaveLater')
+                | transloco
+            }}
+          </legend>
           <div class="time-range__chips">
             @for (option of marginOptions; track option) {
-              <button
-                type="button"
-                role="radio"
+              <!-- Un radio nativo, oculto, con la etiqueta como botón -->
+              <label
                 class="time-range__chip"
                 [class.time-range__chip--selected]="effectiveRange() === option"
-                [disabled]="option > maxMargin()"
-                [attr.aria-checked]="effectiveRange() === option"
-                (click)="setMargin(option)"
+                [class.time-range__chip--disabled]="option > maxMargin()"
               >
+                <input
+                  type="radio"
+                  class="visually-hidden"
+                  [name]="labelId + '-margin'"
+                  [value]="option"
+                  [checked]="effectiveRange() === option"
+                  [disabled]="option > maxMargin()"
+                  (change)="setMargin(option)"
+                />
                 {{ formatDuration(option) }}
-              </button>
+              </label>
             }
           </div>
-        </div>
+        </fieldset>
         <ion-button class="time-range__accept" [disabled]="anchor() === null" (click)="accept()">{{
           'common.accept' | transloco
         }}</ion-button>
@@ -149,20 +153,27 @@
               [style.--band-width.px]="bandWidth()"
               aria-hidden="true"
             ></span>
-            <div
-              #tape
-              class="time-range__tape"
-              tabindex="0"
-              role="slider"
+            <!-- Para el teclado y el lector de pantalla, un range nativo (oculto
+                 a la vista) con la hora; la cinta es lo que se ve y se arrastra -->
+            <input
+              type="range"
+              class="visually-hidden time-range__tape-input"
+              [min]="earliestMinutes()"
+              [max]="lastMinute"
+              step="5"
+              [value]="anchor()"
               [attr.aria-label]="
                 (isToCampus() ? 'search.arrivalTime' : 'search.departureTime') | transloco
               "
-              [attr.aria-valuemin]="earliestMinutes()"
-              aria-valuemax="1435"
-              [attr.aria-valuenow]="anchor()"
               [attr.aria-valuetext]="anchorTime()"
-              (scroll)="handleTapeScroll()"
               (keydown)="handleTapeKey($event)"
+              (input)="handleTapeInput($any($event.target).value)"
+            />
+            <div
+              #tape
+              class="time-range__tape"
+              aria-hidden="true"
+              (scroll)="handleTapeScroll()"
               (wheel)="handleTapeWheel($event)"
               (pointerdown)="handleTapePointerDown($event)"
               (pointermove)="handleTapePointerMove($event)"
