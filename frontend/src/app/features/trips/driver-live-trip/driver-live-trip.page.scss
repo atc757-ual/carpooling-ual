@@ -278,7 +278,7 @@ ion-spinner.pickup-slide__spinner {
   background: var(--color-primary-subtle);
   color: var(--color-link);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  line-height: var(--line-height-caption);
 
   ion-icon {
     flex: none;

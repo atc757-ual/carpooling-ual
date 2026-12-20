@@ -12,11 +12,12 @@
   <!-- Cada campo lleva el icono de su papel: un círculo el origen y un pin
        el destino -->
   <div class="route-fields__field">
-    <div class="route-fields__head">
-      @if (showLabel()) {
+    <!-- Solo con la etiqueta: vacía, ocupaba el gap y dejaba 8px de más -->
+    @if (showLabel()) {
+      <div class="route-fields__head">
         <span class="text-label text-label--strong">{{ 'search.route' | transloco }}</span>
-      }
-    </div>
+      </div>
+    }
     <div class="route-fields__route">
       @if (isToCampus()) {
         <ng-container

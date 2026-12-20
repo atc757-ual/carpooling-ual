@@ -24,6 +24,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- **Buscar, plazas:** las plazas de cada resultado son siempre una etiqueta: verde con dos o más libres y ámbar con una, que dice «Única plaza» si el viaje solo ofrecía una y «Última plaza» si ofrecía más. Ordenar por «Hora más cercana».
+- **Avisos y mensajes nuevos:** al llegar un aviso, la campana se balancea y luego aparece su globo rojo (o la cifra da un salto). Al llegar un mensaje, en el móvil, un trazo azul recorre el icono de Mensajes y aparece su globo, ahora azul para distinguirlo de los avisos y algo más pegado al icono. Sin movimiento si el sistema pide reducirlo.
+- **Viaje en curso en la barra:** mientras se está en otra pestaña, el coche se ve en azul claro con su pulso; en azul lleno solo en su pantalla.
+
 - **Antelación mínima de 30 min para publicar:** publicar un viaje o mover su salida pide ahora al menos 30 minutos de antelación (antes, una hora), el valor base de Agatz et al. (2011, Transportation Research Part B 45(9)). Encaja con los demás tiempos: el aviso de solicitudes pendientes (30 min), la cancelación tardía del conductor (20 min, quedan 10 para cancelar sin penalización) y el corte de solicitudes (10 min, quedan 20 para pedir y aceptar plaza). Publicar propone por defecto la llegada que deja salir dentro de media hora y los mensajes de `DEPARTURE_TOO_SOON` lo dicen. Solo afecta a la app: el simulador no usa esta antelación.
 - **Buscar y Publicar, qué falta del trayecto:** «Buscar viaje» y «Siguiente» ya no esperan desactivados a que se elijan la dirección y el parking. Al pulsarlos sin ellos, los campos que faltan se ponen en rojo y se sacuden un instante (sin movimiento si el sistema pide reducirlo), y un aviso junto al botón dice cuáles («Falta elegir el origen y el destino.», según el sentido), que el lector de pantalla anuncia. Se actualiza al rellenar y desaparece cuando no falta nada. El campo de dirección ya no repite «Elige una dirección de la lista.» debajo.
 - **Parking del campus:** en el móvil se elige en una hoja y en escritorio en el desplegable del campo. Se puede quitar la selección o elegir una marca en el mapa del campus.
@@ -59,6 +63,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Pantallas de acceso, espacios:** 16px entre los elementos de un formulario (antes, 24, que con los 8 que reserva cada campo se veían 32). En la bienvenida, 32px entre el texto y los botones y sobre el logotipo en el móvil (#628).
 
 ### Fixed
+
+- **Accesibilidad:** sin errores de axe en las pantallas principales. Las tarjetas de resultado toman el nombre de su contenido (con la ruta para el lector de pantalla), el resumen de Buscar ya no es una segunda cabecera y la barra de pestañas tiene nombre. Espaciado igual alrededor de los avisos de Buscar; tamaños, alturas de línea e iconos con los tokens del diseño, y los iconos de la cabecera alineados con el contenido.
 
 - **Buscar, sin perder viajes cuando hay muchos:** a la ida al campus, la búsqueda ya solo tiene en cuenta los viajes que pueden llegar en el margen de la hora, y empieza por los que llegan más cerca de ella. Antes se quedaba con los 10 más cercanos a la dirección, aunque llegaran a otra hora, y con muchos viajes dejaba fuera a los que sí encajaban. Las reglas del matching no cambian (#669).
 - **Mis viajes, al día sin salir de la pantalla:** se actualiza cuando llega un aviso (plaza aceptada, retraso, cancelación…) y tras las acciones del conductor (decidir una solicitud, cambiar el vehículo, marcar subida, bajada o no presentado), sin que vuelva a aparecer la carga inicial (#668).

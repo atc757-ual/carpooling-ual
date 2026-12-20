@@ -63,7 +63,7 @@
 
 .trip-card__driver {
   margin: 0;
-  line-height: 1.3;
+  line-height: var(--line-height-body-s);
 }
 
 // Las preferencias del conductor: píldoras como en el detalle, en una fila
@@ -105,14 +105,6 @@
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
-  white-space: nowrap;
-}
-
-// Plazas libres en verde; «Última plaza» y «Ya solicitado» usan .status
-.trip-card__seats {
-  color: var(--color-eco-text);
-  font-size: var(--font-size-body-s);
-  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 

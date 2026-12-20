@@ -1,5 +1,5 @@
 import { setAppLocale } from '../../core/i18n/app-locale';
-import { Component, signal, TemplateRef } from '@angular/core';
+import { Component, signal, TemplateRef, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { IonTabs, NavController, provideIonicAngular } from '@ionic/angular';
@@ -26,7 +26,7 @@ import { PermissionPromptsService } from '../../core/services/push/permission-pr
 import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { NextDeparture, NextDepartureService } from './next-departure.service';
 import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
-import { MESSAGES_REFRESH_MS, TabsPage } from './tabs.page';
+import { BELL_RING_MS, MESSAGES_REFRESH_MS, MESSAGES_RING_MS, TabsPage } from './tabs.page';
 
 @Component({ template: '' })
 class BlankPage {}
@@ -74,6 +74,7 @@ describe('TabsPage', () => {
   const arrivalVersion = signal(0);
   const refreshUnread = vi.fn().mockResolvedValue(undefined);
   const unreadMessages = signal(0);
+  const messagesArrivalVersion = signal(0);
   const refreshUnreadMessages = vi.fn().mockResolvedValue(undefined);
   const liveTrip = signal<LiveTrip | null>(null);
   const refreshLiveTrip = vi.fn().mockResolvedValue(undefined);
@@ -133,6 +134,7 @@ describe('TabsPage', () => {
           provide: ChatService,
           useValue: {
             unreadConversationCount: unreadMessages,
+            arrivalVersion: messagesArrivalVersion,
             refreshUnread: refreshUnreadMessages,
             liveTrip,
             liveTripKnown,
@@ -177,6 +179,7 @@ describe('TabsPage', () => {
     arrivalVersion.set(0);
     refreshUnread.mockClear();
     unreadMessages.set(0);
+    messagesArrivalVersion.set(0);
     refreshUnreadMessages.mockClear();
     liveTrip.set(null);
     liveTripKnown.set(true);
@@ -480,6 +483,75 @@ describe('TabsPage', () => {
       fixture.destroy();
       vi.useRealTimers();
     }
+  });
+
+  // Animaciones de llegada: la clase se pone tras RING_RESTART_MS (50 ms, para
+  // que la animación pueda volver a empezar) y se quita al acabar
+  describe('arrival animations', () => {
+    const RING_RESTART_MS = 50;
+    const query = (selector: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(selector);
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+      fixture.destroy();
+      vi.useRealTimers();
+    });
+
+    function arrive(
+      count: WritableSignal<number>,
+      version: WritableSignal<number>,
+      unreadAfter: number,
+    ): void {
+      count.set(unreadAfter);
+      version.update((value) => value + 1);
+      TestBed.tick();
+      vi.advanceTimersByTime(RING_RESTART_MS);
+      fixture.detectChanges();
+    }
+
+    it('rings the bell and pops its badge when a notice arrives without one', () => {
+      render();
+      fixture.detectChanges();
+
+      arrive(unread, arrivalVersion, 1);
+
+      expect(query('.bell-button')?.classList).toContain('bell-button--ring');
+      expect(query('.bell-button__badge')?.classList).toContain('count-badge--pop');
+
+      vi.advanceTimersByTime(BELL_RING_MS);
+      fixture.detectChanges();
+      expect(query('.bell-button')?.classList).not.toContain('bell-button--ring');
+      expect(query('.bell-button__badge')?.classList).not.toContain('count-badge--pop');
+    });
+
+    it('bumps the badge when there was one already', () => {
+      unread.set(2);
+      render();
+      fixture.detectChanges();
+
+      arrive(unread, arrivalVersion, 3);
+
+      expect(query('.bell-button')?.classList).toContain('bell-button--ring');
+      expect(query('.bell-button__badge')?.classList).toContain('count-badge--bump');
+      expect(query('.bell-button__badge')?.classList).not.toContain('count-badge--pop');
+    });
+
+    it('traces the Messages icon on mobile and pops its badge when a message arrives', () => {
+      render();
+      fixture.detectChanges();
+      expect(query('svg.messages-trace')).toBeNull();
+
+      arrive(unreadMessages, messagesArrivalVersion, 1);
+
+      expect(query('svg.messages-trace')).not.toBeNull();
+      expect(query('.tab-badge--icon')?.classList).toContain('count-badge--pop');
+
+      vi.advanceTimersByTime(MESSAGES_RING_MS);
+      fixture.detectChanges();
+      expect(query('svg.messages-trace')).toBeNull();
+      expect(query('.tab-badge--icon')?.classList).not.toContain('count-badge--pop');
+    });
   });
 
   it('does not count the notifications without a session (e.g. when logging out)', async () => {

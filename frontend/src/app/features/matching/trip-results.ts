@@ -83,6 +83,7 @@ export function toTripResult(match: TripMatch, search: TripSearch): TripResult {
       isEmailVerified: true,
     },
     freeSeats: match.availableSeats,
+    offeredSeats: match.offeredSeats,
     ...(match.expectedDelayMin && { expectedDelayMin: match.expectedDelayMin }),
     ...(typeof match.minutesOutsideRange === 'number' && {
       minutesOutsideRange: match.minutesOutsideRange,

@@ -11,6 +11,7 @@ import {
   signal,
   untracked,
   viewChild,
+  WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -96,6 +97,19 @@ const MESSAGES_TAB: Tab = {
   labelKey: 'common.nav.messages',
   icon: chatbubblesOutline,
 };
+// El contorno de chatbubbles-outline (Ionicons, MIT): al llegar un mensaje,
+// un trazo azul lo recorre por encima del icono
+export const MESSAGES_TRACE_PATHS = [
+  'M431 320.6c-1-3.6 1.2-8.6 3.3-12.2a34 34 0 0 1 2.1-3.1A162 162 0 0 0 464 215c.3-92.2-77.5-167-173.7-167-83.9 0-153.9 57.1-170.3 132.9a160.7 160.7 0 0 0-3.7 34.2c0 92.3 74.8 169.1 171 169.1 15.3 0 35.9-4.6 47.2-7.7s22.5-7.2 25.4-8.3a26.4 26.4 0 0 1 9.3-1.7 26 26 0 0 1 10.1 2l56.7 20.1a13.5 13.5 0 0 0 3.9 1 8 8 0 0 0 8-8 13 13 0 0 0-.5-2.7Z',
+  'M66.46 232a146.23 146.23 0 0 0 6.39 152.67c2.31 3.49 3.61 6.19 3.21 8s-11.93 61.87-11.93 61.87a8 8 0 0 0 2.71 7.68A8.17 8.17 0 0 0 72 464a7.3 7.3 0 0 0 2.91-.6l56.21-22a15.7 15.7 0 0 1 12 .2c18.94 7.38 39.88 12 60.83 12A159.2 159.2 0 0 0 284 432.11',
+];
+// Lo que dura cada animación (en el SCSS, lo mismo): la campana vibra y luego
+// sale su globo; el trazo recorre el bocadillo y al apagarse sale el globo
+export const BELL_RING_MS = 1200;
+export const MESSAGES_RING_MS = 1800;
+// Cómo entra el globo: desde cero si no había, o un salto si ya estaba
+export type BadgeIntro = 'pop' | 'bump';
+const RING_RESTART_MS = 50;
 // Cada cuánto se mira si hay mensajes nuevos (el punto de la pestaña)
 export const MESSAGES_REFRESH_MS = 30_000;
 export const NOTIFICATIONS_REFRESH_MS = 15_000;
@@ -273,7 +287,7 @@ export class TabsPage implements OnInit {
   // cada 15 segundos mientras la aplicación está visible.
   readonly unreadCount = this.notifications.unreadCount;
   readonly unreadCountLabel = computed(() => badgeLabel(this.unreadCount()));
-  readonly bellPulse = signal(false);
+  readonly bellRing = signal<BadgeIntro | null>(null);
   readonly bellLabel = computed(() => {
     this.language.currentLanguage();
     const count = this.unreadCount();
@@ -292,6 +306,8 @@ export class TabsPage implements OnInit {
   // desapercibido). Al entrar, en cada navegación y cada 30 s
   readonly unreadMessages = this.chat.unreadConversationCount;
   readonly unreadMessagesLabel = computed(() => badgeLabel(this.unreadMessages()));
+  readonly messagesRing = signal<BadgeIntro | null>(null);
+  protected readonly messagesTracePaths = MESSAGES_TRACE_PATHS;
 
   constructor() {
     keepChromeInActivePage({
@@ -310,17 +326,46 @@ export class TabsPage implements OnInit {
     // El botón atrás del sistema (Android) pregunta también a las pestañas
     afterNextRender(() => this.backButton.trackOutlet(this.ionTabs().outlet, this.destroyRef));
     let previousVersion = this.notifications.arrivalVersion();
+    let previousUnread = this.notifications.unreadCount();
     effect(() => {
       const version = this.notifications.arrivalVersion();
+      const unread = this.notifications.unreadCount();
       if (version > previousVersion) {
-        previousVersion = version;
         // Un aviso nuevo suele ser un cambio hecho por otro (una plaza
         // aceptada, un viaje cancelado o empezado): los viajes, al día
         untracked(() => this.myTripsChanges.notify());
-        this.bellPulse.set(true);
-        setTimeout(() => this.bellPulse.set(false), 900);
+        this.ring(this.bellRing, previousUnread > 0, BELL_RING_MS);
       }
+      previousVersion = version;
+      previousUnread = unread;
     });
+    let previousChatVersion = this.chat.arrivalVersion();
+    let previousChatUnread = this.chat.unreadConversationCount();
+    effect(() => {
+      const version = this.chat.arrivalVersion();
+      const unread = this.chat.unreadConversationCount();
+      if (version > previousChatVersion) {
+        this.ring(this.messagesRing, previousChatUnread > 0, MESSAGES_RING_MS);
+      }
+      previousChatVersion = version;
+      previousChatUnread = unread;
+    });
+  }
+
+  // Arranca la animación de llegada (de nuevo si ya estaba en marcha) y la
+  // quita al acabar
+  private readonly ringTimers = new Map<WritableSignal<BadgeIntro | null>, number>();
+  private ring(state: WritableSignal<BadgeIntro | null>, hadBadge: boolean, ms: number): void {
+    clearTimeout(this.ringTimers.get(state));
+    state.set(null);
+    // Un momento sin la clase, para que la animación vuelva a empezar
+    window.setTimeout(() => {
+      state.set(hadBadge ? 'bump' : 'pop');
+      this.ringTimers.set(
+        state,
+        window.setTimeout(() => state.set(null), ms),
+      );
+    }, RING_RESTART_MS);
   }
 
   protected readonly backIcon = arrowBackOutline;
