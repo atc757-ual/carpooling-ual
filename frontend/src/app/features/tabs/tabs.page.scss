@@ -317,7 +317,9 @@ ion-tab-button {
 // con su icono alineado con el margen de la página (sobresale lo que el
 // círculo de 44px rodea al icono de 24px)
 .app-header ion-buttons .header-action:last-child {
-  margin-inline-end: -0.625rem; // -10px: (44 − 24) / 2
+  // −17px: 10 de la caja ((44 − 24) / 2), 4 del relleno de la barra y 3 del
+  // aire del dibujo. Así la campana, no su caja, acaba en el margen de 16px
+  margin-inline-end: -1.0625rem;
 }
 
 // El icono, con el contador encima en la campana

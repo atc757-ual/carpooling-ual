@@ -66,6 +66,8 @@
   --box-size-l: 2.5rem; // 40px
 
   // Iconos (font-size de ion-icon, o el ancho y alto de un SVG)
+  // Solo para dibujos en miniatura (la maqueta del móvil del recorrido)
+  --icon-size-mini: 0.75rem; // 12px
   --icon-size-xs: 0.875rem; // 14px
   --icon-size-s: 1rem; // 16px
   --icon-size-m: 1.125rem; // 18px
@@ -150,6 +152,9 @@
   --font-size-label: 0.875rem; // 14px
   --font-size-caption: 0.75rem; // 12px
   --font-size-eyebrow: 0.75rem; // 12px
+  // Solo para dibujos en miniatura (la maqueta del móvil del recorrido): no
+  // es texto para leer
+  --font-size-mini: 0.5rem; // 8px
 
   // Tipografía: interlineado. Sin unidad en los tamaños fluidos; en rem
   // (múltiplos de 4px) en los fijos, para encajar en la rejilla de espaciado.

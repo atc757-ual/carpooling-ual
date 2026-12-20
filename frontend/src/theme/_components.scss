@@ -104,7 +104,10 @@ ion-toolbar ion-buttons ion-button.back-button.button-has-icon-only.button-clear
   max-width: var(--back-button-size);
   height: var(--back-button-size);
   margin: 0;
-  margin-inline-start: -0.75rem; // 12px: (52 − 28) / 2
+  // −16px: 12 de la caja ((52 − 28) / 2) y 4 del aire que la flecha lleva
+  // dentro de su dibujo. Así la flecha, no su caja, empieza en el margen de
+  // 16px del contenido
+  margin-inline-start: calc(-1 * var(--space-base));
 
   ion-icon {
     width: 1.75rem; // 28px
@@ -127,7 +130,7 @@ ion-back-button.back-button {
   align-self: flex-start;
   width: var(--back-button-size);
   height: var(--back-button-size);
-  margin-inline-start: -0.75rem; // 12px
+  margin-inline-start: calc(-1 * var(--space-base)); // −16px, como el de arriba
 
   &::part(native) {
     justify-content: center;
@@ -146,9 +149,9 @@ ion-back-button.back-button {
   display: grid;
   grid-template-columns: var(--back-button-size) 1fr var(--back-button-size); // la flecha
   align-items: center;
-  // Sale 12px por cada lado (lo que se desplaza la flecha): el icono empieza
+  // Sale 16px por cada lado (lo que se desplaza la flecha): la flecha empieza
   // en el margen y el título queda en el centro del contenido
-  margin-inline: -0.75rem;
+  margin-inline: calc(-1 * var(--space-base));
 
   .back-button {
     margin-inline-start: 0;
