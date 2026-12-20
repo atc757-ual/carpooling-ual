@@ -108,14 +108,6 @@
   white-space: nowrap;
 }
 
-// Plazas libres en verde; «Última plaza» y «Ya solicitado» usan .status
-.trip-card__seats {
-  color: var(--color-eco-text);
-  font-size: var(--font-size-body-s);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-
 .trip-card__best {
   color: var(--color-eco-text);
   font-size: var(--font-size-caption);

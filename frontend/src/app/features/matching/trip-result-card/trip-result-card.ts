@@ -47,8 +47,16 @@ export class TripResultCard {
   protected readonly fitLabel = computed(() => MATCH_FIT_LABELS[this.fit()]);
 
   readonly isLastSeat = computed(() => this.trip().freeSeats === 1);
-  // «3 plazas»
-  readonly seatsLabel = localizedComputed(() => formatSeats(this.trip().freeSeats));
+  // «3 plazas»; con una libre, «Única plaza» si solo ofrecía esa y «Última
+  // plaza» si ya se han ocupado las demás. Lo mismo en la píldora y en la
+  // etiqueta del enlace
+  readonly seatsLabel = localizedComputed(() => {
+    const { freeSeats, offeredSeats } = this.trip();
+    if (freeSeats !== 1) {
+      return formatSeats(freeSeats);
+    }
+    return translate(offeredSeats === 1 ? 'searchResults.onlySeat' : 'searchResults.lastSeat');
+  });
 
   // Sin repetir la calle de la ruta: dónde y cuándo le recoge. En paradas, la
   // suya (andando); si no, el desvío y la hora de recogida (o de salida)

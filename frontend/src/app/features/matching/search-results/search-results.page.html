@@ -198,10 +198,7 @@
                     >
                       @if (hasRange()) {
                         <ion-select-option value="closest">{{
-                          (search.direction === 'to-campus'
-                            ? 'searchResults.closestArrival'
-                            : 'searchResults.closestDeparture'
-                          ) | transloco
+                          'searchResults.closest' | transloco
                         }}</ion-select-option>
                       }
                       <ion-select-option value="detour">{{

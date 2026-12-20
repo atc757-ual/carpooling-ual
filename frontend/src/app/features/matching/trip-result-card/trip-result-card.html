@@ -35,10 +35,14 @@
       <div class="trip-card__status">
         @if (isRequested()) {
           <span class="status status--info">{{ 'searchResults.requested' | transloco }}</span>
-        } @else if (isLastSeat()) {
-          <span class="status status--pending">{{ 'searchResults.lastSeat' | transloco }}</span>
         } @else {
-          <span class="trip-card__seats">{{ seatsLabel() }}</span>
+          <!-- Siempre en píldora: verde con plazas; ámbar con la última o la única -->
+          <span
+            class="status trip-card__seats"
+            [class.status--accepted]="!isLastSeat()"
+            [class.status--pending]="isLastSeat()"
+            >{{ seatsLabel() }}</span
+          >
         }
       </div>
     </div>
