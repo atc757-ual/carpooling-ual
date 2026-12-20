@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { PlatformSettings } from '../settings.service';
+import {
+  SEARCH_RANGE_CONTROLS,
+  type PlatformSettings,
+  type SearchRangeControl,
+} from '../settings.service';
 
 // Los ajustes que necesita la app (p. ej. si enseña «Publicar varios días»)
 export class PlatformSettingsResource {
@@ -23,6 +27,14 @@ export class PlatformSettingsResource {
     maximum: 4,
   })
   maxSeatsPerRequest: number;
+
+  @ApiProperty({
+    enum: SEARCH_RANGE_CONTROLS,
+    description:
+      'How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons',
+    example: 'question',
+  })
+  searchRangeControl: SearchRangeControl;
 }
 
 class SettingsEditorResource {
@@ -113,6 +125,7 @@ export function toPlatformSettingsResource(
     href: '/api/settings',
     multiDayPublishing: settings.multiDayPublishing,
     maxSeatsPerRequest: settings.maxSeatsPerRequest,
+    searchRangeControl: settings.searchRangeControl,
   };
 }
 

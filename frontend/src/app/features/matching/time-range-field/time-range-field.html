@@ -1,0 +1,207 @@
+<!-- Un solo campo, como el de la fecha: vacío al empezar («Elige hora») y,
+     con la hora elegida, solo ella («09:00»): el rango se ve en la ventana. Abre una ventana para elegirla -->
+<div class="time-range__control">
+  <span [id]="labelId" class="text-label text-label--strong">{{
+    (isToCampus() ? 'search.arrivalTime' : 'search.departureTime') | transloco
+  }}</span>
+  <button
+    type="button"
+    class="time-range__box"
+    [class.time-range__box--error]="hasError()"
+    aria-haspopup="dialog"
+    [attr.aria-labelledby]="labelId + ' ' + labelId + '-value'"
+    [attr.aria-invalid]="hasError() || null"
+    (click)="open()"
+  >
+    <ion-icon [icon]="timeIcon" aria-hidden="true" />
+    <span
+      [id]="labelId + '-value'"
+      class="time-range__value"
+      [class.time-range__value--placeholder]="!savedText()"
+    >
+      {{ savedText() ?? ('search.range.pick' | transloco) }}
+    </span>
+  </button>
+</div>
+
+<ion-modal
+  class="location-dialog"
+  [isOpen]="isOpen()"
+  (didPresent)="handlePresented()"
+  (didDismiss)="close()"
+>
+  <ng-template>
+    <app-modal-header
+      [title]="(isToCampus() ? 'search.arrivalTime' : 'search.departureTime') | transloco"
+      (closed)="close()"
+    />
+    <div class="modal-body time-range__dialog">
+      @if (mode() === 'question') {
+        <!-- A: la pregunta (en el cuerpo: en la cabecera se cortaba) y la rueda
+             abierta, a todo el ancho -->
+        <h2 class="time-range__question">
+          {{
+            (isToCampus() ? 'search.range.questionArrival' : 'search.range.questionDeparture')
+              | transloco
+          }}
+        </h2>
+        <ion-datetime
+          class="time-range__wheel"
+          presentation="time"
+          hourCycle="h23"
+          [locale]="locale()"
+          [min]="minTime()"
+          [minuteValues]="minuteValues"
+          [value]="wheelValue()"
+          [attr.aria-label]="
+            (isToCampus() ? 'search.range.questionArrival' : 'search.range.questionDeparture')
+              | transloco
+          "
+          (ionChange)="handleWheelChange($event.detail.value)"
+        />
+      } @else {
+        <!-- B: la cinta arriba (se desliza la hora); el margen, debajo, con
+             los botones comunes -->
+        <ng-container [ngTemplateOutlet]="rangeLine" />
+      }
+
+      @if (mode() === 'question' && anchor() !== null) {
+        <ng-container [ngTemplateOutlet]="rangeLine" />
+      }
+
+      <!-- El margen, siempre a la vista (en A y en B), y «Aceptar»: en el móvil,
+           uno debajo de otro; en el escritorio, en una fila, con «Aceptar» a
+           la derecha -->
+      <div class="time-range__footer">
+        <div
+          class="time-range__margin"
+          role="radiogroup"
+          [attr.aria-labelledby]="labelId + '-other'"
+        >
+          <span [id]="labelId + '-other'" class="text-label text-label--strong">{{
+            (isToCampus() ? 'search.range.canArriveEarlier' : 'search.range.canLeaveLater')
+              | transloco
+          }}</span>
+          <div class="time-range__chips">
+            @for (option of marginOptions; track option) {
+              <button
+                type="button"
+                role="radio"
+                class="time-range__chip"
+                [class.time-range__chip--selected]="effectiveRange() === option"
+                [disabled]="option > maxMargin()"
+                [attr.aria-checked]="effectiveRange() === option"
+                (click)="setMargin(option)"
+              >
+                {{ formatDuration(option) }}
+              </button>
+            }
+          </div>
+        </div>
+        <ion-button class="time-range__accept" [disabled]="anchor() === null" (click)="accept()">{{
+          'common.accept' | transloco
+        }}</ion-button>
+      </div>
+
+      <ng-template #rangeLine>
+        <!-- El rango como una línea con dos pines: cada extremo con su hora y
+             lo que significa; la hora que manda, destacada. En medio, lo que
+             abarca -->
+        <div
+          class="time-range__line"
+          [class.time-range__line--pointed]="mode() === 'question'"
+          aria-hidden="true"
+        >
+          <div class="time-range__pins">
+            <span class="time-range__pin" [class.time-range__pin--anchor]="!isToCampus()">
+              <b>{{ startTime() }}</b>
+              <span>{{
+                (isToCampus() ? 'search.range.earliestArrivalPin' : 'search.range.departurePin')
+                  | transloco
+              }}</span>
+            </span>
+            <span
+              class="time-range__pin time-range__pin--end"
+              [class.time-range__pin--anchor]="isToCampus()"
+            >
+              <b>{{ endTime() }}</b>
+              <span>{{
+                (isToCampus() ? 'search.range.arrivalPin' : 'search.range.latestDeparturePin')
+                  | transloco
+              }}</span>
+            </span>
+          </div>
+          @if (mode() === 'question') {
+            <div
+              class="time-range__track"
+              [class.time-range__track--from-campus]="!isToCampus()"
+            ></div>
+          }
+        </div>
+        @if (mode() === 'tape') {
+          <!-- B: la regla de las 24 h, como una cinta métrica: se desliza bajo la
+               aguja (la hora que manda). El margen, en azul claro, fijo junto
+               a la aguja; lo que ya ha pasado hoy, apagado -->
+          <div class="time-range__tape-wrap">
+            <span
+              class="time-range__band"
+              [class.time-range__band--from-campus]="!isToCampus()"
+              [style.--band-width.px]="bandWidth()"
+              aria-hidden="true"
+            ></span>
+            <div
+              #tape
+              class="time-range__tape"
+              tabindex="0"
+              role="slider"
+              [attr.aria-label]="
+                (isToCampus() ? 'search.arrivalTime' : 'search.departureTime') | transloco
+              "
+              [attr.aria-valuemin]="earliestMinutes()"
+              aria-valuemax="1435"
+              [attr.aria-valuenow]="anchor()"
+              [attr.aria-valuetext]="anchorTime()"
+              (scroll)="handleTapeScroll()"
+              (keydown)="handleTapeKey($event)"
+              (wheel)="handleTapeWheel($event)"
+              (pointerdown)="handleTapePointerDown($event)"
+              (pointermove)="handleTapePointerMove($event)"
+              (pointerup)="handleTapePointerUp($event)"
+              (pointercancel)="handleTapePointerUp($event)"
+              [class.time-range__tape--dragging]="isDraggingTape()"
+            >
+              <div class="time-range__ruler" aria-hidden="true">
+                @for (minutes of tapeTicks; track minutes) {
+                  <span
+                    class="time-range__tick"
+                    [class.time-range__tick--half]="minutes % 30 === 0"
+                    [class.time-range__tick--hour]="minutes % 60 === 0"
+                    [class.time-range__tick--past]="minutes < nowMinutes()"
+                  >
+                    @if (minutes % 60 === 0) {
+                      <span class="time-range__tick-label">{{ toTime(minutes) }}</span>
+                    }
+                  </span>
+                }
+              </div>
+            </div>
+            <span class="time-range__needle" aria-hidden="true"></span>
+          </div>
+        }
+        <!-- Debajo de la barra, qué se busca, sin repetir las horas. Las
+             horas ya están en los pines; el lector de pantalla, que no los lee,
+             las oye en la frase oculta -->
+        <p class="time-range__summary text-body-s" aria-live="polite">
+          <span class="visually-hidden">{{
+            (isToCampus() ? 'search.range.searchArrival' : 'search.range.searchDeparture')
+              | transloco: { from: startTime(), to: endTime() }
+          }}</span>
+          {{
+            (isToCampus() ? 'search.range.inRangeArrival' : 'search.range.inRangeDeparture')
+              | transloco
+          }}
+        </p>
+      </ng-template>
+    </div>
+  </ng-template>
+</ion-modal>

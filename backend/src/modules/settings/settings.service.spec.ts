@@ -37,6 +37,7 @@ describe('SettingsService', () => {
     dailySimulation: false,
     dailySimulationScenario: 'S1',
     dailySimulationTimeWindowMin: 0,
+    searchRangeControl: 'question',
   };
 
   function row(value: unknown, updatedAt: Date | null = null): PlatformSetting {

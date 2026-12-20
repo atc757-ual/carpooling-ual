@@ -196,7 +196,24 @@
       "text": "Choose {{ fields }} to continue.",
       "and": " and ",
       "origin": "the origin",
-      "destination": "the destination"
+      "destination": "the destination",
+      "arrivalTime": "Pick the arrival time.",
+      "departureTime": "Pick the departure time."
+    },
+    "range": {
+      "canArriveEarlier": "I can arrive earlier",
+      "canLeaveLater": "I can leave later",
+      "pick": "Pick a time",
+      "questionArrival": "What time do you need to be at the campus?",
+      "questionDeparture": "What time do you leave the campus?",
+      "earliestArrivalPin": "Arrivals from",
+      "arrivalPin": "Arrivals until",
+      "departurePin": "Departures from",
+      "latestDeparturePin": "Departures until",
+      "searchArrival": "We look for trips that arrive between {{ from }} and {{ to }}.",
+      "searchDeparture": "We look for trips that leave between {{ from }} and {{ to }}.",
+      "inRangeArrival": "We will show you trips that arrive within this time range.",
+      "inRangeDeparture": "We will show you trips that leave within this time range."
     }
   },
   "searchFilters": {
@@ -231,7 +248,7 @@
     },
     "myTripsLink": "Your trips ›",
     "empty": "No trips for that time yet",
-    "emptyHint": "Try another time or widen the margin. We won't change your search without telling you.",
+    "emptyHint": "Try another day or time. We will not change your search without telling you.",
     "widen": "Widen margin to ± {{ margin }} min",
     "change": "Change the search",
     "sortLabel": "Sort trips",
@@ -260,6 +277,21 @@
       "onTimeTitle": "No trips are a 100% match, but these depart at your preferred time.",
       "noneTitle": "We searched for trips like yours, but none depart at your preferred time.",
       "othersTitle": "Other trips that day on your route"
+    },
+    "closestArrival": "Closest to your arrival time",
+    "closestDeparture": "Closest to your departure time",
+    "outside": {
+      "noneArriving": "No trips arrive between {{ from }} and {{ to }}.",
+      "noneLeaving": "No trips leave between {{ from }} and {{ to }}.",
+      "closest": "These are the closest:",
+      "arrival": {
+        "before": "Arrives {{ time }} before your times",
+        "after": "Arrives {{ time }} after your times"
+      },
+      "departure": {
+        "before": "Leaves {{ time }} before your times",
+        "after": "Leaves {{ time }} after your times"
+      }
     }
   },
   "location": {

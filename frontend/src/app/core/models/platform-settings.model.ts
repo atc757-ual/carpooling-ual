@@ -6,4 +6,9 @@ export interface PlatformSettings {
   // Plazas que puede pedir un pasajero en una solicitud (1: solo la suya, y
   // Buscar no enseña el selector de plazas)
   maxSeatsPerRequest: number;
+  // Cómo se elige el rango de horas en Buscar (el panel elige entre las dos
+  // variantes para probarlas)
+  searchRangeControl?: SearchRangeControl;
 }
+
+export type SearchRangeControl = 'question' | 'tape';

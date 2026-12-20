@@ -18,6 +18,8 @@ import {
   MAX_SEATS_PER_REQUEST,
   MIN_DELAY_THRESHOLD_MIN,
   MIN_SEATS_PER_REQUEST,
+  SEARCH_RANGE_CONTROLS,
+  type SearchRangeControl,
 } from '../settings.service';
 
 // Los ajustes que cambian; los que no llegan siguen igual
@@ -108,4 +110,14 @@ export class UpdatePlatformSettingsDto {
   @Min(0)
   @Max(MAX_DAILY_TIME_WINDOW_MIN)
   dailySimulationTimeWindowMin?: number;
+
+  @ApiPropertyOptional({
+    enum: SEARCH_RANGE_CONTROLS,
+    description:
+      'How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons',
+    example: 'tape',
+  })
+  @IsOptional()
+  @IsIn(SEARCH_RANGE_CONTROLS)
+  searchRangeControl?: SearchRangeControl;
 }

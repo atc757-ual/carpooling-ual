@@ -9,7 +9,9 @@ export interface TripSearchRequest {
   direction: TripDirection;
   // Llegada al campus (al ir) o salida (al volver), en ISO 8601
   desiredAt: string;
-  marginMin: number;
+  marginMin?: number;
+  // El rango de horas (sustituye a marginMin)
+  rangeMin?: number;
   seats: number;
 }
 
@@ -41,6 +43,9 @@ export interface TripMatch {
   // Minutos que puede salir tarde porque su conductor sigue en otro viaje
   // (según el gemelo vivo); null si no se espera retraso
   expectedDelayMin: number | null;
+  // Sin viajes en el rango: cuánto se sale de él (negativo: antes); null si
+  // está dentro o la búsqueda no tiene rango
+  minutesOutsideRange?: number | null;
   vehicle: { brand: string | null; model: string | null; color: string | null };
 }
 

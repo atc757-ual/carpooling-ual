@@ -110,6 +110,15 @@ export class TripMatchResource {
       'Minutes it may leave late because its driver is still on another trip that, according to the live digital twin, ends after this departure; null if no delay is expected',
   })
   expectedDelayMin: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: -60,
+    description:
+      'Searching with rangeMin and no trip in the range: how far this trip is from the range, in minutes (negative: before it). null if it is in the range or the search has no range',
+  })
+  minutesOutsideRange: number | null;
 }
 
 const MS_PER_MINUTE = 60_000;
@@ -121,6 +130,7 @@ export function toTripMatchResource({
   driverPreferences,
   driverRating,
   vehicle,
+  minutesOutsideRange,
 }: TripMatch): TripMatchResource {
   const travelMin = candidate.durationMin + candidate.detourMin;
   return {
@@ -148,5 +158,6 @@ export function toTripMatchResource({
     timeDifferenceMin,
     score,
     expectedDelayMin: candidate.expectedDelayMin ?? null,
+    minutesOutsideRange: minutesOutsideRange ?? null,
   };
 }

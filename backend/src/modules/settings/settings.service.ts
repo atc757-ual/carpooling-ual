@@ -33,7 +33,15 @@ export interface PlatformSettings {
   // Lo puede proponer una sugerencia del gemelo sin tocar los escenarios
   // S0–S5 (sus réplicas no cambian)
   dailySimulationTimeWindowMin: number;
+  // Cómo elige el pasajero el rango de horas en Buscar: una pregunta con la
+  // rueda de la hora (question) o una cinta de las 24 h (tape); en las dos, el
+  // margen con botones. Está para que el tutor pruebe las dos; cuando elija,
+  // se queda una
+  searchRangeControl: SearchRangeControl;
 }
+
+export const SEARCH_RANGE_CONTROLS = ['question', 'tape'] as const;
+export type SearchRangeControl = (typeof SEARCH_RANGE_CONTROLS)[number];
 
 // Cuántas direcciones admite la lista (las valida el DTO): es para probar
 export const MAX_EXTERNAL_MAIL_RECIPIENTS = 20;
@@ -75,6 +83,7 @@ const SETTING_KEYS: Record<SettingName, string> = {
   dailySimulation: 'daily_simulation',
   dailySimulationScenario: 'daily_simulation_scenario',
   dailySimulationTimeWindowMin: 'daily_simulation_time_window_min',
+  searchRangeControl: 'search_range_control',
 };
 
 // El valor si la fila falta o no es del tipo esperado: el más prudente
@@ -87,6 +96,7 @@ const DEFAULTS: PlatformSettings = {
   dailySimulation: false,
   dailySimulationScenario: 'S1',
   dailySimulationTimeWindowMin: 0,
+  searchRangeControl: 'question',
 };
 
 const SETTING_NAMES = Object.keys(SETTING_KEYS) as SettingName[];

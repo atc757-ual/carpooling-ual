@@ -41,6 +41,9 @@ export class TripResultCard {
   readonly isPreferenceMatch = input(false);
   // Cómo encaja con la búsqueda: el color del borde de abajo
   readonly fit = input<MatchFit>('fair');
+
+  // «Llega 1 h antes de tu horario»: solo si no había viajes en el rango
+  readonly outsideRangeLabel = localizedComputed(() => outsideRangeText(this.trip()));
   protected readonly fitLabel = computed(() => MATCH_FIT_LABELS[this.fit()]);
 
   readonly isLastSeat = computed(() => this.trip().freeSeats === 1);
@@ -85,6 +88,8 @@ export class TripResultCard {
     });
     const parts = [
       route,
+      // Sin viajes en el rango: cuánto se sale de él, como se ve en la tarjeta
+      this.outsideRangeLabel(),
       this.fitLabel(),
       this.isBestMatch() ? translate('searchResults.bestMatch') : null,
       this.isRequested() ? translate('searchResults.requested') : this.seatsLabel(),
@@ -97,4 +102,29 @@ export class TripResultCard {
   });
 
   protected readonly timeIcon = timeOutline;
+}
+
+// «1 h 5 min» o «20 min»
+function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return `${rest} min`;
+  }
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+// Cuánto se sale el viaje del rango buscado, o null si está dentro
+export function outsideRangeText(
+  trip: Pick<TripResult, 'minutesOutsideRange' | 'direction'>,
+): string | null {
+  const outside = trip.minutesOutsideRange;
+  if (outside === undefined || outside === 0) {
+    return null;
+  }
+  const side = outside < 0 ? 'before' : 'after';
+  const kind = trip.direction === 'to-campus' ? 'arrival' : 'departure';
+  return translate(`searchResults.outside.${kind}.${side}`, {
+    time: formatMinutes(Math.abs(outside)),
+  });
 }

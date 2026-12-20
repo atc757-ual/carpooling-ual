@@ -124,6 +124,14 @@ export function chooseParking(scope: string, parking: string): void {
   });
 }
 
+// Elige la hora de Buscar (empieza vacía): abre su ventana y acepta la que
+// propone, dentro de media hora, con el margen por defecto (30 min)
+export function chooseTime(scope: string): void {
+  cy.get(`${scope} app-time-range-field .time-range__box`).click();
+  cy.contains('ion-modal.location-dialog ion-button', 'Aceptar').click();
+  cy.get(`${scope} app-time-range-field .time-range__value`).should('not.contain', 'Elige hora');
+}
+
 // La ubicación del navegador simulada (Calle Lachambre, Almería) y el estado
 // de su permiso: 'prompt' (aún no se ha preguntado) o 'granted' (ya se dio)
 export function stubLocation(permission: PermissionState): void {
