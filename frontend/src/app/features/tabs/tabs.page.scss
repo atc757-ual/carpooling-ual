@@ -435,15 +435,22 @@ ion-tab-button {
   }
 }
 
-.live-tab--on {
+// Con un viaje en marcha y estando en otra pestaña: el círculo azul claro con
+// el coche azul y un halo que late, y el texto en gris como las demás. Así
+// solo la pestaña abierta se ve seleccionada (antes, relleno de azul y en
+// negrita, parecía que había dos marcadas)
+.live-tab--on .live-tab__circle {
+  border-color: transparent;
+  background: var(--color-primary-subtle);
   color: var(--color-link);
+  animation: live-tab-pulse 2s ease-out infinite;
+}
 
-  .live-tab__circle {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    animation: live-tab-pulse 2s ease-out infinite;
-  }
+// Dentro del viaje en curso: relleno de azul, la pestaña seleccionada
+.live-tab--on.live-tab--active .live-tab__circle {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 // Con un próximo viaje: su salida debajo, pero en gris como las demás
@@ -475,10 +482,6 @@ ion-tab-button {
   white-space: nowrap;
 }
 
-.live-tab--on .live-tab__text {
-  font-weight: var(--font-weight-semibold);
-}
-
 // En escritorio, entre los destinos: el círculo pequeño y el texto
 .top-nav .live-tab {
   // La línea de abajo, transparente como en las demás (.live-tab la quita)
@@ -486,7 +489,6 @@ ion-tab-button {
   // Del color de los demás destinos; en azul con el viaje en curso y abierta
   color: var(--color-text);
 
-  &.live-tab--on,
   &.live-tab--active {
     color: var(--color-link);
   }
@@ -587,7 +589,7 @@ ion-tab-button {
 
 @keyframes live-tab-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 30%, transparent);
   }
   100% {
     box-shadow: 0 0 0 0.625rem transparent; // 10px
