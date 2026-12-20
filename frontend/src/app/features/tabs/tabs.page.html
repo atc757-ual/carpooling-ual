@@ -111,8 +111,9 @@
      franja, que baja con el contenido, como en el panel -->
 <div #chrome class="tabs-chrome">
   <!-- Escritorio: el menú superior (debajo va la franja con el título y el
-     subtítulo de la pantalla) -->
-  <header class="top-nav ion-hide-md-down">
+     subtítulo de la pantalla). Un div y no <header>: va dentro del main de la
+     pantalla, donde un banner no puede estar; el landmark es su <nav> -->
+  <div class="top-nav ion-hide-md-down">
     <!-- El logotipo y el saludo se turnan, como en el móvil -->
     <app-brand-greeting class="top-nav__brand" [name]="firstName()" />
     <nav class="top-nav__links" [attr.aria-label]="'common.nav.mainAria' | transloco">
@@ -166,7 +167,7 @@
         [ngTemplateOutletContext]="{ $implicit: true }"
       />
     </div>
-  </header>
+  </div>
   <!-- Franja con el título y el subtítulo de la pantalla. En el móvil se ve
      en las secciones (la cabecera lleva el logotipo); en los detalles no, porque
      ahí el título ya va en la barra con la flecha de volver, ni en las listas
@@ -214,7 +215,12 @@
 <!-- Solo cambia lo de dentro. La barra de pestañas, solo en el móvil (en
      escritorio está oculta, pero sigue marcando la pestaña activa) -->
 <ion-tabs #tabsEl>
-  <ion-tab-bar slot="bottom" class="tab-bar ion-hide-md-up" [class.tab-bar--live]="isOnLiveTrip()">
+  <ion-tab-bar
+    slot="bottom"
+    class="tab-bar ion-hide-md-up"
+    [class.tab-bar--live]="isOnLiveTrip()"
+    [attr.aria-label]="'common.nav.mainAria' | transloco"
+  >
     @for (tab of tabs; track tab.path) {
       <!-- En medio, el coche: en curso, la salida del próximo o para qué sirve -->
       @if ($index === liveTabIndex) {

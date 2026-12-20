@@ -1,6 +1,8 @@
 <!-- Una fila de la lista de resultados: un ion-item que lleva al detalle (la
      flecha es la suya, detail). El borde de la izquierda, del color de cómo
-     encaja con la búsqueda (con su texto para los lectores de pantalla) -->
+     encaja con la búsqueda (con su texto para los lectores de pantalla). Sin
+     aria-label: el nombre del enlace es lo que se ve, en su orden (WCAG 2.5.3),
+     más lo que solo oye el lector (el encaje y la ruta) -->
 <ion-item
   class="trip-card"
   [class.trip-card--good]="fit() === 'good'"
@@ -9,7 +11,6 @@
   [routerLink]="['/tabs/search/trips', trip().id]"
   [detail]="true"
   lines="none"
-  [attr.aria-label]="linkLabel()"
 >
   <div class="trip-card__body">
     <span class="visually-hidden">{{ fitLabel() }}.</span>
@@ -32,6 +33,7 @@
       <span class="trip-card__times"
         ><app-route-text [from]="trip().departureTime" [to]="trip().arrivalTime"
       /></span>
+      <span class="visually-hidden">, {{ routeText() }}.</span>
       <div class="trip-card__status">
         @if (isRequested()) {
           <span class="status status--info">{{ 'searchResults.requested' | transloco }}</span>

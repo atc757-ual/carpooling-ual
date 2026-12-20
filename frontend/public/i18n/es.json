@@ -1954,7 +1954,7 @@
     "tripResultCard": {
       "desvioMin": "Desvío de {{ pickupDetourMinutes }} min",
       "ruta": "En su ruta",
-      "verViaje": "Ver viaje de {{ name }}: de {{ departureTime }} a {{ arrivalTime }}, de {{ origin }} a {{ destination }}",
+      "route": "de {{ origin }} a {{ destination }}",
       "pickupAt": "{{ detour }} · te recoge a las {{ time }}",
       "departsAt": "{{ detour }} · sale a las {{ time }}",
       "stopAt": "En la parada {{ stop }} (a {{ walk }}) · a las {{ time }}",

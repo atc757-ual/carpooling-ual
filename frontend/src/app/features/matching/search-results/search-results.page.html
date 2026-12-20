@@ -2,7 +2,12 @@
      línea de ruta, y cuándo y cuántas plazas) y, a la derecha, el lápiz para
      editarla. En escritorio va en la columna de 4 -->
 @if (search()) {
-  <ion-header class="search-results__header ion-no-border ion-hide-md-up">
+  <!-- Una sección con nombre y no ion-header: la cabecera (banner) ya es la de
+       la app, con volver y el título -->
+  <section
+    class="search-results__header ion-hide-md-up"
+    [attr.aria-label]="'searchResults.summaryLabel' | transloco"
+  >
     <div class="search-results__summary">
       <div class="search-results__summary-text">
         <app-route-timeline [stops]="stops()" />
@@ -17,7 +22,7 @@
         <ion-icon [icon]="editIcon" aria-hidden="true" />
       </button>
     </div>
-  </ion-header>
+  </section>
 }
 
 <ion-content>
