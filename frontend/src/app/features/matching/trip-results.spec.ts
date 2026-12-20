@@ -52,6 +52,23 @@ describe('trip results', () => {
     });
   });
 
+  // Con rango de horas manda el rango, no el margen ±
+  it('sends the time range instead of the margin when there is one', () => {
+    const request = toSearchRequest({ ...SEARCH, range: 45 });
+
+    expect(request).toEqual(expect.objectContaining({ rangeMin: 45 }));
+    expect(request).not.toHaveProperty('marginMin');
+  });
+
+  it('keeps how far a trip is outside the range, and nothing when it is inside', () => {
+    expect(toTripResult({ ...MATCH, minutesOutsideRange: -90 }, SEARCH).minutesOutsideRange).toBe(
+      -90,
+    );
+    expect(toTripResult({ ...MATCH, minutesOutsideRange: null }, SEARCH)).not.toHaveProperty(
+      'minutesOutsideRange',
+    );
+  });
+
   it('turns a trip of the API into a result row', () => {
     expect(toTripResult(MATCH, SEARCH)).toEqual({
       id: 't1',

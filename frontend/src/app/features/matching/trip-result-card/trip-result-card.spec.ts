@@ -150,6 +150,25 @@ describe('TripResultCard', () => {
     expect(label).toContain('Puede salir unos 10 min tarde');
   });
 
+  // Sin viajes en el rango: cuánto antes llega (al ir) o después sale (al volver)
+  it('says how far a trip is from the range, and nothing when it is inside', () => {
+    const outside = render({ ...TRIP, minutesOutsideRange: -90 });
+    expect(text(outside, '.trip-card__outside')).toBe('Llega 1 h 30 min antes de tu horario');
+    // También para el lector de pantalla, en el nombre del enlace
+    expect(outside.querySelector('ion-item.trip-card')?.getAttribute('aria-label')).toContain(
+      'Llega 1 h 30 min antes de tu horario',
+    );
+    TestBed.resetTestingModule();
+    expect(
+      text(
+        render({ ...TRIP, direction: 'from-campus', minutesOutsideRange: 30 }),
+        '.trip-card__outside',
+      ),
+    ).toBe('Sale 30 min después de tu horario');
+    TestBed.resetTestingModule();
+    expect(render(TRIP).querySelector('.trip-card__outside')).toBeNull();
+  });
+
   it('marks the last seat', () => {
     const root = render({ ...TRIP, freeSeats: 1 });
 

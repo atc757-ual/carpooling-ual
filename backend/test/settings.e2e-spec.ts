@@ -106,6 +106,7 @@ describe('Platform settings (e2e)', () => {
       // Depende del .env de quien ejecuta los tests (EXTERNAL_SMTP_*)
       externalMailAvailable: expect.any(Boolean) as unknown,
       externalMailRecipients: [],
+      searchRangeControl: 'question',
       dailySimulation: false,
       dailySimulationScenario: 'S1',
       dailySimulationTimeWindowMin: 0,
@@ -200,6 +201,7 @@ describe('Platform settings (e2e)', () => {
       href: '/api/settings',
       multiDayPublishing: true,
       maxSeatsPerRequest: 1,
+      searchRangeControl: 'question',
     });
     const audited = await dataSource.query<{ details: object }[]>(
       `SELECT details FROM admin_actions

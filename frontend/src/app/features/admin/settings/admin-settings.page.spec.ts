@@ -24,6 +24,7 @@ const NEVER_CHANGED: AdminPlatformSettings = {
   dailySimulation: false,
   dailySimulationScenario: 'S1',
   dailySimulationTimeWindowMin: 0,
+  searchRangeControl: 'question',
   updatedAt: null,
   updatedBy: null,
 };
@@ -181,6 +182,28 @@ describe('AdminSettingsPage', () => {
     expect(fixture.componentInstance.maxSeatsPerRequest()).toBe(1);
   });
 
+  // La forma de elegir el rango de horas en Buscar: A por defecto
+  it('saves how the search picks the time range, and puts it back when it fails', async () => {
+    await render('search');
+    expect(fixture.componentInstance.searchRangeControl()).toBe('question');
+    update.mockResolvedValue({ ...NEVER_CHANGED, searchRangeControl: 'tape' });
+
+    await fixture.componentInstance.handleSearchRangeControl('tape');
+    expect(update).toHaveBeenCalledWith({ searchRangeControl: 'tape' });
+    expect(showSuccess).toHaveBeenCalledWith(
+      'Buscar enseña ahora el rango de horas como «B · La cinta de horas».',
+    );
+    expect(fixture.componentInstance.searchRangeControl()).toBe('tape');
+
+    await fixture.componentInstance.handleSearchRangeControl('tape');
+    expect(update).toHaveBeenCalledTimes(1);
+
+    update.mockRejectedValue(new Error('down'));
+    await fixture.componentInstance.handleSearchRangeControl('question');
+    expect(showError).toHaveBeenCalled();
+    expect(fixture.componentInstance.searchRangeControl()).toBe('tape');
+  });
+
   // La simulación diaria (sintética): apagada por defecto, con su escenario
   it('turns the daily simulation on and off and picks its scenario', async () => {
     const root = await render('daily');
@@ -238,7 +261,7 @@ describe('AdminSettingsPage', () => {
     const root = await render('seats');
     const titles = [...root.querySelectorAll('.settings__main h2')].map((h) => h.textContent);
     expect(titles).toEqual(['Plazas máximas']);
-    expect(root.querySelectorAll('app-filter-chips ion-chip')).toHaveLength(5);
+    expect(root.querySelectorAll('app-filter-chips ion-chip')).toHaveLength(6);
   });
 
   it('puts the chosen card in the URL', async () => {

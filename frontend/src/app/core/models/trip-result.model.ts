@@ -31,6 +31,9 @@ export interface TripResult {
   freeSeats: number;
   // Minutos que puede salir tarde (su conductor sigue en otro viaje)
   expectedDelayMin?: number;
+  // Sin viajes en el rango de la búsqueda: cuánto se sale de él, en minutos
+  // (negativo: antes)
+  minutesOutsideRange?: number;
   // Minutos que se desvía el conductor para recoger al pasajero
   pickupDetourMinutes: number;
   // Dirección elegida por el pasajero; ya forma parte del estado de búsqueda

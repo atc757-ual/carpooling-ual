@@ -298,5 +298,8 @@ describe('Matching API (e2e)', () => {
       'CAMPUS_PARKING_NOT_FOUND',
     );
     await search({ direction: 'sideways' }).expect(400);
+    // El rango de horas, de 5 min a 3 h
+    await search({ rangeMin: 2 }).expect(400);
+    await search({ rangeMin: 240 }).expect(400);
   });
 });

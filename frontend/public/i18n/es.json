@@ -196,7 +196,24 @@
       "text": "Falta elegir {{ fields }}.",
       "and": " y ",
       "origin": "el origen",
-      "destination": "el destino"
+      "destination": "el destino",
+      "arrivalTime": "Falta elegir la hora de llegada.",
+      "departureTime": "Falta elegir la hora de salida."
+    },
+    "range": {
+      "canArriveEarlier": "Puedo llegar antes",
+      "canLeaveLater": "Puedo salir después",
+      "pick": "Elige hora",
+      "questionArrival": "¿A qué hora tienes que estar en el campus?",
+      "questionDeparture": "¿A qué hora sales del campus?",
+      "earliestArrivalPin": "Llegadas desde",
+      "arrivalPin": "Llegadas hasta",
+      "departurePin": "Salidas desde",
+      "latestDeparturePin": "Salidas hasta",
+      "searchArrival": "Buscamos viajes que lleguen entre las {{ from }} y las {{ to }}.",
+      "searchDeparture": "Buscamos viajes que salgan entre las {{ from }} y las {{ to }}.",
+      "inRangeArrival": "Te mostraremos viajes que lleguen en este rango horario.",
+      "inRangeDeparture": "Te mostraremos viajes que salgan en este rango horario."
     }
   },
   "searchFilters": {
@@ -231,7 +248,7 @@
     },
     "myTripsLink": "Tus viajes ›",
     "empty": "Aún no hay viajes para esa hora",
-    "emptyHint": "Prueba con otro horario o amplía el margen. No cambiaremos tu búsqueda sin avisarte.",
+    "emptyHint": "Prueba con otro día u otro horario. No cambiaremos tu búsqueda sin avisarte.",
     "widen": "Ampliar margen a ± {{ margin }} min",
     "change": "Cambiar la búsqueda",
     "sortLabel": "Ordenar viajes",
@@ -260,6 +277,21 @@
       "onTimeTitle": "Ninguno encaja al 100 %, pero estos salen a tu hora.",
       "noneTitle": "Hemos buscado viajes parecidos al tuyo, pero no hay ninguno a tu hora.",
       "othersTitle": "Otros viajes de ese día por tu ruta"
+    },
+    "closestArrival": "Más cerca de tu hora de llegada",
+    "closestDeparture": "Más cerca de tu hora de salida",
+    "outside": {
+      "noneArriving": "No hay viajes que lleguen entre las {{ from }} y las {{ to }}.",
+      "noneLeaving": "No hay viajes que salgan entre las {{ from }} y las {{ to }}.",
+      "closest": "Estos son los más cercanos:",
+      "arrival": {
+        "before": "Llega {{ time }} antes de tu horario",
+        "after": "Llega {{ time }} después de tu horario"
+      },
+      "departure": {
+        "before": "Sale {{ time }} antes de tu horario",
+        "after": "Sale {{ time }} después de tu horario"
+      }
     }
   },
   "location": {

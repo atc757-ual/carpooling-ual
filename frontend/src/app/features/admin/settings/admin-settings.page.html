@@ -126,6 +126,36 @@
             </div>
           </ion-card>
         }
+        @case ('search') {
+          <ion-card class="settings__card">
+            <h2 class="settings__card-title">Buscar</h2>
+            <div class="settings__row">
+              <span class="settings__text">
+                <span id="search-range-title" class="text-body">Rango de horas</span>
+                <span id="search-range-hint" class="text-body-s text-color-muted">
+                  Cómo elige el pasajero entre qué horas quiere llegar (o salir, al volver): A, con
+                  una pregunta y la rueda de la hora; B, con una cinta de las 24 horas que se
+                  desliza. En las dos, el margen (30 min por defecto) se elige con botones. Está
+                  para probar las dos; se quedará una.
+                </span>
+              </span>
+              <ion-select
+                class="settings__select"
+                justify="space-between"
+                interface="popover"
+                fill="outline"
+                aria-label="Rango de horas en Buscar"
+                [value]="searchRangeControl()"
+                [disabled]="isSaving()"
+                (ionChange)="handleSearchRangeControl($event.detail.value)"
+              >
+                @for (option of searchRangeOptions; track option.value) {
+                  <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+                }
+              </ion-select>
+            </div>
+          </ion-card>
+        }
         @case ('mail') {
           <ion-card class="settings__card">
             <h2 class="settings__card-title">Correos</h2>

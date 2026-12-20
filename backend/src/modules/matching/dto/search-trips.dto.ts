@@ -17,6 +17,9 @@ import type { TripDirection } from '../candidate-source';
 
 const TRIP_DIRECTIONS: readonly TripDirection[] = ['to-campus', 'from-campus'];
 export const DEFAULT_MARGIN_MIN = 20;
+// El rango de horas de Buscar: de 5 min a 3 h
+export const MIN_RANGE_MIN = 5;
+export const MAX_RANGE_MIN = 180;
 
 // Búsqueda de viajes del pasajero (RF-06, RF-07)
 export class SearchTripsDto {
@@ -60,6 +63,19 @@ export class SearchTripsDto {
   @Min(0)
   @Max(60)
   marginMin?: number;
+
+  @ApiPropertyOptional({
+    minimum: MIN_RANGE_MIN,
+    maximum: MAX_RANGE_MIN,
+    description:
+      'Range of times, in minutes, instead of marginMin: to the campus, arrivals from desiredAt minus rangeMin up to desiredAt (the latest arrival); from the campus, departures from desiredAt (the earliest) up to desiredAt plus rangeMin. Sorted by closeness to desiredAt; with no trip in the range, the closest ones outside it (minutesOutsideRange)',
+    example: 30,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(MIN_RANGE_MIN)
+  @Max(MAX_RANGE_MIN)
+  rangeMin?: number;
 
   @ApiPropertyOptional({ minimum: 1, maximum: 8, default: 1 })
   @IsOptional()

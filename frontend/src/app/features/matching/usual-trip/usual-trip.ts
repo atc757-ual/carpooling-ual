@@ -2,7 +2,7 @@ import { TripDirection, TripSearch } from '../../../core/models/trip-search.mode
 import { UsualTrip } from '../../../core/models/usual-trip.model';
 import { toIsoDate } from '../../../shared/utils/date.util';
 import { addDays, weekdayOf } from '../../../shared/utils/weekdays.util';
-import { parseTripSearch } from '../trip-search';
+import { DEFAULT_RANGE_MIN, parseTripSearch } from '../trip-search';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 // La llegada al campus que se propone al guardar desde una búsqueda de vuelta
@@ -42,6 +42,7 @@ export function parseUsualTrip(value: unknown): UsualTrip | null {
     arrivalTime: search.time,
     returnTime,
     margin: search.margin,
+    ...(search.range !== undefined && { range: search.range }),
     seats: search.seats,
   };
 }
@@ -58,6 +59,7 @@ export function usualTripFromSearch(search: TripSearch): UsualTrip {
     arrivalTime: isToCampus ? search.time : DEFAULT_ARRIVAL_TIME,
     returnTime: isToCampus ? null : search.time,
     margin: search.margin,
+    ...(search.range !== undefined && { range: search.range }),
     seats: search.seats,
   };
 }
@@ -87,6 +89,7 @@ export function usualTripSearch(trip: UsualTrip, direction: TripDirection, now: 
     date: nextUsualDate(trip.weekdays, time, now),
     time,
     margin: trip.margin,
+    range: trip.range ?? DEFAULT_RANGE_MIN,
     seats: trip.seats,
   };
 }

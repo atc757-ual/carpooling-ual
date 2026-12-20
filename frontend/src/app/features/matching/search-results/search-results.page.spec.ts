@@ -272,6 +272,37 @@ describe('SearchResultsPage', () => {
     expect(page.details()).toContain('salida 08:00 ± 20 min · 2 plazas');
   });
 
+  // Con rango de horas: se pide el rango, se ordena por cercanía (el orden de
+  // la API) y no se ofrece ampliar el margen ±
+  it('searches a time range and keeps the API order, closest first', async () => {
+    const fixture = await setUp({ ...SEARCH, range: 30 }, () =>
+      Promise.resolve([MATCH, LOWER_DETOUR_MATCH, EARLIER_MATCH]),
+    );
+    const page = fixture.componentInstance;
+
+    expect(search).toHaveBeenCalledWith(expect.objectContaining({ rangeMin: 30 }));
+    expect(page.sortOrder()).toBe('closest');
+    expect(page.sortedTrips().map(({ id }) => id)).toEqual(['t1', 'lower-detour', 'earlier']);
+    expect(page.rangeTimes()).toEqual({ from: '07:30', to: '08:00' });
+    expect(page.widerMargin()).toBeNull();
+    expect(page.bestTripId()).toBe('t1');
+  });
+
+  // Nada en el rango: lo dice y enseña los más cercanos, sin «Mejor coincidencia»
+  it('says when nothing is in the range and shows the closest ones', async () => {
+    const fixture = await setUp({ ...SEARCH, range: 30 }, () =>
+      Promise.resolve([{ ...MATCH, minutesOutsideRange: -45 }]),
+    );
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const notice = root.querySelector('.search-results__outside')?.textContent ?? '';
+
+    expect(fixture.componentInstance.isOutsideRange()).toBe(true);
+    expect(notice).toContain('No hay viajes que lleguen entre las 07:30 y las 08:00.');
+    expect(notice).toContain('Estos son los más cercanos:');
+    expect(fixture.componentInstance.bestTripId()).toBeNull();
+  });
+
   it('says there are no trips yet and widens the margin', async () => {
     const fixture = await setUp({ ...SEARCH, margin: 10 }, () => Promise.resolve([]));
     const root = fixture.nativeElement as HTMLElement;

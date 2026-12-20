@@ -101,6 +101,8 @@ describe('MatchingService', () => {
       // Y solo los que pueden llegar en la ventana de ±20 min
       arrivalFrom: new Date('2026-10-28T07:50:00Z'),
       arrivalTo: new Date('2026-10-28T08:30:00Z'),
+      // Primero los más cercanos a esa hora
+      timeTarget: SEARCH.desiredAt,
       seats: 1,
     });
     expect(result.driverName).toBe('Lucía Cortés');
@@ -188,6 +190,101 @@ describe('MatchingService', () => {
 
     expect(results.map(({ match }) => match.candidate.tripId)).toEqual(['t1']);
     expect(results[0].vehicle).toMatchObject({ brand: 'Seat' });
+  });
+
+  // Un viaje que sale a una hora y llega con su ruta y su desvío
+  function leaving(
+    tripId: string,
+    departureAt: string,
+    detourMin = 5,
+  ): TripCandidate {
+    return {
+      ...CANDIDATE,
+      tripId,
+      departureAt: new Date(departureAt),
+      detourMin,
+    };
+  }
+  const tripIds = (matches: { match: { candidate: TripCandidate } }[]) =>
+    matches.map(({ match }) => match.candidate.tripId);
+
+  describe('with a time range', () => {
+    it('asks for arrivals between the earliest and the latest, closest to the latest first', async () => {
+      findCandidates.mockResolvedValue([
+        // Llegan a las 08:00, 08:10 y 08:05
+        leaving('at-08-00', '2026-10-28T07:30:00Z'),
+        leaving('at-08-10', '2026-10-28T07:40:00Z'),
+        leaving('at-08-05', '2026-10-28T07:38:00Z', 2),
+      ]);
+
+      const results = await service.search('passenger-1', {
+        ...SEARCH,
+        rangeMin: 30,
+      });
+
+      const [query] = findCandidates.mock.calls[0] as [CandidateQuery];
+      expect(query).toMatchObject({
+        arrivalFrom: new Date('2026-10-28T07:40:00Z'),
+        arrivalTo: SEARCH.desiredAt,
+        departureTo: SEARCH.desiredAt,
+        timeTarget: SEARCH.desiredAt,
+      });
+      expect(findCandidates).toHaveBeenCalledTimes(1);
+      expect(tripIds(results)).toEqual(['at-08-10', 'at-08-05', 'at-08-00']);
+      expect(results.every((r) => r.minutesOutsideRange === undefined)).toBe(
+        true,
+      );
+    });
+
+    it('with nothing in the range, offers the closest earlier ones of that day, up to 3', async () => {
+      findCandidates.mockResolvedValueOnce([]).mockResolvedValueOnce([
+        // Llegan a las 06:00, 07:30, 07:00 y 05:00 del mismo día y a las
+        // 23:30 (hora de Madrid) del día anterior
+        leaving('at-06-00', '2026-10-28T05:30:00Z'),
+        leaving('at-07-30', '2026-10-28T07:00:00Z'),
+        leaving('at-07-00', '2026-10-28T06:30:00Z'),
+        leaving('at-05-00', '2026-10-28T04:30:00Z'),
+        leaving('day-before', '2026-10-27T22:00:00Z'),
+      ]);
+
+      const results = await service.search('passenger-1', {
+        ...SEARCH,
+        rangeMin: 30,
+      });
+
+      // La segunda consulta abre el día hacia atrás, nunca hacia después
+      const [, query] = findCandidates.mock.calls.map(
+        ([call]) => call as CandidateQuery,
+      );
+      expect(query.arrivalTo).toEqual(SEARCH.desiredAt);
+      expect(tripIds(results)).toEqual(['at-07-30', 'at-07-00', 'at-06-00']);
+      // Cuánto antes del rango (de 07:40 a 08:10) llega cada uno
+      expect(results.map((r) => r.minutesOutsideRange)).toEqual([
+        -10, -40, -100,
+      ]);
+    });
+
+    it('coming back, asks for departures after the time and offers later ones of that day', async () => {
+      findCandidates
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([leaving('at-09-00', '2026-10-28T09:00:00Z')]);
+
+      const results = await service.search('passenger-1', {
+        ...SEARCH,
+        direction: 'from-campus',
+        desiredAt: new Date('2026-10-28T07:40:00Z'),
+        rangeMin: 30,
+      });
+
+      const [query] = findCandidates.mock.calls[0] as [CandidateQuery];
+      expect(query).toMatchObject({
+        departureFrom: new Date('2026-10-28T07:40:00Z'),
+        departureTo: new Date('2026-10-28T08:10:00Z'),
+      });
+      expect(query.arrivalFrom).toBeUndefined();
+      expect(tripIds(results)).toEqual(['at-09-00']);
+      expect(results[0].minutesOutsideRange).toBe(50);
+    });
   });
 
   it('drops the candidates that do not fit', async () => {

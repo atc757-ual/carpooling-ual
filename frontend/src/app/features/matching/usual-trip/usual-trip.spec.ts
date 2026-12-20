@@ -32,6 +32,7 @@ describe('usual trip', () => {
       date: '2026-11-25',
       time: '08:00',
       margin: 20,
+      range: 30,
       seats: 1,
     });
     // La vuelta, a las 14:00: hoy aún da tiempo

@@ -1,4 +1,4 @@
-import { chooseParking, choosePlace, VIEWPORTS } from '../support/e2e';
+import { chooseParking, choosePlace, chooseTime, VIEWPORTS } from '../support/e2e';
 
 const EMAIL = 'mario.perez@ual.es';
 
@@ -68,6 +68,7 @@ function logIn(profiles: string[]): void {
 function searchTrips(place: string): void {
   choosePlace('app-trip-search app-trip-search-form', place);
   chooseParking('app-trip-search app-trip-search-form', 'Parking P1');
+  chooseTime('app-trip-search app-trip-search-form');
   cy.contains('app-trip-search app-trip-search-form ion-button', 'Buscar viaje').click();
   cy.location('pathname').should('eq', '/tabs/search/results');
 }
@@ -258,9 +259,10 @@ for (const viewport of VIEWPORTS) {
       cy.intercept('POST', '/api/trips/search', []).as('empty');
       searchTrips('Roquetas de Mar');
 
-      cy.wait('@empty').its('request.body').should('include', { marginMin: 20 });
+      // El rango de horas (30 min por defecto), no el margen ±
+      cy.wait('@empty').its('request.body').should('include', { rangeMin: 30 });
       cy.contains('app-search-results', 'Aún no hay viajes para esa hora').should('be.visible');
-      // ±20 min ya es el margen mayor: no se ofrece ampliarlo
+      // Con rango no se ofrece ampliar el margen ±
       cy.contains('app-search-results ion-button', 'Ampliar margen').should('not.exist');
     });
 

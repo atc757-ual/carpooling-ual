@@ -24,7 +24,7 @@ export function toSearchRequest(search: TripSearch): TripSearchRequest {
     parkingId: search.parking.id,
     direction: search.direction,
     desiredAt: new Date(`${search.date}T${search.time}:00`).toISOString(),
-    marginMin: search.margin,
+    ...(search.range === undefined ? { marginMin: search.margin } : { rangeMin: search.range }),
     seats: search.seats,
   };
 }
@@ -84,6 +84,9 @@ export function toTripResult(match: TripMatch, search: TripSearch): TripResult {
     },
     freeSeats: match.availableSeats,
     ...(match.expectedDelayMin && { expectedDelayMin: match.expectedDelayMin }),
+    ...(typeof match.minutesOutsideRange === 'number' && {
+      minutesOutsideRange: match.minutesOutsideRange,
+    }),
     pickupDetourMinutes: match.detourMin,
     passengerStop: search.place.name,
     ...(match.pickupAt && { pickupTime: formatTime(match.pickupAt) }),

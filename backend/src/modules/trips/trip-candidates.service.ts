@@ -205,12 +205,13 @@ export class TripCandidatesService implements CandidateSource {
              ELSE ST_DWithin(r.geometry, input.place,
                     CASE WHEN $9 THEN COALESCE(t.max_detour_m, $11) ELSE $11 END)
              END
-       -- Hacia el campus, primero los que llegan más cerca de la hora pedida
-       -- (el centro de la ventana); después, los más cercanos
-       ORDER BY CASE WHEN $14::timestamptz IS NULL THEN 0
-                ELSE abs(extract(epoch FROM
+       -- Primero los más cercanos a la hora pedida (la llegada al ir, la
+       -- salida al volver); después, los más cercanos en distancia
+       ORDER BY CASE WHEN $16::timestamptz IS NULL THEN 0
+                WHEN $9 THEN abs(extract(epoch FROM
                        t.departure_at + make_interval(mins => r.direct_duration_min)
-                       - ($14::timestamptz + ($15::timestamptz - $14::timestamptz) / 2)))
+                       - $16::timestamptz))
+                ELSE abs(extract(epoch FROM t.departure_at - $16::timestamptz))
                 END,
                 distance_km, t.departure_at
        LIMIT $12`,
@@ -230,6 +231,7 @@ export class TripCandidatesService implements CandidateSource {
         WALK_RADIUS_M,
         query.arrivalFrom ?? null,
         query.arrivalTo ?? null,
+        query.timeTarget ?? null,
       ],
     );
   }

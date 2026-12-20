@@ -1,4 +1,4 @@
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { Co2Source } from '../../../shared/components/ui/co2-source/co2-source';
 import {
   Component,
@@ -19,7 +19,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { IonButton, IonIcon, IonSelect, IonSelectOption } from '@ionic/angular';
+import { interval, map } from 'rxjs';
+import { IonButton, IonIcon } from '@ionic/angular';
 import { alertCircleOutline, leafOutline, searchOutline } from 'ionicons/icons';
 import { SearchPlace, TripSearch } from '../../../core/models/trip-search.model';
 import { AuthService } from '../../../core/services/auth/auth.service';
@@ -29,7 +30,8 @@ import { DatetimeField } from '../../../shared/components/ui/datetime-field/date
 import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-stepper';
 import { toIsoDate } from '../../../shared/utils/date.util';
 import { missingRouteText, RouteFields } from '../route-fields/route-fields';
-import { MARGINS, MAX_SEATS, MIN_SEATS } from '../trip-search';
+import { DEFAULT_RANGE_MIN, MARGINS, MAX_SEATS, MIN_SEATS } from '../trip-search';
+import { TimeRangeField } from '../time-range-field/time-range-field';
 import { TripSearchStateService } from '../trip-search-state.service';
 import { estimateTripImpact } from '../trip-impact';
 import { appLocale } from '../../../core/i18n/app-locale';
@@ -55,10 +57,13 @@ export function getDefaultTime(now: Date, leadMinutes = LEAD_MINUTES): string {
   return minutes >= MINUTES_PER_DAY ? LAST_TIME : shiftTime('00:00', minutes);
 }
 
-// La primera hora que se puede elegir ese día: hoy, la de ahora redondeada
-// hacia arriba a los 5 minutos; otro día, sin límite (null)
+// La primera hora que se puede elegir ese día: hoy, dentro de media hora
+// (como la hora por defecto), redondeada hacia arriba a los 5 minutos; otro
+// día, sin límite (null). La media hora es una decisión de interfaz, sin
+// fuente: el límite real es el cierre de solicitudes (10 min antes de salir),
+// y con menos margen no daría tiempo a llegar a ningún viaje
 export function earliestTime(date: string | undefined, now = new Date()): string | null {
-  return date === toIsoDate(now) ? getDefaultTime(now, 0) : null;
+  return date === toIsoDate(now) ? getDefaultTime(now) : null;
 }
 
 // Dentro de un mes (el último día que se puede elegir)
@@ -92,9 +97,8 @@ export function shiftTime(time: string, minutes: number): string {
     ReactiveFormsModule,
     IonButton,
     IonIcon,
-    IonSelect,
-    IonSelectOption,
     DatetimeField,
+    TimeRangeField,
     RouteFields,
     SeatStepper,
     TranslocoPipe,
@@ -141,8 +145,12 @@ export class TripSearchForm {
     // Hoy, dentro de media hora
     date: [toIsoDate(new Date())],
     margin: [this.defaultMargin()],
-    // Hora de llegada al campus o, al volver, de salida del campus
-    time: [getDefaultTime(new Date())],
+    // Al ir, la llegada más tarde; al volver, la salida más temprana. El
+    // otro lado del rango, range minutos antes (al ir) o después (al volver)
+    // Vacía al empezar: la elige el pasajero (con una hora ya puesta, se busca
+    // sin mirarla)
+    time: ['', Validators.required],
+    range: [DEFAULT_RANGE_MIN],
     seats: [MIN_SEATS, [Validators.required, Validators.min(MIN_SEATS), Validators.max(MAX_SEATS)]],
   });
 
@@ -158,9 +166,19 @@ export class TripSearchForm {
   readonly hasTriedSubmit = signal(false);
   // Cuántas veces se ha intentado: cada una sacude los campos que faltan
   readonly submitAttempts = signal(0);
-  readonly missingRoute = computed(() =>
-    this.hasTriedSubmit() ? missingRouteText(this.value()) : null,
-  );
+  // Lo que falta: el trayecto y, después, la hora
+  readonly missingRoute = computed(() => {
+    if (!this.hasTriedSubmit()) {
+      return null;
+    }
+    const route = missingRouteText(this.value());
+    const timeKey = this.isToCampus()
+      ? 'search.missing.arrivalTime'
+      : 'search.missing.departureTime';
+    const time = this.value().time ? null : translate(timeKey);
+    return [route, time].filter(Boolean).join(' ') || null;
+  });
+  readonly isTimeMissing = computed(() => this.hasTriedSubmit() && !this.value().time);
 
   // Lo que importa del horario: al ir, a qué hora se llega; al volver, a qué
   // hora se sale (cuando acaban las clases)
@@ -172,10 +190,15 @@ export class TripSearchForm {
   }
 
   protected readonly minDate = toIsoDate(new Date());
+  // La hora actual, al minuto: con el formulario abierto un rato, la primera
+  // hora que se puede elegir hoy avanza sola
+  private readonly now = toSignal(interval(60_000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
   // Hoy, la rueda de la hora desactiva las que ya han pasado; otro día, todas
   protected readonly minTime = computed(() => {
     const { date } = this.value();
-    const earliest = earliestTime(date);
+    const earliest = earliestTime(date, this.now());
     return earliest ? `${date}T${earliest}` : undefined;
   });
   protected readonly maxDate = toIsoDate(inOneMonth());
@@ -190,7 +213,12 @@ export class TripSearchForm {
       ? estimateTripImpact(place.coordinates, campus.location.coordinates)
       : null;
   });
-  protected readonly margins = MARGINS;
+  // La forma de elegir el rango de horas que tiene puesta el panel
+  protected readonly rangeMode = computed(() =>
+    this.settings.hasValue()
+      ? (this.settings.value().searchRangeControl ?? 'question')
+      : 'question',
+  );
   protected readonly minSeats = MIN_SEATS;
   // Las plazas que se pueden pedir: las que permite el panel (desde el
   // 03/12/2026, 1: cada persona la suya). Mientras no llegan, o si no se
@@ -226,10 +254,11 @@ export class TripSearchForm {
     });
 
     // Hoy, una hora ya pasada (al cambiar la fecha a hoy o al recuperar una
-    // búsqueda antigua) sube a la primera que se puede elegir
+    // búsqueda antigua) sube a la primera que se puede elegir, dentro de media
+    // hora
     effect(() => {
       const { date, time } = this.value();
-      const earliest = earliestTime(date);
+      const earliest = earliestTime(date, this.now());
       if (earliest && time && time < earliest) {
         untracked(() => this.form.controls.time.setValue(earliest));
       }
@@ -267,14 +296,16 @@ export class TripSearchForm {
       this.form.reset();
       this.form.patchValue({
         date: toIsoDate(new Date()),
-        time: getDefaultTime(new Date()),
+        time: '',
         margin: this.defaultMargin(),
+        range: DEFAULT_RANGE_MIN,
       });
       return;
     }
     const { direction, parking, ...values } = search;
     this.form.patchValue({
       ...values,
+      range: search.range ?? DEFAULT_RANGE_MIN,
       parking: parking.id,
       isToCampus: direction === 'to-campus',
     });

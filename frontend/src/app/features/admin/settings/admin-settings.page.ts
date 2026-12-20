@@ -13,6 +13,7 @@ import {
   AdminPlatformSettings,
   PlatformSettingsChange,
 } from '../../../core/models/admin-settings.model';
+import { SearchRangeControl } from '../../../core/models/platform-settings.model';
 import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSettingsService } from '../../../core/services/admin/admin-settings.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
@@ -48,11 +49,12 @@ export function lastChangeText(settings: AdminPlatformSettings): string {
 
 // Las tarjetas de Ajustes, como los catálogos: una pastilla por tarjeta y se
 // ve solo la elegida (en la URL, ?section=)
-export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'mail' | 'daily';
+export type SettingsSection = 'recurring' | 'delay' | 'seats' | 'search' | 'mail' | 'daily';
 export const SETTINGS_SECTIONS: FilterChipOption[] = [
   { value: 'recurring', label: 'Viajes recurrentes' },
   { value: 'delay', label: 'Avisos del viaje' },
   { value: 'seats', label: 'Plazas máximas' },
+  { value: 'search', label: 'Buscar' },
   { value: 'mail', label: 'Correos' },
   { value: 'daily', label: 'Simulación diaria' },
 ];
@@ -149,6 +151,16 @@ export class AdminSettingsPage {
   readonly maxSeatsPerRequest = linkedSignal(() => this.settings.value()?.maxSeatsPerRequest ?? 1);
   protected readonly maxSeatsOptions = [1, 2, 3, 4];
 
+  // Cómo elige el pasajero el rango de horas en Buscar; si falla al guardar,
+  // vuelve al guardado
+  readonly searchRangeControl = linkedSignal<SearchRangeControl>(
+    () => this.settings.value()?.searchRangeControl ?? 'question',
+  );
+  protected readonly searchRangeOptions: { value: SearchRangeControl; label: string }[] = [
+    { value: 'question', label: 'A · Una pregunta' },
+    { value: 'tape', label: 'B · La cinta de horas' },
+  ];
+
   // La simulación diaria (sintética): su lógica, aparte
   readonly daily = new DailySimulationControls({
     settings: () => this.settings.value(),
@@ -190,6 +202,22 @@ export class AdminSettingsPage {
     );
     if (!isSaved && saved !== undefined) {
       this.delayThresholdMin.set(saved);
+    }
+  }
+
+  async handleSearchRangeControl(value: SearchRangeControl): Promise<void> {
+    const saved = this.settings.value()?.searchRangeControl;
+    if (value === saved || this.isSaving()) {
+      return;
+    }
+    this.searchRangeControl.set(value);
+    const label = this.searchRangeOptions.find((option) => option.value === value)?.label ?? value;
+    const isSaved = await this.save(
+      { searchRangeControl: value },
+      `Buscar enseña ahora el rango de horas como «${label}».`,
+    );
+    if (!isSaved && saved !== undefined) {
+      this.searchRangeControl.set(saved);
     }
   }
 

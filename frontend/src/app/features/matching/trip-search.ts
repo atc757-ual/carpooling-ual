@@ -10,6 +10,10 @@ const ID_MAX_LENGTH = 200;
 // Margen sobre la hora, en minutos: las mismas opciones que el desvío de
 // Publicar
 export const MARGINS = [5, 10, 15, 20] as const;
+// El rango de horas: por defecto media hora, de 5 min a 3 h (como la API)
+export const DEFAULT_RANGE_MIN = 30;
+export const MIN_RANGE_MIN = 5;
+export const MAX_RANGE_MIN = 180;
 // Plazas que se buscan (un coche lleva como mucho 4 pasajeros)
 export const MIN_SEATS = 1;
 export const MAX_SEATS = 4;
@@ -73,6 +77,12 @@ function isDirection(value: unknown): value is TripDirection {
   return DIRECTIONS.has(value);
 }
 
+function isRange(value: unknown): value is number {
+  return (
+    Number.isInteger(value) && Number(value) >= MIN_RANGE_MIN && Number(value) <= MAX_RANGE_MIN
+  );
+}
+
 function isSeats(value: unknown): value is number {
   return Number.isInteger(value) && Number(value) >= MIN_SEATS && Number(value) <= MAX_SEATS;
 }
@@ -91,6 +101,7 @@ export function parseTripSearch(value: unknown): TripSearch | null {
     date,
     time,
     margin,
+    range,
     seats,
     relocationRequestId,
     replacesRequestId,
@@ -119,6 +130,7 @@ export function parseTripSearch(value: unknown): TripSearch | null {
     date,
     time,
     margin: Number(margin),
+    ...(isRange(range) && { range }),
     seats,
     ...(typeof relocationRequestId === 'string' && { relocationRequestId }),
     ...(typeof replacesRequestId === 'string' && { replacesRequestId }),

@@ -49,6 +49,11 @@
       {{ 'screens.tripResultCard.drives' | transloco: { name: trip().driver.name } }}
     </p>
 
+    <!-- Fuera del rango buscado (no había ninguno dentro): cuánto se sale -->
+    @if (outsideRangeLabel(); as outside) {
+      <p class="trip-card__outside text-body-s">{{ outside }}</p>
+    }
+
     <!-- Puede salir tarde: su conductor sigue en otro viaje (gemelo vivo) -->
     @if (trip().expectedDelayMin; as delay) {
       <p class="trip-card__delay text-body-s">

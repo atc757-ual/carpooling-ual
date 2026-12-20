@@ -28,12 +28,14 @@ function toMinutes(time: string): number {
 // su hora es la salida del viaje que deja (como compara la API)
 export function getMatchFit(
   trip: Pick<TripResult, 'arrivalTime' | 'departureTime' | 'pickupDetourMinutes'>,
-  search: Pick<TripSearch, 'direction' | 'time' | 'margin' | 'relocationRequestId'>,
+  search: Pick<TripSearch, 'direction' | 'time' | 'margin' | 'range' | 'relocationRequestId'>,
 ): MatchFit {
   const comparesArrival = search.direction === 'to-campus' && !search.relocationRequestId;
   const tripTime = comparesArrival ? trip.arrivalTime : trip.departureTime;
   const offset = Math.abs(toMinutes(tripTime) - toMinutes(search.time));
-  const share = search.margin > 0 ? offset / search.margin : 0;
+  // Con rango, se mide desde la hora que manda hasta el otro lado
+  const width = search.range ?? search.margin;
+  const share = width > 0 ? offset / width : 0;
   const detour = trip.pickupDetourMinutes;
   if (share > 2 / 3 || detour > LARGE_DETOUR_MIN) {
     return 'tight';

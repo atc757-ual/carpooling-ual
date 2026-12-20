@@ -38,32 +38,17 @@
           [max]="maxDate"
         />
 
-        <!-- Hora de llegada al campus o, al volver, de salida -->
-        <app-datetime-field
-          formControlName="time"
-          presentation="time"
-          [min]="minTime()"
-          [label]="
-            (timeType() === 'arrival' ? 'search.arrivalTime' : 'search.departureTime') | transloco
-          "
+        <!-- El rango de horas (de llegada al campus o, al volver, de salida),
+             junto a la fecha: se elige en una ventana -->
+        <!-- La variante (una pregunta o la cinta) la elige el panel -->
+        <app-time-range-field
+          [timeControl]="form.controls.time"
+          [rangeControl]="form.controls.range"
+          [mode]="rangeMode()"
+          [isToCampus]="isToCampus()"
+          [minTime]="minTime()"
+          [hasError]="isTimeMissing()"
         />
-
-        <div class="search-form__field">
-          <span class="text-label text-label--strong" aria-hidden="true">{{
-            'search.margin' | transloco
-          }}</span>
-          <ion-select
-            class="search-form__select"
-            formControlName="margin"
-            interface="popover"
-            fill="outline"
-            [attr.aria-label]="'search.margin' | transloco"
-          >
-            @for (margin of margins; track margin) {
-              <ion-select-option [value]="margin">± {{ margin }} min</ion-select-option>
-            }
-          </ion-select>
-        </div>
 
         <!-- Plazas que se necesitan (SeatStepper de la guía). Solo si el panel
              permite pedir más de una: con 1, cada persona pide la suya -->

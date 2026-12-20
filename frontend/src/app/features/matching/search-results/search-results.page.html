@@ -142,6 +142,21 @@
                y, debajo, los viajes en una lista -->
             <ion-card class="search-results__panel">
               <ion-card-content>
+                @if (isOutsideRange() && rangeTimes(); as range) {
+                  <!-- Nada en el rango: se dice y se enseña lo más cercano -->
+                  <output class="notice notice--warning notice--icon search-results__outside">
+                    <ion-icon [icon]="infoIcon" aria-hidden="true" />
+                    <span>
+                      <b>{{
+                        (search.direction === 'to-campus'
+                          ? 'searchResults.outside.noneArriving'
+                          : 'searchResults.outside.noneLeaving'
+                        ) | transloco: { from: range.from, to: range.to }
+                      }}</b>
+                      {{ 'searchResults.outside.closest' | transloco }}
+                    </span>
+                  </output>
+                }
                 @if (isRelocation()) {
                   <h2 class="search-results__others text-body text-body--strong">
                     {{ 'searchResults.relocation.othersTitle' | transloco }}
@@ -181,6 +196,14 @@
                       [value]="sortOrder()"
                       (ionChange)="handleSortChange($event.detail.value)"
                     >
+                      @if (hasRange()) {
+                        <ion-select-option value="closest">{{
+                          (search.direction === 'to-campus'
+                            ? 'searchResults.closestArrival'
+                            : 'searchResults.closestDeparture'
+                          ) | transloco
+                        }}</ion-select-option>
+                      }
                       <ion-select-option value="detour">{{
                         'searchResults.bestMatch' | transloco
                       }}</ion-select-option>

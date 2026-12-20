@@ -20224,13 +20224,23 @@
             "example": 1,
             "minimum": 1,
             "maximum": 4
+          },
+          "searchRangeControl": {
+            "type": "string",
+            "enum": [
+              "question",
+              "tape"
+            ],
+            "description": "How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons",
+            "example": "question"
           }
         },
         "required": [
           "@type",
           "href",
           "multiDayPublishing",
-          "maxSeatsPerRequest"
+          "maxSeatsPerRequest",
+          "searchRangeControl"
         ]
       },
       "SettingsEditorResource": {
@@ -20272,6 +20282,15 @@
             "example": 1,
             "minimum": 1,
             "maximum": 4
+          },
+          "searchRangeControl": {
+            "type": "string",
+            "enum": [
+              "question",
+              "tape"
+            ],
+            "description": "How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons",
+            "example": "question"
           },
           "delayThresholdMin": {
             "type": "number",
@@ -20339,6 +20358,7 @@
           "href",
           "multiDayPublishing",
           "maxSeatsPerRequest",
+          "searchRangeControl",
           "delayThresholdMin",
           "externalMailDelivery",
           "externalMailAvailable",
@@ -20411,6 +20431,15 @@
             "example": 25,
             "minimum": 0,
             "maximum": 120
+          },
+          "searchRangeControl": {
+            "type": "string",
+            "enum": [
+              "question",
+              "tape"
+            ],
+            "description": "How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons",
+            "example": "tape"
           }
         }
       },
@@ -23965,6 +23994,13 @@
             "default": 20,
             "description": "Accepted difference with the desired time, in minutes"
           },
+          "rangeMin": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 180,
+            "description": "Range of times, in minutes, instead of marginMin: to the campus, arrivals from desiredAt minus rangeMin up to desiredAt (the latest arrival); from the campus, departures from desiredAt (the earliest) up to desiredAt plus rangeMin. Sorted by closeness to desiredAt; with no trip in the range, the closest ones outside it (minutesOutsideRange)",
+            "example": 30
+          },
           "seats": {
             "type": "number",
             "minimum": 1,
@@ -24087,6 +24123,12 @@
             "nullable": true,
             "example": 12,
             "description": "Minutes it may leave late because its driver is still on another trip that, according to the live digital twin, ends after this departure; null if no delay is expected"
+          },
+          "minutesOutsideRange": {
+            "type": "number",
+            "nullable": true,
+            "example": -60,
+            "description": "Searching with rangeMin and no trip in the range: how far this trip is from the range, in minutes (negative: before it). null if it is in the range or the search has no range"
           }
         },
         "required": [
@@ -24104,7 +24146,8 @@
           "stop",
           "timeDifferenceMin",
           "score",
-          "expectedDelayMin"
+          "expectedDelayMin",
+          "minutesOutsideRange"
         ]
       },
       "RelocationOptionsResource": {

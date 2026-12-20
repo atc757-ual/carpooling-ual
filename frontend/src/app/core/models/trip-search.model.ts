@@ -29,8 +29,13 @@ export interface TripSearch {
   date: string;
   // HH:MM, de llegada o de salida según el sentido
   time: string;
-  // Minutos de margen sobre la hora (±)
+  // Minutos de margen sobre la hora (±). Solo si no hay range (búsquedas
+  // guardadas antes del rango y las que salen de una plaza)
   margin: number;
+  // El rango de horas, en minutos: al ir, de time menos range a time (la
+  // llegada más tarde); al volver, de time (la salida más temprana) a time
+  // más range
+  range?: number;
   seats: number;
   // Si viene de «Buscar otro viaje» tras la cancelación del conductor: la
   // solicitud cancelada. Los resultados salen de sus opciones, con el viaje
