@@ -236,7 +236,7 @@ describe('MatchingService', () => {
       );
     });
 
-    it('with nothing in the range, offers the closest earlier ones of that day, up to 3', async () => {
+    it('with nothing in the range, offers every earlier one of that day, closest first', async () => {
       findCandidates.mockResolvedValueOnce([]).mockResolvedValueOnce([
         // Llegan a las 06:00, 07:30, 07:00 y 05:00 del mismo día y a las
         // 23:30 (hora de Madrid) del día anterior
@@ -257,10 +257,15 @@ describe('MatchingService', () => {
         ([call]) => call as CandidateQuery,
       );
       expect(query.arrivalTo).toEqual(SEARCH.desiredAt);
-      expect(tripIds(results)).toEqual(['at-07-30', 'at-07-00', 'at-06-00']);
+      expect(tripIds(results)).toEqual([
+        'at-07-30',
+        'at-07-00',
+        'at-06-00',
+        'at-05-00',
+      ]);
       // Cuánto antes del rango (de 07:40 a 08:10) llega cada uno
       expect(results.map((r) => r.minutesOutsideRange)).toEqual([
-        -10, -40, -100,
+        -10, -40, -100, -160,
       ]);
     });
 
