@@ -377,26 +377,125 @@ ion-tab-button {
   right: -0.3125rem;
 }
 
-.bell-button--pulse ion-icon {
-  animation: notification-bell-pulse 850ms ease-out;
+// Llega un aviso: la campana se balancea colgada de arriba (800 ms) y luego
+// entra su globo. Llega un mensaje: un trazo azul recorre el bocadillo (1 s),
+// se queda un momento, se apaga y entra el globo azul. BELL_RING_MS y
+// MESSAGES_RING_MS (tabs.page.ts) duran lo mismo que esto
+.bell-button--ring ion-icon {
+  transform-origin: 50% 8%;
+  animation: notification-bell-ring 800ms ease-in-out;
 }
 
-@keyframes notification-bell-pulse {
+.bell-button--ring .count-badge--pop,
+.bell-button--ring .count-badge--bump {
+  animation-delay: 800ms;
+}
+
+@keyframes notification-bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18% {
+    transform: rotate(18deg);
+  }
+  35% {
+    transform: rotate(-15deg);
+  }
+  52% {
+    transform: rotate(11deg);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+  86% {
+    transform: rotate(3deg);
+  }
+}
+
+// El globo entra desde cero (no había) o da un salto (sube la cifra)
+.count-badge--pop {
+  animation: count-badge-pop 350ms ease-out backwards;
+}
+
+.count-badge--bump {
+  animation: count-badge-bump 350ms ease-out;
+}
+
+@keyframes count-badge-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes count-badge-bump {
   0%,
   100% {
     transform: scale(1);
   }
-  35% {
-    transform: scale(1.22);
+  50% {
+    transform: scale(1.25);
   }
-  65% {
-    transform: scale(0.96);
+}
+
+// Encima del icono de Mensajes, en su mismo sitio (Ionic le pone 6px arriba)
+.messages-trace {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - var(--tab-icon-size) / 2);
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 32px;
+    stroke-linecap: round;
+    stroke-miterlimit: 10;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: messages-trace 1800ms linear forwards;
+  }
+}
+
+// El globo de Mensajes, cuando el trazo se apaga
+.tab-badge--icon.count-badge--pop,
+.tab-badge--icon.count-badge--bump {
+  animation-delay: 1400ms;
+}
+
+@keyframes messages-trace {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  55%,
+  77% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bell-button--pulse ion-icon {
+  .bell-button--ring ion-icon,
+  .count-badge--pop,
+  .count-badge--bump {
     animation: none;
+  }
+
+  .messages-trace {
+    display: none;
   }
 }
 
@@ -646,14 +745,21 @@ ion-tab-button {
   }
 }
 
-// Mensajes sin leer: en escritorio, junto al nombre de la pestaña
+// Mensajes sin leer: en azul (el rojo queda para los avisos de la campana).
+// En escritorio, junto al nombre de la pestaña
+.tab-badge,
+.tab-badge--icon {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
 .tab-badge {
   margin-inline-start: var(--space-xs);
 }
 
-// En el móvil, en la esquina del icono (8px a la derecha de su centro)
+// En el móvil, sobre la esquina del bocadillo (4px a la derecha de su centro)
 .tab-badge--icon {
   position: absolute;
   top: var(--space-xs);
-  left: calc(50% + 0.5rem);
+  left: calc(50% + var(--space-xs));
 }

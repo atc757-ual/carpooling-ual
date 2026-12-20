@@ -39,14 +39,18 @@
     routerLink="/tabs/notifications"
     routerLinkActive="header-action--active"
     [attr.aria-label]="bellLabel()"
-    [class.bell-button--pulse]="bellPulse()"
+    [class.bell-button--ring]="bellRing()"
   >
     <span class="header-action__icon">
       <ion-icon [icon]="bellIcon" aria-hidden="true" />
       @if (unreadCount() > 0) {
-        <span class="count-badge bell-button__badge" aria-hidden="true">{{
-          unreadCountLabel()
-        }}</span>
+        <span
+          class="count-badge bell-button__badge"
+          [class.count-badge--pop]="bellRing() === 'pop'"
+          [class.count-badge--bump]="bellRing() === 'bump'"
+          aria-hidden="true"
+          >{{ unreadCountLabel() }}</span
+        >
       }
     </span>
     <span class="header-action__label" aria-hidden="true">{{
@@ -153,9 +157,13 @@
           [ariaCurrentWhenActive]="isOnLiveTrip() ? undefined : 'page'"
           >{{ tab.labelKey | transloco }}
           @if (tab.path === 'messages' && unreadMessages() > 0) {
-            <span class="count-badge tab-badge" aria-hidden="true">{{
-              unreadMessagesLabel()
-            }}</span>
+            <span
+              class="count-badge tab-badge"
+              [class.count-badge--pop]="messagesRing() === 'pop'"
+              [class.count-badge--bump]="messagesRing() === 'bump'"
+              aria-hidden="true"
+              >{{ unreadMessagesLabel() }}</span
+            >
             <span class="visually-hidden">{{ 'common.nav.newMessages' | transloco }}</span>
           }
         </a>
@@ -256,10 +264,22 @@
       }
       <ion-tab-button [tab]="tab.path">
         <ion-icon [icon]="tab.icon" aria-hidden="true" />
+        @if (tab.path === 'messages' && messagesRing()) {
+          <!-- Llega un mensaje: un trazo azul recorre el bocadillo -->
+          <svg class="messages-trace" viewBox="0 0 512 512" aria-hidden="true">
+            @for (path of messagesTracePaths; track $index) {
+              <path pathLength="1" [attr.d]="path" />
+            }
+          </svg>
+        }
         @if (tab.path === 'messages' && unreadMessages() > 0) {
-          <span class="count-badge tab-badge--icon" aria-hidden="true">{{
-            unreadMessagesLabel()
-          }}</span>
+          <span
+            class="count-badge tab-badge--icon"
+            [class.count-badge--pop]="messagesRing() === 'pop'"
+            [class.count-badge--bump]="messagesRing() === 'bump'"
+            aria-hidden="true"
+            >{{ unreadMessagesLabel() }}</span
+          >
         }
         <ion-label>
           {{ tab.labelKey | transloco }}
