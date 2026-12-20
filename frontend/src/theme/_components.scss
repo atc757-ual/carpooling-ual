@@ -1104,7 +1104,7 @@ ion-card-header + ion-card-content[class] {
 
   position: relative;
   display: block;
-  padding-top: 0.625rem; // 10px: la mitad de la etiqueta
+  padding-top: var(--space-s); // 8px: la mitad de la etiqueta
 }
 
 // La etiqueta: sin pastilla. La línea se corta a su paso con el fondo de la
@@ -1127,7 +1127,7 @@ ion-card-header + ion-card-content[class] {
   color: var(--status-card-text);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.25rem; // 20px: el doble del hueco de arriba
+  line-height: var(--line-height-caption); // 16px: el doble del hueco de arriba
   pointer-events: none;
 }
 
@@ -1861,9 +1861,11 @@ ion-toggle {
   background: transparent;
   color: var(--color-text);
 
+  // El cuadro del icono, igual que un .icon-btn: 44px con el borde e icono
+  // de 20px en el centro (11px de relleno a cada lado)
   ion-icon {
     box-sizing: content-box;
-    padding: 0.625rem; // 10px: el icono de 24px en un cuadro de 44px
+    padding: calc((var(--control-height-s) - var(--icon-size-base)) / 2 - var(--border-width-s));
     border: var(--border-width-s) solid var(--color-border);
     border-radius: var(--radius-s);
     background: var(--color-surface);

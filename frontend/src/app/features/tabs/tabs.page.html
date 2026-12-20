@@ -215,6 +215,11 @@
 <!-- Solo cambia lo de dentro. La barra de pestañas, solo en el móvil (en
      escritorio está oculta, pero sigue marcando la pestaña activa) -->
 <ion-tabs #tabsEl>
+  <!-- Accesibilidad, no corregible: axe (best-practice «region», no WCAG) pide
+       que la barra esté dentro de un landmark, pero Ionic le pone siempre
+       role="tablist" al pintarla y no deja cambiarlo ni envolverla (va en el
+       slot de ion-tabs). Se queda así: cada pestaña se anuncia con su nombre
+       y la lista lleva el suyo (aria-label) -->
   <ion-tab-bar
     slot="bottom"
     class="tab-bar ion-hide-md-up"
