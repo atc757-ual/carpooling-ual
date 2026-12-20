@@ -72,6 +72,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Fixed
 
 - **Nombres de calle con partícula:** CartoCiudad devuelve algunos sin cerrar el paréntesis («MEDITERRANEO (DEL») y la app los enseñaba rotos («Avenida Mediterraneo (Del, 120»). Ahora salen bien («Avenida del Mediterraneo, 120»), con o sin el paréntesis cerrado.
+- **Demo, base creada por otra copia del código:** `npm run demo:dev` compara las migraciones de `carpooling_demo` con las del código antes de arrancar. Si faltan o sobran, no arranca, dice cuáles y pide ejecutar `npm run demo:setup` desde esa copia; antes arrancaba y fallaba en las consultas (#676).
 - **Accesibilidad:** sin errores de axe en las pantallas principales. Las tarjetas de resultado toman el nombre de su contenido (con la ruta para el lector de pantalla), el resumen de Buscar ya no es una segunda cabecera y la barra de pestañas tiene nombre. Espaciado igual alrededor de los avisos de Buscar; tamaños, alturas de línea e iconos con los tokens del diseño, y los iconos de la cabecera alineados con el contenido.
 
 - **Buscar, sin perder viajes cuando hay muchos:** a la ida al campus, la búsqueda ya solo tiene en cuenta los viajes que pueden llegar en el margen de la hora, y empieza por los que llegan más cerca de ella. Antes se quedaba con los 10 más cercanos a la dirección, aunque llegaran a otra hora, y con muchos viajes dejaba fuera a los que sí encajaban. Las reglas del matching no cambian (#669).
