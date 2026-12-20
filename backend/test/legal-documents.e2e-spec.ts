@@ -180,7 +180,7 @@ describe('Legal documents (e2e)', () => {
     expect(response.body).toMatchObject({
       '@type': 'LegalDocument',
       type: 'privacy',
-      version: '1.5',
+      version: '1.6',
     });
     expect((response.body as Document).content).toContain('<h2>');
     await request(app.getHttpServer())
@@ -191,7 +191,7 @@ describe('Legal documents (e2e)', () => {
     const english = await request(app.getHttpServer())
       .get('/api/legal-documents/privacy?lang=en')
       .expect(200);
-    expect(english.body).toMatchObject({ version: '1.5', lang: 'en' });
+    expect(english.body).toMatchObject({ version: '1.6', lang: 'en' });
     expect((english.body as Document).content).toContain(
       '<h2>In a nutshell</h2>',
     );
@@ -225,7 +225,7 @@ describe('Legal documents (e2e)', () => {
       await request(app.getHttpServer())
         .get('/api/legal-documents/terms')
         .expect(200)
-        .expect(({ body }) => expect((body as Document).version).toBe('1.0'));
+        .expect(({ body }) => expect((body as Document).version).toBe('1.1'));
       const noSummary = await admin('post', '/terms/draft/publish').expect(422);
       expect((noSummary.body as { code: string }).code).toBe(
         'LEGAL_SUMMARY_REQUIRED',
@@ -324,7 +324,7 @@ describe('Legal documents (e2e)', () => {
       const draft = await admin('put', '/privacy/draft')
         .send({ content: '<p>Aclaración</p>', summary: 'Una aclaración.' })
         .expect(200);
-      expect(draft.body).toMatchObject({ version: '1.6', changeType: 'minor' });
+      expect(draft.body).toMatchObject({ version: '1.7', changeType: 'minor' });
       // Cambiar el tipo cambia el número del borrador
       await admin('put', '/privacy/draft')
         .send({
@@ -397,22 +397,40 @@ describe('Legal documents (e2e)', () => {
       }
     }));
 
-  // La 1.6 espera a que la revise el director: su migración la deja en borrador
-  it('drafts the privacy policy 1.6: passengers see only their own leg', () =>
+  // Los textos definitivos (20/12/2026), publicados por su migración: sin el
+  // «Texto provisional» y con un solo nombre para la app
+  it('publishes the final legal texts: not provisional, one app name', () =>
     withLegalVersionsLock(dataSource, 'shared', async () => {
-      const [draft] = await dataSource.query<
-        { version: string; content: string; content_en: string }[]
+      const current = await dataSource.query<
+        { type: string; version: string; content: string; content_en: string }[]
       >(
-        `SELECT version, content, content_en FROM legal_documents
-          WHERE type = 'privacy' AND status = 'draft'`,
+        `SELECT DISTINCT ON (type) type, version, content, content_en
+           FROM legal_documents WHERE status = 'published'
+          ORDER BY type, published_at DESC`,
+      );
+      const versions = Object.fromEntries(
+        current.map(({ type, version }) => [type, version]),
       );
 
-      expect(draft.version).toBe('1.6');
-      expect(draft.content).toContain('pasajero con plaza ve solo su trayecto');
-      expect(draft.content).toContain('ve la población y un punto aproximado');
-      expect(draft.content).not.toContain('sus pasajeros aceptados y la');
-      expect(draft.content_en).toContain('sees only their own leg');
-      expect(draft.content_en).toContain('where each passenger gets off');
+      expect(versions).toMatchObject({
+        terms: '1.1',
+        privacy: '1.6',
+        driver_declaration: '1.2',
+        vehicle_declaration: '1.1',
+      });
+      for (const { content, content_en } of current) {
+        expect(content).not.toContain('Texto provisional');
+        expect(content_en).not.toContain('Provisional text');
+        expect(`${content}${content_en}`).not.toContain('UAL Carpool');
+      }
+      const privacy = current.find(({ type }) => type === 'privacy');
+      expect(privacy?.content).toContain(
+        'pasajero con plaza ve solo su trayecto',
+      );
+      expect(privacy?.content_en).toContain('sees only their own leg');
+      const terms = current.find(({ type }) => type === 'terms');
+      expect(terms?.content).toContain('<h2>1. Qué es Carpooling UAL</h2>');
+      expect(terms?.content_en).toContain('<h2>1. What Carpooling UAL is</h2>');
     }));
 
   it('lists every version and fails without a draft to publish', async () => {
@@ -437,20 +455,21 @@ describe('Legal documents (e2e)', () => {
     expect(untranslated).toEqual([]);
   });
 
-  it('publishes the privacy policies 1.1 to 1.5 with their migrations, as minor changes', async () => {
+  it('publishes the privacy policies 1.1 to 1.6 with their migrations, as minor changes', async () => {
     const current = await request(app.getHttpServer())
       .get('/api/legal-documents/privacy')
       .expect(200);
     expect(current.body).toMatchObject({
-      version: '1.5',
+      version: '1.6',
       changeType: 'minor',
     });
-    const { content, summary } = current.body as {
-      content: string;
-      summary: string;
-    };
-    // La 1.5: la entrada con huella, antes de «Quién los ve»
-    expect(summary).toContain('tu huella nunca sale de tu móvil');
+    const { content } = current.body as { content: string };
+    // Lo que ya traía la 1.5: la entrada con huella, antes de «Quién los ve»
+    const [privacy15] = await dataSource.query<{ summary: string }[]>(
+      `SELECT summary FROM legal_documents
+        WHERE type = 'privacy' AND version = '1.5'`,
+    );
+    expect(privacy15.summary).toContain('tu huella nunca sale de tu móvil');
     expect(content).toContain('<h2>Entrar con huella (app Android)</h2>');
     expect(content.indexOf('Entrar con huella')).toBeLessThan(
       content.indexOf('<h2>Quién los ve</h2>'),
@@ -482,12 +501,12 @@ describe('Legal documents (e2e)', () => {
     expect(content).toContain('Ubicación del conductor durante el viaje');
     expect(content).toContain('artículo 6.1.b');
     expect(content).toContain('Compartir el viaje en directo');
-    // Las cinco, registradas como si se publicaran desde el panel
+    // Las seis, registradas como si se publicaran desde el panel
     const events = await dataSource.query<{ payload: { version: string } }[]>(
       `SELECT e.payload FROM events e
          JOIN legal_documents d ON d.id = e.source_entity_id
         WHERE e.type = 'legal_document.published' AND d.type = 'privacy'
-          AND d.version IN ('1.1', '1.2', '1.3', '1.4', '1.5')
+          AND d.version IN ('1.1', '1.2', '1.3', '1.4', '1.5', '1.6')
         ORDER BY d.version`,
     );
     expect(events.map(({ payload }) => payload)).toEqual([
@@ -496,6 +515,7 @@ describe('Legal documents (e2e)', () => {
       expect.objectContaining({ version: '1.3', adminId: null }),
       expect.objectContaining({ version: '1.4', adminId: null }),
       expect.objectContaining({ version: '1.5', adminId: null }),
+      expect.objectContaining({ version: '1.6', adminId: null }),
     ]);
   });
 

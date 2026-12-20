@@ -81,7 +81,7 @@ describe('Incidents API (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     const trip = await api('post', '/trips', driver)

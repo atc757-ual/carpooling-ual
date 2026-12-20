@@ -78,7 +78,7 @@ describe('Matching API (e2e)', () => {
         model: 'Yaris',
         color: 'red',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     vehicleId = (vehicle.body as { id: string }).id;
@@ -219,7 +219,7 @@ describe('Matching API (e2e)', () => {
           model: 'Ibiza',
           color: 'blue',
           engine: 'other',
-          declarationVersion: '1.0',
+          declarationVersion: '1.1',
         })
         .expect(201);
       await api('post', '/trips', token)
