@@ -21,17 +21,24 @@ export function toTitleCase(text: string): string {
     .join(' ');
 }
 
-// «MEDITERRANEO (DEL)» → «DEL MEDITERRANEO». Un paréntesis que no es una
-// partícula («SACRAMENTO (CARRETERA)») se deja como está
+// «MEDITERRANEO (DEL)» → «DEL MEDITERRANEO». CartoCiudad a veces no cierra
+// el paréntesis («MEDITERRANEO (DEL»): se trata igual. Un paréntesis que no
+// es una partícula («SACRAMENTO (CARRETERA)») se deja, cerrado
 function moveParticle(name: string): string {
   // Sin expresión regular: con «(.*)» y «\s*» seguidos, una regex puede
   // tardar mucho más de lo lineal en textos raros (backtracking)
   const open = name.lastIndexOf('(');
-  if (!name.endsWith(')') || open <= 0) {
+  if (open <= 0) {
+    return name;
+  }
+  const isClosed = name.endsWith(')');
+  // Un «)» por medio no es el caso de la partícula al final
+  const end = isClosed ? name.length - 1 : name.length;
+  if (name.slice(open + 1, end).includes(')')) {
     return name;
   }
   const base = name.slice(0, open).trimEnd();
-  const particle = name.slice(open + 1, -1).trim();
+  const particle = name.slice(open + 1, end).trim();
   if (!base || !particle) {
     return name;
   }
@@ -39,7 +46,7 @@ function moveParticle(name: string): string {
     .toLowerCase()
     .split(/\s+/)
     .every((word) => PARTICLES.has(word));
-  return isParticle ? `${particle} ${base}` : name;
+  return isParticle ? `${particle} ${base}` : `${base} (${particle})`;
 }
 
 interface AddressParts {
