@@ -90,7 +90,7 @@ describe('Relocation options after the driver cancels (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     return { token, vehicleId: (vehicle.body as { id: string }).id };

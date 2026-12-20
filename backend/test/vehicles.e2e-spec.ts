@@ -77,7 +77,7 @@ describe('Vehicles API (e2e)', () => {
       model: 'Ibiza',
       color: 'blue',
       engine: 'hybrid',
-      declarationVersion: '1.0',
+      declarationVersion: '1.1',
     });
   }
 
@@ -139,7 +139,7 @@ describe('Vehicles API (e2e)', () => {
           type: 'vehicle_declaration',
           vehicleId: id,
           source: 'vehicle_setup',
-          documentVersion: '1.0',
+          documentVersion: '1.1',
         }),
       );
       const [row] = await dataSource.query<{ content_hash: string | null }[]>(
@@ -168,7 +168,7 @@ describe('Vehicles API (e2e)', () => {
         capacity: 4,
         brand: 'Seat',
         model: 'Ibiza',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       };
       const engine = await api('post', '/vehicles', ana)
         .send({ ...vehicle, color: 'blue', engine: 'diesel' })
@@ -207,7 +207,7 @@ describe('Vehicles API (e2e)', () => {
         model: '208',
         color: 'blue',
         engine: 'other',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       };
 
       // La misma matrícula en Portugal es otro coche
@@ -240,7 +240,7 @@ describe('Vehicles API (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       };
 
       const noDigits = await api('post', '/vehicles', ana)
@@ -284,7 +284,7 @@ describe('Vehicles API (e2e)', () => {
           model: ' Ibiza ',
           color: 'blue',
           engine: 'hybrid',
-          declarationVersion: '1.0',
+          declarationVersion: '1.1',
         })
         .expect(201);
       const { id } = created.body as { id: string };

@@ -88,7 +88,7 @@ describe('Trip vehicles (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     return (created.body as { id: string }).id;

@@ -108,7 +108,7 @@ describe('Vehicle colors catalog (e2e)', () => {
         model: 'Ibiza',
         color,
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       });
   }
 
