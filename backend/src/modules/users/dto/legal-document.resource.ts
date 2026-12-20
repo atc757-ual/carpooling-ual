@@ -52,7 +52,7 @@ export class LegalDocumentResource {
   @ApiProperty({
     description:
       'Sanitized HTML: h2, h3, p, ul, ol, li, strong, b, em, i, br and links (http, https or mailto)',
-    example: '<h2>1. Qué es UAL Carpool</h2><p>…</p>',
+    example: '<h2>1. Qué es Carpooling UAL</h2><p>…</p>',
   })
   content: string;
 
@@ -132,7 +132,7 @@ export class SaveLegalDraftDto {
   @ApiProperty({
     maxLength: MAX_CONTENT_LENGTH,
     description: 'HTML; it is sanitized before saving',
-    example: '<h2>1. Qué es UAL Carpool</h2><p>…</p>',
+    example: '<h2>1. Qué es Carpooling UAL</h2><p>…</p>',
   })
   @IsString()
   @MaxLength(MAX_CONTENT_LENGTH)

@@ -19356,7 +19356,7 @@
           "content": {
             "type": "string",
             "description": "Sanitized HTML: h2, h3, p, ul, ol, li, strong, b, em, i, br and links (http, https or mailto)",
-            "example": "<h2>1. Qué es UAL Carpool</h2><p>…</p>"
+            "example": "<h2>1. Qué es Carpooling UAL</h2><p>…</p>"
           },
           "changeType": {
             "type": "string",
@@ -19477,7 +19477,7 @@
           "content": {
             "type": "string",
             "description": "Sanitized HTML: h2, h3, p, ul, ol, li, strong, b, em, i, br and links (http, https or mailto)",
-            "example": "<h2>1. Qué es UAL Carpool</h2><p>…</p>"
+            "example": "<h2>1. Qué es Carpooling UAL</h2><p>…</p>"
           },
           "changeType": {
             "type": "string",
@@ -19548,7 +19548,7 @@
             "type": "string",
             "maxLength": 200000,
             "description": "HTML; it is sanitized before saving",
-            "example": "<h2>1. Qué es UAL Carpool</h2><p>…</p>"
+            "example": "<h2>1. Qué es Carpooling UAL</h2><p>…</p>"
           },
           "changeType": {
             "type": "string",
