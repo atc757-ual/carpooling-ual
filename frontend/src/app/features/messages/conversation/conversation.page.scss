@@ -326,7 +326,7 @@
   // para que lo hereden el texto y la copia oculta con la que crece. La clase
   // doble gana a la de Ionic (.textarea-wrapper.sc-ion-textarea-md)
   ::ng-deep .textarea-wrapper.textarea-wrapper {
-    line-height: 1.5rem;
+    line-height: var(--line-height-body);
   }
 }
 
@@ -345,7 +345,7 @@
   margin: calc((var(--control-height-base) - var(--box-size-l)) / 2);
 
   ion-icon[slot='icon-only'] {
-    font-size: 1.25rem; // 20px
+    font-size: var(--icon-size-base); // 20px
   }
 
   &.button-disabled {

@@ -29,6 +29,8 @@ export interface TripResult {
   destination: string;
   driver: TripDriver;
   freeSeats: number;
+  // Las que ofreció al publicar: con una libre, «Única plaza» o «Última plaza»
+  offeredSeats?: number;
   // Minutos que puede salir tarde (su conductor sigue en otro viaje)
   expectedDelayMin?: number;
   // Sin viajes en el rango de la búsqueda: cuánto se sale de él, en minutos

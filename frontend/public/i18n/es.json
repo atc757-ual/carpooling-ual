@@ -262,6 +262,7 @@
     "preferenceMatch": "Coincide con tus preferencias",
     "requested": "Ya solicitado",
     "lastSeat": "Última plaza",
+    "onlySeat": "Única plaza",
     "expectedDelay": "Puede salir unos {{ minutes }} min tarde: su conductor aún está en otro viaje",
     "facts": {
       "arrival": "Llegada",
@@ -278,8 +279,7 @@
       "noneTitle": "Hemos buscado viajes parecidos al tuyo, pero no hay ninguno a tu hora.",
       "othersTitle": "Otros viajes de ese día por tu ruta"
     },
-    "closestArrival": "Más cerca de tu hora de llegada",
-    "closestDeparture": "Más cerca de tu hora de salida",
+    "closest": "Hora más cercana",
     "outside": {
       "noneArriving": "No hay viajes que lleguen entre las {{ from }} y las {{ to }}.",
       "noneLeaving": "No hay viajes que salgan entre las {{ from }} y las {{ to }}.",
@@ -1954,7 +1954,7 @@
     "tripResultCard": {
       "desvioMin": "Desvío de {{ pickupDetourMinutes }} min",
       "ruta": "En su ruta",
-      "verViaje": "Ver viaje de {{ name }}: de {{ departureTime }} a {{ arrivalTime }}, de {{ origin }} a {{ destination }}",
+      "route": "de {{ origin }} a {{ destination }}",
       "pickupAt": "{{ detour }} · te recoge a las {{ time }}",
       "departsAt": "{{ detour }} · sale a las {{ time }}",
       "stopAt": "En la parada {{ stop }} (a {{ walk }}) · a las {{ time }}",

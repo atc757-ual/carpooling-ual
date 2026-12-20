@@ -262,6 +262,7 @@
     "preferenceMatch": "Matches your preferences",
     "requested": "Already requested",
     "lastSeat": "Last seat",
+    "onlySeat": "Only seat",
     "expectedDelay": "May leave about {{ minutes }} min late: the driver is still on another trip",
     "facts": {
       "arrival": "Arrive by",
@@ -278,8 +279,7 @@
       "noneTitle": "We searched for trips like yours, but none depart at your preferred time.",
       "othersTitle": "Other trips that day on your route"
     },
-    "closestArrival": "Closest to your arrival time",
-    "closestDeparture": "Closest to your departure time",
+    "closest": "Closest time",
     "outside": {
       "noneArriving": "No trips arrive between {{ from }} and {{ to }}.",
       "noneLeaving": "No trips leave between {{ from }} and {{ to }}.",
@@ -1954,7 +1954,7 @@
     "tripResultCard": {
       "desvioMin": "{{ pickupDetourMinutes }} min detour",
       "ruta": "On their route",
-      "verViaje": "See {{ name }}'s trip: from {{ departureTime }} to {{ arrivalTime }}, from {{ origin }} to {{ destination }}",
+      "route": "from {{ origin }} to {{ destination }}",
       "pickupAt": "{{ detour }} · picks you up at {{ time }}",
       "departsAt": "{{ detour }} · leaves at {{ time }}",
       "stopAt": "At the {{ stop }} stop ({{ walk }} away) · at {{ time }}",

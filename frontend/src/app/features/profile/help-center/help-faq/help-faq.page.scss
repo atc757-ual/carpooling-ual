@@ -39,7 +39,7 @@
 .help-answer__text {
   margin: 0;
   font-size: var(--font-size-body);
-  line-height: 1.6;
+  line-height: var(--line-height-body);
 }
 
 .help-answer__points {
@@ -48,5 +48,5 @@
   gap: var(--space-s);
   margin: 0;
   padding-inline-start: var(--space-l);
-  line-height: 1.5;
+  line-height: var(--line-height-body);
 }

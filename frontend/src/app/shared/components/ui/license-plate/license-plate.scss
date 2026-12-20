@@ -37,7 +37,7 @@
 .license-plate__country {
   fill: var(--plate-background);
   font-family: var(--font-family-heading);
-  font-size: 6.5px; // unidades del viewBox del SVG: se escala con la placa
+  font-size: var(--font-size-mini); // 8 unidades del viewBox: se escala con la placa
   font-weight: var(--font-weight-bold);
 }
 

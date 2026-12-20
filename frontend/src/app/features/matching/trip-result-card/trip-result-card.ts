@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
 import { IonIcon, IonItem, IonRouterLink } from '@ionic/angular';
 import { timeOutline } from 'ionicons/icons';
 import { TripResult } from '../../../core/models/trip-result.model';
-import { getFirstName } from '../trip-driver/trip-driver';
 import { formatWalkingDistance } from '../../../shared/utils/distance.util';
 import { formatSeats } from '../../../shared/utils/seats.util';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
@@ -47,8 +46,16 @@ export class TripResultCard {
   protected readonly fitLabel = computed(() => MATCH_FIT_LABELS[this.fit()]);
 
   readonly isLastSeat = computed(() => this.trip().freeSeats === 1);
-  // «3 plazas»
-  readonly seatsLabel = localizedComputed(() => formatSeats(this.trip().freeSeats));
+  // «3 plazas»; con una libre, «Única plaza» si solo ofrecía esa y «Última
+  // plaza» si ya se han ocupado las demás. Lo mismo en la píldora y en la
+  // etiqueta del enlace
+  readonly seatsLabel = localizedComputed(() => {
+    const { freeSeats, offeredSeats } = this.trip();
+    if (freeSeats !== 1) {
+      return formatSeats(freeSeats);
+    }
+    return translate(offeredSeats === 1 ? 'searchResults.onlySeat' : 'searchResults.lastSeat');
+  });
 
   // Sin repetir la calle de la ruta: dónde y cuándo le recoge. En paradas, la
   // suya (andando); si no, el desvío y la hora de recogida (o de salida)
@@ -73,32 +80,11 @@ export class TripResultCard {
       : translate('screens.tripResultCard.departsAt', { detour, time: departureTime });
   });
 
-  // Lo que lee el lector de pantalla del enlace (cubre toda la tarjeta y su
-  // nombre sustituye a lo que lleva dentro): todo lo que se ve, en frases y
-  // sin «→» (se leía «flecha derecha»; WCAG 1.3.1). Las preferencias, en el detalle
-  readonly linkLabel = localizedComputed(() => {
-    const { driver, departureTime, arrivalTime, origin, destination, expectedDelayMin } =
-      this.trip();
-    const route = translate('screens.tripResultCard.verViaje', {
-      name: getFirstName(driver.name),
-      departureTime,
-      arrivalTime,
-      origin,
-      destination,
-    });
-    const parts = [
-      route,
-      // Sin viajes en el rango: cuánto se sale de él, como se ve en la tarjeta
-      this.outsideRangeLabel(),
-      this.fitLabel(),
-      this.isBestMatch() ? translate('searchResults.bestMatch') : null,
-      this.isRequested() ? translate('searchResults.requested') : this.seatsLabel(),
-      this.pickupMetaLabel(),
-      expectedDelayMin
-        ? translate('searchResults.expectedDelay', { minutes: expectedDelayMin })
-        : null,
-    ];
-    return `${parts.filter((part) => part !== null).join('. ')}.`;
+  // «de Purchena a Campus UAL»: no se ve en la tarjeta, pero el lector lo oye
+  // con las horas
+  readonly routeText = localizedComputed(() => {
+    const { origin, destination } = this.trip();
+    return translate('screens.tripResultCard.route', { origin, destination });
   });
 
   protected readonly timeIcon = timeOutline;

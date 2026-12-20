@@ -64,8 +64,13 @@ const MESSAGES_LIMIT = 100;
 export class ChatService {
   private readonly http = inject(HttpClient);
   private readonly unreadCountState = signal(0);
+  private readonly arrivalVersionState = signal(0);
+  private hasCountedOnce = false;
 
   readonly unreadConversationCount = this.unreadCountState.asReadonly();
+  // Sube cuando hay más conversaciones sin leer que en la consulta anterior
+  // (no en la primera, al abrir la app): la pestaña Mensajes lo anima
+  readonly arrivalVersion = this.arrivalVersionState.asReadonly();
   readonly hasUnread = computed(() => this.unreadConversationCount() > 0);
   // La última conversación marcada como leída: la lista de Mensajes (en
   // escritorio, a la izquierda del chat) pone su contador a cero sin recargar
@@ -91,7 +96,12 @@ export class ChatService {
           observe: 'response',
         }),
       );
-      this.unreadCountState.set(Number(response.headers.get('X-Total-Count') ?? 0));
+      const count = Number(response.headers.get('X-Total-Count') ?? 0);
+      if (this.hasCountedOnce && count > this.unreadCountState()) {
+        this.arrivalVersionState.update((version) => version + 1);
+      }
+      this.hasCountedOnce = true;
+      this.unreadCountState.set(count);
     } catch (error) {
       // Se vuelve a intentar en la siguiente navegación
       rethrowUnlessApiError(error);

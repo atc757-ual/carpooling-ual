@@ -31,6 +31,8 @@ export interface TripMatch {
   // Llegada con el desvío para recoger o dejar al pasajero
   arrivalAt: string;
   availableSeats: number;
+  // Las que ofreció el conductor al publicar
+  offeredSeats: number;
   detourMin: number;
   // Hacia el campus, a qué hora le recogería (ISO 8601); null al volver
   pickupAt: string | null;
