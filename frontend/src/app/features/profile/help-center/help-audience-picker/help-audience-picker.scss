@@ -63,7 +63,6 @@
   align-items: flex-start;
   min-width: 0;
   margin: 0;
-  line-height: 1.2;
   text-align: start; // ion-segment-button lo centra
   white-space: normal;
 }
@@ -71,6 +70,7 @@
 .audience-picker__name {
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-label);
 
   .segment-button-checked & {
     color: var(--color-on-primary);
@@ -80,4 +80,5 @@
 // En pantallas muy estrechas baja a otra línea en lugar de cortarse
 .audience-picker__hint {
   font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
 }

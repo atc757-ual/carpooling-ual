@@ -63,7 +63,7 @@
 
 .trip-card__driver {
   margin: 0;
-  line-height: 1.3;
+  line-height: var(--line-height-body-s);
 }
 
 // Las preferencias del conductor: píldoras como en el detalle, en una fila
