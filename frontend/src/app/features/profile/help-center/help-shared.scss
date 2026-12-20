@@ -244,15 +244,13 @@
   border-radius: var(--radius-s); // 8px
 }
 
-// Los temas: una tarjeta cada uno, con borde, dentro de la grande; en
-// escritorio, dos por fila (cada fila, del alto de la tarjeta más alta)
+// Los temas: una tarjeta cada uno, con borde, dentro de la grande. Uno
+// debajo de otro también en escritorio: van en el orden en que
+// se usa la app (empezar, buscar o publicar, el día del viaje...) y a dos
+// columnas se leían en zigzag y dejaban huecos junto a los temas cortos
 .help-topics-grid {
   display: grid;
   gap: var(--space-base);
-
-  @include bp.up(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 // Un tema: el título con su icono en un círculo azul claro y las preguntas
