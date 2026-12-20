@@ -86,9 +86,6 @@ export class User {
   @Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })
   emailVerifiedAt: Date | null;
 
-  @Column({ name: 'time_tolerance_min', type: 'smallint', default: 15 })
-  timeToleranceMin: number;
-
   // Modo con el que viaja ahora (el mismo en todos sus dispositivos). NULL
   // hasta que lo elige: el cliente usa su modo por defecto
   @Column({ name: 'active_mode', type: 'varchar', length: 10, nullable: true })

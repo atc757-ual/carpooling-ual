@@ -51,7 +51,6 @@ interface AccountChanges {
   sharePhone?: boolean;
   // El de sus correos y avisos push (lo manda la app al cambiarlo)
   language?: AppLanguage;
-  timeToleranceMin?: number;
   avatarKey?: string | null;
   bio?: string | null;
   preferences?: Partial<TravelPreferences>;
@@ -62,7 +61,6 @@ const DIRECT_ACCOUNT_FIELDS = [
   'lastName',
   'phone',
   'language',
-  'timeToleranceMin',
   'avatarKey',
   'bio',
 ] as const;
@@ -359,10 +357,7 @@ export class UsersService {
       await this.eventsService.record(manager, {
         type: 'user.updated',
         sourceEntityId: userId,
-        payload: {
-          changedFields,
-          timeToleranceMin: update.timeToleranceMin ?? user.timeToleranceMin,
-        },
+        payload: { changedFields },
       });
     });
   }
@@ -589,7 +584,6 @@ export class UsersService {
       isAccessRevoked: this.isAccessRevoked(user),
       isPrincipalAdmin: user.adminProfile?.isPrincipal ?? false,
       activeMode: user.activeMode,
-      timeToleranceMin: user.timeToleranceMin,
       avatarKey: user.avatarKey,
       bio: user.bio,
       preferences: toTravelPreferences(user),

@@ -1,6 +1,6 @@
 import type { AppLanguage } from '../services/ui/language.service';
 // Usuario de la plataforma tal como lo devuelve la API (recurso TMF630 User)
-import { TimeToleranceMin, TravelPreferences } from './travel-preferences.model';
+import { TravelPreferences } from './travel-preferences.model';
 
 export type Profile = 'driver' | 'passenger' | 'admin';
 
@@ -36,7 +36,6 @@ export interface User {
   // Modo con el que viaja ahora, el mismo en todos sus dispositivos; null
   // hasta que lo cambia por primera vez
   activeMode: 'passenger' | 'driver' | null;
-  timeToleranceMin?: number;
   avatarKey?: string | null;
   bio?: string | null;
   preferences?: TravelPreferences;
@@ -53,7 +52,6 @@ export interface UpdateMeRequest {
   sharePhone?: boolean;
   // El de sus correos y sus push (lo manda LanguageSyncService)
   language?: AppLanguage;
-  timeToleranceMin?: TimeToleranceMin;
   avatarKey?: string | null;
   bio?: string | null;
   preferences?: Partial<TravelPreferences>;

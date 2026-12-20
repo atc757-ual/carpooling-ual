@@ -15,9 +15,6 @@ export type SmokingPreference = (typeof SMOKING_PREFERENCES)[number];
 export const PETS_PREFERENCES = ['none', 'small_carrier', 'pet_friendly'] as const;
 export type PetsPreference = (typeof PETS_PREFERENCES)[number];
 
-export const TIME_TOLERANCES_MIN = [5, 10, 15, 20] as const;
-export type TimeToleranceMin = (typeof TIME_TOLERANCES_MIN)[number];
-
 export interface TravelPreferences {
   conversation: ConversationPreference | null;
   music: MusicPreference | null;

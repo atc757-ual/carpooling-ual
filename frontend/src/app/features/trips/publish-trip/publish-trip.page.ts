@@ -571,7 +571,7 @@ export class PublishTripPage implements OnInit {
     const modal = await this.modalController.create({
       component: ProfilePreferencesModal,
       cssClass: 'info-dialog',
-      componentProps: { user: this.auth.currentUser(), showTolerance: false },
+      componentProps: { user: this.auth.currentUser() },
     });
     await modal.present();
   }

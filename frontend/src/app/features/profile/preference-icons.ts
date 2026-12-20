@@ -8,5 +8,3 @@ export const PREFERENCE_ICONS: Readonly<Record<keyof TravelPreferences, string>>
   smoking: flameOutline,
   pets: pawOutline,
 };
-
-export { timeOutline as TIME_TOLERANCE_ICON } from 'ionicons/icons';

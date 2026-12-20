@@ -312,7 +312,6 @@ export class AuthService {
       isAccessRevoked: this.usersService.isAccessRevoked(user),
       isPrincipalAdmin: user.adminProfile?.isPrincipal ?? false,
       activeMode: user.activeMode,
-      timeToleranceMin: user.timeToleranceMin,
       avatarKey: user.avatarKey,
       bio: user.bio,
       preferences: {
