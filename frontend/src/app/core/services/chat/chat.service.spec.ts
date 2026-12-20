@@ -45,6 +45,31 @@ describe('ChatService', () => {
     expect(chat.unreadConversationCount()).toBe(0);
   });
 
+  // La versión de llegada anima la pestaña Mensajes: solo cuando el número
+  // crece después de la primera consulta (al abrir no es una llegada)
+  it('counts an arrival only when the number grows after the first check', async () => {
+    const refreshUnread = async (total: string) => {
+      const refreshing = chat.refreshUnread();
+      expectUnreadQuery(total);
+      await refreshing;
+    };
+
+    await refreshUnread('2');
+    expect(chat.arrivalVersion()).toBe(0);
+
+    await refreshUnread('3');
+    expect(chat.arrivalVersion()).toBe(1);
+
+    await refreshUnread('3');
+    expect(chat.arrivalVersion()).toBe(1);
+
+    await refreshUnread('1');
+    expect(chat.arrivalVersion()).toBe(1);
+
+    await refreshUnread('2');
+    expect(chat.arrivalVersion()).toBe(2);
+  });
+
   it('knows the trip in progress and the role in it', async () => {
     // Hasta la primera respuesta, el coche de la navegación no sabe qué enseñar
     expect(chat.liveTripKnown()).toBe(false);

@@ -43,6 +43,7 @@ const MATCH: TripMatch = {
   departureAt: '2026-10-27T06:30:00.000Z',
   arrivalAt: '2026-10-27T07:02:00.000Z',
   availableSeats: 2,
+  offeredSeats: 3,
   detourMin: 3,
   pickupAt: null,
   stop: null,
