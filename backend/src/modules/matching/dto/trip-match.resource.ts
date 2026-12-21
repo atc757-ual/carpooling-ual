@@ -30,6 +30,15 @@ class TripMatchStopResource {
   walkingDistanceM: number;
 }
 
+// El parking del campus al que llega o del que sale el viaje
+class TripMatchParkingResource {
+  @ApiProperty({ example: 'p3' })
+  id: string;
+
+  @ApiProperty({ example: 'Parking P3 (Este)' })
+  name: string;
+}
+
 // Un viaje compatible con la búsqueda, con lo que hace falta para elegirlo
 export class TripMatchResource {
   @ApiProperty({ enum: ['TripMatch'] })
@@ -119,6 +128,14 @@ export class TripMatchResource {
       'Searching with rangeMin and no trip in the range: how far this trip is from the range, in minutes (negative: before it). null if it is in the range or the search has no range',
   })
   minutesOutsideRange: number | null;
+
+  @ApiProperty({
+    type: TripMatchParkingResource,
+    nullable: true,
+    description:
+      'The campus parking the trip arrives at (towards the campus) or leaves from (from the campus). It may not be the one searched for: the search also admits nearby parkings. null if no active parking is there any more',
+  })
+  campusParking: TripMatchParkingResource | null;
 }
 
 const MS_PER_MINUTE = 60_000;
@@ -131,6 +148,7 @@ export function toTripMatchResource({
   driverRating,
   vehicle,
   minutesOutsideRange,
+  campusParking,
 }: TripMatch): TripMatchResource {
   const travelMin = candidate.durationMin + candidate.detourMin;
   return {
@@ -159,5 +177,6 @@ export function toTripMatchResource({
     score,
     expectedDelayMin: candidate.expectedDelayMin ?? null,
     minutesOutsideRange: minutesOutsideRange ?? null,
+    campusParking,
   };
 }

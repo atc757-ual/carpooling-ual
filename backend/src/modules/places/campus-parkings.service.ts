@@ -13,6 +13,17 @@ import { PlacesService } from './places.service';
 
 const CATALOG = 'campus_parkings';
 
+// A menos de esta distancia, un punto es «el» parking: los viajes guardan el
+// punto del parking que eligieron, así que basta con un margen pequeño. Lo
+// comparten la búsqueda, el panel («en uso») y lo que se ve de un viaje
+export const CAMPUS_PARKING_RADIUS_METERS = 75;
+
+// Lo justo de un parking para nombrarlo
+export interface CampusParkingSummary {
+  id: string;
+  name: string;
+}
+
 export interface CampusParkingChanges {
   name?: string;
   point?: GeoPoint;
@@ -53,6 +64,40 @@ export class CampusParkingsService {
       throw new CampusParkingNotFoundError(id);
     }
     return parking;
+  }
+
+  // El parking activo de cada punto (el extremo del campus de un viaje es la
+  // ubicación de su parking), en el mismo orden; null si no hay ninguno a
+  // menos de CAMPUS_PARKING_RADIUS_METERS (p. ej., si el parking se movió o cerró
+  // después de publicar). Una sola consulta para toda la lista
+  async findActiveAt(
+    points: readonly Point[],
+  ): Promise<(CampusParkingSummary | null)[]> {
+    if (points.length === 0) {
+      return [];
+    }
+    const rows = await this.dataSource.query<
+      { id: string | null; name: string | null }[]
+    >(
+      `SELECT nearest.id, nearest.name
+         FROM unnest($1::float8[], $2::float8[]) WITH ORDINALITY AS p(lon, lat, idx)
+         LEFT JOIN LATERAL (
+           SELECT id, name FROM campus_parkings
+            WHERE is_active
+              AND ST_DWithin(location,
+                    ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326)::geography, $3)
+            ORDER BY location <-> ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326)::geography
+            LIMIT 1) AS nearest ON true
+        ORDER BY p.idx`,
+      [
+        points.map(({ coordinates }) => coordinates[0]),
+        points.map(({ coordinates }) => coordinates[1]),
+        CAMPUS_PARKING_RADIUS_METERS,
+      ],
+    );
+    return rows.map(({ id, name }) =>
+      id === null || name === null ? null : { id, name },
+    );
   }
 
   // Si el punto está junto a un parking del campus, abierto o cerrado (un

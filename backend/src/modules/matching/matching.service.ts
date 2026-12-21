@@ -1,7 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Point } from 'typeorm';
 import { DriverAvailabilityService } from '../digital-twin/driver-availability.service';
-import { CampusParkingsService } from '../places/campus-parkings.service';
+import {
+  type CampusParkingSummary,
+  CampusParkingsService,
+} from '../places/campus-parkings.service';
 import {
   EMPTY_TRAVEL_PREFERENCES,
   type TravelPreferences,
@@ -65,6 +68,10 @@ export interface TripMatch {
   vehicle: VehicleRecognitionDetails;
   // Sin viajes en el rango de Buscar: cuánto se sale de él (negativo: antes)
   minutesOutsideRange?: number;
+  // El parking al que llega (al ir) o del que sale (al volver); null si ya no
+  // hay uno activo en ese punto. Puede no ser el buscado: la búsqueda admite
+  // los parkings cercanos (CAMPUS_RADIUS_M)
+  campusParking: CampusParkingSummary | null;
 }
 
 // Matching (RF-06, RF-07): pide los candidatos a la fuente (CandidateSource)
@@ -201,15 +208,22 @@ export class MatchingService {
       ...(window !== undefined && { window }),
       seats,
     });
-    const [drivers, vehicles] = await Promise.all([
+    const [drivers, vehicles, parkings] = await Promise.all([
       this.usersService.getPublicProfiles([
         ...new Set(matches.map(({ candidate }) => candidate.driverId)),
       ]),
       this.vehiclesService.getRecognitionDetails(
         matches.map(({ candidate }) => candidate.vehicleId),
       ),
+      this.campusParkingsService.findActiveAt(
+        matches.map(({ candidate }) =>
+          criteria.direction === 'to-campus'
+            ? candidate.destination
+            : candidate.origin,
+        ),
+      ),
     ]);
-    return matches.flatMap((match) => {
+    return matches.flatMap((match, index) => {
       const vehicle = vehicles.get(match.candidate.vehicleId);
       // El viaje desapareció entre las dos lecturas (p. ej., se borró la cuenta
       // de su conductor con su vehículo): se descarta ese viaje, no la
@@ -229,6 +243,7 @@ export class MatchingService {
           driverPreferences: driver?.preferences ?? EMPTY_TRAVEL_PREFERENCES,
           driverRating: driver?.driverRating ?? null,
           vehicle,
+          campusParking: parkings[index] ?? null,
         },
       ];
     });

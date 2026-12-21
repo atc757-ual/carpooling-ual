@@ -36,6 +36,7 @@ const DAYS_AHEAD = 5;
 
 interface TripMatchBody {
   id: string;
+  campusParking: { id: string; name: string } | null;
   driver: { name: string; tripCount: number; rating: number | null };
   vehicle: { brand: string; model: string; color: string };
   offeredSeats: number;
@@ -151,6 +152,7 @@ describe('Matching API (e2e)', () => {
     expect(match).toMatchObject({
       '@type': 'TripMatch',
       href: `/api/trips/${tripId}`,
+      campusParking: { id: 'p1', name: 'Parking P1 (Sur)' },
       driver: {
         name: 'lucia',
         avatarKey: null,
@@ -176,6 +178,23 @@ describe('Matching API (e2e)', () => {
     expect(match?.detourMin).toBeLessThanOrEqual(15);
     expect(match?.score).toBeGreaterThan(0);
     expect(response.headers['x-result-count']).toBe(String(matches.length));
+  });
+
+  it('gives no campus parking when there is none any more at its end', async () => {
+    // Como si el parking se hubiera movido tras publicar: el viaje acaba a
+    // 100 m. Se cambia el viaje y no el parking, que usan otras suites a la vez
+    await dataSource.query(
+      'UPDATE trips SET destination = ST_Project(destination, 100, 0) WHERE id = $1',
+      [tripId],
+    );
+
+    const response = await search().expect(200);
+
+    const match = (response.body as TripMatchBody[]).find(
+      ({ id }) => id === tripId,
+    );
+    expect(match).toBeDefined();
+    expect(match?.campusParking).toBeNull();
   });
 
   it('leaves out trips far from the address, the other way or without seats', async () => {
