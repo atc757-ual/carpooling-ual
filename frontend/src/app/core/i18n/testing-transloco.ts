@@ -31,6 +31,7 @@ const DEFAULT_TEST_TRANSLATIONS: Record<string, Record<string, unknown>> = {
       countryPrefixList: 'Prefijos telefónicos disponibles',
       nav: {
         mainAria: 'Principal',
+        skipToContent: 'Saltar al contenido',
         search: 'Buscar',
         publish: 'Publicar',
         trips: 'Tus viajes',
@@ -43,7 +44,7 @@ const DEFAULT_TEST_TRANSLATIONS: Record<string, Record<string, unknown>> = {
         liveTripOpen: 'Abrir el viaje en curso',
         home: 'Inicio',
         liveTripLoading: 'Cargando tu viaje',
-        liveTripNone: 'Inicio, aún no tienes viajes próximos',
+        liveTripNone: 'Inicio, aún no tienes viajes confirmados',
         nextTripOpen: '{{ when }}, abrir tu próximo viaje',
         newMessages: '(mensajes nuevos)',
         notifications: 'Notificaciones',

@@ -36,6 +36,7 @@
     "greeting": "¡Hola, {{ name }}!",
     "nav": {
       "mainAria": "Principal",
+      "skipToContent": "Saltar al contenido",
       "search": "Buscar",
       "publish": "Publicar",
       "trips": "Tus viajes",
@@ -50,7 +51,7 @@
       "liveTripOpen": "Abrir el viaje en curso",
       "home": "Inicio",
       "liveTripLoading": "Cargando tu viaje",
-      "liveTripNone": "Inicio, aún no tienes viajes próximos",
+      "liveTripNone": "Inicio, aún no tienes viajes confirmados",
       "nextTripOpen": "{{ when }}, abrir tu próximo viaje",
       "newMessages": "(mensajes nuevos)",
       "notifications": "Notificaciones",
@@ -88,7 +89,15 @@
       "increase": "Una plaza más"
     },
     "datetime": {
-      "calendar": "Calendario: las flechas cambian de día e Intro lo elige"
+      "calendar": "Calendario: las flechas cambian de día e Intro lo elige",
+      "pickMonth": "Elegir mes y año",
+      "backToDays": "Volver a los días",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "hour": "Hora",
+      "minute": "Minutos",
+      "month": "Mes",
+      "year": "Año"
     },
     "faq": {
       "title": "Preguntas frecuentes",
@@ -1911,6 +1920,7 @@
     },
     "placeField": {
       "addNumber": "Añade el número del portal para seguir.",
+      "chosen": "Dirección elegida: {{ place }}",
       "missingNumber": "Sin número: añádelo para que el punto sea exacto, o ajústalo en el mapa.",
       "comprobandoDireccion": "Comprobando la dirección…",
       "buscandoUbicacion": "Buscando tu ubicación…",
