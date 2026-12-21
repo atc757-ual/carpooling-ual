@@ -424,6 +424,14 @@ ion-input input[type='number'] {
 // tocar que las 18px de Ionic
 ion-checkbox {
   --size: 1.5rem; // 24px
+
+  // El texto entero, en las líneas que haga falta: Ionic lo corta con «…»
+  // («Mismo número de plazas en la ida y la v…» en un móvil)
+  &::part(label) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
 }
 
 // Ventanas (también el calendario y la hora, y en el móvil las hojas que

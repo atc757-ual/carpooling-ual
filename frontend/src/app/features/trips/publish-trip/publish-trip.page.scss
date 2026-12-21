@@ -230,8 +230,27 @@
   border-radius: var(--radius-s);
 }
 
-.publish__meta {
-  font-weight: var(--font-weight-semibold);
+.publish__review-facts {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.35fr) minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+  }
 }
 
 // Las paradas ya publicadas, una por línea con su hora

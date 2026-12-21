@@ -156,6 +156,15 @@
         "5": "Friday",
         "6": "Saturday",
         "7": "Sunday"
+      },
+      "plural": {
+        "1": "Mondays",
+        "2": "Tuesdays",
+        "3": "Wednesdays",
+        "4": "Thursdays",
+        "5": "Fridays",
+        "6": "Saturdays",
+        "7": "Sundays"
       }
     },
     "scrollHint": "Scroll for more",
@@ -236,6 +245,10 @@
     }
   },
   "searchResults": {
+    "otherParking": {
+      "to-campus": "Arrives at {{ parking }}",
+      "from-campus": "Leaves from {{ parking }}"
+    },
     "edit": "Edit search",
     "yourSearch": "Your search",
     "searching": "Finding trips…",
@@ -331,7 +344,7 @@
     "ratingAria": "Rated {{ rating }} out of 5"
   },
   "reviewList": {
-    "loadingMore": "Loading more reviews…",
+    "loadingMore": "Loading more ratings…",
     "allSeen": "You have seen them all",
     "noComment": "No comment"
   },
@@ -352,6 +365,11 @@
     "coPassengersForward": "Show more fellow passengers"
   },
   "tripDetail": {
+    "otherParking": {
+      "to-campus": "This trip arrives at {{ parking }}",
+      "from-campus": "This trip leaves from {{ parking }}",
+      "hint": "It is not the {{ searched }} you searched for. If it suits you, request a seat."
+    },
     "route": "Your route",
     "mapLoading": "Loading the trip map…",
     "mapError": "We couldn't load the route map.",
@@ -379,6 +397,7 @@
     "viewRequest": "View your request",
     "cancel": "Cancel request",
     "cancelHint": "This frees up {{ seats }} for other passengers.",
+    "aside": "Request a seat, driver and vehicle",
     "driverAndCar": "Driver and vehicle",
     "plate": "Licence plate",
     "notFound": "We couldn't find this trip",
@@ -499,7 +518,7 @@
   "profile": {
     "preferencesAndSettings": "Settings & preferences",
     "tripSettingsNav": "Trip preferences",
-    "tripSettingsDesc": "On-route preferences, vehicles, and reviews",
+    "tripSettingsDesc": "On-route preferences, vehicles, and ratings",
     "adminDesc": "Users, trips, incidents and simulation",
     "appSettingsNav": "Settings and privacy",
     "appSettingsDesc": "Phone, language, theme, alerts, GPS, and consents",
@@ -513,13 +532,13 @@
     "travelPreferences": "Travel preferences",
     "editPreferences": "Edit travel preferences",
     "emptyPreferences": "Not set",
-    "reviews": "Reviews",
-    "emptyReviews": "You don't have any reviews yet.",
+    "reviews": "Ratings",
+    "emptyReviews": "You don't have any ratings yet.",
     "reviewsSubtitle": "They will appear after your first trips.",
     "reviewsModal": {
-      "title": "Your reviews",
-      "titleRole": "Your reviews · {{ role }}",
-      "empty": "You have no reviews in this role yet."
+      "title": "Your ratings",
+      "titleRole": "Your ratings · {{ role }}",
+      "empty": "You have no ratings in this role yet."
     },
     "contactPhone": "Contact phone",
     "managePhone": "Manage or edit phone",
@@ -659,7 +678,7 @@
       "includesAccount": "Your account, your profiles, your vehicles and the consents you have given.",
       "includesTrips": "The trips you have published and the seats you have requested.",
       "includesMessages": "The messages you have written.",
-      "includesReviews": "Your reviews, your incidents and your notifications.",
+      "includesReviews": "Your ratings, your incidents and your notifications.",
       "excludesOthers": "It does not include other people's data or your password.",
       "readyTitle": "Your data is ready.",
       "readyDesc": "Save it now: to download it again you will need another code.",
@@ -764,6 +783,14 @@
     "declaracionDelConductorAceptada": "Driver declaration accepted",
     "tienesPermisoConducirVigor": "You hold a valid driving licence and the car has insurance and a valid MOT. You share costs, you don't charge anyone for the trip.",
     "publicarViaje": "Publish trip",
+    "publicarViajes": "Publish {{ count }} trips",
+    "review": {
+      "date": "Date",
+      "seats": "Seats",
+      "pickup": "Pick-up",
+      "return": "Return",
+      "repeats": "Repeats"
+    },
     "enhorabuenaHasPublicadoViaje": "Congratulations! You've published a trip.",
     "aceptaremosSolasLasSolicitudes": "We'll accept the requests that fit on our own and let you know.",
     "avisaremosCadaSolicitudPara": "We'll let you know about each request so you can accept or decline it.",
@@ -804,7 +831,7 @@
     "publicarTambienVuelta": "Also publish the return trip",
     "otroViajeDesdeCampus": "Another trip from the campus to your origin, on the same day and with the same car. Afterwards you manage it separately.",
     "salidaVuelta": "Return departure",
-    "mismoNumeroPlazasIda": "Same number of seats outbound and return",
+    "mismoNumeroPlazasIda": "Same seats both ways",
     "plazasIdaVuelta": "Seats (outbound and return)",
     "ida": "There",
     "vuelta": "Back",
@@ -817,12 +844,12 @@
       "other": "Taking <b>{{ count }} passengers</b> avoids up to <b>about {{ co2 }} kg of CO₂</b> on this trip of <b>about {{ km }} km</b>."
     },
     "offered": {
-      "one": "You offer 1 seat, with {{ margin }} min of margin for pick-ups.",
-      "other": "You offer {{ count }} seats, with {{ margin }} min of margin for pick-ups."
+      "one": "You offer 1 seat, with a maximum detour of {{ margin }} min.",
+      "other": "You offer {{ count }} seats, with a maximum detour of {{ margin }} min."
     },
     "meta": {
-      "one": "1 seat · {{ margin }} min of margin for pick-ups",
-      "other": "{{ count }} seats · {{ margin }} min of margin for pick-ups"
+      "one": "1 seat · {{ margin }} min maximum detour",
+      "other": "{{ count }} seats · {{ margin }} min maximum detour"
     },
     "vehicleDeclaration": "vehicle declaration",
     "vehicleDeclarationTail": ": it has valid compulsory insurance and an up-to-date MOT.",
@@ -840,7 +867,7 @@
       "noDays": "Choose at least one day of the week.",
       "summary": "{{ count }} trips will be published, one each day.",
       "summaryWithReturn": "{{ count }} trips will be published: outbound and return on {{ days }} days.",
-      "reviewDates": "Also: {{ dates }}",
+      "reviewDates": "{{ dates }} ({{ weekdays }})",
       "published": "We have published {{ count }} trips.",
       "dateRejected": "No trip was published: {{ date }} is not possible (you already have 4 trips that day or it overlaps another one). Remove it and try again."
     },
@@ -1794,7 +1821,7 @@
     },
     "profilePreferences": {
       "title": "Trip preferences",
-      "subtitle": "Travel preferences, vehicles, and reviews."
+      "subtitle": "Travel preferences, vehicles, and ratings."
     },
     "profileSettings": {
       "title": "Settings and privacy",
@@ -2050,7 +2077,7 @@
       "pickupAt": "Pick-up: {{ place }} · {{ time }}",
       "status": {
         "pending": "Pending",
-        "accepted": "Accepted",
+        "accepted": "Confirmed",
         "rejected": "Not accepted",
         "cancelled": "Cancelled",
         "expired": "Expired",
@@ -2148,8 +2175,8 @@
     "publishTrip": {
       "viajePublicado": "Trip published.",
       "returnSummary": {
-        "one": "Return: you leave campus at {{ time }} · 1 seat",
-        "other": "Return: you leave campus at {{ time }} · {{ count }} seats"
+        "one": "You leave campus at {{ time }} · 1 seat",
+        "other": "You leave campus at {{ time }} · {{ count }} seats"
       },
       "stops": {
         "one": "You pick up at 1 stop: {{ names }}",
@@ -2202,7 +2229,8 @@
     "matchFit": {
       "good": "Very good fit",
       "fair": "Good fit",
-      "tight": "Tight fit"
+      "tight": "Tight fit",
+      "outside": "Outside your time"
     },
     "incidentCategories": {
       "technical": "Problem with the vehicle or a breakdown",

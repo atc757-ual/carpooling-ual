@@ -4,7 +4,7 @@ import { TravelPreferencesStore } from '../../../core/services/catalogs/travel-p
 import { MATCH_FIT_LABELS, MatchFit } from '../match-fit';
 import { RouterLink } from '@angular/router';
 import { IonIcon, IonItem, IonRouterLink } from '@ionic/angular';
-import { timeOutline } from 'ionicons/icons';
+import { locationOutline, timeOutline } from 'ionicons/icons';
 import { TripResult } from '../../../core/models/trip-result.model';
 import { formatWalkingDistance } from '../../../shared/utils/distance.util';
 import { formatSeats } from '../../../shared/utils/seats.util';
@@ -44,6 +44,15 @@ export class TripResultCard {
   // «Llega 1 h antes de tu horario»: solo si no había viajes en el rango
   readonly outsideRangeLabel = localizedComputed(() => outsideRangeText(this.trip()));
   protected readonly fitLabel = computed(() => MATCH_FIT_LABELS[this.fit()]);
+
+  // Otro parking que el buscado: «Llega al Parking P3 (Este)» (al volver, «Sale del»)
+  protected readonly parkingIcon = locationOutline;
+  readonly otherParkingLabel = localizedComputed(() => {
+    const { otherParking, direction } = this.trip();
+    return otherParking === undefined
+      ? null
+      : translate(`searchResults.otherParking.${direction}`, { parking: otherParking });
+  });
 
   readonly isLastSeat = computed(() => this.trip().freeSeats === 1);
   // «3 plazas»; con una libre, «Única plaza» si solo ofrecía esa y «Última

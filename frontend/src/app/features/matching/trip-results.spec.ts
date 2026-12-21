@@ -70,6 +70,20 @@ describe('trip results', () => {
     );
   });
 
+  it('names the parking of the trip when it is not the searched one', () => {
+    const p3 = { id: 'p3', name: 'Parking P3 (Este)' };
+    const other = toTripResult({ ...MATCH, campusParking: p3 }, SEARCH);
+    expect(other.otherParking).toBe('Parking P3 (Este)');
+    expect(toTripDetail(other, SEARCH).destinationDetail).toBe('Parking P3 (Este)');
+
+    const { id, name } = PARKING_P1;
+    for (const campusParking of [{ id, name }, null, undefined]) {
+      const same = toTripResult({ ...MATCH, campusParking }, SEARCH);
+      expect(same).not.toHaveProperty('otherParking');
+      expect(toTripDetail(same, SEARCH).destinationDetail).toBe(name);
+    }
+  });
+
   it('turns a trip of the API into a result row', () => {
     expect(toTripResult(MATCH, SEARCH)).toEqual({
       id: 't1',

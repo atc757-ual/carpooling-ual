@@ -193,6 +193,7 @@ export class TabsPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly backButton = inject(BackButtonPlugin);
   private readonly chrome = viewChild.required<ElementRef<HTMLElement>>('chrome');
+  private readonly footer = viewChild.required<ElementRef<HTMLElement>>('footer');
   private readonly ionTabs = viewChild.required(IonTabs);
   private readonly tabsElement = viewChild.required('tabsEl', { read: ElementRef<HTMLElement> });
   private readonly history = inject(NavigationHistoryService);
@@ -314,6 +315,7 @@ export class TabsPage implements OnInit {
       chrome: this.chrome,
       tabs: this.ionTabs,
       tabsElement: this.tabsElement,
+      footer: this.footer,
       destroyRef: this.destroyRef,
     });
     // Empezar o terminar un viaje cambia el que está en curso: al momento,

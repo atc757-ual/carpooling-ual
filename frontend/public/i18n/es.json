@@ -156,6 +156,15 @@
         "5": "viernes",
         "6": "sábado",
         "7": "domingo"
+      },
+      "plural": {
+        "1": "lunes",
+        "2": "martes",
+        "3": "miércoles",
+        "4": "jueves",
+        "5": "viernes",
+        "6": "sábados",
+        "7": "domingos"
       }
     },
     "scrollHint": "Desliza para ver más",
@@ -236,6 +245,10 @@
     }
   },
   "searchResults": {
+    "otherParking": {
+      "to-campus": "Llega al {{ parking }}",
+      "from-campus": "Sale del {{ parking }}"
+    },
     "edit": "Editar búsqueda",
     "yourSearch": "Tu búsqueda",
     "searching": "Buscando viajes…",
@@ -331,7 +344,7 @@
     "ratingAria": "Valoración {{ rating }} de 5"
   },
   "reviewList": {
-    "loadingMore": "Cargando más reseñas…",
+    "loadingMore": "Cargando más valoraciones…",
     "allSeen": "Has visto todas",
     "noComment": "Sin comentario"
   },
@@ -352,6 +365,11 @@
     "coPassengersForward": "Ver más compañeros"
   },
   "tripDetail": {
+    "otherParking": {
+      "to-campus": "Este viaje llega al {{ parking }}",
+      "from-campus": "Este viaje sale del {{ parking }}",
+      "hint": "No es el {{ searched }} que buscabas. Si te viene bien, pide plaza."
+    },
     "route": "Tu recorrido",
     "mapLoading": "Cargando el mapa del viaje…",
     "mapError": "No pudimos cargar el mapa de la ruta.",
@@ -379,6 +397,7 @@
     "viewRequest": "Ver tu solicitud",
     "cancel": "Cancelar solicitud",
     "cancelHint": "Dejarás libre {{ seats }} en este viaje.",
+    "aside": "Solicitar plaza, conductor y coche",
     "driverAndCar": "Conductor y coche",
     "plate": "Matrícula",
     "notFound": "No encontramos este viaje",
@@ -513,13 +532,13 @@
     "travelPreferences": "Preferencias de viaje",
     "editPreferences": "Editar preferencias de viaje",
     "emptyPreferences": "Sin indicar",
-    "reviews": "Reseñas",
-    "emptyReviews": "Aún no tienes reseñas.",
+    "reviews": "Valoraciones",
+    "emptyReviews": "Aún no tienes valoraciones.",
     "reviewsSubtitle": "Aparecerán después de tus primeros viajes.",
     "reviewsModal": {
-      "title": "Tus reseñas",
-      "titleRole": "Tus reseñas · {{ role }}",
-      "empty": "Aún no tienes reseñas con este papel."
+      "title": "Tus valoraciones",
+      "titleRole": "Tus valoraciones · {{ role }}",
+      "empty": "Aún no tienes valoraciones con este papel."
     },
     "contactPhone": "Teléfono de contacto",
     "managePhone": "Gestionar o editar teléfono",
@@ -764,6 +783,14 @@
     "declaracionDelConductorAceptada": "Declaración del conductor aceptada",
     "tienesPermisoConducirVigor": "Tienes el permiso de conducir en vigor y el coche con seguro e ITV al día. Compartes gastos, no cobras por llevar a nadie.",
     "publicarViaje": "Publicar viaje",
+    "publicarViajes": "Publicar {{ count }} viajes",
+    "review": {
+      "date": "Fecha",
+      "seats": "Plazas",
+      "pickup": "Recogida",
+      "return": "Vuelta",
+      "repeats": "Se repite"
+    },
     "enhorabuenaHasPublicadoViaje": "¡Enhorabuena! Has publicado un viaje.",
     "aceptaremosSolasLasSolicitudes": "Aceptaremos solas las solicitudes que quepan y te avisaremos.",
     "avisaremosCadaSolicitudPara": "Te avisaremos de cada solicitud para que la aceptes o la rechaces.",
@@ -804,7 +831,7 @@
     "publicarTambienVuelta": "Publicar también la vuelta",
     "otroViajeDesdeCampus": "Otro viaje desde el campus hasta tu origen, el mismo día y con el mismo coche. Después lo gestionas aparte.",
     "salidaVuelta": "Salida de la vuelta",
-    "mismoNumeroPlazasIda": "Mismo número de plazas en la ida y la vuelta",
+    "mismoNumeroPlazasIda": "Mismas plazas a la ida y a la vuelta",
     "plazasIdaVuelta": "Plazas (ida y vuelta)",
     "ida": "Ida",
     "vuelta": "Vuelta",
@@ -817,12 +844,12 @@
       "other": "Llevando a <b>{{ count }} pasajeros</b> evitáis hasta <b>unos {{ co2 }} kg de CO₂</b> en este trayecto de <b>unos {{ km }} km</b>."
     },
     "offered": {
-      "one": "Ofreces 1 plaza, con {{ margin }} min de margen para recoger.",
-      "other": "Ofreces {{ count }} plazas, con {{ margin }} min de margen para recoger."
+      "one": "Ofreces 1 plaza, con {{ margin }} min de desvío máximo.",
+      "other": "Ofreces {{ count }} plazas, con {{ margin }} min de desvío máximo."
     },
     "meta": {
-      "one": "1 plaza · {{ margin }} min de margen para recoger",
-      "other": "{{ count }} plazas · {{ margin }} min de margen para recoger"
+      "one": "1 plaza · {{ margin }} min de desvío máximo",
+      "other": "{{ count }} plazas · {{ margin }} min de desvío máximo"
     },
     "vehicleDeclaration": "declaración del vehículo",
     "vehicleDeclarationTail": ": tiene el seguro obligatorio en vigor y la ITV al día.",
@@ -840,7 +867,7 @@
       "noDays": "Elige al menos un día de la semana.",
       "summary": "Se publicarán {{ count }} viajes, uno cada día.",
       "summaryWithReturn": "Se publicarán {{ count }} viajes: la ida y la vuelta de {{ days }} días.",
-      "reviewDates": "También: {{ dates }}",
+      "reviewDates": "{{ dates }} ({{ weekdays }})",
       "published": "Hemos publicado {{ count }} viajes.",
       "dateRejected": "No se ha publicado ninguno: el {{ date }} no se puede (ya tienes 4 viajes ese día o se cruza con otro). Quítalo e inténtalo de nuevo."
     },
@@ -1006,7 +1033,7 @@
     "cargandoLosDatosDel": "Cargando los datos del viaje…",
     "pudimosCargarViaje": "No pudimos cargar el viaje",
     "puedesBuscarOtroViaje": "Puedes buscar otro viaje manteniendo tu ruta y tu horario.",
-    "aunTienesPlazaAvisaremos": "Aún no tienes plaza. Te avisaremos en Avisos cuando responda.",
+    "aunTienesPlazaAvisaremos": "Aún no tienes plaza. Te avisaremos en Notificaciones cuando responda.",
     "solicitudSidoAceptada": "Tu solicitud ha sido aceptada.",
     "viajeTerminado": "Tu viaje ha terminado.",
     "cerramosAutomaticamenteUnaHora": "Lo cerramos automáticamente una hora después de la llegada estimada.",
@@ -2050,7 +2077,7 @@
       "pickupAt": "Recogida: {{ place }} · {{ time }}",
       "status": {
         "pending": "Pendiente",
-        "accepted": "Aceptada",
+        "accepted": "Confirmada",
         "rejected": "No aceptada",
         "cancelled": "Cancelada",
         "expired": "Caducada",
@@ -2148,8 +2175,8 @@
     "publishTrip": {
       "viajePublicado": "Viaje publicado.",
       "returnSummary": {
-        "one": "Vuelta: sales del campus a las {{ time }} · 1 plaza",
-        "other": "Vuelta: sales del campus a las {{ time }} · {{ count }} plazas"
+        "one": "Sales del campus a las {{ time }} · 1 plaza",
+        "other": "Sales del campus a las {{ time }} · {{ count }} plazas"
       },
       "stops": {
         "one": "Recoges en 1 parada: {{ names }}",
@@ -2202,7 +2229,8 @@
     "matchFit": {
       "good": "Encaja muy bien",
       "fair": "Encaja bien",
-      "tight": "Encaja justo"
+      "tight": "Encaja justo",
+      "outside": "Fuera de tu horario"
     },
     "incidentCategories": {
       "technical": "Problema con el vehículo o avería",

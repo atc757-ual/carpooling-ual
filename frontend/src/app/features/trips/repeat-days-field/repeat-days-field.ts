@@ -7,7 +7,7 @@ import { DatetimeField } from '../../../shared/components/ui/datetime-field/date
 import { WeekdayPicker } from '../../../shared/components/ui/weekday-picker/weekday-picker';
 import { toIsoDate } from '../../../shared/utils/date.util';
 import { addDays, weekdayOf } from '../../../shared/utils/weekdays.util';
-import { defaultRepeatUntil, latestRepeatDate, repeatDatesFor } from './repeat-days';
+import { defaultRepeatUntil, latestRepeatDate, repeatDatesFor, totalTrips } from './repeat-days';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
 export interface RepeatDaysControls {
@@ -16,12 +16,10 @@ export interface RepeatDaysControls {
   until: FormControl<string>;
 }
 
-// Cuántos viajes salen en total: este, los otros días y, si la hay, la vuelta
-// de cada uno
+// Cuántos viajes se publicarán, en una frase
 export function repeatSummary(dateCount: number, hasReturn: boolean): string {
-  const trips = (dateCount + 1) * (hasReturn ? 2 : 1);
   return translate(hasReturn ? 'publish.repeat.summaryWithReturn' : 'publish.repeat.summary', {
-    count: trips,
+    count: totalTrips(dateCount, hasReturn),
     days: dateCount + 1,
   });
 }

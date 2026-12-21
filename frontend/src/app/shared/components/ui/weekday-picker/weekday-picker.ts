@@ -27,24 +27,26 @@ import { WEEKDAYS } from '../../../utils/weekdays.util';
     </fieldset>
   `,
   styles: `
-    // Los siete en una fila (se parte si no caben)
+    // Los siete siempre en una fila, en columnas iguales: en un móvil de
+    // 390 px caben de lunes a domingo (con un ancho mínimo de 48 px, el
+    // domingo bajaba solo a otra fila). Cada casilla mide más de 44 px de alto
     .weekday-picker {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: var(--space-xs);
       margin: 0;
       padding: 0;
       border: 0;
 
       legend {
-        width: 100%;
+        grid-column: 1 / -1;
         margin-bottom: var(--space-xs);
         padding: 0;
       }
     }
 
     .weekday-picker__day {
-      min-width: var(--control-height-base); // 48px, el mínimo para tocar
+      min-height: var(--control-height-s); // 44px, el mínimo para tocar
     }
   `,
 })

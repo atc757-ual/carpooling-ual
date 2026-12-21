@@ -118,7 +118,7 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-publish-trip [aria-current="step"]').should('contain', 'Trayecto');
     });
 
-    it('opens Avisos with the bell', () => {
+    it('opens Notifications with the bell', () => {
       logIn(['passenger']);
 
       headerButton('bell-button').click();

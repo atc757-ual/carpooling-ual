@@ -107,15 +107,18 @@
   }
 }
 
-// Botones de acción (editar y eliminar), acordes a los botones de editar de las tarjetas
+// Botones de acción (editar y eliminar), acordes a los botones de editar de las tarjetas.
+// Se ven de 32px, pero se tocan en 44px (::before) y van separados 12px para que
+// las dos zonas no se pisen
 .vehicle-card__action {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   width: var(--box-size-s);
   height: var(--box-size-s);
-  margin-inline-end: var(--space-xs);
+  margin-inline-end: calc(var(--space-s) + var(--space-xs)); // 12px
   padding: 0;
   border: none;
   border-radius: var(--radius-s);
@@ -139,6 +142,13 @@
 
   &:focus-visible {
     outline: var(--focus-ring);
+  }
+
+  // La zona de toque: 44px, centrada en el botón
+  &::before {
+    position: absolute;
+    inset: calc((var(--box-size-s) - var(--control-height-s)) / 2);
+    content: '';
   }
 }
 

@@ -46,7 +46,7 @@ export function minutesBetween(from: string, to: string): number {
 export function toTripDetail(result: TripResult, search: TripSearch): TripDetail {
   const isToCampus = search.direction === 'to-campus';
   const placeDetail = search.place.locality;
-  const campusDetail = search.parking.name;
+  const campusDetail = result.otherParking ?? search.parking.name;
   return {
     ...result,
     origin: isToCampus ? search.place.name : CAMPUS_NAME,
@@ -60,10 +60,12 @@ export function toTripDetail(result: TripResult, search: TripSearch): TripDetail
 }
 
 // Un viaje de la API como fila de resultados: el trayecto sale de la búsqueda
-// (la dirección del pasajero y el parking elegido). Todos los usuarios han
-// verificado su correo UAL al registrarse
+// (la dirección del pasajero y el parking: el del viaje, que puede ser otro
+// cercano al elegido). Todos los usuarios han verificado su correo UAL al
+// registrarse
 export function toTripResult(match: TripMatch, search: TripSearch): TripResult {
-  const campus = `${CAMPUS_NAME} · ${search.parking.name}`;
+  const otherParking = otherParkingName(match, search);
+  const campus = `${CAMPUS_NAME} · ${otherParking ?? search.parking.name}`;
   const isToCampus = search.direction === 'to-campus';
   return {
     id: match.id,
@@ -88,6 +90,7 @@ export function toTripResult(match: TripMatch, search: TripSearch): TripResult {
     ...(typeof match.minutesOutsideRange === 'number' && {
       minutesOutsideRange: match.minutesOutsideRange,
     }),
+    ...(otherParking !== undefined && { otherParking }),
     pickupDetourMinutes: match.detourMin,
     passengerStop: search.place.name,
     ...(match.pickupAt && { pickupTime: formatTime(match.pickupAt) }),
@@ -100,4 +103,11 @@ export function toTripResult(match: TripMatch, search: TripSearch): TripResult {
     }),
     vehicle: match.vehicle,
   };
+}
+
+// El nombre del parking del viaje si no es el buscado (si no se sabe, se da
+// por bueno el buscado)
+function otherParkingName(match: TripMatch, search: TripSearch): string | undefined {
+  const parking = match.campusParking;
+  return parking && parking.id !== search.parking.id ? parking.name : undefined;
 }

@@ -218,6 +218,22 @@ export class TripDetailPage {
     };
   });
 
+  // El viaje llega a (o sale de) otro parking que el buscado: se avisa antes
+  // de pedir plaza (la búsqueda admite los parkings cercanos)
+  readonly otherParkingNotice = localizedComputed(() => {
+    const trip = this.trip();
+    const search = this.searchState.search();
+    if (!trip?.otherParking || !search) {
+      return null;
+    }
+    return {
+      title: translate<string>(`tripDetail.otherParking.${search.direction}`, {
+        parking: trip.otherParking,
+      }),
+      hint: translate<string>('tripDetail.otherParking.hint', { searched: search.parking.name }),
+    };
+  });
+
   readonly seatSummary = localizedComputed(() => {
     const trip = this.trip();
     if (!trip) {

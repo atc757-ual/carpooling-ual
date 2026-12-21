@@ -1,8 +1,7 @@
 <ion-content>
   <div class="tab-page trip-detail">
     @if (trip(); as trip) {
-      <!-- Columna de 8 en escritorio: «Tu recorrido» y, debajo, «Solicitar plaza»
-           (en el móvil, la acción principal ya no queda al final) -->
+      <!-- Columna de 8 en escritorio: «Tu recorrido» -->
       <div class="trip-detail__main">
         <ion-card>
           <ion-card-header>
@@ -36,7 +35,11 @@
             </dl>
           </ion-card-content>
         </ion-card>
+      </div>
 
+      <!-- Columna de 4 en escritorio (debajo en el móvil): «Solicitar plaza», lo
+           primero, y el conductor y el coche -->
+      <aside class="trip-detail__aside" [attr.aria-label]="'tripDetail.aside' | transloco">
         <ion-card class="trip-detail__actions">
           <ion-card-header>
             <ion-card-title>
@@ -105,6 +108,14 @@
               <app-loading-state [label]="'tripDetail.checking' | transloco" />
             } @else if (canRequest()) {
               <div class="trip-detail__action-block">
+                <!-- Llega a (o sale de) otro parking que el buscado -->
+                @if (otherParkingNotice(); as notice) {
+                  <div class="notice notice--info">
+                    <span
+                      ><b>{{ notice.title }}</b> {{ notice.hint }}</span
+                    >
+                  </div>
+                }
                 <!-- Con el aviso de una solicitud anterior (rechazada, cancelada o
                      caducada), solo ese: el de cómo funciona sobra -->
                 @if (!hasClosedRequest()) {
@@ -180,10 +191,6 @@
             }
           </ion-card-content>
         </ion-card>
-      </div>
-
-      <!-- Columna de 4 en escritorio; debajo en el móvil: el conductor y el coche -->
-      <aside class="trip-detail__aside" [attr.aria-label]="'tripDetail.driverAndCar' | transloco">
         <ion-card>
           <ion-card-header>
             <ion-card-title>{{ 'tripDetail.driverAndCar' | transloco }}</ion-card-title>

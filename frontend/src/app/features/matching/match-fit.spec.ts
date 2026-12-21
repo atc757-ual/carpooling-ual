@@ -33,6 +33,14 @@ describe('getMatchFit', () => {
     ).toBe('tight');
   });
 
+  it('says a trip outside the searched range does not fit, whatever its detour', () => {
+    const trip = { arrivalTime: '08:00', departureTime: '07:30', pickupDetourMinutes: 0 };
+    expect(getMatchFit({ ...trip, minutesOutsideRange: -90 }, SEARCH)).toBe('outside');
+    expect(getMatchFit({ ...trip, minutesOutsideRange: 15 }, SEARCH)).toBe('outside');
+    expect(getMatchFit({ ...trip, minutesOutsideRange: 0 }, SEARCH)).toBe('good');
+    expect(MATCH_FIT_LABELS.outside).toBe('Fuera de tu horario');
+  });
+
   it('compares the departure when coming back from the campus, and a margin of 0', () => {
     const back = { direction: 'from-campus' as const, time: '14:00', margin: 0 };
     expect(

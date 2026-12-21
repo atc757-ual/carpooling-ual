@@ -48,6 +48,9 @@ export interface TripMatch {
   // Sin viajes en el rango: cuánto se sale de él (negativo: antes); null si
   // está dentro o la búsqueda no tiene rango
   minutesOutsideRange?: number | null;
+  // El parking al que llega (al ir) o del que sale (al volver): puede no ser
+  // el buscado; null si ya no hay uno activo en ese punto
+  campusParking?: { id: string; name: string } | null;
   vehicle: { brand: string | null; model: string | null; color: string | null };
 }
 

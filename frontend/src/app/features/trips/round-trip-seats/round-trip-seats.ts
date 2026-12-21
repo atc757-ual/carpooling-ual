@@ -7,7 +7,7 @@ import { SeatStepper } from '../../../shared/components/ui/seat-stepper/seat-ste
 import { FROM_CAMPUS, TO_CAMPUS } from '../trip-way';
 
 // Plazas de un viaje de ida y vuelta (Publicar, paso Vehículo): por defecto,
-// «Mismo número de plazas en la ida y la vuelta» marcada y un solo selector;
+// «Mismas plazas a la ida y a la vuelta» marcada y un solo selector;
 // desmarcada, la ida y la vuelta lado a lado, cada una con su icono. Mientras
 // está marcada, la vuelta lleva las plazas de la ida
 @Component({

@@ -172,6 +172,20 @@ describe('TripResultCard', () => {
     expect(render(TRIP).querySelector('.trip-card__outside')).toBeNull();
   });
 
+  it('names the other parking it arrives at or leaves from, and nothing if it is the same', () => {
+    const other = render({ ...TRIP, otherParking: 'Parking P3 (Este)' });
+    expect(text(other, '.trip-card__parking')).toBe('Llega al Parking P3 (Este)');
+    TestBed.resetTestingModule();
+    expect(
+      text(
+        render({ ...TRIP, direction: 'from-campus', otherParking: 'Parking P3 (Este)' }),
+        '.trip-card__parking',
+      ),
+    ).toBe('Sale del Parking P3 (Este)');
+    TestBed.resetTestingModule();
+    expect(render(TRIP).querySelector('.trip-card__parking')).toBeNull();
+  });
+
   it('shows two or more free seats in a green pill', () => {
     const seats = render({ ...TRIP, freeSeats: 2, offeredSeats: 4 }).querySelector(
       '.trip-card__seats',
