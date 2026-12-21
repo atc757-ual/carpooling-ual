@@ -83,7 +83,7 @@ describe('WelcomeTourModal', () => {
       'Hoy 8:30 Viaje a la vista',
       'En curso Viaje en marcha',
     ]);
-    // Solo el último, en azul y con su pulso, como en la barra
+    // Solo el último, en azul y con el coche en marcha, como en la barra
     expect(element().querySelectorAll('.tour__state--live')).toHaveLength(1);
     expect(element().querySelector('.tour__state:last-child')?.classList).toContain(
       'tour__state--live',

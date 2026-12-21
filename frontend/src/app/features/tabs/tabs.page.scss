@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'live-car';
 
 // Cabeceras arriba e ion-tabs ocupa el resto
 ion-tabs {
@@ -529,8 +530,9 @@ ion-tab-button {
 }
 
 // El coche del viaje en curso: un círculo con borde. Apagado (gris) hasta
-// que empieza el viaje; entonces, relleno de azul (el coche en blanco) y con
-// un pulso suave, en la barra de abajo y en el menú de escritorio
+// que empieza el viaje; entonces, el coche azul recorriendo el círculo o, con la
+// pantalla abierta, relleno de azul (el coche en blanco) y quieto. Igual en la
+// barra de abajo y en el menú de escritorio
 .live-tab {
   display: flex;
   align-items: center;
@@ -563,15 +565,12 @@ ion-tab-button {
   }
 }
 
-// Con un viaje en marcha y estando en otra pestaña: el círculo azul claro con
-// el coche azul y un halo que late, y el texto en gris como las demás. Así
+// Con un viaje en marcha y estando en otra pestaña: el círculo azul claro, con
+// el trazo y el coche en movimiento, y el texto en gris como las demás. Así
 // solo la pestaña abierta se ve seleccionada (antes, relleno de azul y en
 // negrita, parecía que había dos marcadas)
-.live-tab--on .live-tab__circle {
-  border-color: transparent;
-  background: var(--color-primary-subtle);
-  color: var(--color-link);
-  animation: live-tab-pulse 2s ease-out infinite;
+.live-tab--on:not(.live-tab--active) .live-tab__circle {
+  @include live-car.circle;
 }
 
 // Dentro del viaje en curso: relleno de azul, la pestaña seleccionada
@@ -694,7 +693,7 @@ ion-tab-button {
 }
 
 // En la barra de abajo, el fondo azul claro de la pestaña seleccionada (con
-// el viaje en marcha no: ya destacan el círculo azul y su pulso)
+// el viaje en marcha no: ya destaca el círculo relleno de azul)
 .live-tab--bar.live-tab--active:not(.live-tab--on) {
   background: var(--color-primary-subtle);
 }
@@ -715,20 +714,7 @@ ion-tab-button {
   }
 }
 
-@keyframes live-tab-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 30%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 0.625rem transparent; // 10px
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-tab--on .live-tab__circle {
-    animation: none;
-  }
-}
+@include live-car.keyframes;
 
 // Pie de escritorio: una franja gris de 56px con la línea arriba; el contenido,
 // con el mismo ancho y margen que la cabecera y la página. Va al final del
