@@ -25,8 +25,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
-- **App Android, pantalla de carga:** debajo del coche se lee «Carpooling UAL». Desde Android 12, el coche crece en el centro y el nombre se escribe letra a letra, en 1 segundo; en las versiones anteriores, los dos salen quietos.
-- **En curso, el coche en marcha:** con un viaje en curso y otra pantalla abierta, un trazo recorre el círculo y el coche lo cruza, en lugar del pulso. Con el viaje abierto o si el sistema pide reducir el movimiento, se queda quieto. El recorrido de bienvenida lo enseña igual.
+- **App Android, pantalla de carga:** debajo del coche se lee «Carpooling UAL». Desde Android 12, el coche crece en el centro y el nombre se escribe letra a letra, en 1 segundo; en las versiones anteriores, los dos salen quietos (#682).
+- **En curso, el coche en marcha:** con un viaje en curso y otra pantalla abierta, un trazo recorre el círculo y el coche lo cruza, en lugar del pulso. Con el viaje abierto o si el sistema pide reducir el movimiento, se queda quieto. El recorrido de bienvenida lo enseña igual (#682).
 - **Publicar, revisión más clara:** el paso de revisión muestra filas de Fecha, Plazas, Recogida, Vuelta y Se repite; los otros días van juntos («27 dic, 3 ene y 10 ene (domingos)») y el botón dice cuántos viajes se crean, contando las vueltas (#679).
 - **Detalle del viaje, solicitar plaza a la vista:** en escritorio la acción aparece al inicio de la columna derecha, antes de los datos del conductor. El pie deja de ser fijo: va al final del contenido de cada pantalla y, si hay poco, queda abajo (#679).
 - **Detalle del conductor, fila de pasajeros:** se quita el avatar y la flecha, el nombre sigue abriendo el perfil con foco visible y zona táctil de 44 px, y las plazas salen junto al nombre solo si son más de una. El correo, que ahí no es un enlace, va en gris (#679).
