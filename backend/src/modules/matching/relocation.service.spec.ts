@@ -193,6 +193,22 @@ describe('RelocationService', () => {
     expect(findMatches).toHaveBeenCalled();
   });
 
+  // El viaje que se retrasa sigue confirmado y con plazas: la búsqueda lo da
+  it('does not offer the trip it is replacing', async () => {
+    givenMatches(
+      [match('t-cancelled', 0), match('t-near', 10)],
+      [match('t-cancelled', 0), match('t-near', 10), match('t-later', 120)],
+    );
+
+    const options = await service.findOptions('pia', 'r1');
+
+    expect(options.exactMatch?.match.candidate.tripId).toBe('t-near');
+    expect(options.matches).toEqual([]);
+    expect(
+      options.sameDayMatches.map(({ match }) => match.candidate.tripId),
+    ).toEqual(['t-later']);
+  });
+
   it('not with an accepted seat whose driver is not late or that already boarded', async () => {
     get.mockResolvedValue({
       request: cancelledRequest({

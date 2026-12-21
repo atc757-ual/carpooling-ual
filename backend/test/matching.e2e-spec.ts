@@ -208,6 +208,35 @@ describe('Matching API (e2e)', () => {
     expect(await ids({ seats: 3 })).not.toContain(tripId);
   });
 
+  // Con la primera plaza aceptada el viaje pasa a confirmado, pero sigue
+  // admitiendo solicitudes: tiene que salir hasta que se llene
+  it('keeps a confirmed trip while it has seats left, and drops it when full', async () => {
+    const foundTrip = async () =>
+      ((await search().expect(200)).body as TripMatchBody[]).find(
+        ({ id }) => id === tripId,
+      );
+    const takeSeat = async (name: string) => {
+      const token = await tokenFor(name, ['passenger']);
+      const created = await api('post', `/trips/${tripId}/requests`, token)
+        .send({ pickupLocation: ON_THE_WAY })
+        .expect(201);
+      await api(
+        'post',
+        `/requests/${(created.body as { id: string }).id}/accept`,
+        driverToken,
+      ).expect(200);
+    };
+
+    await takeSeat('pedro');
+    expect(await foundTrip()).toMatchObject({
+      availableSeats: 1,
+      offeredSeats: 2,
+    });
+
+    await takeSeat('sara');
+    expect(await foundTrip()).toBeUndefined();
+  });
+
   // Con más de MAX_CANDIDATES viajes cerca, los que no pueden llegar a la hora
   // no ocupan el sitio de los que sí: 11 conductores pasan justo por la
   // dirección del pasajero, pero llegan más de una hora antes; el viaje que

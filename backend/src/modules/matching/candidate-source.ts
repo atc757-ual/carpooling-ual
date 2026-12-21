@@ -2,7 +2,7 @@ import type { Point } from 'typeorm';
 import type { MatchCandidate } from './compatibility';
 
 // De dónde salen los candidatos del matching. La plataforma usa los viajes
-// publicados (PostGIS, en el módulo de viajes); el simulador usará una copia
+// que admiten solicitudes (PostGIS, en el módulo de viajes); el simulador usará una copia
 // en memoria con la misma interfaz, y la puntuación es la misma para los dos
 export const CANDIDATE_SOURCE = Symbol('CANDIDATE_SOURCE');
 

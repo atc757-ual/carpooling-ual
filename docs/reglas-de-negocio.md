@@ -60,16 +60,16 @@ Las horas son de Madrid. «Salida» es la hora a la que sale el conductor (`trip
 
 ## 3. Antes de la salida
 
-| Momento                                   | Qué pasa                                                                                                                                          | Código                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| **30 min antes**                          | Con solicitudes por responder, aviso al conductor (y push): «Tienes solicitudes por responder» (una vez por viaje)                                | `PENDING_REQUESTS_REMINDER_MIN`, `RequestLifecycleScheduler` |
-| Hasta 10 min antes                        | Se puede pedir plaza y el conductor puede aceptar o rechazar                                                                                      | `REQUEST_CUTOFF_MIN`                                         |
-| **10 min antes (corte)**                  | El viaje deja de salir en la búsqueda, no admite solicitudes ni respuestas, y las pendientes **caducan**                                          | `REQUEST_CUTOFF_MIN`, `RequestLifecycleScheduler`            |
-| **10 min antes, sin pasajeros aceptados** | El viaje se cierra como **«Sin pasajeros»** (`expired`), que no es una cancelación ni cuenta para la suspensión, y se avisa al conductor (y push) | `TripExpiryService`, evento `trip.expired`                   |
-| Desde 10 min antes                        | El conductor puede iniciar el viaje (con pasajeros aceptados)                                                                                     | `START_WINDOW_MIN`                                           |
-| Desde 10 min antes                        | El pasajero con plaza ve su código de recogida (o en cuanto el conductor inicia), para tenerlo aunque al subir no haya conexión (frontend)        | `BOARD_CODE_LEAD_MS` (`PassengerRequestDetailPage`)          |
-| **A la hora de salida**                   | Con pasajeros y sin iniciar, recordatorio al conductor (y push): «Es la hora de tu viaje: inícialo» (una vez)                                     | `TripRemindersService`                                       |
-| **10 min después**                        | Un viaje no iniciado (publicado o confirmado) se **cancela** solo; si estaba confirmado, cuenta como cancelación tardía del conductor             | `UNSTARTED_TRIP_CANCEL_WINDOW_MIN`, `TripLifecycleScheduler` |
+| Momento                                   | Qué pasa                                                                                                                                                 | Código                                                       |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **30 min antes**                          | Con solicitudes por responder, aviso al conductor (y push): «Tienes solicitudes por responder» (una vez por viaje)                                       | `PENDING_REQUESTS_REMINDER_MIN`, `RequestLifecycleScheduler` |
+| Hasta 10 min antes                        | El viaje sale en la búsqueda mientras le queden plazas, también con pasajeros ya aceptados; se puede pedir plaza y el conductor puede aceptar o rechazar | `REQUEST_CUTOFF_MIN`                                         |
+| **10 min antes (corte)**                  | El viaje deja de salir en la búsqueda, no admite solicitudes ni respuestas, y las pendientes **caducan**                                                 | `REQUEST_CUTOFF_MIN`, `RequestLifecycleScheduler`            |
+| **10 min antes, sin pasajeros aceptados** | El viaje se cierra como **«Sin pasajeros»** (`expired`), que no es una cancelación ni cuenta para la suspensión, y se avisa al conductor (y push)        | `TripExpiryService`, evento `trip.expired`                   |
+| Desde 10 min antes                        | El conductor puede iniciar el viaje (con pasajeros aceptados)                                                                                            | `START_WINDOW_MIN`                                           |
+| Desde 10 min antes                        | El pasajero con plaza ve su código de recogida (o en cuanto el conductor inicia), para tenerlo aunque al subir no haya conexión (frontend)               | `BOARD_CODE_LEAD_MS` (`PassengerRequestDetailPage`)          |
+| **A la hora de salida**                   | Con pasajeros y sin iniciar, recordatorio al conductor (y push): «Es la hora de tu viaje: inícialo» (una vez)                                            | `TripRemindersService`                                       |
+| **10 min después**                        | Un viaje no iniciado (publicado o confirmado) se **cancela** solo; si estaba confirmado, cuenta como cancelación tardía del conductor                    | `UNSTARTED_TRIP_CANCEL_WINDOW_MIN`, `TripLifecycleScheduler` |
 
 ## 4. Durante el viaje
 
