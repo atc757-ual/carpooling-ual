@@ -45,8 +45,8 @@
         "title": "{{ driver }} has confirmed your seat.",
         "leaves": "It leaves on {{ when }}.",
         "pickup": "You are picked up at {{ place }} at {{ time }}.",
-        "details": "See the details and your boarding code in the app: {{ url }}",
-        "boardingCode": "The boarding code appears in the app 10 minutes before departure.",
+        "details": "See the details and your pick-up code in the app: {{ url }}",
+        "boardingCode": "The pick-up code appears in the app 10 minutes before departure.",
         "button": "See your seat"
       },
       "finished": {

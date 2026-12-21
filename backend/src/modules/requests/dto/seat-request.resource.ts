@@ -154,7 +154,7 @@ export class SeatRequestResource {
     nullable: true,
     example: '4821',
     description:
-      '4-digit boarding code for pickup validation (visible to passenger)',
+      '4-digit pick-up code for pickup validation (visible to passenger)',
   })
   boardCode: string | null;
 
