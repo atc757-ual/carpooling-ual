@@ -97,13 +97,18 @@ export class RelocationService {
     };
     const { start, end } = madridDay(trip.departureAt);
     const halfDayMs = (end.getTime() - start.getTime()) / 2;
+    // Sin el suyo: si llega tarde, sigue confirmado y puede tener plazas
+    const findOthers = async (criteria: MatchCriteria): Promise<TripMatch[]> =>
+      (await this.matchingService.findMatches(passengerId, criteria)).filter(
+        (match) => tripIdOf(match) !== request.tripId,
+      );
     const [onTime, sameDay] = await Promise.all([
-      this.matchingService.findMatches(passengerId, {
+      findOthers({
         ...route,
         desiredAt: trip.departureAt,
         marginMin: OPTIONS_MARGIN_MIN,
       }),
-      this.matchingService.findMatches(passengerId, {
+      findOthers({
         ...route,
         desiredAt: new Date(start.getTime() + halfDayMs),
         marginMin: halfDayMs / MINUTE_MS,

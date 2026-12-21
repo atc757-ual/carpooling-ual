@@ -82,6 +82,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Buscar, viajes con plazas que no salían:** al aceptar al primer pasajero, el viaje pasa a confirmado y desaparecía de la búsqueda aunque le quedaran plazas y siguiera admitiendo solicitudes. Ahora sale hasta que se llena o llega el corte. Al buscar otro viaje por un retraso, el que se retrasa no se ofrece (#681).
 - **Menú de escritorio, recorrido con el teclado:** el Tab pasa primero por Ayuda, Mi perfil, Notificaciones y Salir y después por los destinos, como se ven en pantalla. Lo primero es ahora «Saltar al contenido», que solo se ve con el foco y lleva al título de la pantalla sin pasar por el menú (#680).
 - **Tus viajes, orden de lectura:** el Tab y el lector de pantalla pasan primero por los viajes y después por «Tu impacto» y «Te puede interesar», como se ven en pantalla (#680).
 - **Recorrido de bienvenida con lector de pantalla:** al pasar de un paso a otro solo se leía el título; ahora también el número del paso y su contenido. En la ventana de permisos, también para qué sirve cada uno (#680).

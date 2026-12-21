@@ -46,8 +46,8 @@ interface CandidateRow {
 }
 
 // Candidatos del matching en la plataforma (CandidateSource): los viajes
-// publicados del mismo sentido, con plazas y salida en la ventana, cuyo
-// extremo del campus está cerca del parking elegido y cuya ruta pasa cerca de
+// publicados o confirmados del mismo sentido, con plazas y salida en la ventana,
+// cuyo extremo del campus está cerca del parking elegido y cuya ruta pasa cerca de
 // la dirección del pasajero. Un solo filtro en PostGIS y, para los más
 // cercanos, el desvío de recoger o dejar al pasajero (OSRM, o estimado)
 @Injectable()
@@ -183,7 +183,9 @@ export class TripCandidatesService implements CandidateSource {
          ORDER BY distance_m, ts.position
          LIMIT 1
        ) s ON true
-       WHERE t.status = 'published'
+       -- Los que admiten solicitudes (assertOpenForRequests): confirmado es con
+       -- la primera plaza aceptada, y puede quedar sitio
+       WHERE t.status IN ('published', 'confirmed')
          AND t.driver_id <> $5
          AND t.available_seats >= $6
          AND t.departure_at BETWEEN $7 AND $8
