@@ -82,6 +82,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Fixed
 
+- **Menú de escritorio, recorrido con el teclado:** el Tab pasa primero por Ayuda, Mi perfil, Notificaciones y Salir y después por los destinos, como se ven en pantalla. Lo primero es ahora «Saltar al contenido», que solo se ve con el foco y lleva al título de la pantalla sin pasar por el menú (#680).
+- **Tus viajes, orden de lectura:** el Tab y el lector de pantalla pasan primero por los viajes y después por «Tu impacto» y «Te puede interesar», como se ven en pantalla (#680).
+- **Recorrido de bienvenida con lector de pantalla:** al pasar de un paso a otro solo se leía el título; ahora también el número del paso y su contenido. En la ventana de permisos, también para qué sirve cada uno (#680).
+- **Inicio en el menú, con una solicitud pendiente:** el lector decía «aún no tienes viajes próximos» aunque la pantalla enseñaba el viaje solicitado. Ahora dice «aún no tienes viajes confirmados» (#680).
+- **Origen y destino con lector de pantalla:** al elegir una dirección solo se oía «Comprobando la dirección…»; ahora se confirma con «Dirección elegida: …». También se oye que falta el número del portal, y «No encontramos esa dirección» ya no sale mientras se escribe (#680).
+- **Calendario y ruedas de la hora:** el lector decía en inglés los nombres internos de Ionic («Show year picker», «Select an hour»); ahora, en el idioma de la app (#680).
+- **Resultados de búsqueda con lector de pantalla:** al llegar solo se oía el título; ahora también cuántos viajes hay y entre qué horas llegan o salen (#680).
+- **Notificaciones, el filtro elegido:** el lector de pantalla decía «Todas , elegido», con un espacio antes de la coma (#680).
 - **Nombres de calle con partícula:** CartoCiudad devuelve algunos sin cerrar el paréntesis («MEDITERRANEO (DEL») y la app los enseñaba rotos («Avenida Mediterraneo (Del, 120»). Ahora salen bien («Avenida del Mediterraneo, 120»), con o sin el paréntesis cerrado.
 - **Demo, base creada por otra copia del código:** `npm run demo:dev` compara las migraciones de `carpooling_demo` con las del código antes de arrancar. Si faltan o sobran, no arranca, dice cuáles y pide ejecutar `npm run demo:setup` desde esa copia; antes arrancaba y fallaba en las consultas (#676).
 - **Accesibilidad:** sin errores de axe en las pantallas principales. Las tarjetas de resultado toman el nombre de su contenido (con la ruta para el lector de pantalla), el resumen de Buscar ya no es una segunda cabecera y la barra de pestañas tiene nombre. Espaciado igual alrededor de los avisos de Buscar; tamaños, alturas de línea e iconos con los tokens del diseño, y los iconos de la cabecera alineados con el contenido.
