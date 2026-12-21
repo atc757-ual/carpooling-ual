@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-21
+
+Buscar pide la hora como un intervalo hacia un solo lado («Llegadas desde» y «hasta»), en lugar de un margen de ±20 minutos, y si no hay nada en ese horario enseña los viajes que quedan fuera. La app se abre en Inicio, con el próximo viaje. Si quien conduce se retrasa, desde «En curso» se puede pedir plaza en otro viaje sin soltar la propia. El panel tiene un administrador principal, que es también quien restablece el doble factor de los demás. Se publican los textos legales definitivos. En la simulación entran las correcciones del modelo con las que se hizo la evaluación definitiva de S1–S5, y S6, exploratorio, con el intervalo de la app. Un repaso con lector de pantalla y teclado corrige las pantallas principales. Al actualizar el servidor: ejecutar las migraciones, que publican los textos legales, y comprobar en Usuarios quién queda como administrador principal. El doble factor se activa con un código por correo, así que el correo tiene que funcionar.
+
 ### Added
 
 - **Ayuda, qué hacer si quien conduce se retrasa:** pregunta nueva en «El día del viaje», para pasajeros: con el aviso de retraso, en En curso se puede esperar, pedir plaza en otro viaje sin soltar la propia o dejar el viaje sin penalización, antes de subir al coche. Migración `RegroupHelpFaqs`.
