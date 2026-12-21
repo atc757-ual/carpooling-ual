@@ -87,6 +87,9 @@ export function rangeTimesOf(
     : { from: time, to: shiftTime(time, range) };
 }
 
+// Lo que se espera, ya en la pantalla, para que el lector lea antes el título
+const ANNOUNCE_DELAY_MS = 500;
+
 export function describeResults(trips: TripResult[], direction: TripDirection): string {
   const isToCampus = direction === 'to-campus';
   const times = trips
@@ -341,6 +344,28 @@ export class SearchResultsPage {
     return range ? `${range.from}–${range.to}` : `${search.time} ± ${search.margin} min`;
   });
 
+  // Lo que oye el lector al terminar la búsqueda o al filtrar. Vacío hasta que
+  // la pantalla ha entrado y se ha leído su título (si no, se lo pisa)
+  private readonly canAnnounce = signal(false);
+  readonly announcement = localizedComputed(() => {
+    if (!this.canAnnounce() || !this.search() || !this.results.hasValue()) {
+      return '';
+    }
+    if (this.results.isLoading()) {
+      return '';
+    }
+    if (this.isRelocation()) {
+      return translate(`searchResults.relocation.${this.relocationOutcome()}Title`);
+    }
+    if (this.trips().length === 0) {
+      return translate('searchResults.empty');
+    }
+    if (this.hasFilters()) {
+      return this.resultsCountLabel();
+    }
+    return this.isOutsideRange() ? this.outsideRangeText() : this.resultsSummary();
+  });
+
   readonly isEditing = signal(false);
 
   protected readonly editIcon = createOutline;
@@ -378,6 +403,26 @@ export class SearchResultsPage {
 
   ionViewWillEnter(): void {
     this.myRequests.reload();
+  }
+
+  ionViewDidEnter(): void {
+    setTimeout(() => this.canAnnounce.set(true), ANNOUNCE_DELAY_MS);
+  }
+
+  ionViewWillLeave(): void {
+    this.canAnnounce.set(false);
+  }
+
+  private outsideRangeText(): string {
+    const none =
+      this.search()?.direction === 'to-campus'
+        ? 'searchResults.outside.noneArriving'
+        : 'searchResults.outside.noneLeaving';
+    return [
+      translate(none, this.rangeTimes() ?? {}),
+      translate('searchResults.outside.closest'),
+      this.resultsSummary(),
+    ].join(' ');
   }
 
   handleWidenMargin(): void {

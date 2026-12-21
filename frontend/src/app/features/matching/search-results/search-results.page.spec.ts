@@ -165,6 +165,36 @@ describe('SearchResultsPage', () => {
     expect(page.details()).toContain('llegada 08:00 ± 20 min · 1 plaza');
   });
 
+  it('tells the screen reader what was found, once the page has entered', async () => {
+    const fixture = await setUp(SEARCH);
+    const announcement = (): string | undefined =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.search-results__announcement')
+        ?.textContent?.trim();
+    expect(announcement()).toBe('');
+
+    fixture.componentInstance.ionViewDidEnter();
+    await vi.waitFor(() => expect(announcement()).toMatch(/^1 viaje llega a destino a las/));
+
+    fixture.componentInstance.handlePreferenceToggle('pets');
+    await fixture.whenStable();
+    expect(announcement()).toBe(fixture.componentInstance.resultsCountLabel());
+
+    fixture.componentInstance.ionViewWillLeave();
+    await fixture.whenStable();
+    expect(announcement()).toBe('');
+  });
+
+  it('tells the screen reader when there are no trips', async () => {
+    const fixture = await setUp(SEARCH, () => Promise.resolve([]));
+
+    fixture.componentInstance.ionViewDidEnter();
+
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.announcement()).toBe('Aún no hay viajes para esa hora'),
+    );
+  });
+
   it('sorts by best match (detour) by default and by arrival on request', async () => {
     const fixture = await setUp(SEARCH, () =>
       Promise.resolve([MATCH, LOWER_DETOUR_MATCH, EARLIER_MATCH]),
