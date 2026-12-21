@@ -50,6 +50,9 @@ export type PlaceSearchRole = 'suggestion' | 'place' | 'locate' | 'map' | 'clear
 // abierto la lista de direcciones tiene todo el alto y, antes de escribir,
 // los atajos «Usar mi ubicación» (solo en el origen) y «Elegir en el mapa».
 // En escritorio, el campo sigue con su lista bajo él (23/11/2026)
+// Lo que se espera, con el foco ya en el campo, para pedir el número
+const ASK_NUMBER_DELAY_MS = 500;
+
 @Component({
   selector: 'app-place-search-modal',
   imports: [
@@ -166,9 +169,10 @@ export class PlaceSearchModal implements OnInit {
   // el número (el teclado sigue abierto) y se pide
   async handleSelect(suggestion: PlaceSuggestion): Promise<void> {
     if (!hasPortalNumber(suggestion.name)) {
-      this.streetWithoutNumber.set(suggestion.name);
       this.handleInput(`${suggestion.name}, `);
       await this.searchbar()?.setFocus();
+      // El aviso, después de que el lector lea el campo: si no, lo corta
+      setTimeout(() => this.streetWithoutNumber.set(suggestion.name), ASK_NUMBER_DELAY_MS);
       return;
     }
     await this.modalController.dismiss(suggestion, 'suggestion' satisfies PlaceSearchRole);
