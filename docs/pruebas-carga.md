@@ -9,7 +9,7 @@ Medición de los dos requisitos de rendimiento con la carga de RNF-01, con [k6](
 | **RNF-01** | 50 usuarios virtuales buscan viaje al campus (`POST /api/trips/search`) durante 5 min, cada uno con su cuenta y 1 s de pausa entre búsquedas | p95 < 2 s y menos de un 1 % de errores                                                                                                        |
 | **RNF-07** | A la vez, 10 conductores cambian de modo cada 2 s (unos 5 eventos/s) para que el Gemelo Digital tenga eventos que sincronizar                | p95 del retraso evento → gemelo ≤ 1 s: se lee `lag.p95Ms` de `GET /api/admin/digital-twin` cada 10 s y ninguna lectura puede pasar de 1000 ms |
 
-La búsqueda filtra los candidatos con PostGIS y los ordena con la puntuación pura del matching; no llama a OSRM.
+La búsqueda filtra los candidatos con PostGIS y, para los más cercanos, calcula el desvío con OSRM. Cada búsqueda pide el intervalo por defecto de la app (`rangeMin: 30`): llegadas en los 30 minutos anteriores a la hora elegida.
 
 ## Datos
 
@@ -38,6 +38,24 @@ Y en otra consola, desde la raíz del repositorio (en Windows con Git Bash, ante
       grafana/k6:2.3.0 run /scripts/search-load.js
 
 `DURATION` (por defecto `5m`) y `VUS` (por defecto `50`) se cambian con `-e`. k6 termina con error si no se cumple algún umbral. Con el perfil `observabilidad` de `docker compose` (`docs/despliegue.md`, sección 8) y `LOG_FORMAT=json`, el panel «API del backend» de Grafana muestra la prueba en directo.
+
+## Resultados con la v0.13.0 (21/12/2026)
+
+Medidos sobre la etiqueta `v0.13.0` (commit `812e92cf`), que es el mismo código que la 1.0.0. Los datos son los de siempre; el guion cambia en una línea: envía `rangeMin: 30`, como la app. Sin él se medía la búsqueda anterior, con ±20 minutos, así que estos tiempos no son comparables uno a uno con los de abajo. Base de datos propia (`carpooling_k6`) y backend compilado en otro puerto.
+
+| Medida                                           | Resultado                                    | Criterio  | ¿Cumple? |
+| ------------------------------------------------ | -------------------------------------------- | --------- | -------- |
+| Búsquedas                                        | 14 714 en 5 min (unas 49/s)                  | —         | —        |
+| p95 de la búsqueda                               | **44,0 ms** (mediana 16,4 ms, máximo 371 ms) | < 2000 ms | **Sí**   |
+| Errores en la búsqueda                           | **0 %**                                      | < 1 %     | **Sí**   |
+| Retraso del gemelo, p95 (máximo de las lecturas) | **267 ms** (lecturas entre 235 y 267 ms)     | ≤ 1000 ms | **Sí**   |
+| Comprobaciones de k6                             | 16 184 de 16 184 correctas                   | —         | —        |
+
+Se generaron unos 1 190 eventos durante la prueba.
+
+**Entorno:** el mismo portátil y Docker Desktop (PostgreSQL 18 + PostGIS 3.6; Node.js 26.13.0; k6 2.3.0), enchufado y con otras aplicaciones abiertas.
+
+**Otras dos pasadas del mismo día, también dentro de los límites:** una con batería (del 36 al 34 %), con un p95 de la búsqueda de 59,6 ms y del gemelo de 304 ms, y otra descartada porque coincidió con una simulación en el mismo portátil (46,3 ms y 276 ms).
 
 ## Resultados con la v0.12.1 (13/12/2026)
 

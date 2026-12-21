@@ -1,6 +1,6 @@
 {
   "name": "carpooling-ual-backend",
-  "version": "0.13.0",
+  "version": "1.0.0",
   "description": "API REST de Carpooling UAL (NestJS)",
   "author": "Alex César Taquila Camasca",
   "private": true,
