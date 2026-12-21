@@ -75,6 +75,7 @@ import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-g
 import { findTabHeading } from '../../core/models/tab-heading.model';
 import { NextDepartureService, shortDeparture } from './next-departure.service';
 import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
+import { focusPageContent } from './skip-to-content';
 import { keepChromeInActivePage } from './tabs-chrome';
 import { bestEffort } from '../../shared/utils/best-effort.util';
 
@@ -444,6 +445,10 @@ export class TabsPage implements OnInit {
       return;
     }
     this.history.back(fallbackUrl);
+  }
+
+  handleSkipToContent(): void {
+    focusPageContent(this.chrome().nativeElement);
   }
 
   // Salir: siempre con la misma confirmación que en Mi perfil

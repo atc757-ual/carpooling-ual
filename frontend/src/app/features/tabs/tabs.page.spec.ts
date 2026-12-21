@@ -250,7 +250,7 @@ describe('TabsPage', () => {
     expect(page.isHome()).toBe(true);
     expect(page.liveTabIcon()).toBe(homeOutline);
     expect(page.liveTabText()).toBe('Inicio');
-    expect(page.liveTabLabel()).toBe('Inicio, aún no tienes viajes próximos');
+    expect(page.liveTabLabel()).toBe('Inicio, aún no tienes viajes confirmados');
     expect(fixture.nativeElement.querySelectorAll('.live-tab--home')).toHaveLength(2);
     await page.handleLiveTab();
     expect(navigate).toHaveBeenLastCalledWith('/tabs/live');
@@ -696,6 +696,39 @@ describe('TabsPage', () => {
     ].map((label: Element) => label.textContent?.trim());
 
     expect(labels).toEqual(['Ayuda', 'Mi perfil', 'Notificaciones', 'Salir']);
+  });
+
+  // El Tab sigue el orden del HTML: tiene que ser el que se ve (WCAG 2.4.3)
+  it('puts the skip link first and the header actions before the destinations', async () => {
+    render();
+    await TestBed.inject(Router).navigateByUrl('/tabs/search');
+    await fixture.whenStable();
+
+    const controls = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.top-nav__skip, .top-nav .header-action, .top-nav__link',
+      ),
+    ];
+    const kinds = controls.map((control) =>
+      ['top-nav__skip', 'header-action', 'top-nav__link'].find((name) =>
+        control.classList.contains(name),
+      ),
+    );
+
+    expect([...new Set(kinds)]).toEqual(['top-nav__skip', 'header-action', 'top-nav__link']);
+    expect(kinds.lastIndexOf('header-action')).toBeLessThan(kinds.indexOf('top-nav__link'));
+  });
+
+  it('moves the focus to the title of the screen with the skip link', async () => {
+    render();
+    document.body.append(fixture.nativeElement);
+    await TestBed.inject(Router).navigateByUrl('/tabs/search');
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.top-nav__skip')?.click();
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Buscar viaje');
   });
 
   it('logs out only after confirming it', async () => {
