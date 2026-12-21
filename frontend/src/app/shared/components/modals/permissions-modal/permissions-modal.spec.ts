@@ -85,6 +85,23 @@ describe('PermissionsModal', () => {
     hasFocus.mockRestore();
   });
 
+  // El foco va al título en el segundo: sin la descripción, el lector no decía
+  // para qué sirve
+  it('describes the title of each permission with what it is for', async () => {
+    const page = render({ canAskPush: true, canAskLocation: true });
+    const description = (): string | undefined => {
+      const id = root().querySelector('.permissions__title')?.getAttribute('aria-describedby');
+      return root()
+        .querySelector('#' + id)
+        ?.textContent?.trim();
+    };
+
+    expect(description()).toContain('Para avisarte de tus viajes y mensajes');
+    await page.handleNext();
+    fixture.detectChanges();
+    expect(description()).toContain('Para rellenar direcciones');
+  });
+
   it('asks for the notifications first and the location after', () => {
     const modal = render({ canAskPush: true, canAskLocation: true });
 

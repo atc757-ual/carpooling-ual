@@ -118,6 +118,28 @@ describe('WelcomeTourModal', () => {
     expect(dismiss).toHaveBeenCalledWith(null, 'done');
   });
 
+  // El foco va al título: sin la descripción, el lector solo decía el título
+  it('describes the title of every step with its number and its content', async () => {
+    const description = (): string =>
+      (title().getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => element().querySelector('#' + id)?.textContent ?? '(falta)')
+        .join(' ');
+
+    expect(description()).toContain('Paso 1 de 4');
+    expect(description()).toContain('Buscar');
+    for (const [step, content] of [
+      ['Paso 2 de 4', 'Viaje en marcha'],
+      ['Paso 3 de 4', 'Notificaciones'],
+      ['Paso 4 de 4', 'Ayuda'],
+    ]) {
+      await page.handleNext();
+      fixture.detectChanges();
+      expect(description()).toContain(step);
+      expect(description()).toContain(content);
+    }
+  });
+
   it('closes with Skip', async () => {
     await page.handleSkip();
 

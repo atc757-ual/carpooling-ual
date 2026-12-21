@@ -118,8 +118,19 @@
      subtítulo de la pantalla). Un div y no <header>: va dentro del main de la
      pantalla, donde un banner no puede estar; el landmark es su <nav> -->
   <div class="top-nav ion-hide-md-down">
+    <!-- Lo primero con el Tab, y solo se ve con el foco: evita pasar por el menú -->
+    <button type="button" class="top-nav__skip" (click)="handleSkipToContent()">
+      {{ 'common.nav.skipToContent' | transloco }}
+    </button>
     <!-- El logotipo y el saludo se turnan, como en el móvil -->
     <app-brand-greeting class="top-nav__brand" [name]="firstName()" />
+    <!-- Antes que los destinos, como se ven: el Tab sigue el HTML (WCAG 2.4.3) -->
+    <div class="top-nav__actions">
+      <ng-container
+        [ngTemplateOutlet]="headerActions"
+        [ngTemplateOutletContext]="{ $implicit: true }"
+      />
+    </div>
     <nav class="top-nav__links" [attr.aria-label]="'common.nav.mainAria' | transloco">
       @for (tab of tabs; track tab.path) {
         <!-- El coche, entre Publicar y Tus viajes: el viaje en curso, la salida
@@ -169,12 +180,6 @@
         </a>
       }
     </nav>
-    <div class="top-nav__actions">
-      <ng-container
-        [ngTemplateOutlet]="headerActions"
-        [ngTemplateOutletContext]="{ $implicit: true }"
-      />
-    </div>
   </div>
   <!-- Franja con el título y el subtítulo de la pantalla. En el móvil se ve
      en las secciones (la cabecera lleva el logotipo); en los detalles no, porque

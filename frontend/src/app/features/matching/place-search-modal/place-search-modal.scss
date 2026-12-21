@@ -45,6 +45,8 @@
   font-weight: var(--font-weight-semibold);
 }
 
+// Vacío no ocupa sitio, pero sigue en la página: con display: none, el lector no
+// oye el aviso cuando llega
 .place-search__status:empty {
-  display: none;
+  position: absolute;
 }

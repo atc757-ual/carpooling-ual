@@ -104,6 +104,8 @@ export function choosePlace(scope: string, place: string): void {
       cy.get('app-place-search-modal ion-searchbar input').clear();
       cy.get('app-place-search-modal ion-searchbar input').type(place);
       cy.contains('app-place-search-modal .place-search__results ion-item', place).click();
+      // La hoja se cierra y después pasa la dirección al campo
+      cy.get(`${scope} app-place-field input`).invoke('val').should('contain', place);
     } else {
       cy.wrap($input).clear();
       cy.wrap($input).type(place);

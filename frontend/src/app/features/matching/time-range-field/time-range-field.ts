@@ -8,6 +8,7 @@ import { merge } from 'rxjs';
 import { appLanguage } from '../../../core/i18n/app-locale';
 import { SearchRangeControl } from '../../../core/models/platform-settings.model';
 import { ModalHeader } from '../../../shared/components/modals/modal-header/modal-header';
+import { translatePickerNames } from '../../../shared/components/ui/datetime-field/datetime-names';
 import { DEFAULT_RANGE_MIN, MAX_RANGE_MIN, MIN_RANGE_MIN } from '../trip-search';
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -255,8 +256,11 @@ export class TimeRangeField {
     this.range.set(minutes);
   }
 
-  // B: al abrirse la ventana, la regla se coloca con la hora bajo la aguja
-  handlePresented(): void {
+  // Al abrirse la ventana: A, los nombres de las ruedas en el idioma de la app;
+  // B, la regla se coloca con la hora bajo la aguja
+  handlePresented(event: Event): void {
+    const modal = event.target as HTMLElement | null;
+    void translatePickerNames(modal?.querySelector<HTMLElement>('ion-datetime') ?? null);
     this.scrollTape('instant');
   }
 

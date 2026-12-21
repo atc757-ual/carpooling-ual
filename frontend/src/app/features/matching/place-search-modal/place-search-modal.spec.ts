@@ -98,6 +98,23 @@ describe('PlaceSearchModal', () => {
     expect(dismiss).toHaveBeenCalledWith(SUGGESTION, 'suggestion');
   });
 
+  // El foco vuelve al buscador, y el lector corta lo que estuviera diciendo
+  it('asks for the portal number once the field has been read', async () => {
+    const root = create();
+    const status = (): string | undefined =>
+      root.querySelector('.place-search__status')?.textContent?.trim();
+
+    await modal().handleSelect({ id: 's1', name: 'Calle Real', locality: 'Almería' });
+    fixture.detectChanges();
+    expect(dismiss).not.toHaveBeenCalled();
+    expect(modal().text()).toBe('Calle Real, ');
+    expect(status()).not.toContain('Añade el número');
+
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    expect(status()).toBe('Añade el número del portal para seguir.');
+  });
+
   it('says so when the address service is down', () => {
     places.suggest.mockReturnValue(throwError(() => new ApiError(NETWORK_ERROR, 0)));
     const root = create();

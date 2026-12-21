@@ -435,6 +435,10 @@ describe('NotificationsPage', () => {
         .map((item) => item.textContent?.replace(', elegido', '').trim() ?? '');
 
     expect(chosen()).toEqual(['Todas']);
+    // Sin espacio antes de la coma: el lector decía «Todas , elegido»
+    expect(root.querySelector('.notifications__sidebar-item--all')?.textContent?.trim()).toBe(
+      'Todas, elegido',
+    );
 
     await fixture.componentInstance.handleFilter('unread');
     fixture.detectChanges();

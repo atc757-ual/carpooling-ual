@@ -100,6 +100,20 @@ describe('PlaceField', () => {
     expect(field().text()).toBe('Avenida del Mediterraneo, 120');
   });
 
+  it('tells the screen reader which address was chosen, until it is edited', async () => {
+    places.getPlace.mockResolvedValue(PLACE);
+    const status = (): string | undefined =>
+      root().querySelector('.place-field__status')?.textContent?.trim();
+
+    await field().handleSelect(SUGGESTION);
+    fixture.detectChanges();
+    expect(status()).toBe('Dirección elegida: Avenida del Mediterraneo, 120');
+
+    field().handleInput('Av');
+    fixture.detectChanges();
+    expect(status()).toBe('');
+  });
+
   it('does not take an address out of the area, and says so', async () => {
     places.getPlace.mockResolvedValue({ ...PLACE, municipality: 'Vera', isCovered: false });
 
@@ -137,6 +151,34 @@ describe('PlaceField', () => {
     field().handleBlur();
     expect(fixture.componentInstance.place.value).toEqual(ROQUETAS);
     expect(field().text()).toBe(ROQUETAS.name);
+  });
+
+  it('does not say there are no results until the typing stops for a while', () => {
+    places.suggest.mockReturnValue(of([]));
+    const status = (): string | undefined =>
+      root().querySelector('.place-field__status')?.textContent?.trim();
+
+    type('Plaza Pue');
+    expect(status()).toBe('Buscando direcciones…');
+
+    vi.advanceTimersByTime(700);
+    fixture.detectChanges();
+    expect(status()).toContain('No encontramos esa dirección');
+  });
+
+  it('tells the screen reader to add the portal number', async () => {
+    places.suggest.mockReturnValue(of([]));
+    field().isFocused.set(true);
+
+    await field().handleOption({
+      kind: 'suggestion',
+      suggestion: { id: 's1', name: 'Calle Real', locality: 'Almería' },
+    });
+    fixture.detectChanges();
+
+    expect(root().querySelector('.place-field__status')?.textContent?.trim()).toBe(
+      'Añade el número del portal para seguir.',
+    );
   });
 
   it('asks for a portal number instead of selecting a street without one', async () => {

@@ -40,7 +40,9 @@
           {{ message }}
         </p>
       } @else if (isAskingNumber()) {
-        <p class="place-field__note place-field__note--ask" role="status">
+        <!-- Ya lo lee el lector en el output de debajo: aquí aparece a la vez que
+             la lista y no se oía -->
+        <p class="place-field__note place-field__note--ask" aria-hidden="true">
           {{ 'screens.placeField.addNumber' | transloco }}
         </p>
       } @else if (isSearching() && !isShowingOptions()) {
@@ -116,6 +118,8 @@
     } @else if (message(); as message) {
       <!-- En escritorio se ve arriba del desplegable: aquí, solo para el lector -->
       <span class="place-field__message" [class.visually-hidden]="!isMobile()">{{ message }}</span>
+    } @else if (isAskingNumber() && isFocused()) {
+      <span class="visually-hidden">{{ 'screens.placeField.addNumber' | transloco }}</span>
     } @else if (isSearching() && !isShowingOptions() && isFocused()) {
       <!-- Buscando o sin resultados: se ven arriba del desplegable; aquí, solo
            para el lector (una región viva, que el párrafo no es) -->
@@ -125,6 +129,10 @@
     } @else if (isMissingNumber()) {
       <span class="text-caption text-color-muted">{{
         'screens.placeField.missingNumber' | transloco
+      }}</span>
+    } @else if (isJustChosen()) {
+      <span class="visually-hidden">{{
+        'screens.placeField.chosen' | transloco: { place: text() }
       }}</span>
     }
   </output>

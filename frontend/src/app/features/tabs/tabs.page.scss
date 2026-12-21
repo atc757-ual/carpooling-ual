@@ -119,6 +119,35 @@ ion-tab-button {
   }
 }
 
+// «Saltar al contenido»: en el sitio del logotipo, solo mientras tiene el foco
+.top-nav__skip {
+  position: absolute;
+  top: var(--space-base);
+  left: var(--page-gutter);
+  z-index: var(--z-raised);
+  min-height: var(--control-height-s);
+  padding-inline: var(--space-base);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-link);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+
+  &:focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+
+  // El logotipo es más ancho: asomaba por detrás
+  &:focus + .top-nav__brand {
+    visibility: hidden;
+  }
+}
+
 .top-nav__links {
   display: flex;
   grid-area: links;

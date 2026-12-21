@@ -157,6 +157,9 @@ export class PlaceField implements ControlValueAccessor {
   readonly status = signal<string | null>(null);
   // …o un aviso: sin cobertura, sin permiso o el servicio caído
   readonly message = signal<string | null>(null);
+  // Recién elegida: solo para el lector, que si no se queda en «Comprobando la
+  // dirección…» sin saber si ha valido (el valor del campo no lo vuelve a leer)
+  readonly isJustChosen = signal(false);
   readonly isDisabled = signal(false);
   private readonly desktopQuery = globalThis.matchMedia?.(DESKTOP_QUERY);
   readonly isMobile = toSignal(
@@ -202,6 +205,7 @@ export class PlaceField implements ControlValueAccessor {
 
   writeValue(place: SearchPlace | null): void {
     this.selected.set(place);
+    this.isJustChosen.set(false);
     this.text.set(place?.name ?? '');
     this.message.set(null);
     this.suggestions.set([]);
@@ -223,6 +227,7 @@ export class PlaceField implements ControlValueAccessor {
   handleInput(text: string): void {
     this.text.set(text);
     this.message.set(null);
+    this.isJustChosen.set(false);
     if (this.selected()) {
       // La que había, para volver a ella si se sale sin elegir otra
       this.previous = this.selected();
@@ -428,6 +433,7 @@ export class PlaceField implements ControlValueAccessor {
       const place = await this.places.reverse(point);
       if (place.isCovered && !this.selected() && this.text() === '') {
         this.applyPlace(place);
+        this.isJustChosen.set(false);
       }
     } catch (error) {
       // Sin dirección (la API no la encuentra o no responde): se escribe a mano
@@ -488,6 +494,7 @@ export class PlaceField implements ControlValueAccessor {
     if (place.isCovered) {
       this.message.set(null);
       this.selected.set(toSearchPlace(place));
+      this.isJustChosen.set(true);
       this.onChange(this.selected());
     } else {
       if (this.selected()) {

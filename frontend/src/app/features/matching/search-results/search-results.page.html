@@ -28,6 +28,9 @@
 <ion-content>
   <div class="tab-page search-results">
     <div class="search-results__list">
+      <!-- Lo que se ha encontrado, para el lector. Siempre en la página: un aviso
+           que aparece a la vez que la lista no se oye -->
+      <output class="visually-hidden search-results__announcement">{{ announcement() }}</output>
       @if (search(); as search) {
         @if (results.isLoading()) {
           <ion-card>
@@ -97,22 +100,22 @@
           <ng-template #relocationNotice>
             @switch (relocationOutcome()) {
               @case ('exact') {
-                <output class="notice notice--success notice--icon">
+                <div class="notice notice--success notice--icon">
                   <ion-icon [icon]="exactIcon" aria-hidden="true" />
                   <span>{{ 'searchResults.relocation.exactTitle' | transloco }}</span>
-                </output>
+                </div>
               }
               @case ('onTime') {
-                <output class="notice notice--info notice--icon">
+                <div class="notice notice--info notice--icon">
                   <ion-icon [icon]="infoIcon" aria-hidden="true" />
                   <span>{{ 'searchResults.relocation.onTimeTitle' | transloco }}</span>
-                </output>
+                </div>
               }
               @default {
-                <output class="notice notice--warning notice--icon">
+                <div class="notice notice--warning notice--icon">
                   <ion-icon [icon]="infoIcon" aria-hidden="true" />
                   <span>{{ 'searchResults.relocation.noneTitle' | transloco }}</span>
-                </output>
+                </div>
               }
             }
           </ng-template>
@@ -149,7 +152,7 @@
               <ion-card-content>
                 @if (isOutsideRange() && rangeTimes(); as range) {
                   <!-- Nada en el rango: se dice y se enseña lo más cercano -->
-                  <output class="notice notice--warning notice--icon search-results__outside">
+                  <div class="notice notice--warning notice--icon search-results__outside">
                     <ion-icon [icon]="infoIcon" aria-hidden="true" />
                     <span>
                       <b>{{
@@ -160,7 +163,7 @@
                       }}</b>
                       {{ 'searchResults.outside.closest' | transloco }}
                     </span>
-                  </output>
+                  </div>
                 }
                 @if (isRelocation()) {
                   <h2 class="search-results__others text-body text-body--strong">
@@ -185,10 +188,10 @@
                   </div>
                 }
                 <div class="search-results__results-header">
-                  <output class="search-results__count" [attr.aria-label]="resultsSummary()">
+                  <div class="search-results__count">
                     <span class="search-results__badge">{{ resultsCountLabel() }}</span>
                     <span class="search-results__time"> {{ resultsTimeWindow() }}</span>
-                  </output>
+                  </div>
                   <!-- «Ordenar por» y, a su lado, el botón «Filtros» -->
                   <div class="search-results__tools">
                     <ion-select

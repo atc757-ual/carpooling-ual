@@ -183,6 +183,37 @@ for (const viewport of VIEWPORTS) {
         cy.contains('Aún no tienes viajes').should('be.visible');
         cy.get('app-tabs ion-tab-bar').should('not.be.visible');
       });
+
+      // Como se ven: la fila de arriba y, debajo, los destinos (WCAG 2.4.3)
+      it('goes with the Tab key through the header actions before the destinations', () => {
+        cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
+        logIn(['passenger']);
+        headerButton('logout-button');
+
+        cy.get('app-tabs .top-nav__skip').focus();
+        for (const button of ['help', 'profile', 'bell', 'logout']) {
+          cy.press(Cypress.Keyboard.Keys.TAB);
+          // El foco está dentro de ion-button (shadow DOM): se mira el botón
+          cy.document().should((doc) => {
+            expect(doc.activeElement?.classList.contains(`${button}-button`), button).to.equal(
+              true,
+            );
+          });
+        }
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.focused().should('contain.text', 'Buscar');
+      });
+
+      it('skips the menu with «Saltar al contenido»', () => {
+        cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });
+        logIn(['passenger']);
+        headerButton('logout-button');
+
+        cy.get('app-tabs .top-nav__skip').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+
+        cy.focused().should('match', 'h1').and('contain.text', 'Aún no tienes viajes');
+      });
     } else {
       it('has the header with the logo and the greeting, and the tabs at the bottom', () => {
         cy.intercept('GET', '/api/users/me/trip-entries*', { items: [], total: 0 });

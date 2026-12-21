@@ -22,11 +22,6 @@
   min-width: 0;
 }
 
-// En el móvil, la columna de 4 va debajo de la lista
-.my-trips__aside {
-  order: 1;
-}
-
 @include bp.up(md) {
   .my-trips {
     display: grid;

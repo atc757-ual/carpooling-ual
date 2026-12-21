@@ -36,6 +36,7 @@
     "greeting": "Hello, {{ name }}!",
     "nav": {
       "mainAria": "Main navigation",
+      "skipToContent": "Skip to content",
       "search": "Search",
       "publish": "Publish",
       "trips": "Your trips",
@@ -50,7 +51,7 @@
       "liveTripOpen": "Open the live trip",
       "home": "Home",
       "liveTripLoading": "Loading your trip",
-      "liveTripNone": "Home, no upcoming trips yet",
+      "liveTripNone": "Home, no confirmed trips yet",
       "nextTripOpen": "{{ when }}, open your next trip",
       "newMessages": "(new messages)",
       "notifications": "Notifications",
@@ -88,7 +89,15 @@
       "increase": "One more seat"
     },
     "datetime": {
-      "calendar": "Calendar: the arrow keys change the day and Enter picks it"
+      "calendar": "Calendar: the arrow keys change the day and Enter picks it",
+      "pickMonth": "Pick month and year",
+      "backToDays": "Back to the days",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "hour": "Hour",
+      "minute": "Minutes",
+      "month": "Month",
+      "year": "Year"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -1911,6 +1920,7 @@
     },
     "placeField": {
       "addNumber": "Add the street number to continue.",
+      "chosen": "Address chosen: {{ place }}",
       "missingNumber": "No number: add it so the point is exact, or adjust it on the map.",
       "comprobandoDireccion": "Checking the address…",
       "buscandoUbicacion": "Finding your location…",
