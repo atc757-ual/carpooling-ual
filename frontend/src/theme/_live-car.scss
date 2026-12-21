@@ -1,0 +1,70 @@
+// El viaje en marcha: un trazo da la vuelta al círculo y el coche lo cruza,
+// sale por la derecha y vuelve a entrar por la izquierda. Lo usan la pestaña
+// En curso y el recorrido de bienvenida, que la enseña. Solo se mueven
+// `transform`, que no obligan a repintar la pantalla del móvil
+@mixin circle {
+  position: relative;
+  // El coche no se ve fuera del círculo; el trazo hace de borde
+  overflow: hidden;
+  border-width: 0;
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(transparent 30%, var(--color-primary));
+    // Solo el anillo de fuera, del grosor del borde
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - var(--border-width-l)),
+      black calc(100% - var(--border-width-l) + 0.5px)
+    );
+    animation: live-car-ring 2.4s linear infinite;
+  }
+
+  ion-icon {
+    animation: live-car-drive 4.8s ease-in-out infinite;
+  }
+
+  // Sin movimiento: el círculo entero y el coche quieto
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      background: var(--color-primary);
+      animation: none;
+    }
+
+    ion-icon {
+      animation: none;
+    }
+  }
+}
+
+@mixin keyframes {
+  @keyframes live-car-ring {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes live-car-drive {
+    0%,
+    55% {
+      transform: translateX(0);
+      animation-timing-function: ease-in;
+    }
+    75% {
+      transform: translateX(160%);
+      animation-timing-function: step-end;
+    }
+    75.01% {
+      transform: translateX(-160%);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+}
