@@ -7,6 +7,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+Primera versión estable, la de la entrega del TFM. La app es la misma que la 0.13.0: no cambian el código, la API ni la base de datos. Solo se repite la prueba de carga con el intervalo de horas que pide la app, y se siguen cumpliendo RNF-01 y RNF-07. Al actualizar desde la 0.13.0 no hay migraciones ni variables de entorno nuevas.
+
+### Changed
+
+- **Pruebas de carga:** el guion de k6 busca con el intervalo de 30 minutos de la app (`rangeMin`), en lugar del margen anterior de ±20. Con la 0.13.0, el p95 de la búsqueda es de 44,0 ms y el del retraso del gemelo, de 267 ms como máximo (`docs/pruebas-carga.md`).
+
 ## [0.13.0] - 2026-12-21
 
 Buscar pide la hora como un intervalo hacia un solo lado («Llegadas desde» y «hasta»), en lugar de un margen de ±20 minutos, y si no hay nada en ese horario enseña los viajes que quedan fuera. La app se abre en Inicio, con el próximo viaje. Si quien conduce se retrasa, desde «En curso» se puede pedir plaza en otro viaje sin soltar la propia. El panel tiene un administrador principal, que es también quien restablece el doble factor de los demás. Se publican los textos legales definitivos. En la simulación entran las correcciones del modelo con las que se hizo la evaluación definitiva de S1–S5, y S6, exploratorio, con el intervalo de la app. Un repaso con lector de pantalla y teclado corrige las pantallas principales. Al actualizar el servidor: ejecutar las migraciones, que publican los textos legales, y comprobar en Usuarios quién queda como administrador principal. El doble factor se activa con un código por correo, así que el correo tiene que funcionar.
