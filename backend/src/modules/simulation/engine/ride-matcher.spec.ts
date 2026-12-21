@@ -4,6 +4,7 @@ import {
   detourWith,
   distanceToRouteKm,
   findRide,
+  oneSidedWindow,
   RideOffer,
   stopsOf,
   travelMin,
@@ -61,8 +62,8 @@ function offer(
 }
 
 describe('travelMin', () => {
-  it('drives 1.3 times the straight line at 40 km/h', () => {
-    expect(travelMin({ x: 0, y: 0 }, { x: 4, y: 3 })).toBeCloseTo(9.75);
+  it('drives 1.38 times the straight line at 40 km/h', () => {
+    expect(travelMin({ x: 0, y: 0 }, { x: 4, y: 3 })).toBeCloseTo(10.35);
   });
 });
 
@@ -101,6 +102,7 @@ describe('findRide', () => {
     expect(findRide(passenger(5), [far, near])).toEqual({
       offer: near,
       meetingPoint: { x: 5, y: 0 },
+      timeDifferenceMin: 2,
     });
   });
 
@@ -187,5 +189,26 @@ describe('findRide', () => {
     // Cuenta la hora de salida del campus, no la de llegada
     const late = { ...at(3, 0.1), desiredDepartureMin: DEPARTURE + 60 };
     expect(findRide(late, [back])).toBeNull();
+  });
+});
+
+describe('oneSidedWindow (S6)', () => {
+  it('opens only before the arrival and only after the departure', () => {
+    expect(oneSidedWindow(30, true)).toEqual({ beforeMin: 30, afterMin: 0 });
+    expect(oneSidedWindow(30, false)).toEqual({ beforeMin: 0, afterMin: 30 });
+  });
+
+  it('does not give a passenger with the app window a trip that arrives late', () => {
+    // La parada en su camino retrasa la llegada 2 min
+    const appPassenger: Commuter = { ...passenger(5), isOneSidedWindow: true };
+    const early = offer('early', 6);
+    early.driver.desiredArrivalMin = ARRIVAL - 10;
+
+    expect(findRide(passenger(5), [offer('d', 6)])).not.toBeNull();
+    expect(findRide(appPassenger, [offer('d', 6)])).toBeNull();
+    expect(findRide(appPassenger, [early])).toMatchObject({
+      offer: early,
+      timeDifferenceMin: -8,
+    });
   });
 });

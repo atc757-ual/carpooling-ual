@@ -1,0 +1,82 @@
+<!-- Escritorio: el título de la franja, según haya viaje en curso, próximo o
+     ninguno (la ruta solo tiene uno fijo) -->
+<ng-template #liveHeading>
+  <div class="live-tab-page__heading">
+    <h1 class="live-tab-page__title">{{ headingText().title }}</h1>
+    <p class="text-body-s text-color-muted">{{ headingText().subtitle }}</p>
+  </div>
+</ng-template>
+
+<ion-content>
+  <!-- Móvil: el título, dentro del contenido para que se desplace con él -->
+  <app-section-heading [title]="headingText().title" [subtitle]="headingText().subtitle" />
+  <div class="live-tab-page">
+    <!-- La columna de 8: el viaje de ahora o el próximo y los siguientes -->
+    <div class="live-tab-page__main">
+      <app-next-trip-card />
+
+      @if (isEmpty()) {
+        <!-- Sin viajes: lo que antes decía la ventana del coche -->
+        <app-empty-state
+          [isCard]="true"
+          [hasArt]="true"
+          [icon]="emptyIcon"
+          [headingLevel]="2"
+          [heading]="'common.liveTripIntro.title' | transloco"
+          [hint]="'common.liveTripIntro.description' | transloco"
+        >
+          <app-illustration emptyStateArt kind="search-start" />
+          <div class="live-tab-page__actions">
+            <ion-button routerLink="/tabs/search" expand="block">{{
+              'common.liveTripIntro.search' | transloco
+            }}</ion-button>
+            <ion-button routerLink="/tabs/publish" expand="block" fill="outline">{{
+              'common.liveTripIntro.publish' | transloco
+            }}</ion-button>
+          </div>
+        </app-empty-state>
+      }
+
+      @if (followingDays().length > 0) {
+        <!-- Los siguientes, por días, en una tarjeta como Tus viajes; al pie,
+             el botón a la lista entera -->
+        <ion-card class="live-tab-page__card">
+          <ion-card-header>
+            <ion-card-title>{{ 'liveTab.following' | transloco }}</ion-card-title>
+          </ion-card-header>
+          @for (group of followingDays(); track group.id) {
+            <h3 class="live-tab-page__day text-eyebrow text-color-muted">{{ group.day }}</h3>
+            <ion-list class="live-tab-page__list" lines="full">
+              @for (entry of group.entries; track entry.id) {
+                @if (entry.role === 'driver') {
+                  <app-driver-trip-summary [trip]="entry.trip" />
+                } @else {
+                  <app-passenger-trip-card [item]="entry.item" />
+                }
+              }
+            </ion-list>
+          }
+          <!-- Al pie, a la derecha: la lista entera, en Tus viajes -->
+          <div class="live-tab-page__all">
+            <ion-button routerLink="/tabs/trips" fill="outline">{{
+              'liveTab.allTrips' | transloco
+            }}</ion-button>
+          </div>
+        </ion-card>
+      }
+    </div>
+
+    <!-- La columna de 4 (debajo en el móvil): el trayecto habitual y «Te puede
+         interesar» (Publicar, Buscar y Ayuda), como en Tus viajes -->
+    <aside class="live-tab-page__aside">
+      <!-- Solo con el trayecto guardado (la invitación a guardarlo es de Buscar) -->
+      @if (hasUsualTrip()) {
+        <app-usual-trip-card />
+      }
+      <app-suggestions-card
+        [heading]="'myTrips.puedeInteresar' | transloco"
+        [items]="suggestions()"
+      />
+    </aside>
+  </div>
+</ion-content>

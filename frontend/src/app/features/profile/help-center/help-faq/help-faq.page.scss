@@ -1,6 +1,6 @@
-// Arriba la categoría (azul y pequeña) y la pregunta como título, separadas
-// de la respuesta por una línea; la respuesta a 16px y, si los tiene, los
-// casos en una lista
+// Arriba la pregunta como título, separada de la respuesta por una línea; la
+// respuesta a 16px y, si los tiene, los casos en una lista; al pie, tras otra
+// línea, la categoría (azul y pequeña)
 .help-answer {
   display: flex;
   flex-direction: column;
@@ -9,19 +9,13 @@
   color: var(--color-text);
 }
 
-.help-answer__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding-bottom: var(--space-base);
-  border-bottom: var(--border-width-s) solid var(--color-border);
-}
-
 .help-answer__topic {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
   margin: 0;
+  padding-top: var(--space-base);
+  border-top: var(--border-width-s) solid var(--color-border);
   color: var(--color-link);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-semibold);
@@ -34,6 +28,8 @@
 
 .help-answer__question {
   margin: 0;
+  padding-bottom: var(--space-base);
+  border-bottom: var(--border-width-s) solid var(--color-border);
   font-family: var(--font-family-heading);
   font-size: var(--font-size-subtitle); // 20 → 22px
   font-weight: var(--font-weight-semibold);
@@ -43,7 +39,7 @@
 .help-answer__text {
   margin: 0;
   font-size: var(--font-size-body);
-  line-height: 1.6;
+  line-height: var(--line-height-body);
 }
 
 .help-answer__points {
@@ -52,5 +48,5 @@
   gap: var(--space-s);
   margin: 0;
   padding-inline-start: var(--space-l);
-  line-height: 1.5;
+  line-height: var(--line-height-body);
 }

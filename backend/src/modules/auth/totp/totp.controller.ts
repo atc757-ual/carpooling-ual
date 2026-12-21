@@ -7,6 +7,7 @@ import {
   Post,
 } from '@nestjs/common';
 import {
+  ApiAcceptedResponse,
   ApiBearerAuth,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -16,7 +17,12 @@ import {
 import type { AccessTokenPayload } from '../../../shared/auth/access-token-payload';
 import { CurrentUser } from '../../../shared/auth/current-user.decorator';
 import { ApiErrorResponses } from '../../../shared/http/api-error-responses.decorator';
-import { ConfirmTotpDto, StartTotpDto, TotpProofDto } from './dto/totp.dto';
+import {
+  ConfirmTotpDto,
+  RequestTotpEmailCodeDto,
+  StartTotpDto,
+  TotpProofDto,
+} from './dto/totp.dto';
 import {
   TotpEnrollmentResource,
   TotpRecoveryCodesResource,
@@ -25,6 +31,7 @@ import {
   toTotpStatusResource,
 } from './dto/totp.resources';
 import { TotpAccountService } from './totp-account.service';
+import { TotpSetupService } from './totp-setup.service';
 
 const TOKEN_ERRORS = ['INVALID_ACCESS_TOKEN', 'ACCESS_TOKEN_EXPIRED'];
 const FORBIDDEN = { [HttpStatus.FORBIDDEN]: ['PROFILE_REQUIRED'] };
@@ -42,7 +49,10 @@ const CODE_ERRORS = {
 @ApiBearerAuth()
 @Controller('users/me/totp')
 export class TotpController {
-  constructor(private readonly totpAccount: TotpAccountService) {}
+  constructor(
+    private readonly totpAccount: TotpAccountService,
+    private readonly totpSetup: TotpSetupService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get my two-factor authentication status' })
@@ -58,16 +68,16 @@ export class TotpController {
     return toTotpStatusResource(await this.totpAccount.getStatus(sub));
   }
 
-  @Post()
-  @HttpCode(HttpStatus.OK)
+  @Post('email-code')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
-    summary: 'Start setting up two-factor authentication',
+    summary: 'Send a 6-digit email code to set up two-factor authentication',
     description:
-      'Returns a new key for the authenticator app. It needs the password, ' +
-      'unless the access token comes straight from the login. ' +
-      'Nothing changes at login until it is confirmed with a code.',
+      'It needs the password, unless the access token comes straight from ' +
+      'the login. The code is valid for 15 minutes; at most one per minute ' +
+      'and 5 requests per recipient per 15 minutes.',
   })
-  @ApiOkResponse({ type: TotpEnrollmentResource })
+  @ApiAcceptedResponse({ description: 'Setup code queued' })
   @ApiErrorResponses({
     [HttpStatus.FORBIDDEN]: [
       'PROFILE_REQUIRED',
@@ -77,18 +87,50 @@ export class TotpController {
     [HttpStatus.UNAUTHORIZED]: ['INVALID_CREDENTIALS', ...TOKEN_ERRORS],
     [HttpStatus.NOT_FOUND]: ['USER_NOT_FOUND'],
     [HttpStatus.CONFLICT]: ['TOTP_ALREADY_ENABLED'],
-    [HttpStatus.TOO_MANY_REQUESTS]: ['TOO_MANY_LOGIN_ATTEMPTS'],
+    [HttpStatus.TOO_MANY_REQUESTS]: [
+      'TOO_MANY_LOGIN_ATTEMPTS',
+      'OTP_SEND_RATE_LIMITED',
+    ],
+  })
+  async requestEmailCode(
+    @CurrentUser() { sub, isPasswordRecent }: AccessTokenPayload,
+    @Body() { password }: RequestTotpEmailCodeDto,
+  ): Promise<void> {
+    await this.totpSetup.requestCode(sub, {
+      password,
+      isPasswordRecent: isPasswordRecent === true,
+    });
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Start setting up two-factor authentication',
+    description:
+      'Returns a new key for the authenticator app, with the code sent by ' +
+      'email. Nothing changes at login until it is confirmed with a code of ' +
+      'the app.',
+  })
+  @ApiOkResponse({ type: TotpEnrollmentResource })
+  @ApiErrorResponses({
+    ...FORBIDDEN,
+    [HttpStatus.BAD_REQUEST]: [
+      'VALIDATION_FAILED',
+      'INVALID_VERIFICATION_CODE',
+    ],
+    [HttpStatus.UNAUTHORIZED]: TOKEN_ERRORS,
+    [HttpStatus.NOT_FOUND]: ['USER_NOT_FOUND'],
+    [HttpStatus.CONFLICT]: ['TOTP_ALREADY_ENABLED'],
+    [HttpStatus.TOO_MANY_REQUESTS]: [
+      'TOO_MANY_ATTEMPTS',
+      'OTP_SEND_RATE_LIMITED',
+    ],
   })
   async start(
-    @CurrentUser() { sub, isPasswordRecent }: AccessTokenPayload,
-    @Body() { password }: StartTotpDto,
+    @CurrentUser() { sub }: AccessTokenPayload,
+    @Body() { emailCode }: StartTotpDto,
   ): Promise<TotpEnrollmentResource> {
-    return toTotpEnrollmentResource(
-      await this.totpAccount.start(sub, {
-        password,
-        isPasswordRecent: isPasswordRecent === true,
-      }),
-    );
+    return toTotpEnrollmentResource(await this.totpSetup.start(sub, emailCode));
   }
 
   @Post('confirm')

@@ -61,26 +61,62 @@ export class DriverDelayService {
       if (!(await this.wasWarned(manager, locked))) {
         throw new DriverNotDelayedError(requestId);
       }
-      assertRequestTransition(locked.status, 'cancelled');
-      locked.status = 'cancelled';
-      locked.rejectionReason = DRIVER_DELAYED_REASON;
-      locked.cancelledAt = new Date();
-      const cancelled = await manager.save(locked);
-      await this.tripStatus.releaseSeat(manager, trip, cancelled.seats);
-      await this.changes.record(manager, {
-        type: 'request.cancelled',
-        request: cancelled,
-        trip,
-      });
-      const remaining = await manager.count(SeatRequest, {
-        where: { tripId, status: 'accepted' },
-      });
-      if (remaining === 0) {
-        await this.tripsService.finishWithoutPassengers(manager, trip);
-      }
-      return cancelled;
+      return this.releaseSeat(manager, trip, locked);
     });
     return this.views.toView(request);
+  }
+
+  // Si la plaza puede sustituirse por otro viaje ahora mismo: las mismas
+  // condiciones que para soltarla (en curso, sin subir y con aviso de retraso),
+  // con el manager de quien llama
+  async isReplaceable(
+    manager: EntityManager,
+    { request, trip }: { request: SeatRequest; trip: Trip },
+  ): Promise<boolean> {
+    if (!isLeavable(request, trip)) {
+      return false;
+    }
+    return this.wasWarned(manager, request);
+  }
+
+  // La sustitución se ha aceptado: suelta la plaza del viaje retrasado como
+  // «Dejar el viaje». Con el viaje y la solicitud ya bloqueados por quien
+  // llama; si ya no se puede (subió o la dejó antes), no hace nada
+  async releaseReplacedSeat(
+    manager: EntityManager,
+    { request, trip }: { request: SeatRequest; trip: Trip },
+  ): Promise<SeatRequest | null> {
+    if (!isLeavable(request, trip)) {
+      return null;
+    }
+    return this.releaseSeat(manager, trip, request);
+  }
+
+  // Cancela sin penalización (el motivo es el retraso), devuelve la plaza y,
+  // si no queda nadie, termina el viaje (como al bajarse un pasajero en curso)
+  private async releaseSeat(
+    manager: EntityManager,
+    trip: Trip,
+    locked: SeatRequest,
+  ): Promise<SeatRequest> {
+    assertRequestTransition(locked.status, 'cancelled');
+    locked.status = 'cancelled';
+    locked.rejectionReason = DRIVER_DELAYED_REASON;
+    locked.cancelledAt = new Date();
+    const cancelled = await manager.save(locked);
+    await this.tripStatus.releaseSeat(manager, trip, cancelled.seats);
+    await this.changes.record(manager, {
+      type: 'request.cancelled',
+      request: cancelled,
+      trip,
+    });
+    const remaining = await manager.count(SeatRequest, {
+      where: { tripId: trip.id, status: 'accepted' },
+    });
+    if (remaining === 0) {
+      await this.tripsService.finishWithoutPassengers(manager, trip);
+    }
+    return cancelled;
   }
 
   private async getOwnRequest(

@@ -195,6 +195,21 @@ describe('TripDetailPage', () => {
     expect(root.querySelector('app-trip-route-map')).toBeNull();
   });
 
+  it('goes back to the delayed trip after requesting a seat that replaces it', async () => {
+    await render('t1', { ...SEARCH, relocationRequestId: 'old', replacesRequestId: 'old' });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    requests['request'].mockResolvedValue({ ...seatRequest('pending'), replacesRequestId: 'old' });
+
+    await fixture.componentInstance.handleRequest();
+
+    expect(requests['request']).toHaveBeenCalledWith(
+      't1',
+      2,
+      expect.objectContaining({ replacesRequestId: 'old' }),
+    );
+    expect(navigate).toHaveBeenCalledWith('/tabs/trips/ride/old');
+  });
+
   it('requests the seats of the search and shows it pending', async () => {
     const root = await render('t1', SEARCH);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -205,9 +220,12 @@ describe('TripDetailPage', () => {
     await fixture.whenStable();
 
     expect(requests['request']).toHaveBeenCalledWith('t1', 2, {
-      direction: 'to-campus',
-      location: { type: 'Point', coordinates: ROQUETAS.coordinates },
-      name: ROQUETAS.name,
+      pickup: {
+        direction: 'to-campus',
+        location: { type: 'Point', coordinates: ROQUETAS.coordinates },
+        name: ROQUETAS.name,
+      },
+      replacesRequestId: undefined,
     });
     expect(navigate).toHaveBeenCalledWith('/tabs/trips/requests/r1');
     expect(offerPush).toHaveBeenCalledWith('request');
@@ -319,11 +337,27 @@ describe('TripDetailPage', () => {
     expect(root.textContent).toContain('Primero solicitas y Lucía decide');
   });
 
-  it('puts the seat request under the route and the driver in the side column', async () => {
+  it('puts the seat request first in the side column', async () => {
     const root = await render('t1', SEARCH);
 
-    expect(root.querySelector('.trip-detail__main .trip-detail__actions')).not.toBeNull();
-    expect(root.querySelector('.trip-detail__aside app-trip-driver')).not.toBeNull();
+    expect(root.querySelector('.trip-detail__aside .trip-detail__actions')).not.toBeNull();
+    expect(
+      root.querySelector('.trip-detail__aside .trip-detail__actions')?.nextElementSibling,
+    ).toBe(root.querySelector('.trip-detail__aside ion-card:not(.trip-detail__actions)'));
+  });
+
+  it('warns before requesting when the trip goes to another parking', async () => {
+    const root = await render('t1', SEARCH);
+    expect(fixture.componentInstance.otherParkingNotice()).toBeNull();
+
+    TestBed.inject(TripSearchStateService).setResults([
+      { ...RESULT, otherParking: 'Parking P3 (Este)' },
+    ]);
+    await fixture.whenStable();
+
+    const notice = root.querySelector('.trip-detail__action-block .notice');
+    expect(notice?.textContent).toContain('Este viaje llega al Parking P3 (Este)');
+    expect(notice?.textContent).toContain(`No es el ${PARKING_P1.name} que buscabas`);
   });
 
   it('cancels only after confirming it', async () => {

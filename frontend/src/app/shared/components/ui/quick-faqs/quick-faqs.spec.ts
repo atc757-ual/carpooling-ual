@@ -69,6 +69,6 @@ describe('QuickFaqs', () => {
     await fixture.whenStable();
 
     expect(more).toHaveBeenCalled();
-    expect(TestBed.inject(Router).url).toBe('/tabs/profile/help');
+    expect(TestBed.inject(Router).url).toBe('/tabs/help');
   });
 });

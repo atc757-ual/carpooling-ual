@@ -48,7 +48,6 @@ export class UserDataExportService {
         language: user.language,
         bio: user.bio,
         activeMode: user.activeMode,
-        timeToleranceMin: user.timeToleranceMin,
         preferences: {
           conversation: user.conversationPreference,
           music: user.musicPreference,

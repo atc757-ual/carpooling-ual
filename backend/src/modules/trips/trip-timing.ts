@@ -15,9 +15,13 @@ export const START_WINDOW_MIN = 10;
 export const DRIVER_LATE_CANCELLATION_LEAD_MIN = 20;
 export const PASSENGER_LATE_CANCELLATION_LEAD_MIN = 10;
 
-// Antelación mínima para publicar o mover la salida (la misma hora que propone
-// Publicar por defecto): deja margen para cancelar sin penalización
-export const MIN_DEPARTURE_LEAD_MIN = 60;
+// Antelación mínima para publicar o mover la salida (la misma que respeta la
+// hora que propone Publicar por defecto): 30 min, el valor base de Agatz et
+// al. (2011, Transportation Research Part B 45(9)). Encaja con los demás
+// tiempos: el aviso de solicitudes pendientes (30), la cancelación tardía del
+// conductor (20, deja 10 min para cancelar sin penalización) y el corte (10,
+// deja 20 min para pedir y aceptar plaza)
+export const MIN_DEPARTURE_LEAD_MIN = 30;
 
 // Máximo de viajes no cancelados de un conductor en un mismo día (hora de
 // Madrid): ida y vuelta dos veces es el uso normal; más apunta a un abuso

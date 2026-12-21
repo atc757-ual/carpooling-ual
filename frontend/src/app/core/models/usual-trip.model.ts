@@ -13,5 +13,6 @@ export interface UsualTrip {
   returnTime: string | null;
   // Como en la búsqueda: minutos de margen y plazas
   margin: number;
+  range?: number;
   seats: number;
 }

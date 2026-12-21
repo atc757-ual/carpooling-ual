@@ -1,4 +1,5 @@
-<!-- El error lo decide el formulario (showError). Van también las clases
+<!-- El error lo decide el formulario (showError): solo el borde rojo; qué falta
+     lo dice la alerta junto al botón de enviar (missingRouteText). Van las clases
      ng-*: Ionic recalcula las ion-* a partir de ellas al perder el foco, y sin
      ellas quitaría el rojo -->
 <div class="place-field__control">
@@ -16,91 +17,123 @@
     [label]="label()"
     labelPlacement="floating"
     autocomplete="off"
-    [errorText]="'labels.forms.pickAddress' | transloco"
     [class.ion-touched]="hasError()"
     [class.ion-invalid]="hasError()"
     [class.ng-touched]="hasError()"
     [class.ng-invalid]="hasError()"
     (ionInput)="handleInput($event.detail.value ?? '')"
-    (ionBlur)="handleBlur()"
+    (ionFocus)="isFocused.set(true)"
+    (ionBlur)="isFocused.set(false); handleBlur()"
   >
-    <ion-icon slot="start" [icon]="icon()" aria-hidden="true" />
-    <!-- «Usar mi ubicación» (solo en el origen): botón nativo dentro del
-         campo, como − y + de las plazas, con su nombre en un tooltip al pasar
-         el ratón o llegar con el teclado (los lectores de pantalla ya lo leen
-         en aria-label) -->
-    @if (canLocate()) {
-      <span slot="end" class="place-field__locate-wrap">
-        <button
-          type="button"
-          class="place-field__locate"
-          [class.place-field__locate--active]="isFromLocation()"
-          [attr.aria-label]="
-            (isFromLocation() ? 'labels.forms.usingLocation' : 'labels.forms.useLocation')
-              | transloco
-          "
-          [disabled]="isDisabled()"
-          (click)="$event.stopPropagation(); handleUseLocation()"
-        >
-          <ion-icon [icon]="isFromLocation() ? locatedIcon : locateIcon" aria-hidden="true" />
-        </button>
-        <span class="place-field__tooltip" aria-hidden="true">{{
-          (isFromLocation() ? 'labels.forms.usingLocation' : 'labels.forms.useLocation') | transloco
-        }}</span>
-      </span>
-    }
+    <ion-icon slot="start" class="place-field__icon" [icon]="icon()" aria-hidden="true" />
   </ion-input>
 
-  <!-- Sugerencias bajo el campo, por encima del resto del formulario. Es la
-     lista del combobox (appCombobox): el foco se queda en el campo y ↓/↑
-     resaltan la dirección; mousedown sin acción para no perder el foco -->
+  <!-- Escritorio: bajo el campo, por encima del resto del formulario, lo mismo
+       que la ventana de búsqueda del móvil. Arriba, el aviso o lo que pasa con
+       la búsqueda; luego la lista del combobox (appCombobox): el foco se
+       queda en el campo, ↓/↑ resaltan y mousedown sin acción para no perderlo -->
   @if (combobox.isOpen()) {
     <div class="place-field__dropdown">
+      @if (message(); as message) {
+        <!-- Ya lo lee el lector en el output de debajo -->
+        <p class="place-field__note place-field__note--warning" aria-hidden="true">
+          {{ message }}
+        </p>
+      } @else if (isAskingNumber()) {
+        <!-- Ya lo lee el lector en el output de debajo: aquí aparece a la vez que
+             la lista y no se oía -->
+        <p class="place-field__note place-field__note--ask" aria-hidden="true">
+          {{ 'screens.placeField.addNumber' | transloco }}
+        </p>
+      } @else if (isSearching() && !isShowingOptions()) {
+        <!-- Ya lo lee el lector en el output de debajo, como el aviso -->
+        <p class="place-field__note" aria-hidden="true">
+          {{ 'screens.placeSearch.searching' | transloco }}
+        </p>
+      } @else if (hasNoResults()) {
+        <p class="place-field__note" aria-hidden="true">
+          {{ 'screens.placeSearch.noResults' | transloco }}
+        </p>
+      }
       <div
         class="place-field__suggestions"
         role="listbox"
         [id]="combobox.listId"
         [attr.aria-label]="'labels.forms.addressesFor' | transloco: { label: label() }"
       >
-        @for (suggestion of suggestions(); track suggestion.id; let index = $index) {
+        @for (option of options(); track optionKey(option); let index = $index) {
           <div
             class="place-field__suggestion"
+            [class.place-field__option]="option.kind !== 'suggestion'"
             role="option"
             [id]="combobox.optionId(index)"
             [class.place-field__suggestion--active]="combobox.activeIndex() === index"
             [attr.aria-selected]="combobox.activeIndex() === index"
             (mousedown)="$event.preventDefault()"
             tabindex="-1"
-            (click)="handleSelect(suggestion)"
-            (keydown.enter)="handleSelect(suggestion)"
+            (click)="handleOption(option)"
+            (keydown.enter)="handleOption(option)"
           >
-            <span class="place-field__name">{{ suggestion.name }}</span>
-            <span class="text-caption text-color-muted">{{ suggestion.locality }}</span>
+            @switch (option.kind) {
+              @case ('suggestion') {
+                @if (option.kind === 'suggestion') {
+                  <span class="place-field__name">{{ option.suggestion.name }}</span>
+                  <span class="text-caption text-color-muted">{{
+                    option.suggestion.locality
+                  }}</span>
+                }
+              }
+              @case ('locate') {
+                <ion-icon [icon]="locateIcon" aria-hidden="true" />
+                <span>{{ 'labels.forms.useLocation' | transloco }}</span>
+              }
+              @case ('map') {
+                <ion-icon [icon]="mapIcon" aria-hidden="true" />
+                <span>{{
+                  (selected() ? 'search.adjustOnMap' : 'screens.placeSearch.pickOnMap') | transloco
+                }}</span>
+              }
+              @case ('clear') {
+                <ion-icon [icon]="clearIcon" aria-hidden="true" />
+                <span>{{ 'screens.placeSearch.clear' | transloco }}</span>
+              }
+            }
           </div>
         }
       </div>
       <!-- Lo exige la licencia de los datos de CartoCiudad -->
-      <p class="place-field__credit">{{ 'search.cartoCredit' | transloco }}</p>
+      @if (suggestions().length > 0 && !isShowingOptions()) {
+        <p class="place-field__credit">{{ 'search.cartoCredit' | transloco }}</p>
+      }
     </div>
   }
 </div>
 
-<!-- Bajo el campo, en una fila: «Ajustar en el mapa» a la izquierda y, a su
-     lado, el estado (el output lo leen los lectores de pantalla) -->
+<!-- Bajo el campo: lo que se está haciendo («Comprobando la dirección…») o,
+     en el móvil, el aviso (el output lo leen los lectores de pantalla) -->
 <div class="place-field__below">
   <output class="place-field__status">
     @if (status(); as status) {
       <span class="text-caption text-color-muted">{{ status }}</span>
     } @else if (message(); as message) {
-      <span class="place-field__message">{{ message }}</span>
+      <!-- En escritorio se ve arriba del desplegable: aquí, solo para el lector -->
+      <span class="place-field__message" [class.visually-hidden]="!isMobile()">{{ message }}</span>
+    } @else if (isAskingNumber() && isFocused()) {
+      <span class="visually-hidden">{{ 'screens.placeField.addNumber' | transloco }}</span>
+    } @else if (isSearching() && !isShowingOptions() && isFocused()) {
+      <!-- Buscando o sin resultados: se ven arriba del desplegable; aquí, solo
+           para el lector (una región viva, que el párrafo no es) -->
+      <span class="visually-hidden">{{ 'screens.placeSearch.searching' | transloco }}</span>
+    } @else if (hasNoResults()) {
+      <span class="visually-hidden">{{ 'screens.placeSearch.noResults' | transloco }}</span>
+    } @else if (isMissingNumber()) {
+      <span class="text-caption text-color-muted">{{
+        'screens.placeField.missingNumber' | transloco
+      }}</span>
+    } @else if (isJustChosen()) {
+      <span class="visually-hidden">{{
+        'screens.placeField.chosen' | transloco: { place: text() }
+      }}</span>
     }
   </output>
-
-  <!-- Con una dirección elegida: moverla en el mapa (p. ej. para que te
-     recojan, o te dejen, en la esquina) -->
-  @if (selected() && !status()) {
-    <button type="button" class="place-field__adjust" (click)="handleAdjust()">
-      {{ 'search.adjustOnMap' | transloco }}
-    </button>
-  }
 </div>

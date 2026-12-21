@@ -6,7 +6,8 @@ import type { Random } from './population';
 // conexión (salida, columnas) el miércoles 04/11/2026, día lectivo de grado y
 // de máster (calendario académico 2026-27). Sin los encendidos todo el día,
 // los de fuera del campus (Anecoop) ni las estancias de menos de una hora
-// (MIN_STAY_MIN: gente de paso, no quien viene en coche). Sortear la pareja,
+// (MIN_STAY_MIN: gente de paso, no quien viene en coche; 1 h es la clase más
+// corta en los horarios oficiales de 2026-27). Sortear la pareja,
 // y no cada hora por separado, relaciona la llegada con la vuelta: salen solos
 // quien viene a una o dos clases, quien alarga en la biblioteca o el máster
 // de tarde. Solo recuentos agregados: el fichero del wifi no está en el

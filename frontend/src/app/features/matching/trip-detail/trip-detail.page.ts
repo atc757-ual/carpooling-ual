@@ -218,6 +218,22 @@ export class TripDetailPage {
     };
   });
 
+  // El viaje llega a (o sale de) otro parking que el buscado: se avisa antes
+  // de pedir plaza (la búsqueda admite los parkings cercanos)
+  readonly otherParkingNotice = localizedComputed(() => {
+    const trip = this.trip();
+    const search = this.searchState.search();
+    if (!trip?.otherParking || !search) {
+      return null;
+    }
+    return {
+      title: translate<string>(`tripDetail.otherParking.${search.direction}`, {
+        parking: trip.otherParking,
+      }),
+      hint: translate<string>('tripDetail.otherParking.hint', { searched: search.parking.name }),
+    };
+  });
+
   readonly seatSummary = localizedComputed(() => {
     const trip = this.trip();
     if (!trip) {
@@ -340,13 +356,18 @@ export class TripDetailPage {
     }
     await this.send(async () => {
       const search = this.searchState.search();
-      const request = await this.seatRequests.request(
-        trip.id,
-        this.seats(),
-        search ? toRequestPickup(search, trip) : undefined,
-      );
+      const request = await this.seatRequests.request(trip.id, this.seats(), {
+        pickup: search ? toRequestPickup(search, trip) : undefined,
+        replacesRequestId: search?.replacesRequestId,
+      });
       this.myRequest.set(request);
-      await this.router.navigateByUrl(`/tabs/trips/requests/${request.id}`);
+      // Sin soltar la plaza del viaje con retraso: vuelve a él, donde ve que
+      // espera la respuesta
+      await this.router.navigateByUrl(
+        request.replacesRequestId
+          ? `/tabs/trips/ride/${request.replacesRequestId}`
+          : `/tabs/trips/requests/${request.id}`,
+      );
       // Si falla, el error llega al registro global; la plaza ya está pedida
       void this.permissionPrompts.offerPush('request');
     });

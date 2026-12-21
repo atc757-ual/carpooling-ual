@@ -1,6 +1,10 @@
 import type { ScenarioConfig } from '../scenario-config';
 import { tallyLeg } from './leg-tally';
-import { createRandom, generatePopulation } from './population';
+import {
+  createDayRandom,
+  createRandom,
+  generatePopulation,
+} from './population';
 import {
   AFTERNOON_SHIFT,
   MORNING_SHIFT,
@@ -71,7 +75,7 @@ describe('staff', () => {
   it('adds the staff to the population, with its own people per car', () => {
     const population = generatePopulation(
       config({ staffUsers: 100 }),
-      createRandom(1),
+      createDayRandom(1),
     );
 
     expect(population.soloCommuters).toHaveLength(82);
@@ -84,7 +88,7 @@ describe('staff', () => {
   it('counts the cars of the staff at 1.32 people per car', () => {
     const population = generatePopulation(
       config({ staffUsers: 100 }),
-      createRandom(1),
+      createDayRandom(1),
     );
     const tally = tallyLeg('to-campus', population, {
       unmatched: [],

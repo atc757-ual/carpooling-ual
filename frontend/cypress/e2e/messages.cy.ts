@@ -97,7 +97,7 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
       cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
       cy.contains('ion-button', 'Entrar').click();
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
       cy.contains(
         viewport.name === 'desktop' ? 'app-tabs .top-nav__link' : 'app-tabs ion-tab-button',
         'Mensajes',

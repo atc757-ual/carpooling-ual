@@ -78,15 +78,14 @@ describe('FAQs (e2e)', () => {
       .expect(200);
     const faqs = response.body as FaqBody[];
 
-    expect(response.headers['x-total-count']).toBe('18');
-    expect(response.headers['x-result-count']).toBe('18');
+    expect(response.headers['x-total-count']).toBe('19');
+    expect(response.headers['x-result-count']).toBe('19');
     expect(faqs.some((faq) => faq.question === DRAFT_MARK)).toBe(false);
     expect(faqs[0]).toMatchObject({
       '@type': 'Faq',
-      topic: 'search',
-      audience: 'passenger',
-      quickContexts: ['search'],
-      question: '¿Por qué hora de llegada o de salida?',
+      topic: 'getting-started',
+      audience: 'both',
+      question: '¿Hay que pagar algo?',
       points: [],
     });
     expect(faqs[0].href).toBe(`/api/faqs/${faqs[0].id}`);
@@ -98,8 +97,8 @@ describe('FAQs (e2e)', () => {
       .query({ offset: '15', limit: '5' })
       .expect(200);
 
-    expect(response.headers['x-total-count']).toBe('18');
-    expect(response.body).toHaveLength(3);
+    expect(response.headers['x-total-count']).toBe('19');
+    expect(response.body).toHaveLength(4);
   });
 
   it('gives the quick questions of a screen', async () => {
@@ -117,7 +116,7 @@ describe('FAQs (e2e)', () => {
     );
 
     expect(new Set(audiences)).toEqual(new Set(['driver', 'both']));
-    expect(audiences).toHaveLength(12);
+    expect(audiences).toHaveLength(13);
   });
 
   it('explains fingerprint sign-in under privacy, for everyone', async () => {
@@ -157,7 +156,7 @@ describe('FAQs (e2e)', () => {
     const byPoint = await list({ q: 'cancelacion tardia' });
 
     expect(byQuestion.map((faq) => faq.question)).toEqual([
-      '¿Para qué es el código de embarque?',
+      '¿Para qué es el código de recogida?',
     ]);
     expect(byPoint.map((faq) => faq.question)).toEqual([
       '¿Puedo cancelar mi plaza?',
@@ -169,15 +168,15 @@ describe('FAQs (e2e)', () => {
   });
 
   it('answers and searches in English', async () => {
-    const faqs = await list({ lang: 'en', q: 'boarding code' });
+    const faqs = await list({ lang: 'en', q: 'pick-up code' });
 
     expect(faqs).toHaveLength(1);
-    expect(faqs[0].question).toBe('What is the boarding code for?');
+    expect(faqs[0].question).toBe('What is the pick-up code for?');
     expect(await list({ lang: 'en', q: 'embarque' })).toHaveLength(0);
   });
 
   it('gets one published FAQ by its link', async () => {
-    const [first] = await list({ topic: 'help' });
+    const [first] = await list({ topic: 'getting-started' });
 
     const response = await request(app.getHttpServer())
       .get(first.href)
@@ -231,12 +230,10 @@ describe('FAQs (e2e)', () => {
     expect(topics[0]).toMatchObject({
       '@type': 'FaqTopic',
       key: 'getting-started',
-      name: 'Empezar y cuenta',
+      name: 'Empezar',
       icon: 'person-circle-outline',
     });
     expect(topics[9].key).toBe('help');
-    expect((english.body as TopicBody[])[0].name).toBe(
-      'Getting started and account',
-    );
+    expect((english.body as TopicBody[])[0].name).toBe('Getting started');
   });
 });

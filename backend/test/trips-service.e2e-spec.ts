@@ -24,6 +24,7 @@ import { TripNotOpenError } from '../src/modules/trips/errors/trip-not-open.erro
 import { Trip } from '../src/modules/trips/entities/trip.entity';
 import { TripStatusService } from '../src/modules/trips/trip-status.service';
 import { TripInput, TripsService } from '../src/modules/trips/trips.service';
+import { MIN_DEPARTURE_LEAD_MIN } from '../src/modules/trips/trip-timing';
 import { deleteTestUsers } from './support/cleanup';
 import { setDepartureIn } from './support/trips';
 
@@ -205,7 +206,9 @@ describe('TripsService (e2e)', () => {
         tripsService.publish(driverId, {
           ...tripInput(vehicleId),
           departureAt: undefined,
-          arrivalAt: new Date(Date.now() + HOUR_MS + 5 * 60_000),
+          arrivalAt: new Date(
+            Date.now() + (MIN_DEPARTURE_LEAD_MIN + 5) * 60_000,
+          ),
         }),
       ).rejects.toBeInstanceOf(DepartureTooSoonError);
     });

@@ -105,6 +105,11 @@ export class SeatRequest {
   })
   rejectionReason: string | null;
 
+  // La plaza aceptada de un viaje con retraso que esta solicitud sustituye:
+  // se cancela al aceptarse esta (el pasajero no se queda sin plaza)
+  @Column({ name: 'replaces_request_id', type: 'uuid', nullable: true })
+  replacesRequestId: string | null;
+
   @Column({ name: 'board_code', type: 'varchar', length: 4, nullable: true })
   boardCode: string | null;
 

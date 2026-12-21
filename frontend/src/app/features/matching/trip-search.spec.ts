@@ -19,8 +19,22 @@ describe('parseTripSearch', () => {
     );
   });
 
+  // El rango de horas (de 5 min a 3 h, como la API); fuera de ahí, se ignora
+  it('keeps a valid time range and leaves out one out of bounds', () => {
+    expect(parseTripSearch({ ...SEARCH, range: 30 })).toEqual({ ...SEARCH, range: 30 });
+    expect(parseTripSearch({ ...SEARCH, range: 2 })).toEqual(SEARCH);
+    expect(parseTripSearch({ ...SEARCH, range: 240 })).toEqual(SEARCH);
+    expect(parseTripSearch({ ...SEARCH, range: '30' })).toEqual(SEARCH);
+  });
+
   it('keeps the cancelled request of a search for another trip', () => {
     const search: TripSearch = { ...SEARCH, relocationRequestId: 'r1' };
+
+    expect(parseTripSearch(search)).toEqual(search);
+  });
+
+  it('keeps the delayed seat of a search that does not give it up', () => {
+    const search: TripSearch = { ...SEARCH, relocationRequestId: 'r1', replacesRequestId: 'r1' };
 
     expect(parseTripSearch(search)).toEqual(search);
   });

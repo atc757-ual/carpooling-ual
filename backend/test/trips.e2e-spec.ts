@@ -85,7 +85,7 @@ describe('Trips API (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     return { token, vehicleId: (vehicle.body as { id: string }).id };
@@ -284,7 +284,7 @@ describe('Trips API (e2e)', () => {
         `/vehicles/${vehicleId}/declaration`,
         token,
       )
-        .send({ version: '1.0' })
+        .send({ version: '1.1' })
         .expect(200);
       expect(declared.body).toMatchObject({ id: vehicleId, isDeclared: true });
       await api('post', '/trips', token).send(tripBody(vehicleId)).expect(201);

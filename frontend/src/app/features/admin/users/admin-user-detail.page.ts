@@ -24,6 +24,7 @@ import {
   checkmarkCircleOutline,
   documentTextOutline,
   handRightOutline,
+  keyOutline,
   lockClosedOutline,
   pauseCircleOutline,
   peopleOutline,
@@ -51,7 +52,15 @@ import {
   tripStatusLabel,
 } from './admin-user-detail-labels';
 import { statusChips } from './admin-user-labels';
-import { profileMessage, ProfileRow, profileRows, profileToast } from './admin-user-profiles';
+import {
+  canManage,
+  canResetTotp,
+  permissionNote,
+  profileMessage,
+  ProfileRow,
+  profileRows,
+  profileToast,
+} from './admin-user-profiles';
 
 const USERS_PATH = '/admin/users';
 type Role = 'driver' | 'passenger';
@@ -97,15 +106,22 @@ export class AdminUserDetailPage {
   });
   readonly profiles = computed(() => {
     const user = this.user();
-    return user ? profileRows(user, this.auth.currentUser()?.id) : [];
+    return user ? profileRows(user, this.auth.currentUser()) : [];
   });
-  // Tarjeta «Acceso a la cuenta»: null en la propia y en una dada de baja
+  // Por qué no se le ofrecen todas las acciones (solo las tiene el principal)
+  readonly permissionNote = computed(() => {
+    const user = this.user();
+    return user ? permissionNote(user, this.auth.currentUser()) : null;
+  });
+  // Tarjeta «Acceso a la cuenta»: null en la propia, en una dada de baja y en
+  // la de otro administrador (salvo para el principal)
   readonly access = computed(() => {
     const user = this.user();
-    if (user === null || user.id === this.auth.currentUser()?.id) {
+    const viewer = this.auth.currentUser();
+    if (user === null || user.id === viewer?.id) {
       return null;
     }
-    if (user.statuses.includes('deleted')) {
+    if (user.statuses.includes('deleted') || !canManage(user, viewer)) {
       return null;
     }
     const isDisabled = user.statuses.includes('disabled');
@@ -115,6 +131,11 @@ export class AdminUserDetailPage {
         ? 'Inhabilitada: no puede iniciar sesión hasta que la rehabilites.'
         : 'Habilitada. Si la inhabilitas, no podrá iniciar sesión; se puede deshacer.',
     };
+  });
+  // «Restablecer doble factor», en la misma tarjeta
+  readonly canResetTotp = computed(() => {
+    const user = this.user();
+    return user !== null && canResetTotp(user, this.auth.currentUser());
   });
   readonly suspensions = computed(() => {
     const suspensions = this.user()?.suspensions;
@@ -143,6 +164,7 @@ export class AdminUserDetailPage {
     activate: checkmarkCircleOutline,
     deactivate: banOutline,
     access: lockClosedOutline,
+    totp: keyOutline,
   };
   protected readonly profileIcons: Readonly<Record<Profile, string>> = {
     driver: carOutline,
@@ -212,6 +234,23 @@ export class AdminUserDetailPage {
     });
     if (isDone) {
       void this.toast.showSuccess(isDisabled ? 'Cuenta rehabilitada.' : 'Cuenta inhabilitada.');
+      this.detail.reload();
+    }
+  }
+
+  async handleResetTotp(): Promise<void> {
+    const user = this.user();
+    if (user === null) {
+      return;
+    }
+    const isDone = await confirmWithReason(this.modalController, {
+      header: '¿Restablecer el doble factor?',
+      message: `Confirma antes, en persona o por teléfono, que es ${user.name} quien te lo pide. Se cerrarán sus sesiones y tendrá que activarlo otra vez con su contraseña y un código de su correo. Su perfil de administrador no cambia.`,
+      confirmText: 'Restablecer doble factor',
+      action: (reason) => this.adminUsers.resetTotp(user.id, reason),
+    });
+    if (isDone) {
+      void this.toast.showSuccess('Doble factor restablecido. Le hemos avisado por correo.');
       this.detail.reload();
     }
   }

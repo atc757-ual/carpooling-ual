@@ -192,6 +192,12 @@ export class AdminUserDetailResource extends AdminUserRowResource {
     description: 'Read only; null for a deleted account',
   })
   consents: UserConsentsResource | null;
+
+  @ApiProperty({
+    description:
+      'Whether the two-factor authentication is enabled. Only administrators can have it',
+  })
+  isTotpEnabled: boolean;
 }
 
 function toTripSummary(trip: Trip): AdminTripSummaryResource {
@@ -263,5 +269,6 @@ export function toAdminUserDetailResource(
     })),
     consents:
       detail.consents === null ? null : toUserConsentsResource(detail.consents),
+    isTotpEnabled: detail.isTotpEnabled,
   };
 }

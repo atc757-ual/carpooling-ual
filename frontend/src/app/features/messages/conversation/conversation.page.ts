@@ -35,11 +35,11 @@ import {
   alertCircleOutline,
   arrowForwardOutline,
   callOutline,
-  ellipseOutline,
   ellipsisVertical,
   locationOutline,
   lockClosedOutline,
-  send,
+  paperPlane,
+  radioButtonOnOutline,
 } from 'ionicons/icons';
 import { map } from 'rxjs';
 import { ApiError, rethrowUnlessApiError } from '../../../core/models/api-error.model';
@@ -60,6 +60,7 @@ import {
 } from '../../../core/services/chat/chat.service';
 import { TripCallService } from '../../../core/services/trips/trip-call.service';
 import { ToastService } from '../../../core/services/ui/toast.service';
+import { ScrollEdges } from '../../../shared/directives/scroll-edges.directive';
 import { HeadingContentService } from '../../../core/services/ui/heading-content.service';
 import { confirmWithReason } from '../../../shared/components/modals/reason-confirm-modal/reason-confirm-modal';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
@@ -102,6 +103,7 @@ export const MAX_MESSAGE_LENGTH = 500;
     IonTextarea,
     NgTemplateOutlet,
     ConversationAvatar,
+    ScrollEdges,
     TranslocoPipe,
   ],
   templateUrl: './conversation.page.html',
@@ -192,14 +194,16 @@ export class ConversationPage {
   });
   protected readonly quickReplyText = quickReplyText;
   protected readonly maxLength = MAX_MESSAGE_LENGTH;
-  protected readonly sendIcon = send;
+  // El contador aparece a partir de aquí (el 80 % del máximo)
+  protected readonly counterFrom = Math.floor(MAX_MESSAGE_LENGTH * 0.8);
+  protected readonly sendIcon = paperPlane;
   protected readonly reportIcon = alertCircleOutline;
   protected readonly optionsIcon = ellipsisVertical;
   protected readonly optionsLabel = localizedComputed(() =>
     translate('screens.conversation.masOpciones'),
   );
   protected readonly callIcon = callOutline;
-  protected readonly originIcon = ellipseOutline;
+  protected readonly originIcon = radioButtonOnOutline;
   protected readonly destinationIcon = locationOutline;
   protected readonly arrowIcon = arrowForwardOutline;
   protected readonly closedIcon = lockClosedOutline;
@@ -348,15 +352,24 @@ export class ConversationPage {
     this.draft.set(value ?? '');
   }
 
-  // Enter envía; Mayús+Enter hace un salto de línea (y no se envía mientras
-  // se compone una palabra con el teclado, p. ej. con acentos)
+  // Enter envía (y no mientras se compone una palabra con el teclado, p. ej.
+  // con acentos). Angular solo llama aquí con Enter sin modificadores: el
+  // salto de Mayús+Enter lo pone el navegador, y Alt y Ctrl van a
+  // handleLineBreak
   handleEnter(event: Event): void {
     const key = event as KeyboardEvent;
-    if (key.shiftKey || key.isComposing) {
+    if (key.shiftKey || key.altKey || key.ctrlKey || key.metaKey || key.isComposing) {
       return;
     }
     event.preventDefault();
     void this.handleSendText();
+  }
+
+  // Alt+Enter y Ctrl+Enter: un salto de línea, como Mayús+Enter (el navegador
+  // no lo pone solo con esas teclas)
+  handleLineBreak(event: Event): void {
+    event.preventDefault();
+    insertLineBreak(event.target);
   }
 
   async handleSendText(): Promise<void> {
@@ -565,4 +578,15 @@ export class ConversationPage {
       void this.fetchNew().finally(() => this.schedulePolling());
     }, CHAT_POLL_INTERVAL_MS);
   }
+}
+
+// Un salto de línea donde está el cursor (sustituye lo seleccionado). Avisa
+// como si se hubiera escrito, para que Ionic actualice el borrador (ionInput)
+// y el campo crezca
+function insertLineBreak(target: EventTarget | null): void {
+  if (!(target instanceof HTMLTextAreaElement)) {
+    return;
+  }
+  target.setRangeText('\n', target.selectionStart, target.selectionEnd, 'end');
+  target.dispatchEvent(new Event('input', { bubbles: true }));
 }

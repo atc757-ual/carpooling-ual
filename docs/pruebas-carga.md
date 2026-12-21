@@ -27,7 +27,9 @@ En una base de datos **propia para la prueba** (nunca la de desarrollo ni la de 
     cd backend
     npm run migrate && npm run seed
     psql "$DATABASE_URL" -f ../scripts/load/load-data.sql
-    npm run build && npm run start:prod
+    npm run build && ADMIN_TOTP_REQUIRED=false npm run start:prod
+
+El backend de la prueba arranca con `ADMIN_TOTP_REQUIRED=false` (`.env.example` lo trae encendido): el guion entra como administrador solo con la contraseña y, si el doble factor es obligatorio, no puede leer el retraso del gemelo.
 
 Y en otra consola, desde la raíz del repositorio (en Windows con Git Bash, anteponer `MSYS_NO_PATHCONV=1` y usar `$(pwd -W)`):
 
@@ -37,7 +39,23 @@ Y en otra consola, desde la raíz del repositorio (en Windows con Git Bash, ante
 
 `DURATION` (por defecto `5m`) y `VUS` (por defecto `50`) se cambian con `-e`. k6 termina con error si no se cumple algún umbral. Con el perfil `observabilidad` de `docker compose` (`docs/despliegue.md`, sección 8) y `LOG_FORMAT=json`, el panel «API del backend» de Grafana muestra la prueba en directo.
 
-## Resultados con la versión final (01/12/2026)
+## Resultados con la v0.12.1 (13/12/2026)
+
+Repetida con `dev` del 13/12 (commit `ed473985`): la v0.12.1 más los #628 y #629, que no tocan la búsqueda ni la sincronización del gemelo. Mismo guion y mismos datos que la del 01/12 (`load-data.sql` carga sin cambios), en una base de datos propia (`carpooling_load`) y con el backend compilado en otro puerto.
+
+| Medida                                           | Resultado                                    | Criterio  | ¿Cumple? |
+| ------------------------------------------------ | -------------------------------------------- | --------- | -------- |
+| Búsquedas                                        | 14 687 en 5 min (unas 49/s)                  | —         | —        |
+| p95 de la búsqueda                               | **47,9 ms** (mediana 15,6 ms, máximo 541 ms) | < 2000 ms | **Sí**   |
+| Errores en la búsqueda                           | **0 %**                                      | < 1 %     | **Sí**   |
+| Retraso del gemelo, p95 (máximo de las lecturas) | **281 ms** (lecturas entre 265 y 281 ms)     | ≤ 1000 ms | **Sí**   |
+| Comprobaciones de k6                             | 16 147 de 16 147 correctas                   | —         | —        |
+
+Se generaron 1 161 eventos durante la prueba. Los resultados son prácticamente iguales a los del 01/12: lo añadido desde entonces no ha hecho más lenta la búsqueda ni la sincronización del gemelo.
+
+**Entorno:** el mismo portátil y Docker Desktop (PostgreSQL 18 + PostGIS 3.6; Node.js 26.13.0; k6 2.3.0). Esta vez el portátil iba con batería (del 84 al 81 %) y con otras aplicaciones abiertas. En las pasadas anteriores no se anotó ni lo uno ni lo otro, así que las diferencias de pocos milisegundos no son significativas.
+
+## Resultados del 01/12/2026
 
 Repetida con `dev` del 01/12 (tras el #489), que ya incluye que Buscar consulte el gemelo vivo para el retraso previsto de cada conductor (#473). Mismo entorno, mismo script y mismos datos que la del 10/11, en una base de datos propia (`carpooling_load`) y con el backend compilado en otro puerto.
 

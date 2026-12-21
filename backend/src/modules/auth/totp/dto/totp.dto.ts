@@ -1,18 +1,21 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Length,
   Matches,
   MaxLength,
   ValidateIf,
 } from 'class-validator';
 import { RECOVERY_CODE_PATTERN } from '../recovery-code';
 
-const APP_CODE_PATTERN = /^\d{6}$/;
+// El código de la app y el del correo: 6 cifras
+const CODE_PATTERN = /^\d{6}$/;
 
-// Cuerpo de POST /api/users/me/totp
-export class StartTotpDto {
+// Cuerpo de POST /api/users/me/totp/email-code
+export class RequestTotpEmailCodeDto {
   @ApiPropertyOptional({
     example: 'carpooling',
     description: 'Not needed with the access token returned by the login',
@@ -23,11 +26,39 @@ export class StartTotpDto {
   password?: string;
 }
 
+// Cuerpo de POST /api/users/me/totp
+export class StartTotpDto {
+  @ApiProperty({
+    pattern: CODE_PATTERN.source,
+    example: '123456',
+    description: 'The code sent by email',
+  })
+  @IsString()
+  @Matches(CODE_PATTERN, { message: 'emailCode must be 6 digits' })
+  emailCode!: string;
+}
+
+// Cuerpo de POST /api/users/{id}/totp/reset (RF-25)
+export class ResetTotpDto {
+  @ApiProperty({
+    minLength: 10,
+    maxLength: 500,
+    example: 'Lost the phone; identity confirmed in person',
+    description: 'Why the admin makes the change (audit)',
+  })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @Length(10, 500)
+  reason!: string;
+}
+
 // Cuerpo de POST /api/users/me/totp/confirm
 export class ConfirmTotpDto {
-  @ApiProperty({ pattern: APP_CODE_PATTERN.source, example: '123456' })
+  @ApiProperty({ pattern: CODE_PATTERN.source, example: '123456' })
   @IsString()
-  @Matches(APP_CODE_PATTERN, { message: 'code must be 6 digits' })
+  @Matches(CODE_PATTERN, { message: 'code must be 6 digits' })
   code!: string;
 
   @ApiProperty({
@@ -45,13 +76,13 @@ export class ConfirmTotpDto {
 // POST /api/users/me/totp/disable
 export class TotpProofDto {
   @ApiPropertyOptional({
-    pattern: APP_CODE_PATTERN.source,
+    pattern: CODE_PATTERN.source,
     example: '123456',
     description: 'Code of the authenticator app. Required without recoveryCode',
   })
   @ValidateIf((dto: TotpProofDto) => dto.recoveryCode === undefined)
   @IsString()
-  @Matches(APP_CODE_PATTERN, { message: 'code must be 6 digits' })
+  @Matches(CODE_PATTERN, { message: 'code must be 6 digits' })
   code?: string;
 
   @ApiPropertyOptional({

@@ -33,6 +33,13 @@ ion-content::part(scroll) {
 
 // Los chips que se pulsan (directiva appChipButton): el anillo del foco con
 // el teclado, como el resto de botones
+// Al pulsarlos, sin el sombreado gris de Ionic (.ion-activated): con outline
+// pinta el fondo directamente y no lo tapaba nuestro --background. El chip
+// elegido ya cambia de color
+ion-chip[role='button'].ion-activated {
+  background: var(--background);
+}
+
 ion-chip[role='button']:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -97,7 +104,10 @@ ion-toolbar ion-buttons ion-button.back-button.button-has-icon-only.button-clear
   max-width: var(--back-button-size);
   height: var(--back-button-size);
   margin: 0;
-  margin-inline-start: -0.75rem; // 12px: (52 − 28) / 2
+  // −16px: 12 de la caja ((52 − 28) / 2) y 4 del aire que la flecha lleva
+  // dentro de su dibujo. Así la flecha, no su caja, empieza en el margen de
+  // 16px del contenido
+  margin-inline-start: calc(-1 * var(--space-base));
 
   ion-icon {
     width: 1.75rem; // 28px
@@ -120,7 +130,7 @@ ion-back-button.back-button {
   align-self: flex-start;
   width: var(--back-button-size);
   height: var(--back-button-size);
-  margin-inline-start: -0.75rem; // 12px
+  margin-inline-start: calc(-1 * var(--space-base)); // −16px, como el de arriba
 
   &::part(native) {
     justify-content: center;
@@ -139,9 +149,9 @@ ion-back-button.back-button {
   display: grid;
   grid-template-columns: var(--back-button-size) 1fr var(--back-button-size); // la flecha
   align-items: center;
-  // Sale 12px por cada lado (lo que se desplaza la flecha): el icono empieza
+  // Sale 16px por cada lado (lo que se desplaza la flecha): la flecha empieza
   // en el margen y el título queda en el centro del contenido
-  margin-inline: -0.75rem;
+  margin-inline: calc(-1 * var(--space-base));
 
   .back-button {
     margin-inline-start: 0;
@@ -326,6 +336,7 @@ ion-select[class] {
 @supports (-webkit-touch-callout: none) {
   ion-input[class],
   ion-textarea[class],
+  ion-select[class],
   ion-searchbar[class] .searchbar-input,
   // El campo de verdad (iOS mira su tamaño, no el del componente): con dos
   // clases para ganar a las reglas de Ionic (.native-input.sc-ion-input-md)
@@ -338,6 +349,22 @@ ion-select[class] {
     // sistema (-apple-system-body), así que con la letra pequeña bajaría de 16px
     font-size: max(var(--font-size-body), 1em, 16px);
   }
+}
+
+// La etiqueta flotante en reposo (campo vacío), centrada en vertical en la
+// caja de 56px. Ionic la baja tanto como su propio alto (translateY(100%)),
+// lo que solo la centra con una letra concreta: con la de 14px quedaba 2,5px
+// alta y, en el iPhone (otra letra en el campo y en el desplegable), mucho
+// más. Así queda centrada con cualquier tamaño: la mitad de la caja menos la
+// mitad de la etiqueta. En px y no con --control-height-l: la caja de Ionic
+// mide 56px fijos, y en el iPhone 1rem crece con la letra del sistema
+ion-input.input-fill-outline.input-label-placement-floating:not(.label-floating)
+  .label-text-wrapper.label-text-wrapper {
+  transform: translateY(calc(28px - 50%)) scale(1);
+}
+
+ion-select.select-fill-outline.select-label-placement-floating:not(.label-floating)::part(label) {
+  transform: translateY(calc(28px - 50%)) scale(1);
 }
 
 // Edge añade su propio ojo (y una ✕ para borrar) a los campos de contraseña;
@@ -397,6 +424,14 @@ ion-input input[type='number'] {
 // tocar que las 18px de Ionic
 ion-checkbox {
   --size: 1.5rem; // 24px
+
+  // El texto entero, en las líneas que haga falta: Ionic lo corta con «…»
+  // («Mismo número de plazas en la ida y la v…» en un móvil)
+  &::part(label) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
 }
 
 // Ventanas (también el calendario y la hora, y en el móvil las hojas que
@@ -471,6 +506,12 @@ ion-modal.legal-dialog {
   // Las confirmaciones son más estrechas (448px) para centrar la atención
   ion-modal.confirm-dialog {
     --width: 28rem;
+  }
+
+  // Unas pocas opciones cortas (las del retraso del conductor): entre las dos,
+  // 512px; a 720px sobraba ancho y las líneas quedaban lejos de sus botones
+  ion-modal.info-dialog.narrow-dialog {
+    --width: 32rem;
   }
 }
 
@@ -1012,6 +1053,9 @@ ion-card-header + ion-card-content[class] {
   color: var(--color-text);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
+  // Fijo, y no el heredado: así mide lo mismo en todas partes (en una lista
+  // de Ionic, como Mis mensajes, heredaba otro alto que en Tus viajes)
+  line-height: var(--line-height-caption);
   white-space: nowrap;
 
   ion-icon {
@@ -1023,6 +1067,7 @@ ion-card-header + ion-card-content[class] {
 .status--heading {
   padding: var(--space-xs) var(--space-s); // 4px 8px
   font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
 }
 
 // El origen y el destino uno debajo del otro, cada uno con su icono (como el
@@ -1054,40 +1099,20 @@ ion-card-header + ion-card-content[class] {
   white-space: nowrap;
 }
 
-// Tarjeta del estado de un viaje («Viaje en curso», «Próximo viaje»): fondo
-// con un tinte suave y borde del color del estado, y el estado como la
-// etiqueta de un campo, sobre la línea de arriba, a la izquierda. El marco
-// deja sitio arriba a la etiqueta; la tarjeta, dentro, pinta el borde con
-// --status-card-tone y el fondo con --status-card-background. Azul (en curso),
-// índigo (publicado), ámbar (pendiente) o verde (confirmado)
+// Tarjeta del estado de un viaje («Viaje en curso»): fondo azul claro y borde
+// del azul de la marca, y el estado como la etiqueta de un campo, sobre la
+// línea de arriba, a la izquierda. El marco deja sitio arriba a la etiqueta;
+// la tarjeta, dentro, pinta el borde con --status-card-tone y el fondo con
+// --status-card-background
 .status-card-frame {
   --status-card-tone: var(--color-primary);
   --status-card-text: var(--color-link);
-  // El fondo: un tinte muy suave del color del estado (el de antes del hover)
-  --status-card-background: color-mix(in srgb, var(--status-card-tone) 6%, var(--color-surface));
+  // El fondo: el azul claro de la marca
+  --status-card-background: var(--color-primary-subtle);
 
   position: relative;
   display: block;
-  padding-top: 0.625rem; // 10px: la mitad de la etiqueta
-}
-
-.status-card-frame--pending {
-  --status-card-tone: var(--color-warning);
-  --status-card-text: var(--color-warning-text); // el ámbar puro no llega a 2:1
-}
-
-.status-card-frame--accepted {
-  --status-card-tone: var(--color-success);
-  --status-card-text: var(--color-success);
-}
-
-// Publicado (aún sin plazas confirmadas): en índigo, el color de la guía que
-// no usa ningún otro estado (el del panel; en oscuro, índigo-300 y su texto,
-// índigo-200), con el
-// mismo tinte suave de fondo
-.status-card-frame--published {
-  --status-card-tone: var(--color-admin);
-  --status-card-text: var(--color-admin-text);
+  padding-top: var(--space-s); // 8px: la mitad de la etiqueta
 }
 
 // La etiqueta: sin pastilla. La línea se corta a su paso con el fondo de la
@@ -1110,7 +1135,7 @@ ion-card-header + ion-card-content[class] {
   color: var(--status-card-text);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.25rem; // 20px: el doble del hueco de arriba
+  line-height: var(--line-height-caption); // 16px: el doble del hueco de arriba
   pointer-events: none;
 }
 
@@ -1169,9 +1194,9 @@ ion-card-header + ion-card-content[class] {
   color: var(--color-link);
 }
 
-// La informativa en sólido, para un fondo azul claro (p. ej. «Próximo viaje»),
-// donde la suave no se distinguiría
-.status--info-strong {
+// En curso: el azul de la marca, relleno, como el coche de la pestaña con el
+// viaje en marcha (distinto del azul claro de «Publicado»)
+.status--live {
   border-color: transparent;
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -1312,9 +1337,21 @@ ion-item.role-card {
 
   // Con borde, sobre el fondo de la superficie (blanco en claro): sin él se
   // veía el color del aviso detrás y parecía un enlace
-  > ion-button[fill="outline"] {
+  > ion-button[fill='outline'] {
     --background: var(--color-surface);
   }
+}
+
+// En un aviso de atención (ámbar), su acción principal (botón relleno) va en
+// el ámbar oscuro del aviso, no en el azul: en claro, letras blancas sobre
+// ámbar oscuro (5:1); en oscuro el ámbar del tema es claro y las letras van en
+// el color de la superficie
+.notice--warning > ion-button:not([fill]) {
+  --background: var(--color-warning-text);
+  --background-hover: var(--color-surface);
+  --background-activated: var(--color-surface);
+  --background-focused: var(--color-surface);
+  --color: var(--color-surface);
 }
 
 // Aviso corto con un icono delante (p. ej. «Este viaje ya terminó»): el
@@ -1536,6 +1573,12 @@ ion-searchbar.admin-heading__search {
   white-space: nowrap;
 }
 
+// El nombre de una cifra dentro de su celda: solo en la tarjeta, que no tiene
+// cabecera (aria-hidden: el lector de pantalla ya lo lee de la columna)
+.table-card-label {
+  display: none;
+}
+
 // Lista estrecha (menos de 768px: el móvil o la columna de 8 en anchos
 // intermedios): cada fila, una tarjeta dentro de la lista (cada pantalla
 // reparte sus celdas con grid-template-areas). La tabla sigue siendo la misma
@@ -1565,6 +1608,12 @@ ion-searchbar.admin-heading__search {
       padding: 0;
       border: 0;
     }
+  }
+
+  .table-card-label {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
   }
 }
 
@@ -1820,9 +1869,11 @@ ion-toggle {
   background: transparent;
   color: var(--color-text);
 
+  // El cuadro del icono, igual que un .icon-btn: 44px con el borde e icono
+  // de 20px en el centro (11px de relleno a cada lado)
   ion-icon {
     box-sizing: content-box;
-    padding: 0.625rem; // 10px: el icono de 24px en un cuadro de 44px
+    padding: calc((var(--control-height-s) - var(--icon-size-base)) / 2 - var(--border-width-s));
     border: var(--border-width-s) solid var(--color-border);
     border-radius: var(--radius-s);
     background: var(--color-surface);
@@ -2007,4 +2058,13 @@ ion-toggle {
   .section-item .icon-btn--labeled {
     min-height: var(--control-height-s);
   }
+}
+
+// Las tarjetas con el trayecto (Buscar, Publicar): sin recortar, para que los
+// desplegables de la dirección y del parking puedan salir por debajo de la
+// tarjeta. Ionic le pone a ion-card overflow: hidden y contain: content, y
+// las dos recortan lo que sale de ella
+ion-card:has(app-route-fields) {
+  overflow: visible;
+  contain: none;
 }

@@ -57,76 +57,84 @@ describe('NextTripCard', () => {
       requests: [],
     }) as unknown as DriverTrip;
 
-  it('links the whole card to the passenger seat, with no buttons inside', async () => {
-    const { root, listMyTripEntries } = await render({
+  it('shows the passenger seat with its status, route and a button to the seat', async () => {
+    const { fixture, root, listMyTripEntries } = await render({
       profiles: ['passenger'],
       requestStatus: 'accepted',
     });
+    const card = fixture.componentInstance;
 
     expect(listMyTripEntries).toHaveBeenCalledWith('upcoming', 0);
-    expect(root.querySelector('.next-trip')?.getAttribute('aria-label')).toBe('Próximo viaje');
-    expect(root.querySelector('.next-trip__link')?.getAttribute('href')).toBe(
-      '/tabs/trips/requests/r1',
+    expect(root.querySelector('.next-trip')).not.toBeNull();
+    expect(root.querySelector('.next-trip__time')?.textContent).toContain(':');
+    expect(root.querySelector('.role-tag--passenger')?.textContent).toContain('Viajas');
+    // «Confirmada», en verde, como en las filas de Tus viajes
+    const status = root.querySelector('.status');
+    expect(status?.textContent).toContain('Confirmada');
+    expect(status?.classList).toContain('status--accepted');
+    // La ruta en dos líneas: adónde va y, debajo, desde dónde
+    expect(root.querySelector('app-route-lines')?.textContent).toContain('Hacia');
+    expect(root.querySelector('app-route-lines')?.textContent).toContain('Desde');
+    expect(card.link()).toBe('/tabs/trips/requests/r1');
+    expect(root.querySelector('.next-trip__action ion-button')?.textContent).toContain(
+      'Ver tu plaza',
     );
-    expect(root.querySelector('.next-trip__when')?.textContent).toContain('Viajas');
-    // «Confirmada», en la etiqueta del borde (oculta al lector) y en el texto
-    // oculto del enlace; solo adónde va
-    expect(root.querySelector('.status-card-label')?.textContent).toContain('Confirmada');
-    expect(root.querySelector('.status-card-label')?.getAttribute('aria-hidden')).toBe('true');
-    expect(root.querySelector('.next-trip__link .visually-hidden')?.textContent).toContain(
-      'Confirmada',
-    );
-    expect(root.querySelector('.trip-ends__place')?.textContent).toContain('Hacia');
-    expect(root.querySelector('.icon-btn')).toBeNull();
-    // Verde, como su estado «Confirmada», y el chevron dentro del enlace
-    expect(root.querySelector('.status-card-frame')?.classList).toContain(
-      'status-card-frame--accepted',
-    );
-    expect(root.querySelector('.next-trip__link .next-trip__chevron')).not.toBeNull();
+    expect(card.isKnown()).toBe(true);
+    expect(card.isLive()).toBe(false);
   });
 
-  it('turns amber while the seat waits for an answer', async () => {
+  it('turns amber while the seat waits for an answer, and points to the request', async () => {
     const { root } = await render({ profiles: ['passenger'], requestStatus: 'pending' });
 
-    expect(root.textContent).toContain('Pendiente');
-    const frame = root.querySelector('.status-card-frame');
-    expect(frame?.classList).toContain('status-card-frame--pending');
-    expect(frame?.classList).not.toContain('status-card-frame--accepted');
-  });
-
-  it('turns indigo while the driver trip is only published', async () => {
-    const { root } = await render({ profiles: ['driver'], driven: [driverTrip('published')] });
-
-    expect(root.querySelector('.status-card-label')?.textContent).toContain('Publicado');
-    expect(root.querySelector('.status-card-frame')?.classList).toContain(
-      'status-card-frame--published',
+    const status = root.querySelector('.status');
+    expect(status?.textContent).toContain('Pendiente');
+    expect(status?.classList).toContain('status--pending');
+    expect(root.querySelector('.next-trip__action ion-button')?.textContent).toContain(
+      'Ver tu solicitud',
     );
   });
 
-  it('shows the driver trip, and reloads on demand', async () => {
+  it('marks a driver trip that is only published as information', async () => {
+    const { root } = await render({ profiles: ['driver'], driven: [driverTrip('published')] });
+
+    const status = root.querySelector('.status');
+    expect(status?.textContent).toContain('Publicado');
+    expect(status?.classList).toContain('status--info');
+  });
+
+  it('shows the driver trip, and reloads on demand without blinking', async () => {
     const { fixture, root, listMyTripEntries, getTrip } = await render({
       profiles: ['driver'],
       driven: [driverTrip('confirmed')],
     });
+    const card = fixture.componentInstance;
 
     expect(getTrip).not.toHaveBeenCalled();
-    expect(root.textContent).toContain('Conduces');
-    expect(root.querySelector('.next-trip__link')?.getAttribute('href')).toBe(
-      '/tabs/trips/published/t9',
+    expect(root.querySelector('.role-tag--driver')?.textContent).toContain('Conduces');
+    expect(card.link()).toBe('/tabs/trips/published/t9');
+    expect(root.querySelector('.next-trip__action ion-button')?.textContent).toContain(
+      'Ver el viaje',
     );
-    expect(root.querySelector('a.icon-btn--reveal')).toBeNull();
 
-    fixture.componentInstance.reload();
+    // Mientras vuelve a preguntar, sigue el de antes (ni la tarjeta ni el
+    // título de Inicio parpadean)
+    card.reload();
+    expect(card.next()?.trip.id).toBe('t9');
     await fixture.whenStable();
     expect(listMyTripEntries).toHaveBeenCalledTimes(2);
+    expect(card.next()?.trip.id).toBe('t9');
   });
 
-  it('shows the live trip banner while the trip is running', async () => {
-    const { root } = await render({ profiles: ['driver'], driven: [driverTrip('in_progress')] });
+  // Con el viaje en marcha, Inicio abre su mapa: la tarjeta no se enseña
+  it('shows nothing while the trip is running, but says it is live', async () => {
+    const { fixture, root } = await render({
+      profiles: ['driver'],
+      driven: [driverTrip('in_progress')],
+    });
 
-    expect(root.querySelector('app-live-trip-banner')).not.toBeNull();
+    expect(fixture.componentInstance.isLive()).toBe(true);
+    expect(fixture.componentInstance.link()).toBe('/tabs/trips/drive/t9');
     expect(root.querySelector('.next-trip')).toBeNull();
-    expect(root.textContent).toContain('plazas ocupadas');
   });
 
   it('skips the trips of a profile the user does not have', async () => {
@@ -143,6 +151,5 @@ describe('NextTripCard', () => {
     const { root } = await render({ profiles: ['driver', 'passenger'] });
 
     expect(root.querySelector('.next-trip')).toBeNull();
-    expect(root.querySelector('app-live-trip-banner')).toBeNull();
   });
 });

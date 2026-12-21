@@ -27,6 +27,12 @@ export interface ScenarioAdjustments {
   // Plazas de cada coche, con la del conductor
   vehicleCapacity?: number;
   cancellationRate?: number;
+  // Parte de quienes se apuntan que conduce; el resto, pasajeros
+  driverShare?: number;
+  // Parte del personal con turno de mañana; el resto, de tarde
+  staffMorningShare?: number;
+  // Personas por coche de los alumnos que van en coche sin la app
+  baselineOccupancy?: number;
 }
 
 export type SimulationRunStatus = 'queued' | 'running' | 'finished' | 'failed' | 'cancelled';
@@ -65,15 +71,15 @@ export interface MetricStat {
 // Una variante de HE2: el mismo día con retrasos, con o sin gemelo digital
 export interface TwinVariantStats {
   relocated: MetricStat;
-  stranded: MetricStat;
   recoveryPct: MetricStat;
   waitMinPerAffected: MetricStat;
+  arrivalDelayMinPerAffected: MetricStat;
 }
 
 // HE2 (exploratoria): lo que aporta el gemelo cuando un conductor se retrasa
 export interface TwinAblation {
   affectedPassengers: MetricStat;
-  leftPassengers: MetricStat;
+  searchedPassengers: MetricStat;
   withTwin: TwinVariantStats;
   withoutTwin: TwinVariantStats;
   // Recuperación con gemelo menos sin él, pareada por réplica
@@ -85,6 +91,7 @@ export interface TwinAblation {
     rejectsNull: boolean;
   };
   waitSaved: MetricStat;
+  arrivalDelaySaved: MetricStat;
 }
 
 export interface ComparedStat {

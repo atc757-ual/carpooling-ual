@@ -15,18 +15,18 @@ function stat(mean: number): MetricStat {
 // HE2: S5 con retrasos, con y sin gemelo
 export const TWIN_ABLATION: TwinAblation = {
   affectedPassengers: stat(214),
-  leftPassengers: stat(64),
+  searchedPassengers: stat(64),
   withTwin: {
     relocated: stat(51),
-    stranded: stat(13.2),
     recoveryPct: stat(79.4),
-    waitMinPerAffected: stat(0),
+    waitMinPerAffected: stat(4.1),
+    arrivalDelayMinPerAffected: stat(6.3),
   },
   withoutTwin: {
     relocated: stat(46),
-    stranded: stat(18.1),
     recoveryPct: stat(71.7),
-    waitMinPerAffected: stat(5),
+    waitMinPerAffected: stat(5.6),
+    arrivalDelayMinPerAffected: stat(7.5),
   },
   recoveryGain: {
     alpha: 0.05,
@@ -35,7 +35,8 @@ export const TWIN_ABLATION: TwinAblation = {
     lowerBound: 6.9,
     rejectsNull: true,
   },
-  waitSaved: stat(5),
+  waitSaved: stat(1.5),
+  arrivalDelaySaved: stat(1.2),
 };
 
 export const SCENARIO_CONFIG = {

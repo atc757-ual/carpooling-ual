@@ -22,7 +22,7 @@ export class LiveTripBanner {
   readonly trip = input.required<TripEnds>();
   readonly detail = input('');
   readonly link = input.required<string>();
-  // Si conduce o viaja (la etiqueta de papel, como en «Próximo viaje»)
+  // Si conduce o viaja (la etiqueta de papel)
   readonly tripRole = input<'driver' | 'passenger' | null>(null);
 
   // El origen y el destino por separado, uno debajo del otro

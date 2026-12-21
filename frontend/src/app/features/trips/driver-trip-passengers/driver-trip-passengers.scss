@@ -80,22 +80,8 @@ ion-card.driver-trip ion-card-content {
 
 .driver-trip__user {
   display: flex;
-  align-items: center;
-  gap: var(--space-s); // 8px gap avatar - nombre
+  align-items: flex-start;
   min-width: 0;
-}
-
-.driver-trip__avatar {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: var(--box-size-l);
-  height: var(--box-size-l);
-  border-radius: var(--radius-full);
-  background: var(--color-warning-subtle);
-  font-size: var(--font-size-body-s);
-  font-weight: var(--font-weight-semibold);
 }
 
 .driver-trip__user-info {
@@ -111,7 +97,7 @@ ion-card.driver-trip ion-card-content {
   line-height: var(--line-height-body-s);
 }
 
-.driver-trip__sub {
+.driver-trip__name-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

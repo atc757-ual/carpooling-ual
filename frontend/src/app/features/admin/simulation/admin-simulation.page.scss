@@ -5,14 +5,16 @@
   color: var(--color-text-muted);
 }
 
-.simulation__export {
+// Ejecución en marcha: «Ver progreso» a la derecha
+.simulation__active-open {
   align-self: flex-end;
   margin: 0;
 }
 
-// Móvil: la configuración arriba y debajo la ejecución y el historial.
-// Escritorio, como Usuarios: la ejecución y el historial en la columna de 8 y
-// la configuración en la de 4, fija al bajar
+// Móvil: la configuración arriba y debajo la sensibilidad y el historial.
+// Escritorio, como Usuarios: la sensibilidad y el historial en la columna de 8 y
+// la configuración en la de 4. La de 4 baja con la página: es más alta que la
+// pantalla y, fija, su final quedaba tapado
 .simulation {
   display: grid;
   grid-template-areas: 'aside' 'main';
@@ -35,30 +37,12 @@
 
 .simulation__aside {
   grid-area: aside;
-
-  @include bp.up(md) {
-    position: sticky;
-    top: calc(var(--admin-header-height) + var(--space-l));
-  }
 }
 
-// Tarjeta blanca, como ion-card (tema): borde fino, esquinas de 8px y su sombra
+// Es un ion-card (borde, esquinas y sombra del tema) con .admin-detail__card
+// (columna, relleno de 16px): solo no se ensancha más que su columna
 .simulation__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
   min-width: 0;
-  padding: var(--space-base);
-  border: var(--border-width-s) solid var(--color-card-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-
-  // Título de tarjeta: 18px siempre
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-subtitle-s);
-  }
 }
 
 .simulation__scenarios {
@@ -117,53 +101,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-// En curso: «Cancelar» a la derecha del título en escritorio y al final, a
-// todo el ancho, en el móvil
-.simulation__running {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'title' 'bar' 'label' 'cancel';
-  gap: var(--space-s);
-
-  @include bp.up(md) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'title cancel'
-      'bar bar'
-      'label label';
-    align-items: center;
-  }
-}
-
-.simulation__running-title {
-  grid-area: title;
-}
-
-.simulation__running-bar {
-  grid-area: bar;
-}
-
-.simulation__running-label {
-  grid-area: label;
-}
-
-.simulation__running-cancel {
-  grid-area: cancel;
-  margin: 0;
-}
-
-// Historial (.admin-table del tema): la ejecución abierta, marcada
+// Historial (.admin-table del tema)
 .simulation__table {
   font-variant-numeric: tabular-nums;
 
   ion-button {
     margin: 0;
   }
-}
-
-.simulation__row--open td {
-  background: var(--color-surface-subtle);
-  font-weight: var(--font-weight-semibold);
 }
 
 // «réplicas» y «Semilla»: solo en el móvil, donde no hay cabecera de columna
@@ -182,15 +126,9 @@
       'date status'
       'replicas seed'
       'criterion criterion';
-    padding-inline: 0;
-  }
-
-  .simulation__row--open {
-    background: var(--color-surface-subtle);
-  }
-
-  .simulation__row--open td {
-    background: none;
+    align-items: center;
+    row-gap: var(--space-xxs);
+    padding: var(--space-s) 0; // 8px arriba y abajo: la tarjeta no se alarga
   }
 
   .simulation__cell-comparison {
@@ -201,6 +139,13 @@
   .simulation__cell-action {
     grid-area: action;
     justify-self: end;
+
+    // El botón, sin el margen de Ionic: llega al borde y la fila no crece
+    ion-button {
+      --padding-end: 0;
+
+      margin: 0;
+    }
   }
 
   .simulation__cell-date {

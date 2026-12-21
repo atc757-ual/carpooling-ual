@@ -1,9 +1,17 @@
-<section class="sweep" aria-labelledby="sweep-title">
-  <h2 id="sweep-title" class="text-title">Análisis de sensibilidad</h2>
+<!-- Va dentro de una ion-card (la pone Simulación): su cabecera y su contenido -->
+<ion-card-header>
+  <ion-card-title id="sweep-title">Análisis de sensibilidad</ion-card-title>
+</ion-card-header>
+<ion-card-content class="sweep">
   <p class="text-body-s text-color-muted">
     Repite {{ scenario() }} con varios valores de un supuesto, con las mismas semillas, para ver a
     partir de cuál se cumple el criterio.
   </p>
+  @if (isAdjusted()) {
+    <p class="text-body-s">
+      Cada valor se ejecuta con los supuestos ajustados arriba, en «Ajustar supuestos».
+    </p>
+  }
 
   <div class="sweep__form">
     <!-- El supuesto que se varía: pestañas segmentadas del tema -->
@@ -101,4 +109,4 @@
       </section>
     </div>
   }
-</section>
+</ion-card-content>

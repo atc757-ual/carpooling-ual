@@ -145,7 +145,7 @@ export class AuthService {
 
   // Primer administrador (RF-01: "el primero se crea en el despliegue"). Lo usa
   // el comando npm run create-admin. Solo funciona si no hay ningún
-  // administrador activo; los siguientes los asigna un administrador (RF-25).
+  // administrador activo y queda como principal: él asigna los siguientes (RF-25).
   // La contraseña se genera aquí, aleatoria, y se devuelve una única vez
   async createFirstAdmin(input: CreateAdminInput): Promise<CreatedAdmin> {
     if (await this.usersService.hasActiveAdmin()) {
@@ -160,6 +160,7 @@ export class AuthService {
       email: input.email,
       passwordHash: await hash(password, BCRYPT_COST),
       profiles: ['admin'],
+      isPrincipalAdmin: true,
       // Lo crea quien despliega, con su correo: no necesita código
       isEmailVerified: true,
     });
@@ -309,8 +310,8 @@ export class AuthService {
       language: user.language,
       profiles: this.usersService.getActiveProfiles(user),
       isAccessRevoked: this.usersService.isAccessRevoked(user),
+      isPrincipalAdmin: user.adminProfile?.isPrincipal ?? false,
       activeMode: user.activeMode,
-      timeToleranceMin: user.timeToleranceMin,
       avatarKey: user.avatarKey,
       bio: user.bio,
       preferences: {

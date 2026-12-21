@@ -28,6 +28,19 @@
   }
 }
 
+// Sin chevron (la lista de pasajeros del conductor): se toca en 44px de alto,
+// aunque el texto mida menos (debajo solo tiene texto, no otro enlace)
+.participant-link--plain {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    inset-block: calc((100% - var(--control-height-s)) / 2);
+    inset-inline: 0;
+    content: '';
+  }
+}
+
 // Pegado al nombre, pequeño: dice que el nombre abre su perfil
 .participant-link__chevron {
   flex: 0 0 auto;

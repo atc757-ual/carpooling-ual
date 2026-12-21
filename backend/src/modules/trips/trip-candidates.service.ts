@@ -46,8 +46,8 @@ interface CandidateRow {
 }
 
 // Candidatos del matching en la plataforma (CandidateSource): los viajes
-// publicados del mismo sentido, con plazas y salida en la ventana, cuyo
-// extremo del campus está cerca del parking elegido y cuya ruta pasa cerca de
+// publicados o confirmados del mismo sentido, con plazas y salida en la ventana,
+// cuyo extremo del campus está cerca del parking elegido y cuya ruta pasa cerca de
 // la dirección del pasajero. Un solo filtro en PostGIS y, para los más
 // cercanos, el desvío de recoger o dejar al pasajero (OSRM, o estimado)
 @Injectable()
@@ -183,10 +183,20 @@ export class TripCandidatesService implements CandidateSource {
          ORDER BY distance_m, ts.position
          LIMIT 1
        ) s ON true
-       WHERE t.status = 'published'
+       -- Los que admiten solicitudes (assertOpenForRequests): confirmado es con
+       -- la primera plaza aceptada, y puede quedar sitio
+       WHERE t.status IN ('published', 'confirmed')
          AND t.driver_id <> $5
          AND t.available_seats >= $6
          AND t.departure_at BETWEEN $7 AND $8
+         -- Hacia el campus: que pueda llegar en la ventana. Llega entre la
+         -- salida más la ruta directa y eso más todo su desvío
+         AND ($14::timestamptz IS NULL OR (
+               t.departure_at + make_interval(mins => r.direct_duration_min)
+                 <= $15::timestamptz
+               AND t.departure_at
+                 + make_interval(mins => r.direct_duration_min + t.max_detour_min)
+                 >= $14::timestamptz))
          -- Al ir, el campus es el destino del viaje; al volver, el origen
          AND ST_DWithin(
                CASE WHEN $9 THEN t.destination ELSE t.origin END,
@@ -197,7 +207,15 @@ export class TripCandidatesService implements CandidateSource {
              ELSE ST_DWithin(r.geometry, input.place,
                     CASE WHEN $9 THEN COALESCE(t.max_detour_m, $11) ELSE $11 END)
              END
-       ORDER BY distance_km, t.departure_at
+       -- Primero los más cercanos a la hora pedida (la llegada al ir, la
+       -- salida al volver); después, los más cercanos en distancia
+       ORDER BY CASE WHEN $16::timestamptz IS NULL THEN 0
+                WHEN $9 THEN abs(extract(epoch FROM
+                       t.departure_at + make_interval(mins => r.direct_duration_min)
+                       - $16::timestamptz))
+                ELSE abs(extract(epoch FROM t.departure_at - $16::timestamptz))
+                END,
+                distance_km, t.departure_at
        LIMIT $12`,
       [
         placeLon,
@@ -213,6 +231,9 @@ export class TripCandidatesService implements CandidateSource {
         PICKUP_RADIUS_M,
         MAX_CANDIDATES,
         WALK_RADIUS_M,
+        query.arrivalFrom ?? null,
+        query.arrivalTo ?? null,
+        query.timeTarget ?? null,
       ],
     );
   }

@@ -18,7 +18,7 @@ function offerOf(
 ): RideOffer {
   const driver: Driver = {
     id,
-    // 10 km en línea recta (13 por carretera a 40 km/h: 19,5 min)
+    // 10 km en línea recta (13,8 por carretera a 40 km/h: 20,7 min)
     origin: { x: 10, y: 0 },
     desiredArrivalMin: 540,
     desiredDepartureMin: 840,
@@ -53,7 +53,7 @@ describe('tripRecordsOf', () => {
       passengerAgentIds: ['p-1'],
       originTown: 'Níjar',
       leg: 'to-campus',
-      plannedDepartureMin: 521,
+      plannedDepartureMin: 519,
       plannedArrivalMin: 540,
       delayMin: 7,
       detourMin: 0,
@@ -71,7 +71,7 @@ describe('tripRecordsOf', () => {
 
     expect(record).toMatchObject({
       plannedDepartureMin: 840,
-      plannedArrivalMin: 860,
+      plannedArrivalMin: 861,
       originTown: 'unknown',
       delayMin: 0,
     });

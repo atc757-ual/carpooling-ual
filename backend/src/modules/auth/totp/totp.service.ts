@@ -14,12 +14,7 @@ import {
   TotpNotEnabledError,
 } from './errors/totp.errors';
 import { generateRecoveryCodes } from './recovery-code';
-import {
-  findMatchingStep,
-  generateSecret,
-  toBase32,
-  toOtpauthUri,
-} from './totp-code';
+import { findMatchingStep } from './totp-code';
 import { TotpSecretsService } from './totp-secrets.service';
 
 // Con qué se demuestra el segundo factor: el código de la app o uno de
@@ -37,11 +32,6 @@ export interface TotpStatus {
   recoveryCodesLeft: number;
 }
 
-export interface TotpEnrollment {
-  secret: string;
-  otpauthUri: string;
-}
-
 interface TotpConfirmation {
   code: string;
   // El de la sesión desde la que se activa: es la única que sigue abierta
@@ -50,7 +40,7 @@ interface TotpConfirmation {
 
 // El doble factor de una cuenta: prepararlo, activarlo, comprobarlo y
 // quitarlo. No cuenta los fallos ni comprueba la contraseña: eso lo hace quien
-// llama (TotpAccountService y TotpLoginService)
+// llama (TotpSetupService, TotpAccountService y TotpLoginService)
 @Injectable()
 export class TotpService implements OnModuleInit {
   private readonly isRequired: boolean;
@@ -84,6 +74,12 @@ export class TotpService implements OnModuleInit {
     return (await this.getStatus(userId)).isEnabled;
   }
 
+  async assertNotEnabled(userId: string): Promise<void> {
+    if (await this.isEnabled(userId)) {
+      throw new TotpAlreadyEnabledError();
+    }
+  }
+
   // Es administrador, el doble factor es obligatorio y aún no lo ha activado
   async isSetupRequired(
     userId: string,
@@ -111,11 +107,14 @@ export class TotpService implements OnModuleInit {
     };
   }
 
-  // Prepara un secreto nuevo, que sustituye al que estuviera sin confirmar. Una
+  // Guarda un secreto nuevo, que sustituye al que estuviera sin confirmar. Una
   // sola sentencia: nunca pisa el de un doble factor ya activado
-  async start(userId: string, email: string): Promise<TotpEnrollment> {
-    const secret = generateSecret();
-    const saved = await this.dataSource.query<unknown[]>(
+  async start(
+    manager: EntityManager,
+    userId: string,
+    secret: Buffer,
+  ): Promise<void> {
+    const saved = await manager.query<unknown[]>(
       `INSERT INTO user_totp (user_id, secret_encrypted)
        VALUES ($1, $2)
        ON CONFLICT (user_id) DO UPDATE
@@ -127,10 +126,6 @@ export class TotpService implements OnModuleInit {
     if (saved.length === 0) {
       throw new TotpAlreadyEnabledError();
     }
-    return {
-      secret: toBase32(secret),
-      otpauthUri: toOtpauthUri(secret, email),
-    };
   }
 
   // Activa el doble factor con el primer código de la app, cierra las demás
@@ -260,11 +255,8 @@ export class TotpService implements OnModuleInit {
   }
 
   // Los códigos de recuperación caen en cascada. Solo hay evento si estaba
-  // activado, no si se dejó a medias
-  private async remove(
-    manager: EntityManager,
-    userId: string,
-  ): Promise<boolean> {
+  // activado, no si se dejó a medias. Devuelve si lo estaba
+  async remove(manager: EntityManager, userId: string): Promise<boolean> {
     const totp = await this.lock(manager, userId);
     if (totp === null) {
       return false;

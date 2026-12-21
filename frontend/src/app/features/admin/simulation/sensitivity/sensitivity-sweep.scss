@@ -60,10 +60,19 @@
 }
 
 .sweep__table {
-  min-width: 34rem; // 544px: las cinco columnas sin partir las cifras
+  min-width: 48rem; // 768px: las seis columnas sin partir las cifras ni el veredicto
 }
 
 .sweep__table th[scope='row'] {
+  // El valor es el nombre de la fila, no una cabecera: sin el tinte, la línea
+  // gruesa ni las mayúsculas de la cabecera, y no se queda fijo al bajar
+  position: static;
+  border-bottom: var(--border-width-s) solid var(--color-border-subtle);
+  background: none;
+  color: var(--color-text);
+  font-size: inherit;
   font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
   text-align: start;
+  text-transform: none;
 }

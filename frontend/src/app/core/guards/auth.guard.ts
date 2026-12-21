@@ -4,6 +4,7 @@ import { AuthService } from '../services/auth/auth.service';
 import { SessionGateService } from '../services/auth/session-gate.service';
 import {
   HOME_PATH,
+  LIVE_PATH,
   LOGIN_PATH,
   PUBLISH_PATH,
   RETURN_URL_PARAM,
@@ -11,9 +12,9 @@ import {
   WELCOME_PATH,
 } from './redirect-paths';
 
-// Las entradas a la app: /tabs (la redirección a Buscar o Publicar se aplica
-// antes del guard, que ya recibe una de las dos) y las pestañas principales
-const ENTRY_PATHS: ReadonlySet<string> = new Set([HOME_PATH, PUBLISH_PATH, SEARCH_PATH]);
+// Las entradas a la app: /tabs (la redirección a Inicio se aplica antes del
+// guard, que ya la recibe) y las pestañas principales
+const ENTRY_PATHS: ReadonlySet<string> = new Set([HOME_PATH, LIVE_PATH, PUBLISH_PATH, SEARCH_PATH]);
 
 // Rutas que exigen sesión: sin ella, al login, recordando la página pedida. Al
 // abrir la app sin sesión, a la bienvenida. Con la sesión guardada y el

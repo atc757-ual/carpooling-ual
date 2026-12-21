@@ -1,6 +1,6 @@
 import type { Factor } from '../daily/data/day-factors';
 import type { Random } from './population';
-import type { RideOffer } from './ride-matcher';
+import { type RideOffer, scheduledMinOf } from './ride-matcher';
 
 // Retrasos de los conductores en la simulación diaria y en la comparación con
 // y sin gemelo de S5 (HE2) (supuesto declarado, DP-06; las réplicas de S0–S5
@@ -28,34 +28,63 @@ export interface DelaySettings {
   isRainy: boolean;
   leaveRate: Factor;
   // Sin gemelo (HE2), nadie avisa: el pasajero espera en la recogida hasta el
-  // umbral y, si deja el viaje, busca otro con ese margen de menos. Sin
-  // indicarlo, hay gemelo (lo que hace la plataforma)
+  // umbral y solo entonces busca otro viaje. Sin indicarlo, hay gemelo (lo que
+  // hace la plataforma)
   hasTwin?: boolean;
 }
 
-// Avisos de retraso: cuántos, cuántos pasajeros dejaron el viaje y de ellos
-// cuántos encontraron otro o se quedaron sin plaza
+// Avisos de retraso: cuántos, cuántos pasajeros buscaron otro viaje sin soltar
+// su plaza y cuántos lo encontraron (solo esos dejan el suyo)
 export interface DelayTally {
+  alerts: number;
+  searched: number;
+  relocated: number;
+}
+
+// Los días simulados antes del 16/12/2026 soltaban la plaza antes de buscar
+// otro viaje: guardan quiénes la dejaron y, de ellos, quiénes no encontraron
+// otro
+export interface LegacyDelayTally {
   alerts: number;
   left: number;
   relocated: number;
   stranded: number;
 }
 
-// Pasajeros de viajes con un retraso por encima del umbral y los minutos que
-// esperan en la recogida: el retraso entero si se quedan y, si lo dejan, lo
-// que tardan en enterarse (con gemelo, nada; sin él, el umbral)
+export type StoredDelayTally = DelayTally | LegacyDelayTally;
+
+// Quiénes dejaron el viaje: con la regla actual, los que encontraron otro
+export function leftOf(tally: StoredDelayTally): number {
+  return 'left' in tally ? tally.left : tally.relocated;
+}
+
+// Quiénes buscaron otro viaje, o null en los días de la regla anterior
+export function searchedOf(tally: StoredDelayTally): number | null {
+  return 'searched' in tally ? tally.searched : null;
+}
+
+// Pasajeros de viajes con un retraso por encima del umbral y, sumados entre
+// ellos, los minutos que esperan en la recogida (el retraso entero si se
+// quedan; si se reubican, lo que tardan en enterarse: con gemelo, nada; sin
+// él, el umbral) y los que llegan tarde respecto a su viaje original (el
+// retraso si se quedan; si se reubican, lo que llega más tarde el otro viaje)
 export interface DelayExposure {
   affected: number;
   waitMin: number;
+  arrivalDelayMin: number;
 }
 
-// Lo que el tramo hace por los retrasos: sacar a un pasajero de su viaje y
-// buscarle otro (sin volver al que deja) con su margen horario menos lostMin;
-// true si lo encuentra
+// Lo que el tramo hace por los retrasos: buscar a un pasajero otro viaje sin
+// soltar el suyo, que salga después de enterarse (lostMin después de la salida
+// prevista del suyo) y del corte de solicitudes, y subirle a él (devuelve ese
+// viaje o null); y después sacarle del viaje que deja
 export interface DelayHooks {
+  rebook(
+    passengerId: string,
+    from: RideOffer,
+    lostMin: number,
+  ): RideOffer | null;
   leave(offer: RideOffer, passengerId: string): void;
-  rebook(passengerId: string, from: RideOffer, lostMin: number): boolean;
 }
 
 export interface DelayOutcome {
@@ -63,16 +92,14 @@ export interface DelayOutcome {
   exposure: DelayExposure;
   // Retraso en minutos de cada viaje con pasajeros, por id del conductor
   delayByDriverId: Map<string, number>;
-  // Quienes dejaron el viaje y no encontraron otro
-  strandedIds: string[];
 }
 
 export function emptyDelayExposure(): DelayExposure {
-  return { affected: 0, waitMin: 0 };
+  return { affected: 0, waitMin: 0, arrivalDelayMin: 0 };
 }
 
 export function emptyDelayTally(): DelayTally {
-  return { alerts: 0, left: 0, relocated: 0, stranded: 0 };
+  return { alerts: 0, searched: 0, relocated: 0 };
 }
 
 export function sampleDelayMin(random: Random, isRainy: boolean): number {
@@ -85,9 +112,11 @@ export function sampleDelayMin(random: Random, isRainy: boolean): number {
 }
 
 // Cada viaje con pasajeros recibe su retraso; por encima del umbral, sus
-// pasajeros reciben el aviso y una parte deja el viaje y busca otro, con la
-// misma regla que en la plataforma (PR B del gemelo, #471 y #472). Sin gemelo,
-// las mismas extracciones del azar: solo cambia cuándo se enteran
+// pasajeros reciben el aviso y una parte busca otro viaje sin soltar su plaza,
+// como en la plataforma: solo deja el suyo si encuentra otro; si no, se queda
+// y espera el retraso entero. La regla es la misma con y sin gemelo, con las
+// mismas extracciones del azar: solo cambia cuándo se enteran y, por tanto,
+// qué viajes salen aún
 export function applyDelays(
   offers: readonly RideOffer[],
   {
@@ -101,7 +130,6 @@ export function applyDelays(
   const hasTwin = settings.hasTwin ?? true;
   const lostMin = hasTwin ? 0 : settings.thresholdMin;
   const delayByDriverId = new Map<string, number>();
-  const strandedIds: string[] = [];
   const delayed = offers.filter(
     (offer) => !offer.isCancelled && offer.passengerIds.length > 0,
   );
@@ -116,20 +144,51 @@ export function applyDelays(
     // leave() cambia offer.passengerIds por una lista nueva: se recorre la de
     // antes sin copiarla
     for (const passengerId of offer.passengerIds) {
-      if (random() >= settings.leaveRate.value) {
-        exposure.waitMin += delayMin;
-        continue;
-      }
-      exposure.waitMin += lostMin;
-      tally.left += 1;
-      hooks.leave(offer, passengerId);
-      if (hooks.rebook(passengerId, offer, lostMin)) {
-        tally.relocated += 1;
-      } else {
-        tally.stranded += 1;
-        strandedIds.push(passengerId);
-      }
+      settlePassenger(
+        passengerId,
+        { offer, delayMin, lostMin },
+        { settings, random, hooks, tally, exposure },
+      );
     }
   }
-  return { tally, exposure, delayByDriverId, strandedIds };
+  return { tally, exposure, delayByDriverId };
+}
+
+interface DelayedRide {
+  offer: RideOffer;
+  delayMin: number;
+  // Lo que espera antes de enterarse (0 con el gemelo)
+  lostMin: number;
+}
+
+interface DelayRun {
+  settings: DelaySettings;
+  random: Random;
+  hooks: DelayHooks;
+  tally: DelayTally;
+  exposure: DelayExposure;
+}
+
+// Un pasajero avisado del retraso: busca otro viaje o no y, si lo encuentra,
+// deja el suyo; si no, espera el retraso entero
+function settlePassenger(
+  passengerId: string,
+  { offer, delayMin, lostMin }: DelayedRide,
+  { settings, random, hooks, tally, exposure }: DelayRun,
+): void {
+  const isSearching = random() < settings.leaveRate.value;
+  const other = isSearching ? hooks.rebook(passengerId, offer, lostMin) : null;
+  tally.searched += isSearching ? 1 : 0;
+  if (other === null) {
+    exposure.waitMin += delayMin;
+    exposure.arrivalDelayMin += delayMin;
+    return;
+  }
+  tally.relocated += 1;
+  hooks.leave(offer, passengerId);
+  exposure.waitMin += lostMin;
+  exposure.arrivalDelayMin += Math.max(
+    0,
+    scheduledMinOf(other) - scheduledMinOf(offer),
+  );
 }

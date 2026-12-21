@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { EventsService } from '../../../events/events.service';
 import { UserProfilesService } from '../../users/user-profiles.service';
 import { UsersService } from '../../users/users.service';
@@ -30,8 +30,9 @@ describe('TotpService', () => {
     update: jest.fn(),
     insert: jest.fn(),
     delete: jest.fn(),
+    query: jest.fn(),
   };
-  const dataSource = { manager, query: jest.fn(), transaction: jest.fn() };
+  const dataSource = { manager, transaction: jest.fn() };
   const refreshTokens = { revokeOtherSessionsOfUser: jest.fn() };
   const events = { record: jest.fn() };
   const userProfiles = { onProfileChanged: jest.fn() };
@@ -125,24 +126,37 @@ describe('TotpService', () => {
   });
 
   describe('start', () => {
-    it('saves the new secret encrypted and returns it for the app', async () => {
-      dataSource.query.mockResolvedValue([{ user_id: USER_ID }]);
+    const transaction = manager as unknown as EntityManager;
 
-      const enrollment = await createService().start(USER_ID, 'ana@ual.es');
+    it('saves the new secret encrypted', async () => {
+      manager.query.mockResolvedValue([{ user_id: USER_ID }]);
 
-      const [[, [, stored]]] = dataSource.query.mock.calls as [
+      await createService().start(transaction, USER_ID, SECRET);
+
+      const [[, [, stored]]] = manager.query.mock.calls as [
         [string, [string, string]],
       ];
-      expect(stored).not.toContain(enrollment.secret);
-      expect(enrollment.secret).toMatch(/^[A-Z2-7]{32}$/);
-      expect(enrollment.otpauthUri).toContain(enrollment.secret);
+      expect(secrets.decrypt(stored, USER_ID)).toEqual(SECRET);
+      expect(Buffer.from(stored, 'base64').includes(SECRET)).toBe(false);
     });
 
     it('does not replace one that is already enabled', async () => {
-      dataSource.query.mockResolvedValue([]);
+      manager.query.mockResolvedValue([]);
 
       await expect(
-        createService().start(USER_ID, 'ana@ual.es'),
+        createService().start(transaction, USER_ID, SECRET),
+      ).rejects.toBeInstanceOf(TotpAlreadyEnabledError);
+    });
+
+    it('says whether it can be started before sending the code', async () => {
+      manager.findOneBy.mockResolvedValueOnce(storedTotp({ enabledAt: null }));
+      await expect(
+        createService().assertNotEnabled(USER_ID),
+      ).resolves.toBeUndefined();
+
+      manager.findOneBy.mockResolvedValueOnce(storedTotp());
+      await expect(
+        createService().assertNotEnabled(USER_ID),
       ).rejects.toBeInstanceOf(TotpAlreadyEnabledError);
     });
   });

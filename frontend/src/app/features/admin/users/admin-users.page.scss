@@ -19,7 +19,9 @@
 }
 
 .admin-users__main {
+  display: grid;
   grid-area: main;
+  gap: var(--space-base);
   min-width: 0;
 }
 
@@ -31,6 +33,25 @@
     position: sticky;
     top: calc(var(--admin-header-height) + var(--space-l));
   }
+}
+
+// «Tu cuenta», encima de la lista: una sola fila
+.admin-users__own {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-base);
+  padding: var(--space-s) var(--space-base);
+
+  > a {
+    flex: none;
+  }
+}
+
+.admin-users__own-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
 }
 
 // --- Lista ---

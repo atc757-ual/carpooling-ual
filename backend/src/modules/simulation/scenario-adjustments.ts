@@ -1,4 +1,9 @@
-import { DEFAULT_CAPACITY } from './engine/population';
+import {
+  BASELINE_OCCUPANCY,
+  DEFAULT_CAPACITY,
+  DRIVER_SHARE,
+} from './engine/population';
+import { STAFF_MORNING_SHARE } from './engine/staff';
 import type { ScenarioConfig, ScenarioPair } from './scenario-config';
 import { withOwnCarShare } from './sensitivity';
 
@@ -13,6 +18,12 @@ export interface ScenarioAdjustments {
   // Plazas de cada coche, con la del conductor
   vehicleCapacity?: number;
   cancellationRate?: number;
+  // Parte de quienes se apuntan que conduce; el resto, pasajeros
+  driverShare?: number;
+  // Parte del personal con turno de mañana; el resto, de tarde
+  staffMorningShare?: number;
+  // Personas por coche de los alumnos que van en coche sin la app
+  baselineOccupancy?: number;
 }
 
 const ADJUSTMENT_NAMES = [
@@ -22,6 +33,9 @@ const ADJUSTMENT_NAMES = [
   'timeWindowMin',
   'vehicleCapacity',
   'cancellationRate',
+  'driverShare',
+  'staffMorningShare',
+  'baselineOccupancy',
 ] as const satisfies readonly (keyof ScenarioAdjustments)[];
 
 // Los valores del escenario. Sin valor, los que sortea para cada persona (la
@@ -39,6 +53,13 @@ function currentValuesOf(config: ScenarioConfig): ScenarioAdjustments {
     vehicleCapacity:
       parameters.vehicleCapacities === undefined ? DEFAULT_CAPACITY : undefined,
     cancellationRate: Number(parameters.cancellationRate ?? 0),
+    driverShare: Number(parameters.driverShare ?? DRIVER_SHARE),
+    staffMorningShare: Number(
+      parameters.staffMorningShare ?? STAFF_MORNING_SHARE,
+    ),
+    baselineOccupancy: Number(
+      parameters.baselineOccupancy ?? BASELINE_OCCUPANCY,
+    ),
   };
 }
 
@@ -61,12 +82,25 @@ export function effectiveAdjustments(
     : Object.fromEntries(changed.map((name) => [name, adjustments[name]]));
 }
 
-// Usuarios y coche propio: la población, la misma en el escenario y la base
+// Usuarios, coche propio, turnos del personal y ocupación de los alumnos: la
+// población, la misma en el escenario y la base
 function withPopulation(
   config: ScenarioConfig,
-  { users, ownCarShare }: ScenarioAdjustments,
+  {
+    users,
+    ownCarShare,
+    staffMorningShare,
+    baselineOccupancy,
+  }: ScenarioAdjustments,
 ): ScenarioConfig {
-  const sized = { ...config, users: users ?? config.users };
+  const parameters = { ...config.parameters };
+  if (staffMorningShare !== undefined) {
+    parameters.staffMorningShare = staffMorningShare;
+  }
+  if (baselineOccupancy !== undefined) {
+    parameters.baselineOccupancy = baselineOccupancy;
+  }
+  const sized = { ...config, users: users ?? config.users, parameters };
   return ownCarShare === undefined
     ? sized
     : withOwnCarShare(sized, ownCarShare);
@@ -79,6 +113,7 @@ function withCarpooling(
     timeWindowMin,
     vehicleCapacity,
     cancellationRate,
+    driverShare,
   }: ScenarioAdjustments,
 ): ScenarioConfig {
   const parameters = { ...config.parameters };
@@ -91,6 +126,9 @@ function withCarpooling(
   }
   if (cancellationRate !== undefined) {
     parameters.cancellationRate = cancellationRate;
+  }
+  if (driverShare !== undefined) {
+    parameters.driverShare = driverShare;
   }
   return {
     ...config,

@@ -40,8 +40,28 @@
     </app-filters-card>
   </aside>
 
-  <!-- Columna de 8: la lista con su paginación -->
-  <section class="admin-users__main" aria-label="Lista de usuarios">
+  <!-- Columna de 8: la cuenta de quien mira y la lista con su paginación -->
+  <section class="admin-users__main" aria-label="Usuarios">
+    <!-- Su propia ficha, sin buscarse en la lista: en una sola fila -->
+    @if (ownAccount(); as account) {
+      <ion-card class="admin-users__own" role="region" aria-labelledby="own-account">
+        <h2 id="own-account" class="visually-hidden">Tu cuenta</h2>
+        <span class="admin-users__person">
+          <span class="admin-users__avatar" aria-hidden="true">{{ account.initials }}</span>
+          <span class="admin-users__identity">
+            <span class="admin-users__own-name">
+              <span class="admin-users__name">{{ account.name }}</span>
+              <span class="status admin-users__chip--info ion-hide-md-down" aria-hidden="true"
+                >Tu cuenta</span
+              >
+            </span>
+            <span class="admin-users__email">{{ account.roles }}</span>
+          </span>
+        </span>
+        <a class="admin-table__link" [routerLink]="[account.id]">Ver mi perfil</a>
+      </ion-card>
+    }
+
     <ion-card class="admin-list admin-list--padded">
       <div class="admin-list__head">
         <h2 class="admin-list__title">Lista de usuarios</h2>

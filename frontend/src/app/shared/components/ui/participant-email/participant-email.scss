@@ -23,11 +23,6 @@
   text-underline-offset: 0.15em;
 }
 
-// Solo informativo: sin enlace, en el gris de los detalles
-.participant-email--text {
-  color: var(--color-text-muted);
-}
-
 .participant-email__separator {
   flex: 0 0 auto;
   color: var(--color-text-muted);
@@ -57,6 +52,12 @@
     outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
   }
+}
+
+// Solo informativo: sin enlace, en el gris de los detalles (va detrás de
+// .participant-email para ganarle el color)
+.participant-email--text {
+  color: var(--color-text-muted);
 }
 
 // Un correo largo se corta con puntos suspensivos en vez de desbordar

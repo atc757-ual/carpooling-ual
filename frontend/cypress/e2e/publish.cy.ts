@@ -102,21 +102,26 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
       cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
       cy.contains('ion-button', 'Entrar').click();
-      cy.location('pathname').should('be.oneOf', ['/tabs/search', '/tabs/publish']);
+      cy.location('pathname').should('eq', '/tabs/live');
       cy.contains(isDesktop ? 'app-tabs .top-nav__link' : 'ion-tab-button', 'Publicar').click();
       cy.location('pathname').should('eq', '/tabs/publish');
     });
 
     it('goes through the steps: route, first vehicle, review with the declaration and published', () => {
-      // 1 · Trayecto: «Siguiente» espera a la dirección y al parking (vacío
-      // y sin «Ver en el mapa» hasta elegirlo)
+      // 1 · Trayecto: «Siguiente» sin la dirección ni el parking se queda en el
+      // paso y dice qué falta; el aviso cambia al elegir y se va al completarlo
       cy.get('app-publish-trip [aria-current="step"]').should('contain', 'Trayecto');
-      cy.contains('app-publish-trip ion-button', 'Siguiente').should('have.attr', 'disabled');
+      cy.contains('app-publish-trip ion-button', 'Siguiente').click();
+      cy.get('app-publish-trip .publish__missing[role="alert"]').should(
+        'contain',
+        'Falta elegir el origen y el destino.',
+      );
+      cy.get('app-publish-trip [aria-current="step"]').should('contain', 'Trayecto');
       choosePlace('app-publish-trip', 'Roquetas de Mar');
-      cy.get('app-publish-trip .route-fields__map-link').should('not.exist');
-      cy.contains('app-publish-trip ion-button', 'Siguiente').should('have.attr', 'disabled');
+      cy.get('app-publish-trip .route-fields__parking-input').should('have.prop', 'value', '');
+      cy.get('app-publish-trip .publish__missing').should('contain', 'Falta elegir el destino.');
       chooseParking('app-publish-trip', 'Parking P1');
-      cy.contains('app-publish-trip ion-button', 'Siguiente').should('not.have.attr', 'disabled');
+      cy.get('app-publish-trip .publish__missing').should('not.exist');
       cy.contains('app-publish-trip ion-button', 'Siguiente').click();
 
       // 2 · Vehículo: sin ninguno, se registra en una ventana y queda elegido
@@ -163,12 +168,14 @@ for (const viewport of VIEWPORTS) {
       });
       cy.get('app-publish-trip .vehicle-card--selected').should('contain', 'SEAT Ibiza');
       cy.get('app-publish-trip .vehicle-card--selected').should('contain', 'Azul');
-      cy.contains('app-publish-trip ion-button', 'Revisar detalle').click();
+      cy.contains('app-publish-trip ion-button', 'Siguiente').click();
 
       // 3 · Revisión: el resumen y, la primera vez, la declaración
       cy.get('app-publish-trip [aria-current="step"]').should('contain', 'Revisión');
       cy.get('app-publish-trip .route-timeline__stop').first().should('contain', 'Roquetas de Mar');
-      cy.contains('app-publish-trip button', 'Volver a Vehículo');
+      cy.get('app-publish-trip .publish__back')
+        .should('contain', 'Atrás')
+        .and('have.attr', 'aria-label', 'Atrás, volver a Vehículo');
       cy.contains('app-publish-trip ion-button', 'Publicar viaje').should('have.attr', 'disabled');
       cy.get('app-publish-trip app-declaration-field ion-checkbox').click();
       cy.contains('app-publish-trip ion-button', 'Publicar viaje').click();

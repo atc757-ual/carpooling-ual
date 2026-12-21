@@ -44,7 +44,7 @@ function openProfile(profiles: string[]): void {
   cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
-  cy.location('pathname').should('be.oneOf', ['/tabs/search', '/tabs/publish']);
+  cy.location('pathname').should('eq', '/tabs/live');
   // Mi perfil, en la cabecera (la del móvil o la de escritorio)
   cy.get('app-tabs .profile-button:visible').click();
   cy.location('pathname').should('eq', '/tabs/profile');
@@ -157,7 +157,7 @@ for (const viewport of VIEWPORTS) {
       openProfile(['passenger']);
 
       cy.contains('app-profile ion-item', 'Ayuda y soporte').click();
-      cy.location('pathname').should('eq', '/tabs/profile/help');
+      cy.location('pathname').should('eq', '/tabs/help');
       // Las de pasajero; las de conductor, en su pestaña
       cy.contains('.help-topic-card', 'Buscar y pedir plaza').should('be.visible');
       cy.contains('.help-topic-card', 'Publicar y conducir').should('not.exist');
@@ -168,7 +168,7 @@ for (const viewport of VIEWPORTS) {
       cy.get('.help-heading__search input:visible').type('margen');
       cy.contains('.help-search__item', '¿Qué es el margen horario?').click();
 
-      cy.location('pathname').should('eq', '/tabs/profile/help/f1');
+      cy.location('pathname').should('eq', '/tabs/help/f1');
       cy.contains('.help-answer__question', '¿Qué es el margen horario?');
       cy.contains('.help-answer', 'Cuánto antes o después de tu hora te viene bien.');
     });

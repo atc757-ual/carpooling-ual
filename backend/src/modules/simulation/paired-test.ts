@@ -7,7 +7,8 @@
 // - HE0: no hay diferencia. HE1: el escenario usa menos vehículos (contraste
 //   unilateral, porque HE1 tiene dirección).
 // - Bonferroni: hay cinco comparaciones (S1-S5 frente a S0), así que cada una
-//   se hace con alfa = 0,05 / 5 = 0,01.
+//   se hace con alfa = 0,05 / 5 = 0,01. S6 (el intervalo de la app) es
+//   exploratorio: no entra en la familia ni en el criterio de éxito.
 // - t pareado: se rechaza HE0 si la cota inferior del intervalo unilateral al
 //   99 % de la diferencia media queda por encima de cero.
 // - Wilcoxon de rangos con signo: comprobación sin suponer normalidad, con la

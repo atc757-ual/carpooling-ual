@@ -34,6 +34,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+// La etiqueta no cabe en media fila
+.adjustments__field--wide {
+  grid-column: 1 / -1;
+}
+
 .adjustments__reset {
   align-self: flex-start;
   margin: 0;

@@ -114,13 +114,13 @@
   color: var(--color-primary);
   font-size: var(--font-size-body-s); // 14px
   font-weight: var(--font-weight-semibold);
-  line-height: 1.2;
+  line-height: var(--line-height-body-s);
 }
 
 .search-results__time {
   color: var(--color-text-muted);
   font-size: var(--font-size-body-s);
-  line-height: 1.3;
+  line-height: var(--line-height-body-s);
   white-space: normal;
 
   &::first-letter {
@@ -232,6 +232,9 @@
 }
 
 .search-results__header {
+  position: relative; // encima del contenido, como un ion-header
+  z-index: 10;
+  flex: none;
   border-bottom: var(--border-width-s) solid var(--color-border-subtle);
   background: var(--color-surface);
 }
@@ -274,4 +277,8 @@
 .search-results__others {
   margin: 0;
   color: var(--color-text);
+}
+
+.search-results__outside {
+  margin-bottom: var(--space-s); // 8px, más los 8px del gap: 16px hasta «Ordenar por»
 }

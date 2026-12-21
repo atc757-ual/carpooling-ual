@@ -58,8 +58,10 @@
   // Sin el margen propio del mapa: ya lo da la tarjeta
   --live-trip-map-padding: 0px; // con unidad: va dentro de calc()
   --live-trip-map-height: calc(100dvh - var(--tab-bar-height) - 12rem); // 192px de cabecera
-  // 420px: con «Otras acciones» debajo, cabe todo sin desplazarse
-  --live-trip-map-height-desktop: 26.25rem; // 420px
+  // Desde la tableta, algo más alto si la ventana lo permite (lo que deja el
+  // menú, el título, la línea bajo el mapa y «Otras acciones»), entre 420 y
+  // 480px: más, quedaba demasiado alto
+  --live-trip-map-height-desktop: clamp(26.25rem, calc(100dvh - 32rem), 30rem);
 }
 
 @include bp.down(md) {
@@ -276,7 +278,7 @@ ion-spinner.pickup-slide__spinner {
   background: var(--color-primary-subtle);
   color: var(--color-link);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.3;
+  line-height: var(--line-height-caption);
 
   ion-icon {
     flex: none;

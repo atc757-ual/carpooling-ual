@@ -125,46 +125,101 @@ describe('TripResultCard', () => {
     ]);
   });
 
-  it('links the row to the trip detail with a label that describes the trip', () => {
+  // El nombre accesible del enlace sale de su contenido (sin aria-label)
+  const accessibleText = (root: HTMLElement): string =>
+    (root.querySelector('ion-item.trip-card')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+  it('links the row to the trip detail, named by what it shows', () => {
     const root = render(TRIP);
     const link = root.querySelector('ion-item.trip-card');
 
     expect(link?.getAttribute('href')).toBe('/tabs/search/trips/trip-1');
-    const label = link?.getAttribute('aria-label') ?? '';
-    // Todo lo que se ve, en frases y sin «→» (el lector decía «flecha derecha»)
-    expect(
-      label.startsWith(
-        'Ver viaje de Lucía: de 07:40 a 08:12, de Roquetas de Mar a Campus UAL · Parking P1. ',
-      ),
-    ).toBe(true);
-    expect(label).not.toContain('→');
-    expect(label).toContain(text(root, '.trip-card__seats'));
-    expect(label).toContain(text(root, '.trip-card__pickup'));
+    expect(link?.hasAttribute('aria-label')).toBe(false);
+    // La ruta no se ve, pero el lector la oye junto a las horas
+    const hidden = [...root.querySelectorAll('.visually-hidden')].map((node) =>
+      node.textContent?.trim(),
+    );
+    expect(hidden).toContain(', de Roquetas de Mar a Campus UAL · Parking P1.');
+    const name = accessibleText(root);
+    expect(name).toContain('07:40');
+    expect(name).toContain('08:12');
+    expect(name).toContain('Conduce: Lucía Cortés');
+    expect(name).toContain('2 plazas');
+    expect(name).toContain(text(root, '.trip-card__pickup'));
   });
 
   it('tells screen readers the best match and the expected delay', () => {
-    const root = render({ ...TRIP, expectedDelayMin: 10 }, { isBestMatch: true });
-    const label = root.querySelector('ion-item.trip-card')?.getAttribute('aria-label') ?? '';
+    const name = accessibleText(render({ ...TRIP, expectedDelayMin: 10 }, { isBestMatch: true }));
 
-    expect(label).toContain('Mejor coincidencia');
-    expect(label).toContain('Puede salir unos 10 min tarde');
+    expect(name).toContain('Mejor coincidencia');
+    expect(name).toContain('Puede salir unos 10 min tarde');
   });
 
-  it('marks the last seat', () => {
-    const root = render({ ...TRIP, freeSeats: 1 });
+  // Sin viajes en el rango: cuánto antes llega (al ir) o después sale (al volver)
+  it('says how far a trip is from the range, and nothing when it is inside', () => {
+    const outside = render({ ...TRIP, minutesOutsideRange: -90 });
+    expect(text(outside, '.trip-card__outside')).toBe('Llega 1 h 30 min antes de tu horario');
+    // También para el lector de pantalla, en el nombre del enlace
+    expect(accessibleText(outside)).toContain('Llega 1 h 30 min antes de tu horario');
+    TestBed.resetTestingModule();
+    expect(
+      text(
+        render({ ...TRIP, direction: 'from-campus', minutesOutsideRange: 30 }),
+        '.trip-card__outside',
+      ),
+    ).toBe('Sale 30 min después de tu horario');
+    TestBed.resetTestingModule();
+    expect(render(TRIP).querySelector('.trip-card__outside')).toBeNull();
+  });
 
-    expect(text(root, '.status--pending')).toBe('Última plaza');
-    expect(root.querySelector('.trip-card__seats')).toBeNull();
+  it('names the other parking it arrives at or leaves from, and nothing if it is the same', () => {
+    const other = render({ ...TRIP, otherParking: 'Parking P3 (Este)' });
+    expect(text(other, '.trip-card__parking')).toBe('Llega al Parking P3 (Este)');
+    TestBed.resetTestingModule();
+    expect(
+      text(
+        render({ ...TRIP, direction: 'from-campus', otherParking: 'Parking P3 (Este)' }),
+        '.trip-card__parking',
+      ),
+    ).toBe('Sale del Parking P3 (Este)');
+    TestBed.resetTestingModule();
+    expect(render(TRIP).querySelector('.trip-card__parking')).toBeNull();
+  });
+
+  it('shows two or more free seats in a green pill', () => {
+    const seats = render({ ...TRIP, freeSeats: 2, offeredSeats: 4 }).querySelector(
+      '.trip-card__seats',
+    );
+
+    expect(seats?.textContent?.trim()).toBe('2 plazas');
+    expect(seats?.classList).toContain('status--accepted');
+    expect(seats?.classList).not.toContain('status--pending');
+  });
+
+  it('tells the only seat when the trip offered just one', () => {
+    const seats = render({ ...TRIP, freeSeats: 1, offeredSeats: 1 }).querySelector(
+      '.trip-card__seats',
+    );
+
+    expect(seats?.textContent?.trim()).toBe('Única plaza');
+    expect(seats?.classList).toContain('status--pending');
+  });
+
+  it('marks the last seat when the trip offered more', () => {
+    const seats = render({ ...TRIP, freeSeats: 1, offeredSeats: 4 }).querySelector(
+      '.trip-card__seats',
+    );
+
+    expect(seats?.textContent?.trim()).toBe('Última plaza');
+    expect(seats?.classList).toContain('status--pending');
   });
 
   it('shows a trip already requested instead of its seats, also to screen readers', () => {
     const root = render({ ...TRIP, freeSeats: 1 }, { isRequested: true });
 
     expect(text(root, '.status--info')).toBe('Ya solicitado');
-    expect(root.querySelector('.status--pending')).toBeNull();
-    expect(root.querySelector('ion-item.trip-card')?.getAttribute('aria-label')).toContain(
-      'Ya solicitado',
-    );
+    expect(root.querySelector('.trip-card__seats')).toBeNull();
+    expect(accessibleText(root)).toContain('Ya solicitado');
   });
 
   it('highlights the best match only when told to', () => {

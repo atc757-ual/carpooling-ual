@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'live-car';
 
 // Con el alto de su contenido: arriba el paso y «Omitir», la app en pequeño, el
 // título y las partes de la app, y abajo los puntos y los botones
@@ -49,20 +50,20 @@
   align-items: center;
   gap: var(--space-xxs);
   color: var(--color-text-muted);
-  font-size: 0.625rem; // 10px
+  font-size: var(--font-size-mini); // 8px
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 
 .tour__screen-logo {
-  width: 1rem; // 16px
-  height: 1rem;
+  width: var(--icon-size-s); // 16px
+  height: var(--icon-size-s);
   border-radius: var(--radius-xs);
   display: grid;
   place-items: center;
   background: var(--color-text-muted);
   color: var(--color-surface-raised);
-  font-size: 0.625rem; // 10px
+  font-size: var(--icon-size-mini); // 12px
 }
 
 .tour__screen-group {
@@ -72,7 +73,7 @@
 
 // El hueco de la página, en gris
 .tour__screen-page {
-  height: 1.75rem; // 28px
+  height: var(--box-size-xs); // 28px
   border-radius: var(--radius-s);
   background: var(--color-border);
   opacity: 0.5;
@@ -105,11 +106,11 @@
 .tour__slot {
   display: grid;
   place-items: center;
-  width: 1.75rem; // 28px
-  height: 1.75rem;
+  width: var(--box-size-xs); // 28px
+  height: var(--box-size-xs);
   border-radius: var(--radius-full);
   color: var(--color-text-muted);
-  font-size: 1rem; // 16px
+  font-size: var(--icon-size-s); // 16px
   opacity: 0.45;
   transition:
     background-color 0.2s ease,
@@ -129,28 +130,24 @@
 }
 
 // La barra de abajo del móvil, como la de verdad: el icono con su nombre
-// debajo, en un recuadro, y el coche en su círculo sin nombre
+// debajo, en un recuadro (también Inicio, en el centro)
 @include bp.down(md) {
   .tour__screen-nav .tour__slot--text {
     display: flex;
     flex-direction: column;
-    gap: 0.0625rem; // 1px
+    gap: var(--space-xxs); // 2px
     width: auto;
     height: auto;
     padding: var(--space-xxs) var(--space-xs);
     border-radius: var(--radius-s);
-    font-size: 0.875rem; // 14px
+    font-size: var(--icon-size-xs); // 14px
 
     .tour__slot-label {
       display: block;
-      font-size: 0.4375rem; // 7px
+      font-size: var(--font-size-mini); // 8px
       font-weight: var(--font-weight-semibold);
       white-space: nowrap;
     }
-  }
-
-  .tour__screen-nav .tour__slot:not(.tour__slot--text) {
-    border: var(--border-width-m) solid var(--color-border);
   }
 }
 
@@ -163,10 +160,10 @@
     display: flex;
     gap: var(--space-xxs);
     width: auto;
-    height: 1.25rem; // 20px
+    height: var(--icon-size-base); // 20px
     padding: 0 var(--space-xs);
     border-radius: var(--radius-full);
-    font-size: 0.625rem; // 10px
+    font-size: var(--icon-size-mini); // 12px
   }
 
   .tour__screen-group {
@@ -175,7 +172,7 @@
 
   .tour__slot-label {
     display: inline;
-    font-size: 0.5rem; // 8px
+    font-size: var(--font-size-mini); // 8px
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
   }
@@ -227,13 +224,13 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--box-size-l);
+  height: var(--box-size-l);
   border-radius: var(--radius-full);
   background: var(--color-primary-subtle);
   color: var(--color-primary);
   margin: 0 var(--space-s) 0 0;
-  font-size: 1.25rem; // 20px
+  font-size: var(--icon-size-base); // 20px
 }
 
 .tour__item-text {
@@ -271,3 +268,66 @@
     transition: none;
   }
 }
+
+// Inicio en sus tres estados, en fila: cada uno como en la barra de abajo (el
+// icono en su círculo y el texto debajo) y, más abajo, cuándo se ve
+.tour__states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+// Sin viajes y con uno a la vista, en gris como en la barra: el azul es del
+// viaje en curso
+.tour__state-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xxs);
+  color: var(--color-text-muted);
+}
+
+.tour__state-circle {
+  display: grid;
+  place-items: center;
+  width: var(--box-size-l); // 40px
+  height: var(--box-size-l);
+  border: var(--border-width-m) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-subtle);
+  font-size: var(--icon-size-base); // 20px
+}
+
+.tour__state-label {
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+// En curso, como en la barra desde otra pestaña: el coche recorriendo el
+// círculo; el texto, en azul y en negrita para destacarlo de los otros
+.tour__state--live {
+  .tour__state-tab {
+    color: var(--color-link);
+  }
+
+  .tour__state-circle {
+    @include live-car.circle;
+  }
+
+  .tour__state-label {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+@include live-car.keyframes;

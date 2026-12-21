@@ -28,8 +28,8 @@ interface RunBody {
   status: string;
   progress: number;
   scenarioConfig: {
-    scenario: { name: string; users: number };
-    baseline: { users: number; adoptionRate: number };
+    scenario: { name: string; users: number; parameters: object };
+    baseline: { users: number; adoptionRate: number; parameters: object };
   };
   adjustments: Record<string, number> | null;
   criterionMet: boolean | null;
@@ -241,11 +241,33 @@ describe('Simulations API (e2e)', () => {
         replicas: 1,
         seed: 7,
         // La adopción es la del escenario: no cuenta como ajuste
-        adjustments: { users: 500, adoptionRate: 0.3, timeWindowMin: 30 },
+        adjustments: {
+          users: 500,
+          adoptionRate: 0.3,
+          timeWindowMin: 30,
+          driverShare: 0.5,
+          baselineOccupancy: 1.97,
+        },
       })
       .expect(201);
     const run = created.body as RunBody;
-    expect(run.adjustments).toEqual({ users: 500, timeWindowMin: 30 });
+    expect(run.adjustments).toEqual({
+      users: 500,
+      timeWindowMin: 30,
+      driverShare: 0.5,
+      baselineOccupancy: 1.97,
+    });
+    // Solo reparte a quienes se apuntan: no llega a la base
+    expect(run.scenarioConfig.scenario.parameters).toMatchObject({
+      driverShare: 0.5,
+    });
+    expect(run.scenarioConfig.baseline.parameters).not.toHaveProperty(
+      'driverShare',
+    );
+    // La ocupación sin la app es de la población: llega también a la base
+    expect(run.scenarioConfig.baseline.parameters).toMatchObject({
+      baselineOccupancy: 1.97,
+    });
     expect(run.scenarioConfig.scenario.users).toBe(500);
     expect(run.scenarioConfig.baseline.users).toBe(500);
     await waitForStatus(run.id, 'finished');
@@ -257,10 +279,34 @@ describe('Simulations API (e2e)', () => {
     expect(scenario).toMatchObject({ users: 1000, timeWindowMin: 15 });
   });
 
+  it('takes the adjusted staff shifts to the scenario and its baseline', async () => {
+    const created = await api('post', '')
+      .send({
+        ...PAIR,
+        replicas: 1,
+        seed: 1,
+        adjustments: { staffMorningShare: 0.7 },
+      })
+      .expect(201);
+
+    const run = created.body as RunBody;
+    expect(run.adjustments).toEqual({ staffMorningShare: 0.7 });
+    for (const config of [
+      run.scenarioConfig.scenario,
+      run.scenarioConfig.baseline,
+    ]) {
+      expect(config.parameters).toMatchObject({ staffMorningShare: 0.7 });
+    }
+    await waitForStatus(run.id, 'finished');
+  });
+
   it('rejects adjustments out of range or unknown (400)', async () => {
     for (const adjustments of [
       { users: 50 },
       { adoptionRate: 1.2 },
+      { staffMorningShare: 0.72 },
+      { driverShare: 0.33 },
+      { baselineOccupancy: 2.5 },
       { modalSplit: { own_car: 1 } },
     ]) {
       await api('post', '')

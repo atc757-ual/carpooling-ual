@@ -40,11 +40,12 @@ for (const viewport of VIEWPORTS) {
     it('makes an administrator set it up before the panel', () => {
       cy.intercept('POST', '/api/auth/login', session(['admin'], true));
       cy.intercept('POST', '/api/auth/refresh', session(['admin'], false));
+      cy.intercept('POST', '/api/users/me/totp/email-code', { statusCode: 202 }).as('emailCode');
       cy.intercept('POST', '/api/users/me/totp', {
         '@type': 'TotpEnrollment',
         secret: 'JBSWY3DPEHPK3PXP',
         otpauthUri: 'otpauth://totp/Carpooling%20UAL:ana?secret=JBSWY3DPEHPK3PXP',
-      });
+      }).as('start');
       cy.intercept('POST', '/api/users/me/totp/confirm', {
         '@type': 'TotpRecoveryCodes',
         recoveryCodes: CODES,
@@ -54,6 +55,10 @@ for (const viewport of VIEWPORTS) {
 
       cy.location('pathname').should('eq', '/protect-account');
       cy.contains('h1', 'Protege tu cuenta');
+      cy.wait('@emailCode');
+      cy.contains('ion-button', 'Reenviar código en');
+      cy.get('app-code-input input').first().type('654321');
+      cy.wait('@start').its('request.body').should('deep.equal', { emailCode: '654321' });
       cy.get('app-qr-code svg').should('be.visible');
       cy.get('app-code-input input').first().type('123456');
       cy.wait('@confirm')
@@ -75,6 +80,9 @@ for (const viewport of VIEWPORTS) {
 
       login();
       cy.contains('h1', 'Código de tu app autenticadora');
+      cy.contains('ion-button', 'Usar un código de recuperación').click();
+      cy.contains('Pide al administrador principal').should('be.visible');
+      cy.contains('ion-button', 'Usar mi app autenticadora').click();
       cy.get('app-code-input input').first().type('123456');
 
       cy.wait('@code')
@@ -88,7 +96,7 @@ for (const viewport of VIEWPORTS) {
       cy.intercept('POST', '/api/auth/refresh', session(['passenger'], false));
 
       login();
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
 
       cy.visit('/protect-account');
       cy.location('pathname').should('eq', '/tabs/profile');

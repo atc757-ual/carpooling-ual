@@ -36,6 +36,7 @@ const DAYS_AHEAD = 5;
 
 interface TripMatchBody {
   id: string;
+  campusParking: { id: string; name: string } | null;
   driver: { name: string; tripCount: number; rating: number | null };
   vehicle: { brand: string; model: string; color: string };
   offeredSeats: number;
@@ -78,7 +79,7 @@ describe('Matching API (e2e)', () => {
         model: 'Yaris',
         color: 'red',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     vehicleId = (vehicle.body as { id: string }).id;
@@ -151,6 +152,7 @@ describe('Matching API (e2e)', () => {
     expect(match).toMatchObject({
       '@type': 'TripMatch',
       href: `/api/trips/${tripId}`,
+      campusParking: { id: 'p1', name: 'Parking P1 (Sur)' },
       driver: {
         name: 'lucia',
         avatarKey: null,
@@ -178,6 +180,23 @@ describe('Matching API (e2e)', () => {
     expect(response.headers['x-result-count']).toBe(String(matches.length));
   });
 
+  it('gives no campus parking when there is none any more at its end', async () => {
+    // Como si el parking se hubiera movido tras publicar: el viaje acaba a
+    // 100 m. Se cambia el viaje y no el parking, que usan otras suites a la vez
+    await dataSource.query(
+      'UPDATE trips SET destination = ST_Project(destination, 100, 0) WHERE id = $1',
+      [tripId],
+    );
+
+    const response = await search().expect(200);
+
+    const match = (response.body as TripMatchBody[]).find(
+      ({ id }) => id === tripId,
+    );
+    expect(match).toBeDefined();
+    expect(match?.campusParking).toBeNull();
+  });
+
   it('leaves out trips far from the address, the other way or without seats', async () => {
     const ids = async (overrides: Record<string, unknown>) =>
       ((await search(overrides).expect(200)).body as TripMatchBody[]).map(
@@ -188,6 +207,90 @@ describe('Matching API (e2e)', () => {
     expect(await ids({ direction: 'from-campus' })).not.toContain(tripId);
     expect(await ids({ seats: 3 })).not.toContain(tripId);
   });
+
+  // Con la primera plaza aceptada el viaje pasa a confirmado, pero sigue
+  // admitiendo solicitudes: tiene que salir hasta que se llene
+  it('keeps a confirmed trip while it has seats left, and drops it when full', async () => {
+    const foundTrip = async () =>
+      ((await search().expect(200)).body as TripMatchBody[]).find(
+        ({ id }) => id === tripId,
+      );
+    const takeSeat = async (name: string) => {
+      const token = await tokenFor(name, ['passenger']);
+      const created = await api('post', `/trips/${tripId}/requests`, token)
+        .send({ pickupLocation: ON_THE_WAY })
+        .expect(201);
+      await api(
+        'post',
+        `/requests/${(created.body as { id: string }).id}/accept`,
+        driverToken,
+      ).expect(200);
+    };
+
+    await takeSeat('pedro');
+    expect(await foundTrip()).toMatchObject({
+      availableSeats: 1,
+      offeredSeats: 2,
+    });
+
+    await takeSeat('sara');
+    expect(await foundTrip()).toBeUndefined();
+  });
+
+  // Con más de MAX_CANDIDATES viajes cerca, los que no pueden llegar a la hora
+  // no ocupan el sitio de los que sí: 11 conductores pasan justo por la
+  // dirección del pasajero, pero llegan más de una hora antes; el viaje que
+  // encaja pasa algo más lejos y tiene que salir igual
+  it('keeps the trip that arrives on time when many closer ones arrive too early', async () => {
+    const earlyDeparture = new Date(departureAt.getTime() - 80 * MINUTES);
+    const earlyDrivers = [
+      'ana',
+      'bruno',
+      'carla',
+      'diego',
+      'eva',
+      'fran',
+      'gema',
+      'hugo',
+      'ines',
+      'jaime',
+      'karen',
+    ];
+    for (const [i, name] of earlyDrivers.entries()) {
+      const token = await tokenFor(name, ['driver']);
+      await api('put', '/users/me/driver-declaration', token).expect(200);
+      const vehicle = await api('post', '/vehicles', token)
+        .send({
+          plate: `${8800 + i}KLM`,
+          capacity: 3,
+          brand: 'Seat',
+          model: 'Ibiza',
+          color: 'blue',
+          engine: 'other',
+          declarationVersion: '1.1',
+        })
+        .expect(201);
+      await api('post', '/trips', token)
+        .send({
+          originName: 'En el camino',
+          destinationName: 'Campus UAL',
+          vehicleId: (vehicle.body as { id: string }).id,
+          origin: ON_THE_WAY,
+          destination: campusLocation,
+          departureAt: earlyDeparture,
+          offeredSeats: 2,
+          maxDetourM: 500,
+        })
+        .expect(201);
+    }
+
+    // Con el margen por defecto (±20 min)
+    const response = await search({ marginMin: undefined }).expect(200);
+
+    const ids = (response.body as TripMatchBody[]).map(({ id }) => id);
+    expect(ids).toContain(tripId);
+    // Registra a 11 conductores: tarda más que el límite por defecto
+  }, 60_000);
 
   it('returns offered seats and the driver completed-trip count', async () => {
     await dataSource.query(
@@ -243,5 +346,8 @@ describe('Matching API (e2e)', () => {
       'CAMPUS_PARKING_NOT_FOUND',
     );
     await search({ direction: 'sideways' }).expect(400);
+    // El rango de horas, de 5 min a 3 h
+    await search({ rangeMin: 2 }).expect(400);
+    await search({ rangeMin: 240 }).expect(400);
   });
 });

@@ -928,7 +928,7 @@
     },
     "/api/users/me/account-deletion": {
       "post": {
-        "description": "Sends a 6-digit confirmation code by email to the authenticated user (purpose account_deletion, valid for 15 minutes, at most one code per minute and 5 requests per recipient per 15 minutes; further requests are locked for 5 minutes). Fails first if the user has trips in progress or pending (ACCOUNT_HAS_ACTIVE_TRIPS).",
+        "description": "Sends a 6-digit confirmation code by email to the authenticated user (purpose account_deletion, valid for 15 minutes, at most one code per minute and 5 requests per recipient per 15 minutes; further requests are locked for 5 minutes). Fails first if the user has trips in progress or pending (ACCOUNT_HAS_ACTIVE_TRIPS) or is the principal administrator (ACCOUNT_IS_PRINCIPAL_ADMIN).",
         "operationId": "AccountDeletionController_requestCode",
         "parameters": [],
         "responses": {
@@ -956,7 +956,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: ACCOUNT_HAS_ACTIVE_TRIPS",
+            "description": "TMF630 error: ACCOUNT_HAS_ACTIVE_TRIPS, ACCOUNT_IS_PRINCIPAL_ADMIN",
             "content": {
               "application/json": {
                 "schema": {
@@ -1142,7 +1142,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: ACCOUNT_HAS_ACTIVE_TRIPS",
+            "description": "TMF630 error: ACCOUNT_HAS_ACTIVE_TRIPS, ACCOUNT_IS_PRINCIPAL_ADMIN",
             "content": {
               "application/json": {
                 "schema": {
@@ -1250,7 +1250,7 @@
         ]
       },
       "post": {
-        "description": "Returns a new key for the authenticator app. It needs the password, unless the access token comes straight from the login. Nothing changes at login until it is confirmed with a code.",
+        "description": "Returns a new key for the authenticator app, with the code sent by email. Nothing changes at login until it is confirmed with a code of the app.",
         "operationId": "TotpController_start",
         "parameters": [],
         "requestBody": {
@@ -1273,6 +1273,114 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED, INVALID_VERIFICATION_CODE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TmfValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TmfError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: TOTP_ALREADY_ENABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TMF630 error: TOO_MANY_ATTEMPTS, OTP_SEND_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start setting up two-factor authentication",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/me/totp/email-code": {
+      "post": {
+        "description": "It needs the password, unless the access token comes straight from the login. The code is valid for 15 minutes; at most one per minute and 5 requests per recipient per 15 minutes.",
+        "operationId": "TotpController_requestEmailCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestTotpEmailCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Setup code queued"
           },
           "400": {
             "description": "TMF630 error: VALIDATION_FAILED",
@@ -1325,7 +1433,7 @@
             }
           },
           "429": {
-            "description": "TMF630 error: TOO_MANY_LOGIN_ATTEMPTS",
+            "description": "TMF630 error: TOO_MANY_LOGIN_ATTEMPTS, OTP_SEND_RATE_LIMITED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1350,7 +1458,7 @@
             "bearer": []
           }
         ],
-        "summary": "Start setting up two-factor authentication",
+        "summary": "Send a 6-digit email code to set up two-factor authentication",
         "tags": [
           "users"
         ]
@@ -1574,6 +1682,107 @@
           }
         ],
         "summary": "Disable two-factor authentication",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/users/{id}/totp/reset": {
+      "post": {
+        "description": "RF-25. Only the principal administrator can do it, for someone who has lost the phone and the recovery codes. It removes the key and the recovery codes, closes all the sessions of that administrator and tells them by email. Their profiles do not change: they sign in with the password and set it up again with an email code.",
+        "operationId": "TotpAdminController_reset",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetTotpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Two-factor authentication reset"
+          },
+          "400": {
+            "description": "TMF630 error: VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TMF630 error: INVALID_ACCESS_TOKEN, ACCESS_TOKEN_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TMF630 error: PROFILE_REQUIRED, PRINCIPAL_ADMIN_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TMF630 error: USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TMF630 error: CANNOT_RESET_OWN_TOTP, TOTP_NOT_ENABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMF630 error: INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reset the two-factor authentication of another administrator",
         "tags": [
           "users"
         ]
@@ -2306,7 +2515,7 @@
     },
     "/api/users/{id}/profiles/{profile}": {
       "put": {
-        "description": "RF-25. Activating a profile the user does not have grants it (a granted driver profile still needs the driver declaration and a vehicle to publish trips). For the admin profile, deactivating removes it. The last active administrator cannot be removed, nor can administrators remove themselves. Deactivating a profile closes all the sessions of the user.",
+        "description": "RF-25. Activating a profile the user does not have grants it (a granted driver profile still needs the driver declaration and a vehicle to publish trips). For the admin profile, deactivating removes it. Only the principal administrator can grant or remove the admin profile or change any profile of another administrator, and nobody can remove their own admin profile. Deactivating a profile closes all the sessions of the user.",
         "operationId": "UsersController_setProfileActive",
         "parameters": [
           {
@@ -2374,7 +2583,7 @@
             }
           },
           "403": {
-            "description": "TMF630 error: PROFILE_REQUIRED",
+            "description": "TMF630 error: PROFILE_REQUIRED, PRINCIPAL_ADMIN_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2394,7 +2603,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: LAST_ADMIN, CANNOT_CHANGE_OWN_ADMIN",
+            "description": "TMF630 error: CANNOT_CHANGE_OWN_ADMIN",
             "content": {
               "application/json": {
                 "schema": {
@@ -2522,7 +2731,7 @@
     },
     "/api/users/{id}/account-access": {
       "put": {
-        "description": "RF-25. Accounts are never deleted by an administrator: disabling one keeps the user out until it is enabled again. Disabling closes all the sessions of the user and cancels their pending seat requests. It is rejected while the user has unfinished trips or accepted seats, for the administrator own account and for an active administrator (remove the admin profile first).",
+        "description": "RF-25. Accounts are never deleted by an administrator: disabling one keeps the user out until it is enabled again. Disabling closes all the sessions of the user and cancels their pending seat requests. It is rejected while the user has unfinished trips or accepted seats, and for the administrator own account. Only the principal administrator can do it with the account of another administrator, who keeps the admin profile.",
         "operationId": "AccountAccessController_setAccountAccess",
         "parameters": [
           {
@@ -2570,7 +2779,7 @@
             }
           },
           "403": {
-            "description": "TMF630 error: PROFILE_REQUIRED",
+            "description": "TMF630 error: PROFILE_REQUIRED, PRINCIPAL_ADMIN_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2590,7 +2799,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: CANNOT_DISABLE_OWN_ACCOUNT, ACCOUNT_IS_ADMIN, USER_HAS_ACTIVE_TRIPS",
+            "description": "TMF630 error: CANNOT_DISABLE_OWN_ACCOUNT, USER_HAS_ACTIVE_TRIPS",
             "content": {
               "application/json": {
                 "schema": {
@@ -6547,7 +6756,7 @@
     },
     "/api/trips": {
       "post": {
-        "description": "RF-04. The driver must be ready (RF-21): responsible declaration accepted and at least one active vehicle. The departure must be at least one hour away, and publishing is suspended for 7 days after 3 late cancellations in 30 days. The trip cannot overlap another active trip of the driver (departure to arrival plus the maximum detour), and a driver can have at most 4 trips that are not cancelled on the same day. With returnTrip, the return trip is published in the same transaction, with the same rules (it cannot overlap the outbound trip either): both or none. With repeatDates (only when multi-day publishing is on), the same trip and its return are also published on those days, at the same local time, with the rules of each day: all or none.",
+        "description": "RF-04. The driver must be ready (RF-21): responsible declaration accepted and at least one active vehicle. The departure must be at least 30 minutes away, and publishing is suspended for 7 days after 3 late cancellations in 30 days. The trip cannot overlap another active trip of the driver (departure to arrival plus the maximum detour), and a driver can have at most 4 trips that are not cancelled on the same day. With returnTrip, the return trip is published in the same transaction, with the same rules (it cannot overlap the outbound trip either): both or none. With repeatDates (only when multi-day publishing is on), the same trip and its return are also published on those days, at the same local time, with the rules of each day: all or none.",
         "operationId": "TripsController_publish",
         "parameters": [],
         "requestBody": {
@@ -8678,7 +8887,7 @@
             }
           },
           "409": {
-            "description": "TMF630 error: TRIP_NOT_OPEN, TRIP_FULL, CANNOT_REQUEST_OWN_TRIP, REQUEST_OVERLAPS_OWN_TRIP, REQUEST_ALREADY_EXISTS, TOO_MANY_PENDING_REQUESTS, REQUESTING_SUSPENDED, TRIP_CHANGED_RETRY",
+            "description": "TMF630 error: TRIP_NOT_OPEN, TRIP_FULL, CANNOT_REQUEST_OWN_TRIP, REQUEST_OVERLAPS_OWN_TRIP, REQUEST_ALREADY_EXISTS, TOO_MANY_PENDING_REQUESTS, REQUESTING_SUSPENDED, TRIP_CHANGED_RETRY, REQUEST_NOT_REPLACEABLE",
             "content": {
               "application/json": {
                 "schema": {
@@ -14035,7 +14244,7 @@
     },
     "/api/requests/{id}/relocation-options": {
       "get": {
-        "description": "Only for a request cancelled because its driver cancelled the trip, in the 30 minutes after the cancellation. Returns the trips going the same way, to the same campus parking and with the seats needed, by priority: the one that matches exactly (±15 min, picking the passenger up at the same point) in exactMatch, the others leaving within ±20 min in matches and the rest of that day in sameDayMatches. It requests nothing: the passenger requests the seat as usual.",
+        "description": "For a request cancelled because its driver cancelled the trip or was late, in the 30 minutes after the cancellation, or for my accepted seat on a trip in progress whose driver is late (warned and not boarded yet), to look for another trip without giving it up. Returns the trips going the same way, to the same campus parking and with the seats needed, by priority: the one that matches exactly (±15 min, picking the passenger up at the same point) in exactMatch, the others leaving within ±20 min in matches and the rest of that day in sameDayMatches. It requests nothing: the passenger requests the seat as usual.",
         "operationId": "RelocationController_findOptions",
         "parameters": [
           {
@@ -14125,7 +14334,7 @@
             "bearer": []
           }
         ],
-        "summary": "Trips like mine after the driver cancelled it",
+        "summary": "Trips like mine after the driver cancelled it or is late",
         "tags": [
           "matching"
         ]
@@ -16372,6 +16581,7 @@
                 "user.enabled",
                 "user.profile_activated",
                 "user.profile_deactivated",
+                "user.principal_admin_assigned",
                 "user.totp_enabled",
                 "user.totp_disabled",
                 "user.updated",
@@ -17898,6 +18108,11 @@
             "description": "True when the user has profiles and an administrator has deactivated all of them",
             "example": false
           },
+          "isPrincipalAdmin": {
+            "type": "boolean",
+            "description": "Whether I am the principal administrator, the only one who manages the other administrators (RF-25)",
+            "example": false
+          },
           "activeMode": {
             "type": "string",
             "enum": [
@@ -17907,11 +18122,6 @@
             "nullable": true,
             "description": "The mode the user travels with now, the same on every device; null until chosen",
             "example": "passenger"
-          },
-          "timeToleranceMin": {
-            "type": "number",
-            "description": "Default time margin of my searches, in minutes (± around the time)",
-            "example": 15
           },
           "avatarKey": {
             "type": "string",
@@ -17945,8 +18155,8 @@
           "language",
           "profiles",
           "isAccessRevoked",
+          "isPrincipalAdmin",
           "activeMode",
-          "timeToleranceMin",
           "avatarKey",
           "bio",
           "preferences",
@@ -18222,7 +18432,7 @@
           "recoveryCodesLeft"
         ]
       },
-      "StartTotpDto": {
+      "RequestTotpEmailCodeDto": {
         "type": "object",
         "properties": {
           "password": {
@@ -18231,6 +18441,20 @@
             "description": "Not needed with the access token returned by the login"
           }
         }
+      },
+      "StartTotpDto": {
+        "type": "object",
+        "properties": {
+          "emailCode": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "example": "123456",
+            "description": "The code sent by email"
+          }
+        },
+        "required": [
+          "emailCode"
+        ]
       },
       "TotpEnrollmentResource": {
         "type": "object",
@@ -18315,6 +18539,21 @@
             "description": "Single-use recovery code, instead of code"
           }
         }
+      },
+      "ResetTotpDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "example": "Lost the phone; identity confirmed in person",
+            "description": "Why the admin makes the change (audit)"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ProfileStatusResource": {
         "type": "object",
@@ -18514,17 +18753,6 @@
             "type": "boolean",
             "description": "Let the other person of my trips call me while the trip is in progress. Needs a verified phone (409 PHONE_NOT_VERIFIED)",
             "example": true
-          },
-          "timeToleranceMin": {
-            "type": "number",
-            "enum": [
-              5,
-              10,
-              15,
-              20
-            ],
-            "description": "Default time margin of my searches, in minutes (± around the time)",
-            "example": 15
           },
           "avatarKey": {
             "type": "string",
@@ -19128,7 +19356,7 @@
           "content": {
             "type": "string",
             "description": "Sanitized HTML: h2, h3, p, ul, ol, li, strong, b, em, i, br and links (http, https or mailto)",
-            "example": "<h2>1. Qué es UAL Carpool</h2><p>…</p>"
+            "example": "<h2>1. Qué es Carpooling UAL</h2><p>…</p>"
           },
           "changeType": {
             "type": "string",
@@ -19249,7 +19477,7 @@
           "content": {
             "type": "string",
             "description": "Sanitized HTML: h2, h3, p, ul, ol, li, strong, b, em, i, br and links (http, https or mailto)",
-            "example": "<h2>1. Qué es UAL Carpool</h2><p>…</p>"
+            "example": "<h2>1. Qué es Carpooling UAL</h2><p>…</p>"
           },
           "changeType": {
             "type": "string",
@@ -19320,7 +19548,7 @@
             "type": "string",
             "maxLength": 200000,
             "description": "HTML; it is sanitized before saving",
-            "example": "<h2>1. Qué es UAL Carpool</h2><p>…</p>"
+            "example": "<h2>1. Qué es Carpooling UAL</h2><p>…</p>"
           },
           "changeType": {
             "type": "string",
@@ -19979,13 +20207,23 @@
             "example": 1,
             "minimum": 1,
             "maximum": 4
+          },
+          "searchRangeControl": {
+            "type": "string",
+            "enum": [
+              "question",
+              "tape"
+            ],
+            "description": "How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons",
+            "example": "question"
           }
         },
         "required": [
           "@type",
           "href",
           "multiDayPublishing",
-          "maxSeatsPerRequest"
+          "maxSeatsPerRequest",
+          "searchRangeControl"
         ]
       },
       "SettingsEditorResource": {
@@ -20027,6 +20265,15 @@
             "example": 1,
             "minimum": 1,
             "maximum": 4
+          },
+          "searchRangeControl": {
+            "type": "string",
+            "enum": [
+              "question",
+              "tape"
+            ],
+            "description": "How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons",
+            "example": "question"
           },
           "delayThresholdMin": {
             "type": "number",
@@ -20094,6 +20341,7 @@
           "href",
           "multiDayPublishing",
           "maxSeatsPerRequest",
+          "searchRangeControl",
           "delayThresholdMin",
           "externalMailDelivery",
           "externalMailAvailable",
@@ -20166,6 +20414,15 @@
             "example": 25,
             "minimum": 0,
             "maximum": 120
+          },
+          "searchRangeControl": {
+            "type": "string",
+            "enum": [
+              "question",
+              "tape"
+            ],
+            "description": "How the passenger picks the time range in the search: one question with the time wheel (A, question) or a 24-hour tape that slides under a fixed needle (B, tape); in both, the margin (30, 45 or 60 min) is picked with buttons",
+            "example": "tape"
           }
         }
       },
@@ -21762,6 +22019,11 @@
             "type": "string",
             "format": "uuid",
             "description": "Towards the campus, on a trip that picks up at stops: the chosen stop (then pickupLocation and pickupName are not sent)"
+          },
+          "replacesRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "My accepted seat on a trip whose driver is late that this request replaces: I keep it until this one is accepted, and then it is cancelled without penalty"
           }
         }
       },
@@ -21936,7 +22198,13 @@
             "type": "string",
             "nullable": true,
             "example": "4821",
-            "description": "4-digit boarding code for pickup validation (visible to passenger)"
+            "description": "4-digit pick-up code for pickup validation (visible to passenger)"
+          },
+          "replacesRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "My accepted seat on a delayed trip that this request replaces: it is cancelled when this one is accepted (visible to passenger)"
           },
           "boardedAt": {
             "type": "string",
@@ -21983,6 +22251,7 @@
           "vehiclePlate",
           "rejectionReason",
           "boardCode",
+          "replacesRequestId",
           "boardedAt",
           "droppedOffAt",
           "droppedOffBy"
@@ -23708,6 +23977,13 @@
             "default": 20,
             "description": "Accepted difference with the desired time, in minutes"
           },
+          "rangeMin": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 180,
+            "description": "Range of times, in minutes, instead of marginMin: to the campus, arrivals from desiredAt minus rangeMin up to desiredAt (the latest arrival); from the campus, departures from desiredAt (the earliest) up to desiredAt plus rangeMin. Sorted by closeness to desiredAt; with no trip in the range, the closest ones outside it (minutesOutsideRange)",
+            "example": 30
+          },
           "seats": {
             "type": "number",
             "minimum": 1,
@@ -23748,6 +24024,23 @@
           "name",
           "location",
           "walkingDistanceM"
+        ]
+      },
+      "TripMatchParkingResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "p3"
+          },
+          "name": {
+            "type": "string",
+            "example": "Parking P3 (Este)"
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ]
       },
       "TripMatchResource": {
@@ -23830,6 +24123,22 @@
             "nullable": true,
             "example": 12,
             "description": "Minutes it may leave late because its driver is still on another trip that, according to the live digital twin, ends after this departure; null if no delay is expected"
+          },
+          "minutesOutsideRange": {
+            "type": "number",
+            "nullable": true,
+            "example": -60,
+            "description": "Searching with rangeMin and no trip in the range: how far this trip is from the range, in minutes (negative: before it). null if it is in the range or the search has no range"
+          },
+          "campusParking": {
+            "nullable": true,
+            "description": "The campus parking the trip arrives at (towards the campus) or leaves from (from the campus). It may not be the one searched for: the search also admits nearby parkings. null if no active parking is there any more",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripMatchParkingResource"
+              }
+            ]
           }
         },
         "required": [
@@ -23847,7 +24156,9 @@
           "stop",
           "timeDifferenceMin",
           "score",
-          "expectedDelayMin"
+          "expectedDelayMin",
+          "minutesOutsideRange",
+          "campusParking"
         ]
       },
       "RelocationOptionsResource": {
@@ -24594,6 +24905,30 @@
             "maximum": 0.5,
             "example": 0.1,
             "description": "Share of trips cancelled by the driver"
+          },
+          "driverShare": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 0.6,
+            "multipleOf": 0.05,
+            "example": 0.5,
+            "description": "Share of the car users who carpool as drivers (scenario only); the rest are passengers"
+          },
+          "staffMorningShare": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1,
+            "multipleOf": 0.05,
+            "example": 0.7,
+            "description": "Share of the staff who work the morning shift (scenario and baseline); the rest work the afternoon one"
+          },
+          "baselineOccupancy": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2,
+            "multipleOf": 0.01,
+            "example": 1.97,
+            "description": "People per car of the students who drive without the app (scenario and baseline): 1.2 and 1.3 from DGT and IDAE (2019), 1.97 from the UAL survey (2010)"
           }
         }
       },
@@ -25172,15 +25507,7 @@
         "type": "object",
         "properties": {
           "relocated": {
-            "description": "Passengers who left a delayed trip and found another one",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MetricStatResource"
-              }
-            ]
-          },
-          "stranded": {
-            "description": "Passengers who left a delayed trip and found no other one",
+            "description": "Passengers who found another trip and left the delayed one (nobody leaves without another trip)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MetricStatResource"
@@ -25188,7 +25515,7 @@
             ]
           },
           "recoveryPct": {
-            "description": "Relocated over those who left, in % (100 if nobody left)",
+            "description": "Relocated over those who searched, in % (100 if nobody searched)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MetricStatResource"
@@ -25202,13 +25529,21 @@
                 "$ref": "#/components/schemas/MetricStatResource"
               }
             ]
+          },
+          "arrivalDelayMinPerAffected": {
+            "description": "Minutes late per affected passenger against the original trip: arrival at the campus on the way there, departure from it on the way back",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
           }
         },
         "required": [
           "relocated",
-          "stranded",
           "recoveryPct",
-          "waitMinPerAffected"
+          "waitMinPerAffected",
+          "arrivalDelayMinPerAffected"
         ]
       },
       "TwinAblationStatsResource": {
@@ -25222,8 +25557,8 @@
               }
             ]
           },
-          "leftPassengers": {
-            "description": "Affected passengers who leave the trip (both variants)",
+          "searchedPassengers": {
+            "description": "Affected passengers who look for another trip without giving up their seat (both variants)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/MetricStatResource"
@@ -25231,7 +25566,7 @@
             ]
           },
           "withTwin": {
-            "description": "The twin alerts before the pick-up",
+            "description": "The twin alerts before the pick-up: the passenger searches right away",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TwinVariantStatsResource"
@@ -25239,7 +25574,7 @@
             ]
           },
           "withoutTwin": {
-            "description": "No alert: the passenger waits up to the threshold and searches with that much less margin",
+            "description": "No alert: the passenger waits up to the threshold at the pick-up and searches then, when more trips have left",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TwinVariantStatsResource"
@@ -25261,15 +25596,24 @@
                 "$ref": "#/components/schemas/MetricStatResource"
               }
             ]
+          },
+          "arrivalDelaySaved": {
+            "description": "Minutes late per affected passenger, without twin minus with (descriptive)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricStatResource"
+              }
+            ]
           }
         },
         "required": [
           "affectedPassengers",
-          "leftPassengers",
+          "searchedPassengers",
           "withTwin",
           "withoutTwin",
           "recoveryGain",
-          "waitSaved"
+          "waitSaved",
+          "arrivalDelaySaved"
         ]
       },
       "SimulationSummaryResource": {
@@ -25475,6 +25819,14 @@
             "maximum": 2147483647,
             "example": 20261101,
             "description": "Initial seed; replica i uses seed + i (paired seeds)"
+          },
+          "adjustments": {
+            "description": "Assumptions changed only for this run, which becomes exploratory: the scenario stays the same",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioAdjustmentsDto"
+              }
+            ]
           },
           "parameter": {
             "type": "string",
@@ -25877,24 +26229,25 @@
             "type": "number",
             "description": "Passengers alerted of a late driver"
           },
+          "searched": {
+            "type": "number",
+            "nullable": true,
+            "description": "Passengers who looked for another trip without giving up their seat; null on days simulated before 16/12/2026, when they gave it up first"
+          },
           "left": {
             "type": "number",
-            "description": "Alerted passengers who left the trip"
+            "description": "Passengers who left the delayed trip"
           },
           "relocated": {
             "type": "number",
-            "description": "Of those, found another trip"
-          },
-          "stranded": {
-            "type": "number",
-            "description": "Of those, left without a seat"
+            "description": "Passengers who found another trip"
           }
         },
         "required": [
           "alerts",
+          "searched",
           "left",
-          "relocated",
-          "stranded"
+          "relocated"
         ]
       },
       "UnmatchedByReasonResource": {
@@ -26306,6 +26659,10 @@
               "$ref": "#/components/schemas/ProfileStatusResource"
             }
           },
+          "isPrincipalAdmin": {
+            "type": "boolean",
+            "description": "The principal administrator is the only one who manages the other administrators"
+          },
           "statuses": {
             "type": "array",
             "description": "From the most to the least serious; active only alone",
@@ -26353,6 +26710,7 @@
           "name",
           "email",
           "profiles",
+          "isPrincipalAdmin",
           "statuses",
           "tripCount",
           "openIncidents",
@@ -26702,6 +27060,10 @@
               "$ref": "#/components/schemas/ProfileStatusResource"
             }
           },
+          "isPrincipalAdmin": {
+            "type": "boolean",
+            "description": "The principal administrator is the only one who manages the other administrators"
+          },
           "statuses": {
             "type": "array",
             "description": "From the most to the least serious; active only alone",
@@ -26799,6 +27161,10 @@
                 "$ref": "#/components/schemas/UserConsentsResource"
               }
             ]
+          },
+          "isTotpEnabled": {
+            "type": "boolean",
+            "description": "Whether the two-factor authentication is enabled. Only administrators can have it"
           }
         },
         "required": [
@@ -26808,6 +27174,7 @@
           "name",
           "email",
           "profiles",
+          "isPrincipalAdmin",
           "statuses",
           "tripCount",
           "openIncidents",
@@ -26822,7 +27189,8 @@
           "requests",
           "incidents",
           "lateCancellations",
-          "consents"
+          "consents",
+          "isTotpEnabled"
         ]
       },
       "LiftSuspensionDto": {
@@ -26914,6 +27282,7 @@
               "user.enabled",
               "user.profile_activated",
               "user.profile_deactivated",
+              "user.principal_admin_assigned",
               "user.totp_enabled",
               "user.totp_disabled",
               "user.updated",
@@ -27022,6 +27391,7 @@
               "user.enabled",
               "user.profile_activated",
               "user.profile_deactivated",
+              "user.principal_admin_assigned",
               "user.totp_enabled",
               "user.totp_disabled",
               "user.updated",

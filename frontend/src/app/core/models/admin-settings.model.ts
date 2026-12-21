@@ -1,3 +1,5 @@
+import { SearchRangeControl } from './platform-settings.model';
+
 // Los ajustes de la plataforma en el panel (GET/PATCH /api/admin/settings),
 // con su último cambio: sin fecha si nadie los ha cambiado y sin quién si su
 // cuenta ya no existe
@@ -22,6 +24,8 @@ export interface AdminPlatformSettings {
   // Margen horario de la simulación diaria (0: el del escenario); lo puede
   // cambiar una sugerencia del gemelo aceptada
   dailySimulationTimeWindowMin: number;
+  // Cómo se elige el rango de horas en Buscar (para probar las dos variantes)
+  searchRangeControl: SearchRangeControl;
   updatedAt: string | null;
   updatedBy: { id: string; name: string } | null;
 }
@@ -38,5 +42,6 @@ export type PlatformSettingsChange = Partial<
     | 'dailySimulation'
     | 'dailySimulationScenario'
     | 'dailySimulationTimeWindowMin'
+    | 'searchRangeControl'
   >
 >;

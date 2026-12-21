@@ -8,10 +8,10 @@ import { getFirstName } from '../../matching/trip-driver/trip-driver';
 import { formatTime } from '../../matching/trip-results';
 import { formatSeats } from '../../../shared/utils/seats.util';
 import { routeEnds } from '../my-trips/my-trips-summary';
-import { RouteText, routeLine } from '../../../shared/components/ui/route-text/route-text';
+import { RouteLines } from '../../../shared/components/ui/route-text/route-lines';
+import { routeLine } from '../../../shared/components/ui/route-text/route-text';
 import { PassengerTrip } from '../my-trips/trip-entries';
 import { passengerRequestLabel, TripsTab } from '../my-trips/trip-tabs';
-import { tripWayOf } from '../trip-way';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 import {
   closedRequestKey,
@@ -23,7 +23,7 @@ import {
 // No realizados, el estado es el motivo. Arriba, «Viajas» (su papel)
 @Component({
   selector: 'app-passenger-trip-card',
-  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, RouteText],
+  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, RouteLines],
   templateUrl: './passenger-trip-card.html',
   styleUrl: './passenger-trip-card.scss',
 })
@@ -34,7 +34,6 @@ export class PassengerTripCard {
   readonly time = computed(() => formatTime(this.item().trip.departureAt));
   readonly route = localizedComputed(() => routeEnds(this.item().trip));
   // «Ida al campus» o «Vuelta a casa», encima del trayecto
-  readonly way = computed(() => tripWayOf(this.item().trip));
   readonly statusLabel = localizedComputed(() =>
     passengerRequestLabel(this.item().request, this.item().trip),
   );
@@ -45,6 +44,10 @@ export class PassengerTripCard {
     () =>
       this.tab() !== 'cancelled' &&
       (this.item().request.status === 'accepted' || this.item().request.status === 'completed'),
+  );
+  // Con su plaza en un viaje en marcha: «En curso», en el azul de la marca
+  readonly isLive = computed(
+    () => this.item().request.status === 'accepted' && this.item().trip.status === 'in_progress',
   );
 
   // Lo que lee el lector de pantalla del enlace (cubre toda la tarjeta)
@@ -87,9 +90,8 @@ export class PassengerTripCard {
   // «Conduce Lucía Cortés · 2 plazas · Matrícula 1234BCD» (la matrícula, al confirmarla)
   readonly details = localizedComputed(() => {
     const { request, trip } = this.item();
-    // El código delante: «VJ-0042 · Conduce Mario · 1 plaza»
+    // «Conduce Mario · 1 plaza», junto al origen (el código, en el detalle)
     const parts = [
-      trip.code,
       translate('screens.passengerTripCard.drives', { name: trip.driver.name }),
       formatSeats(request.seats),
     ];

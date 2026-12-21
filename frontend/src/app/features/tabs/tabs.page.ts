@@ -9,7 +9,9 @@ import {
   inject,
   OnInit,
   signal,
+  untracked,
   viewChild,
+  WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -22,12 +24,13 @@ import {
   IonIcon,
   IonLabel,
   IonRouterLink,
+  type IonRouterOutlet,
+  IonSpinner,
   IonTabBar,
   IonTabButton,
   IonTabs,
   IonTitle,
   IonToolbar,
-  ModalController,
   NavController,
 } from '@ionic/angular';
 import { filter, map } from 'rxjs';
@@ -37,6 +40,7 @@ import {
   carSportOutline,
   chatbubblesOutline,
   helpCircleOutline,
+  homeOutline,
   logoGithub,
   logoLinkedin,
   logOutOutline,
@@ -47,7 +51,7 @@ import {
 } from 'ionicons/icons';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BackButtonPlugin } from '../../core/plugins/back-button-plugin';
-import { WELCOME_PATH } from '../../core/guards/redirect-paths';
+import { LIVE_PATH, WELCOME_PATH } from '../../core/guards/redirect-paths';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { confirmLogout } from '../../core/services/auth/confirm-logout';
 import { ConfirmService } from '../../core/services/ui/confirm.service';
@@ -69,8 +73,9 @@ import { NotificationsService } from '../../core/services/notifications/notifica
 import { ActiveModeService, TravelMode } from '../../core/services/users/active-mode.service';
 import { BrandGreeting } from '../../shared/components/ui/brand-greeting/brand-greeting';
 import { findTabHeading } from '../../core/models/tab-heading.model';
-import { LiveTripIntroModal } from './live-trip-intro-modal/live-trip-intro-modal';
 import { NextDepartureService, shortDeparture } from './next-departure.service';
+import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
+import { focusPageContent } from './skip-to-content';
 import { keepChromeInActivePage } from './tabs-chrome';
 import { bestEffort } from '../../shared/utils/best-effort.util';
 
@@ -93,6 +98,19 @@ const MESSAGES_TAB: Tab = {
   labelKey: 'common.nav.messages',
   icon: chatbubblesOutline,
 };
+// El contorno de chatbubbles-outline (Ionicons, MIT): al llegar un mensaje,
+// un trazo azul lo recorre por encima del icono
+export const MESSAGES_TRACE_PATHS = [
+  'M431 320.6c-1-3.6 1.2-8.6 3.3-12.2a34 34 0 0 1 2.1-3.1A162 162 0 0 0 464 215c.3-92.2-77.5-167-173.7-167-83.9 0-153.9 57.1-170.3 132.9a160.7 160.7 0 0 0-3.7 34.2c0 92.3 74.8 169.1 171 169.1 15.3 0 35.9-4.6 47.2-7.7s22.5-7.2 25.4-8.3a26.4 26.4 0 0 1 9.3-1.7 26 26 0 0 1 10.1 2l56.7 20.1a13.5 13.5 0 0 0 3.9 1 8 8 0 0 0 8-8 13 13 0 0 0-.5-2.7Z',
+  'M66.46 232a146.23 146.23 0 0 0 6.39 152.67c2.31 3.49 3.61 6.19 3.21 8s-11.93 61.87-11.93 61.87a8 8 0 0 0 2.71 7.68A8.17 8.17 0 0 0 72 464a7.3 7.3 0 0 0 2.91-.6l56.21-22a15.7 15.7 0 0 1 12 .2c18.94 7.38 39.88 12 60.83 12A159.2 159.2 0 0 0 284 432.11',
+];
+// Lo que dura cada animación (en el SCSS, lo mismo): la campana vibra y luego
+// sale su globo; el trazo recorre el bocadillo y al apagarse sale el globo
+export const BELL_RING_MS = 1200;
+export const MESSAGES_RING_MS = 1800;
+// Cómo entra el globo: desde cero si no había, o un salto si ya estaba
+export type BadgeIntro = 'pop' | 'bump';
+const RING_RESTART_MS = 50;
 // Cada cuánto se mira si hay mensajes nuevos (el punto de la pestaña)
 export const MESSAGES_REFRESH_MS = 30_000;
 export const NOTIFICATIONS_REFRESH_MS = 15_000;
@@ -103,12 +121,15 @@ export function badgeLabel(count: number): string {
 }
 
 const LIVE_TAB_INDEX = 2;
-// Las pantallas En curso (pasajero y conductor): cuelgan de Tus viajes, pero
-// en la navegación se marca el coche, no Tus viajes
-const LIVE_TRIP_URL = /^\/tabs\/trips\/(ride|drive)\//;
-// Ayuda vive bajo Mi perfil, pero en la cabecera es su propio botón: con
-// Ayuda abierta, Mi perfil no se marca
-const HELP_URL = /^\/tabs\/profile\/help(\/|\?|$)/;
+// La pestaña En curso y las pantallas del viaje en curso (pasajero y
+// conductor): estas cuelgan de Tus viajes, pero en la navegación se marca el
+// coche, no Tus viajes
+const LIVE_TRIP_URL = /^\/tabs\/(live(\?|$)|trips\/(ride|drive)\/)/;
+// Ayuda, con su botón en la cabecera
+const HELP_URL = /^\/tabs\/help(\/|\?|$)/;
+// Los destinos de Mi perfil con subruta se alcanzan volviendo a la sección,
+// no apilando de nuevo la ruta principal
+const PROFILE_DETAIL_URL = /^\/tabs\/profile\/[^/?]+(?:[/?]|$)/;
 
 // Qué lado guarda cada pestaña al entrar (y por dónde se abre la próxima vez)
 const SIDES: readonly { path: string; mode: TravelMode }[] = [
@@ -141,6 +162,7 @@ const SIDES: readonly { path: string; mode: TravelMode }[] = [
     IonIcon,
     IonLabel,
     IonRouterLink,
+    IonSpinner,
     IonTabBar,
     IonTabButton,
     IonTabs,
@@ -161,9 +183,9 @@ export class TabsPage implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly trips = inject(TripsService);
   private readonly navController = inject(NavController);
-  private readonly modalController = inject(ModalController);
   private readonly chat = inject(ChatService);
   private readonly nextDeparture = inject(NextDepartureService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
   protected readonly headingContent = inject(HeadingContentService);
   private readonly push = inject(PushNotificationsService);
   private readonly permissionPrompts = inject(PermissionPromptsService);
@@ -172,6 +194,7 @@ export class TabsPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly backButton = inject(BackButtonPlugin);
   private readonly chrome = viewChild.required<ElementRef<HTMLElement>>('chrome');
+  private readonly footer = viewChild.required<ElementRef<HTMLElement>>('footer');
   private readonly ionTabs = viewChild.required(IonTabs);
   private readonly tabsElement = viewChild.required('tabsEl', { read: ElementRef<HTMLElement> });
   private readonly history = inject(NavigationHistoryService);
@@ -183,7 +206,11 @@ export class TabsPage implements OnInit {
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
       map(() => {
-        if (!this.router.url.startsWith('/tabs/messages/')) {
+        // Solo dentro de las pestañas: esta pantalla sigue viva en la pila al
+        // entrar al panel, y allí borraba la franja de Configuración al
+        // cambiar de chip (?section=), que no vuelve a crear la pantalla
+        const url = this.router.url;
+        if (url.startsWith('/tabs/') && !url.startsWith('/tabs/messages/')) {
           this.headingContent.clear();
         }
         return findTabHeading(this.router.routerState.snapshot.root);
@@ -211,21 +238,42 @@ export class TabsPage implements OnInit {
     ),
     { initialValue: HELP_URL.test(this.router.url) },
   );
+  readonly isOnProfileDetail = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => PROFILE_DETAIL_URL.test(this.router.url)),
+    ),
+    { initialValue: PROFILE_DETAIL_URL.test(this.router.url) },
+  );
 
   // El coche siempre sirve: con un viaje en curso se enciende y lo abre; si no,
   // enseña cuándo sale el próximo y lo abre; y sin viajes, explica para qué es
   readonly liveTrip = this.chat.liveTrip;
   readonly nextTrip = computed(() => (this.liveTrip() ? null : this.nextDeparture.next()));
-  // El texto de debajo: «Hoy 07:40» con un próximo viaje; si no, «En curso»
+  // Al entrar, mientras se pregunta: un indicador de carga en su sitio, en vez
+  // de «Inicio» que enseguida pasa a la hora o a «En curso»
+  readonly liveTabPending = computed(
+    () => !this.chat.liveTripKnown() || (this.liveTrip() === null && !this.nextDeparture.isKnown()),
+  );
+  // El texto de debajo: «En curso» con el viaje en marcha, «Hoy 07:40» con un
+  // próximo; sin viajes, «Inicio» (es la pantalla de entrada; «En curso» sin
+  // viaje confundía)
   readonly liveTabText = computed(() => {
     this.language.currentLanguage();
+    if (this.liveTabPending()) {
+      return '';
+    }
     const next = this.nextTrip();
-    return next
-      ? shortDeparture(next.departureAt)
-      : this.transloco.translate('common.nav.liveTrip');
+    if (next) {
+      return shortDeparture(next.departureAt);
+    }
+    return this.transloco.translate(this.liveTrip() ? 'common.nav.liveTrip' : 'common.nav.home');
   });
   readonly liveTabLabel = computed(() => {
     this.language.currentLanguage();
+    if (this.liveTabPending()) {
+      return this.transloco.translate('common.nav.liveTripLoading');
+    }
     const next = this.nextTrip();
     if (next) {
       return this.transloco.translate('common.nav.nextTripOpen', {
@@ -241,7 +289,7 @@ export class TabsPage implements OnInit {
   // cada 15 segundos mientras la aplicación está visible.
   readonly unreadCount = this.notifications.unreadCount;
   readonly unreadCountLabel = computed(() => badgeLabel(this.unreadCount()));
-  readonly bellPulse = signal(false);
+  readonly bellRing = signal<BadgeIntro | null>(null);
   readonly bellLabel = computed(() => {
     this.language.currentLanguage();
     const count = this.unreadCount();
@@ -260,25 +308,67 @@ export class TabsPage implements OnInit {
   // desapercibido). Al entrar, en cada navegación y cada 30 s
   readonly unreadMessages = this.chat.unreadConversationCount;
   readonly unreadMessagesLabel = computed(() => badgeLabel(this.unreadMessages()));
+  readonly messagesRing = signal<BadgeIntro | null>(null);
+  protected readonly messagesTracePaths = MESSAGES_TRACE_PATHS;
 
   constructor() {
     keepChromeInActivePage({
       chrome: this.chrome,
       tabs: this.ionTabs,
       tabsElement: this.tabsElement,
+      footer: this.footer,
       destroyRef: this.destroyRef,
+    });
+    // Empezar o terminar un viaje cambia el que está en curso: al momento,
+    // sin esperar al siguiente sondeo (el próximo ya lo pide su servicio)
+    effect(() => {
+      if (this.myTripsChanges.version() > 0) {
+        untracked(() => void this.chat.refreshLiveTrip());
+      }
     });
     // El botón atrás del sistema (Android) pregunta también a las pestañas
     afterNextRender(() => this.backButton.trackOutlet(this.ionTabs().outlet, this.destroyRef));
     let previousVersion = this.notifications.arrivalVersion();
+    let previousUnread = this.notifications.unreadCount();
     effect(() => {
       const version = this.notifications.arrivalVersion();
+      const unread = this.notifications.unreadCount();
       if (version > previousVersion) {
-        previousVersion = version;
-        this.bellPulse.set(true);
-        setTimeout(() => this.bellPulse.set(false), 900);
+        // Un aviso nuevo suele ser un cambio hecho por otro (una plaza
+        // aceptada, un viaje cancelado o empezado): los viajes, al día
+        untracked(() => this.myTripsChanges.notify());
+        this.ring(this.bellRing, previousUnread > 0, BELL_RING_MS);
       }
+      previousVersion = version;
+      previousUnread = unread;
     });
+    let previousChatVersion = this.chat.arrivalVersion();
+    let previousChatUnread = this.chat.unreadConversationCount();
+    effect(() => {
+      const version = this.chat.arrivalVersion();
+      const unread = this.chat.unreadConversationCount();
+      if (version > previousChatVersion) {
+        this.ring(this.messagesRing, previousChatUnread > 0, MESSAGES_RING_MS);
+      }
+      previousChatVersion = version;
+      previousChatUnread = unread;
+    });
+  }
+
+  // Arranca la animación de llegada (de nuevo si ya estaba en marcha) y la
+  // quita al acabar
+  private readonly ringTimers = new Map<WritableSignal<BadgeIntro | null>, number>();
+  private ring(state: WritableSignal<BadgeIntro | null>, hadBadge: boolean, ms: number): void {
+    clearTimeout(this.ringTimers.get(state));
+    state.set(null);
+    // Un momento sin la clase, para que la animación vuelva a empezar
+    window.setTimeout(() => {
+      state.set(hadBadge ? 'bump' : 'pop');
+      this.ringTimers.set(
+        state,
+        window.setTimeout(() => state.set(null), ms),
+      );
+    }, RING_RESTART_MS);
   }
 
   protected readonly backIcon = arrowBackOutline;
@@ -286,28 +376,18 @@ export class TabsPage implements OnInit {
   protected readonly logoutIcon = logOutOutline;
   protected readonly profileIcon = personOutline;
   protected readonly helpIcon = helpCircleOutline;
-  protected readonly carIcon = carSportOutline;
+  // Sin viajes, «Inicio» con la casa, como una pestaña más; con un viaje
+  // próximo o en marcha, el coche en su círculo
+  readonly isHome = computed(() => !this.liveTrip() && !this.nextTrip());
+  readonly liveTabIcon = computed(() => (this.isHome() ? homeOutline : carSportOutline));
 
+  // Con un viaje en curso, directo a su mapa (un toque, con el coche en
+  // marcha); si no, la pestaña En curso, con el próximo o para qué sirve
   async handleLiveTab(): Promise<void> {
-    const next = this.nextTrip();
-    if (next) {
-      await this.router.navigateByUrl(next.link);
-    } else if (this.liveTrip()) {
+    if (this.liveTrip()) {
       await this.openLiveTrip();
     } else {
-      await this.explainLiveTrip();
-    }
-  }
-
-  private async explainLiveTrip(): Promise<void> {
-    const modal = await this.modalController.create({
-      component: LiveTripIntroModal,
-      cssClass: ['info-dialog', 'confirm-dialog'],
-    });
-    await modal.present();
-    const { role } = await modal.onDidDismiss();
-    if (role === 'search' || role === 'publish') {
-      await this.router.navigateByUrl(`/tabs/${role}`);
+      await this.router.navigateByUrl(LIVE_PATH);
     }
   }
 
@@ -353,10 +433,22 @@ export class TabsPage implements OnInit {
     return null;
   }
 
-  // La flecha de volver: a la pantalla anterior de la app (también si es de
-  // otra pestaña) o, si no hay ninguna, a la sección de la ruta
+  // La flecha de volver, como el gesto de deslizar del iPhone: a la pantalla
+  // de debajo en la pila de la pestaña (del detalle de un viaje, a Tus
+  // viajes, aunque se abriera desde el chat). Si la pestaña no tiene ninguna
+  // debajo (se abrió desde otra o desde un enlace), a la anterior de la app
+  // o, si tampoco la hay, a la sección de la ruta
   handleBack(fallbackUrl: string): void {
+    const outlet = this.ionTabs().outlet as IonRouterOutlet | undefined;
+    if (outlet?.canGoBack()) {
+      void outlet.pop();
+      return;
+    }
     this.history.back(fallbackUrl);
+  }
+
+  handleSkipToContent(): void {
+    focusPageContent(this.chrome().nativeElement);
   }
 
   // Salir: siempre con la misma confirmación que en Mi perfil
@@ -429,7 +521,7 @@ export class TabsPage implements OnInit {
       void this.notifications.refreshUnread();
       void this.chat.refreshUnread();
       void this.chat.refreshLiveTrip();
-      void this.nextDeparture.refresh();
+      this.nextDeparture.refresh();
     }
   }
 

@@ -58,7 +58,7 @@ import {
   UNSTARTED_TRIP_CANCEL_WINDOW_MIN,
 } from './trip-timing';
 
-// La salida, con al menos una hora de antelación (si ya pasó, manda
+// La salida, con al menos 30 minutos de antelación (si ya pasó, manda
 // DEPARTURE_IN_THE_PAST, que se comprueba antes)
 function assertDepartureLead(departureAt: Date): void {
   if (departureAt.getTime() - Date.now() < MIN_DEPARTURE_LEAD_MIN * MINUTE_MS) {
@@ -158,7 +158,7 @@ export class TripsService {
 
   // RF-04: publicar un viaje. Antes, RF-21: el conductor debe estar listo y
   // no tener la publicación suspendida por cancelaciones tardías; la salida,
-  // con al menos una hora de antelación. Con la hora de llegada, la salida se
+  // con al menos 30 minutos de antelación. Con la hora de llegada, la salida se
   // calcula con la ruta y el desvío máximo
   async publish(
     driverId: string,

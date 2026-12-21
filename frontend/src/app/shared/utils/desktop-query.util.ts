@@ -157,8 +157,12 @@ export function injectLiveSheet(pattern: RegExp): LiveSheetController {
     isLeaving = true;
     await modal?.dismiss();
   };
+  // La parada a la que va se apunta ya, sin esperar a que Ionic termine de
+  // subirla: si el contenido cambia a la vez (p. ej. las opciones del retraso
+  // sustituyen a la hoja), fitToContent la ve arriba y la ajusta a su altura
   const expand = (): void => {
     isExpanded = true;
+    breakpoint.set(topBreakpoint());
     void modal?.setCurrentBreakpoint(topBreakpoint());
   };
   // Si el contenido cambia de alto, la parada de arriba lo sigue; si la hoja

@@ -25,11 +25,10 @@
         <!-- Escritorio: los pasos en la columna de 8 y, en la de 4, «Tu
                las preguntas (pasos 1 y 2) o qué pasa después (3 y 4) -->
         <div class="publish__layout">
-          <!-- La columna de 8: arriba, fuera de la tarjeta, los avisos de la
-               pantalla (el viaje en curso o el próximo y la suspensión por
-               cancelaciones tardías); debajo, los pasos -->
+          <!-- La columna de 8: arriba, fuera de la tarjeta, el aviso de la
+               suspensión por cancelaciones tardías; debajo, los pasos. El
+               viaje en curso y el próximo, en la pestaña En curso -->
           <div class="publish__main">
-            <app-next-trip-card class="publish__next-trip" />
             @if (publishingSuspendedUntil(); as until) {
               <div
                 class="notice notice--danger notice--icon publish__suspended-notice"
@@ -58,26 +57,40 @@
                     (selected)="goToStep($event)"
                     [isComplete]="published() !== null"
                   />
-                  <!-- El viaje que se dejó a medias, recuperado del dispositivo -->
+                  <!-- El viaje que se dejó a medias, recuperado del dispositivo.
+                       «Empezar de nuevo», en la misma frase con aspecto de
+                       enlace (es un botón: borra el borrador, no navega) -->
                   @if (isDraftRestored() && published() === null) {
                     <output class="notice notice--info">
-                      <span>{{ 'publish.draft.restored' | transloco }}</span>
-                      <ion-button fill="clear" size="small" (click)="handleDiscardDraft()">
-                        {{ 'publish.draft.discard' | transloco }}
-                      </ion-button>
+                      <p>
+                        {{ 'publish.draft.restored' | transloco }}
+                        @if (isDraftTimeReplaced()) {
+                          {{ 'publish.draft.timeReplaced' | transloco }}
+                        }
+                        <button
+                          type="button"
+                          class="publish-draft__discard"
+                          (click)="handleDiscardDraft()"
+                        >
+                          {{ 'publish.draft.discard' | transloco }}
+                        </button>
+                      </p>
                     </output>
                   }
-                  <!-- Volver al paso anterior, por su nombre, junto al botón de
-                   seguir (también se puede desde los pasos hechos o con
+                  <!-- Volver al paso anterior: «‹ Atrás» a la izquierda, frente a
+                   «Siguiente ›» a la derecha. El lector de pantalla oye adónde
+                   vuelve (también se puede desde los pasos hechos o con
                    «Atrás» del navegador) -->
                   <ng-template #back>
                     @if (previousStep(); as previous) {
                       <button
-                        class="publish__secondary"
+                        class="publish__secondary publish__back"
                         type="button"
+                        [attr.aria-label]="'publish.backTo' | transloco: { step: previous.name }"
                         (click)="goToStep(previous.number)"
                       >
-                        {{ 'publish.backTo' | transloco: { step: previous.name } }}
+                        <ion-icon [icon]="icons.back" aria-hidden="true" />
+                        {{ 'publish.previousStep' | transloco }}
                       </button>
                     }
                   </ng-template>
@@ -86,7 +99,12 @@
                     @case (1) {
                       <!-- Ruta: trayecto, fecha y hora y, a la derecha del desvío,
                        «Siguiente» -->
-                      <app-route-fields [controls]="tripForm.controls" [showLabel]="false" />
+                      <app-route-fields
+                        [controls]="tripForm.controls"
+                        [showLabel]="false"
+                        [showErrors]="hasTriedNext()"
+                        [errorAttempt]="nextAttempts()"
+                      />
                       <div class="publish__grid">
                         <app-datetime-field
                           formControlName="date"
@@ -141,12 +159,22 @@
                       <!-- El margen para recoger lo calcula el sistema (con las
                          plazas y los metros, o con las paradas): sin campo -->
                       <div class="publish__actions">
+                        <!-- Tras pulsar «Siguiente» sin el trayecto: qué falta (los
+                             campos, solo en rojo). Se anuncia al aparecer y al cambiar -->
+                        @if (missingRoute(); as missing) {
+                          <div
+                            class="notice notice--danger notice--icon publish__missing"
+                            role="alert"
+                          >
+                            <ion-icon [icon]="icons.suspended" aria-hidden="true" />
+                            <p>{{ missing }}</p>
+                          </div>
+                        }
                         <ion-button
                           class="publish__next"
                           type="submit"
                           [disabled]="
                             isSuspended() ||
-                            !isRouteComplete() ||
                             departureTooSoon() ||
                             isMissingStops() ||
                             isReturnTooEarly() ||
@@ -154,6 +182,7 @@
                           "
                         >
                           {{ 'publish.next' | transloco }}
+                          <ion-icon slot="end" [icon]="icons.next" aria-hidden="true" />
                         </ion-button>
                       </div>
                     }
@@ -195,8 +224,10 @@
                                 class="publish__next"
                                 type="submit"
                                 [disabled]="isSuspended() || !selectedVehicle()"
-                                >{{ 'publish.revisarDetalle' | transloco }}</ion-button
                               >
+                                {{ 'publish.next' | transloco }}
+                                <ion-icon slot="end" [icon]="icons.next" aria-hidden="true" />
+                              </ion-button>
                             </div>
                           </app-vehicle-picker>
                         }
@@ -255,7 +286,12 @@
                           @if (isSaving()) {
                             <ion-spinner slot="start" name="crescent" aria-hidden="true" />
                           }
-                          {{ 'publish.publicarViaje' | transloco }}
+                          {{
+                            (publishTripCount() > 1
+                              ? 'publish.publicarViajes'
+                              : 'publish.publicarViaje'
+                            ) | transloco: { count: publishTripCount() }
+                          }}
                         </ion-button>
                       </div>
                     }
@@ -338,15 +374,43 @@
             @if (stops(); as stops) {
               <app-route-timeline [stops]="stops" />
             }
-            <!-- Como la fila de un resultado (TripRow): una línea de
-                        datos y el vehículo debajo -->
-            <p class="publish__meta text-body-s">
-              {{ dateLabel() }} ·
-              {{
-                (tripForm.controls.seats.value === 1 ? 'publish.meta.one' : 'publish.meta.other')
-                  | transloco: { count: tripForm.controls.seats.value, margin: detourBudget() }
-              }}
-            </p>
+            <!-- Los datos en filas de etiqueta y valor; el vehículo, debajo -->
+            <dl class="publish__review-facts">
+              <div>
+                <dt>{{ 'publish.review.date' | transloco }}</dt>
+                <dd>{{ dateLabel() }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'publish.review.seats' | transloco }}</dt>
+                <dd>
+                  {{
+                    (tripForm.controls.seats.value === 1
+                      ? 'publish.meta.one'
+                      : 'publish.meta.other'
+                    ) | transloco: { count: tripForm.controls.seats.value, margin: detourBudget() }
+                  }}
+                </dd>
+              </div>
+              <!-- Ya publicado, en su lugar van las paradas con su hora -->
+              @if (publishedStops().length === 0 && pickupSummary(); as pickup) {
+                <div>
+                  <dt>{{ 'publish.review.pickup' | transloco }}</dt>
+                  <dd>{{ pickup }}</dd>
+                </div>
+              }
+              @if (returnSummary(); as back) {
+                <div>
+                  <dt>{{ 'publish.review.return' | transloco }}</dt>
+                  <dd>{{ back }}</dd>
+                </div>
+              }
+              @if (repeatSummary(); as repeat) {
+                <div>
+                  <dt>{{ 'publish.review.repeats' | transloco }}</dt>
+                  <dd>{{ repeat }}</dd>
+                </div>
+              }
+            </dl>
             @if (publishedStops().length > 0) {
               <!-- Ya publicado: las paradas en orden, con su hora -->
               <ol
@@ -359,14 +423,6 @@
                   </li>
                 }
               </ol>
-            } @else if (pickupSummary(); as pickup) {
-              <p class="publish__meta text-body-s">{{ pickup }}</p>
-            }
-            @if (returnSummary(); as back) {
-              <p class="publish__meta text-body-s">{{ back }}</p>
-            }
-            @if (repeatSummary(); as repeat) {
-              <p class="publish__meta text-body-s">{{ repeat }}</p>
             }
             @if (selectedVehicle(); as vehicle) {
               <p class="publish__vehicle text-body-s text-color-muted">

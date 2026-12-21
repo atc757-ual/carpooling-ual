@@ -84,7 +84,7 @@ describe('Seat requests API (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     const trip = await api('post', '/trips', driver)
@@ -286,6 +286,7 @@ describe('Seat requests API (e2e)', () => {
       vehiclePlate: null,
       rejectionReason: null,
       boardCode: null,
+      replacesRequestId: null,
       boardedAt: null,
       droppedOffAt: null,
       droppedOffBy: null,

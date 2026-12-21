@@ -123,20 +123,30 @@
         <span>{{ 'conversation.closed' | transloco }}</span>
       </output>
     } @else {
-      <!-- De un toque: útiles con el coche en marcha -->
-      <fieldset class="conversation-footer__quick">
-        <legend class="visually-hidden">{{ 'conversation.quickReplies' | transloco }}</legend>
-        @for (quickReply of quickReplies(); track quickReply) {
-          <button
-            type="button"
-            class="quick-reply"
-            [attr.aria-busy]="isSending()"
-            (click)="handleQuickReply(quickReply)"
-          >
-            {{ quickReplyText(quickReply) }}
-          </button>
-        }
-      </fieldset>
+      <!-- De un toque: útiles con el coche en marcha. Al escribir se ocultan
+           (ya no hacen falta), salvo al conductor en viaje -->
+      @if (!draft() || isDriverOnTrip()) {
+        <fieldset
+          class="conversation-footer__quick"
+          appScrollEdges
+          #quickEdges="scrollEdges"
+          [class.conversation-footer__quick--more-start]="quickEdges.canScrollBack()"
+          [class.conversation-footer__quick--more-end]="quickEdges.canScrollForward()"
+        >
+          <legend class="visually-hidden">{{ 'conversation.quickReplies' | transloco }}</legend>
+          @for (quickReply of quickReplies(); track quickReply) {
+            <button
+              type="button"
+              class="quick-reply"
+              [class.quick-reply--large]="isDriverOnTrip()"
+              [attr.aria-busy]="isSending()"
+              (click)="handleQuickReply(quickReply)"
+            >
+              {{ quickReplyText(quickReply) }}
+            </button>
+          }
+        </fieldset>
+      }
       <!-- Escribir, siempre (también el conductor: puede estar parado); con el
            viaje en marcha, se le recuerda que mejor las respuestas rápidas -->
       @if (isDriverOnTrip()) {
@@ -147,16 +157,16 @@
       <form class="conversation-footer__form" (submit)="$event.preventDefault(); handleSendText()">
         <ion-textarea
           class="conversation-footer__input"
-          fill="outline"
           [autoGrow]="true"
           [rows]="1"
           [maxlength]="maxLength"
-          [counter]="true"
           [placeholder]="'conversation.placeholder' | transloco"
           [attr.aria-label]="'conversation.messageLabel' | transloco"
           [value]="draft()"
           (ionInput)="handleDraft($event.detail.value)"
           (keydown.enter)="handleEnter($event)"
+          (keydown.alt.enter)="handleLineBreak($event)"
+          (keydown.control.enter)="handleLineBreak($event)"
         />
         <ion-button
           class="conversation-footer__send"
@@ -171,6 +181,12 @@
           }
         </ion-button>
       </form>
+      <!-- El contador, solo cerca del límite: el resto del tiempo no ocupa sitio -->
+      @if (draft().length >= counterFrom) {
+        <p class="text-body-s conversation-footer__counter" aria-live="polite">
+          {{ draft().length }} / {{ maxLength }}
+        </p>
+      }
     }
   </footer>
 }
@@ -216,7 +232,7 @@
       <span
         class="conversation__trip-status status"
         [class.status--accepted]="current.trip.status === 'confirmed'"
-        [class.status--info]="current.trip.status === 'in_progress'"
+        [class.status--live]="current.trip.status === 'in_progress'"
         >{{ statusLabel() }}</span
       >
     }

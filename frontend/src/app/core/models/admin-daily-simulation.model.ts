@@ -17,11 +17,13 @@ export interface DailyWeather {
   isRainy: boolean;
 }
 
+// Desde el 16/12/2026 el pasajero busca otro viaje sin soltar su plaza y solo
+// la deja si lo encuentra; searched es null en los días de antes
 export interface DailyDelays {
   alerts: number;
+  searched: number | null;
   left: number;
   relocated: number;
-  stranded: number;
 }
 
 export interface DailyUnmatched {

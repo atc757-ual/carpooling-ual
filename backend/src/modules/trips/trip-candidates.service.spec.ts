@@ -79,6 +79,11 @@ describe('TripCandidatesService', () => {
       PICKUP_RADIUS_M,
       MAX_CANDIDATES,
       WALK_RADIUS_M,
+      // Sin ventana de llegada en la consulta, no se filtra por ella; sin hora
+      // pedida, no se ordena por ella
+      null,
+      null,
+      null,
     ]);
     // El desvío de todo el viaje con las recogidas ya aceptadas y esta
     expect(planWith).toHaveBeenCalledWith(
@@ -109,6 +114,37 @@ describe('TripCandidatesService', () => {
       distanceKm: 0.46,
       stop: null,
     });
+  });
+
+  it('keeps only the trips that can arrive in the window, closest in time first', async () => {
+    query.mockResolvedValue([]);
+    const arrivalFrom = new Date('2026-10-28T07:40:00Z');
+    const arrivalTo = new Date('2026-10-28T08:20:00Z');
+    const timeTarget = new Date('2026-10-28T08:20:00Z');
+
+    await service.findCandidates({
+      ...QUERY,
+      arrivalFrom,
+      arrivalTo,
+      timeTarget,
+    });
+
+    const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+    // Llega entre la salida más la ruta directa y eso más todo su desvío
+    expect(sql).toContain(
+      't.departure_at + make_interval(mins => r.direct_duration_min)',
+    );
+    expect(sql).toContain(
+      'make_interval(mins => r.direct_duration_min + t.max_detour_min)',
+    );
+    // Antes de quedarse con MAX_CANDIDATES: primero los más cercanos a la hora
+    // pedida (la llegada al ir; la salida al volver), no al centro de la
+    // ventana: con un rango hacia atrás, la hora pedida es su final
+    expect(sql).toMatch(/ORDER BY CASE WHEN \$16::timestamptz IS NULL/);
+    expect(sql).toContain(
+      'ELSE abs(extract(epoch FROM t.departure_at - $16::timestamptz))',
+    );
+    expect(params.slice(13)).toEqual([arrivalFrom, arrivalTo, timeTarget]);
   });
 
   it('picks up at the nearest stop of a trip with stops', async () => {

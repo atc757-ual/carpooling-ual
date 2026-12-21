@@ -9,7 +9,8 @@ export interface Factor {
   isAssumption: boolean;
 }
 
-export const FACTORS_VERSION = 'day-factors@2026-12-09';
+// 2026-12-17: la lluvia ya no cambia el reparto modal
+export const FACTORS_VERSION = 'day-factors@2026-12-17';
 
 const assumption = (value: number): Factor => ({
   value,

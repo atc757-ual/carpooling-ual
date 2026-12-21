@@ -35,6 +35,7 @@ export interface ScenarioPair {
 const POPULATION_PARAMETERS: ReadonlySet<string> = new Set([
   'staffUsers',
   'staffMorningShare',
+  'baselineOccupancy',
 ]);
 
 // El mismo día con y sin carpooling: la base toma la población del escenario

@@ -1,6 +1,7 @@
 import { provideAppTransloco } from './core/i18n/testing-transloco';
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn, provideRouter, Route, UrlTree } from '@angular/router';
+import { Component } from '@angular/core';
+import { CanActivateFn, provideRouter, Route, Router, UrlTree } from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth/auth.service';
 import { LegalDocumentsService } from './core/services/users/legal-documents.service';
@@ -20,24 +21,19 @@ function collectLazyLoaders(routeList: readonly Route[]): (() => unknown)[] {
 }
 
 describe('application routes', () => {
-  it('opens Search with a passenger profile, and Publish for a driver only', () => {
+  // Siempre Inicio (el próximo viaje o, sin viajes, Buscar y Publicar), con
+  // el título que se desplaza con el contenido en el móvil
+  it('opens Inicio, whatever the profiles of the user', () => {
     const tabsRoute = routes.find(({ path }) => path === 'tabs');
-    const redirectTo = tabsRoute?.children?.find(({ path }) => path === '')?.redirectTo;
-    const landingFor = (isPassenger: boolean): unknown => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideAppTransloco(),
-          { provide: AuthService, useValue: { hasProfile: () => isPassenger } },
-        ],
-      });
-      return TestBed.runInInjectionContext(() =>
-        typeof redirectTo === 'function' ? redirectTo({} as never) : redirectTo,
-      );
-    };
+    const children = tabsRoute?.children ?? [];
 
-    expect(landingFor(true)).toBe('/tabs/search');
-    expect(landingFor(false)).toBe('/tabs/publish');
+    expect(children.find(({ path }) => path === '')?.redirectTo).toBe('/tabs/live');
+    const live = children.find(({ path }) => path === 'live');
+    expect(live?.loadComponent).toBeTypeOf('function');
+    expect(live?.data?.['heading']).toMatchObject({
+      title: 'routes.live.title',
+      scrollsWithContent: true,
+    });
   });
 
   it('opens the admin panel on the trips and has one route per screen', () => {
@@ -46,11 +42,14 @@ describe('application routes', () => {
 
     expect(entry.redirectTo).toBe('trips');
     // Una por pantalla (las pestañas también: la Calibración del gemelo), y
-    // Usuarios, Incidencias y Viajes con su detalle
+    // Usuarios, Incidencias, Viajes, las ejecuciones de Simulación y los días
+    // simulados con su detalle
     expect(sections.map(({ path }) => path).sort()).toEqual(
       [
         'simulation',
         'simulation/daily',
+        'simulation/daily/:date',
+        'simulation/runs/:id',
         'digital-twin',
         'digital-twin/calibration',
         'digital-twin/diagram',
@@ -127,6 +126,49 @@ describe('application routes', () => {
 
     // Error -> stays, the page offers a retry
     expect(await runGuard(true, [], true)).toBe(true);
+  });
+
+  // Ayuda es su propia sección (como Notificaciones), no una pantalla de Mi
+  // perfil: al ir entre las dos se cambia de sección, sin deslizarse
+  it('has Help as its own section, with its questions under it', () => {
+    const children = routes.find(({ path }) => path === 'tabs')?.children ?? [];
+
+    expect(children.find(({ path }) => path === 'help')?.data?.['heading']).toMatchObject({
+      title: 'routes.help.title',
+      isHeadingFixed: true,
+    });
+    expect(children.find(({ path }) => path === 'help/:id')?.data?.['heading']).toMatchObject({
+      backHref: '/tabs/help',
+      breadcrumbs: [{ label: 'routes.crumbs.help', href: '/tabs/help' }],
+    });
+  });
+
+  it('takes the old links of Help (sent emails, saved notices) to the new one', async () => {
+    @Component({ template: '' })
+    class BlankPage {}
+    const redirects = (routes.find(({ path }) => path === 'tabs')?.children ?? []).filter(
+      ({ path }) => path?.startsWith('profile/help'),
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: 'tabs',
+            children: [
+              ...redirects,
+              { path: 'help', component: BlankPage },
+              { path: 'help/:id', component: BlankPage },
+            ],
+          },
+        ]),
+      ],
+    });
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/tabs/profile/help?incident=i7');
+    expect(router.url).toBe('/tabs/help?incident=i7');
+    await router.navigateByUrl('/tabs/profile/help/f1');
+    expect(router.url).toBe('/tabs/help/f1');
   });
 
   it('registers the profile subpages for preferences and settings', () => {

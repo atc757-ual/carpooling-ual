@@ -2,7 +2,12 @@
      línea de ruta, y cuándo y cuántas plazas) y, a la derecha, el lápiz para
      editarla. En escritorio va en la columna de 4 -->
 @if (search()) {
-  <ion-header class="search-results__header ion-no-border ion-hide-md-up">
+  <!-- Una sección con nombre y no ion-header: la cabecera (banner) ya es la de
+       la app, con volver y el título -->
+  <section
+    class="search-results__header ion-hide-md-up"
+    [attr.aria-label]="'searchResults.summaryLabel' | transloco"
+  >
     <div class="search-results__summary">
       <div class="search-results__summary-text">
         <app-route-timeline [stops]="stops()" />
@@ -17,12 +22,15 @@
         <ion-icon [icon]="editIcon" aria-hidden="true" />
       </button>
     </div>
-  </ion-header>
+  </section>
 }
 
 <ion-content>
   <div class="tab-page search-results">
     <div class="search-results__list">
+      <!-- Lo que se ha encontrado, para el lector. Siempre en la página: un aviso
+           que aparece a la vez que la lista no se oye -->
+      <output class="visually-hidden search-results__announcement">{{ announcement() }}</output>
       @if (search(); as search) {
         @if (results.isLoading()) {
           <ion-card>
@@ -53,6 +61,7 @@
             [isCard]="true"
             [icon]="emptyIcon"
             illustration="/images/search-no-results.svg"
+            illustrationRatio="243 / 164"
             [heading]="'searchResults.empty' | transloco"
             [hint]="'searchResults.emptyHint' | transloco"
           >
@@ -88,29 +97,36 @@
           <!-- Tras la cancelación del conductor: arriba, el aviso de lo que
                se encontró y el viaje al 100 % o los que encajan con su
                horario (la plaza la pide él); debajo, los demás de ese día -->
-          @if (isRelocation()) {
+          <ng-template #relocationNotice>
+            @switch (relocationOutcome()) {
+              @case ('exact') {
+                <div class="notice notice--success notice--icon">
+                  <ion-icon [icon]="exactIcon" aria-hidden="true" />
+                  <span>{{ 'searchResults.relocation.exactTitle' | transloco }}</span>
+                </div>
+              }
+              @case ('onTime') {
+                <div class="notice notice--info notice--icon">
+                  <ion-icon [icon]="infoIcon" aria-hidden="true" />
+                  <span>{{ 'searchResults.relocation.onTimeTitle' | transloco }}</span>
+                </div>
+              }
+              @default {
+                <div class="notice notice--warning notice--icon">
+                  <ion-icon [icon]="infoIcon" aria-hidden="true" />
+                  <span>{{ 'searchResults.relocation.noneTitle' | transloco }}</span>
+                </div>
+              }
+            }
+          </ng-template>
+          <!-- Si ninguno encaja con su hora pero hay otros ese día, solo el
+               aviso, sin tarjeta: una tarjeta con el aviso solo se veía vacía -->
+          @if (isRelocation() && relocationOutcome() === 'none' && trips().length > 0) {
+            <ng-container [ngTemplateOutlet]="relocationNotice" />
+          } @else if (isRelocation()) {
             <ion-card class="search-results__exact">
               <ion-card-content>
-                @switch (relocationOutcome()) {
-                  @case ('exact') {
-                    <output class="notice notice--success notice--icon">
-                      <ion-icon [icon]="exactIcon" aria-hidden="true" />
-                      <span>{{ 'searchResults.relocation.exactTitle' | transloco }}</span>
-                    </output>
-                  }
-                  @case ('onTime') {
-                    <output class="notice notice--info notice--icon">
-                      <ion-icon [icon]="infoIcon" aria-hidden="true" />
-                      <span>{{ 'searchResults.relocation.onTimeTitle' | transloco }}</span>
-                    </output>
-                  }
-                  @default {
-                    <output class="notice notice--warning notice--icon">
-                      <ion-icon [icon]="infoIcon" aria-hidden="true" />
-                      <span>{{ 'searchResults.relocation.noneTitle' | transloco }}</span>
-                    </output>
-                  }
-                }
+                <ng-container [ngTemplateOutlet]="relocationNotice" />
                 @if (exactTrip(); as exact) {
                   <ion-list class="search-results__items" lines="none">
                     <app-trip-result-card [trip]="exact" [isBestMatch]="true" fit="good" />
@@ -134,6 +150,21 @@
                y, debajo, los viajes en una lista -->
             <ion-card class="search-results__panel">
               <ion-card-content>
+                @if (isOutsideRange() && rangeTimes(); as range) {
+                  <!-- Nada en el rango: se dice y se enseña lo más cercano -->
+                  <div class="notice notice--warning notice--icon search-results__outside">
+                    <ion-icon [icon]="infoIcon" aria-hidden="true" />
+                    <span>
+                      <b>{{
+                        (search.direction === 'to-campus'
+                          ? 'searchResults.outside.noneArriving'
+                          : 'searchResults.outside.noneLeaving'
+                        ) | transloco: { from: range.from, to: range.to }
+                      }}</b>
+                      {{ 'searchResults.outside.closest' | transloco }}
+                    </span>
+                  </div>
+                }
                 @if (isRelocation()) {
                   <h2 class="search-results__others text-body text-body--strong">
                     {{ 'searchResults.relocation.othersTitle' | transloco }}
@@ -157,10 +188,10 @@
                   </div>
                 }
                 <div class="search-results__results-header">
-                  <output class="search-results__count" [attr.aria-label]="resultsSummary()">
+                  <div class="search-results__count">
                     <span class="search-results__badge">{{ resultsCountLabel() }}</span>
                     <span class="search-results__time"> {{ resultsTimeWindow() }}</span>
-                  </output>
+                  </div>
                   <!-- «Ordenar por» y, a su lado, el botón «Filtros» -->
                   <div class="search-results__tools">
                     <ion-select
@@ -173,6 +204,11 @@
                       [value]="sortOrder()"
                       (ionChange)="handleSortChange($event.detail.value)"
                     >
+                      @if (hasRange()) {
+                        <ion-select-option value="closest">{{
+                          'searchResults.closest' | transloco
+                        }}</ion-select-option>
+                      }
                       <ion-select-option value="detour">{{
                         'searchResults.bestMatch' | transloco
                       }}</ion-select-option>

@@ -81,10 +81,20 @@
   }
 }
 
-// El botón de seguir y, a su izquierda, «Volver a…»; en el móvil estrecho,
-// los dos a todo el ancho, el de volver debajo
+// «‹ Atrás» a la izquierda y «Siguiente ›» (o «Publicar viaje») a la derecha.
+// La alerta de lo que falta, a la izquierda de «Siguiente»; en estrecho, en su
+// propia línea encima (flex-wrap)
+.publish__missing {
+  flex: 1;
+
+  p {
+    margin: 0;
+  }
+}
+
 .publish__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-s);
@@ -94,14 +104,36 @@
   }
 }
 
+// En estrecho, en la misma fila: «‹ Atrás» a su ancho y «Siguiente ›»
+// ocupando el resto (solo, todo el ancho)
 @container (max-width: 419px) {
-  .publish__actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
+  .publish__actions .publish__next {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .publish__missing {
+    flex-basis: 100%;
   }
 }
 
-// Botón secundario («Volver a Trayecto», «Publicar otro viaje»): borde azul, como
+// «‹ Atrás», pegado a la izquierda, con la flecha delante: algo más ancho
+// que su texto, pero siempre menos que «Siguiente»
+.publish__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7rem; // 112px
+  gap: var(--space-xs);
+  margin-inline-end: auto;
+  padding-inline-start: var(--space-s);
+
+  ion-icon {
+    font-size: var(--icon-size-m);
+  }
+}
+
+// Botón secundario («Atrás», «Publicar otro viaje»): borde azul, como
 // los de Ionic en contorno (mismo
 // alto, radio y letra que el de seguir). Nativo: dentro del formulario no
 // debe enviarlo
@@ -198,8 +230,27 @@
   border-radius: var(--radius-s);
 }
 
-.publish__meta {
-  font-weight: var(--font-weight-semibold);
+.publish__review-facts {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.35fr) minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+  }
 }
 
 // Las paradas ya publicadas, una por línea con su hora
@@ -278,8 +329,30 @@
   }
 }
 
-// El próximo viaje dentro de la tarjeta: 16px hasta los pasos, solo si hay
-// Sin próximo viaje (aún cargando o sin viajes), no ocupa su hueco
-.publish__next-trip:not(:has(.next-trip, app-live-trip-banner)) {
-  display: none;
+// «Empezar de nuevo» del aviso del borrador: dentro de la frase, como un
+// enlace (subrayado, en el color de los enlaces). Es un botón porque borra el
+// borrador; algo de relleno arriba y abajo para tocarlo mejor
+.publish-draft__discard {
+  display: inline;
+  padding: var(--space-xxs) 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+
+  @media (any-hover: hover) {
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-xs);
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
 }

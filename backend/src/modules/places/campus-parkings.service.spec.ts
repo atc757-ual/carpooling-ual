@@ -1,7 +1,10 @@
 import { jest } from '@jest/globals';
 import type { DataSource, Repository } from 'typeorm';
 import type { EventsService } from '../../events/events.service';
-import { CampusParkingsService } from './campus-parkings.service';
+import {
+  CAMPUS_PARKING_RADIUS_METERS,
+  CampusParkingsService,
+} from './campus-parkings.service';
 import { CampusParking } from './entities/campus-parking.entity';
 import { CampusParkingNotFoundError } from './errors/campus-parking-not-found.error';
 import type { PlacesService } from './places.service';
@@ -18,12 +21,18 @@ const P1: CampusParking = {
 describe('CampusParkingsService', () => {
   const findAndCount = jest.fn<Repository<CampusParking>['findAndCount']>();
   const findOneBy = jest.fn<Repository<CampusParking>['findOneBy']>();
+  const query =
+    jest.fn<
+      (
+        ...args: unknown[]
+      ) => Promise<{ id: string | null; name: string | null }[]>
+    >();
   const service = new CampusParkingsService(
     {
       findAndCount,
       findOneBy,
     } as unknown as Repository<CampusParking>,
-    {} as DataSource,
+    { query } as unknown as DataSource,
     {} as PlacesService,
     {} as EventsService,
   );
@@ -56,6 +65,24 @@ describe('CampusParkingsService', () => {
 
     await expect(service.getActive('p9')).rejects.toBeInstanceOf(
       CampusParkingNotFoundError,
+    );
+  });
+
+  it('returns the active parking at each point, or null when there is none', async () => {
+    query.mockResolvedValue([
+      { id: 'p1', name: P1.name },
+      { id: null, name: null },
+    ]);
+
+    await expect(
+      service.findActiveAt([
+        P1.location,
+        { type: 'Point', coordinates: [-2.5, 36.8] },
+      ]),
+    ).resolves.toEqual([{ id: 'p1', name: P1.name }, null]);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('WHERE is_active'),
+      [[-2.4045, -2.5], [36.8322, 36.8], CAMPUS_PARKING_RADIUS_METERS],
     );
   });
 });

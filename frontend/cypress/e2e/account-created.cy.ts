@@ -47,12 +47,12 @@ for (const viewport of VIEWPORTS) {
       cy.viewport(viewport.width, viewport.height);
     });
 
-    it('says the account is ready and enters the app by Search', () => {
+    it('says the account is ready and enters the app by Inicio', () => {
       verifyAndReach(true);
 
       cy.contains('h1', '¡Cuenta creada con éxito!').should('be.visible');
       cy.contains('ion-button', 'Empezar a explorar').click();
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
     });
 
     it('closes the session and goes back to the welcome screen', () => {

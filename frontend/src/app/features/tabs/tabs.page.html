@@ -6,7 +6,8 @@
   <ion-button
     class="header-action help-button"
     fill="clear"
-    routerLink="/tabs/profile/help"
+    routerLink="/tabs/help"
+    [routerDirection]="isOnHelp() ? 'back' : 'forward'"
     routerLinkActive="header-action--active"
     [attr.aria-label]="'common.nav.help' | transloco"
   >
@@ -21,7 +22,8 @@
     class="header-action profile-button"
     fill="clear"
     routerLink="/tabs/profile"
-    [routerLinkActive]="isOnHelp() ? '' : 'header-action--active'"
+    [routerDirection]="isOnProfileDetail() ? 'back' : 'forward'"
+    routerLinkActive="header-action--active"
     [attr.aria-label]="'common.nav.profile' | transloco"
   >
     <span class="header-action__icon">
@@ -37,14 +39,18 @@
     routerLink="/tabs/notifications"
     routerLinkActive="header-action--active"
     [attr.aria-label]="bellLabel()"
-    [class.bell-button--pulse]="bellPulse()"
+    [class.bell-button--ring]="bellRing()"
   >
     <span class="header-action__icon">
       <ion-icon [icon]="bellIcon" aria-hidden="true" />
       @if (unreadCount() > 0) {
-        <span class="count-badge bell-button__badge" aria-hidden="true">{{
-          unreadCountLabel()
-        }}</span>
+        <span
+          class="count-badge bell-button__badge"
+          [class.count-badge--pop]="bellRing() === 'pop'"
+          [class.count-badge--bump]="bellRing() === 'bump'"
+          aria-hidden="true"
+          >{{ unreadCountLabel() }}</span
+        >
       }
     </span>
     <span class="header-action__label" aria-hidden="true">{{
@@ -109,10 +115,22 @@
      franja, que baja con el contenido, como en el panel -->
 <div #chrome class="tabs-chrome">
   <!-- Escritorio: el menú superior (debajo va la franja con el título y el
-     subtítulo de la pantalla) -->
-  <header class="top-nav ion-hide-md-down">
+     subtítulo de la pantalla). Un div y no <header>: va dentro del main de la
+     pantalla, donde un banner no puede estar; el landmark es su <nav> -->
+  <div class="top-nav ion-hide-md-down">
+    <!-- Lo primero con el Tab, y solo se ve con el foco: evita pasar por el menú -->
+    <button type="button" class="top-nav__skip" (click)="handleSkipToContent()">
+      {{ 'common.nav.skipToContent' | transloco }}
+    </button>
     <!-- El logotipo y el saludo se turnan, como en el móvil -->
     <app-brand-greeting class="top-nav__brand" [name]="firstName()" />
+    <!-- Antes que los destinos, como se ven: el Tab sigue el HTML (WCAG 2.4.3) -->
+    <div class="top-nav__actions">
+      <ng-container
+        [ngTemplateOutlet]="headerActions"
+        [ngTemplateOutletContext]="{ $implicit: true }"
+      />
+    </div>
     <nav class="top-nav__links" [attr.aria-label]="'common.nav.mainAria' | transloco">
       @for (tab of tabs; track tab.path) {
         <!-- El coche, entre Publicar y Tus viajes: el viaje en curso, la salida
@@ -123,15 +141,24 @@
             class="top-nav__link live-tab"
             [class.live-tab--on]="liveTrip()"
             [class.live-tab--next]="nextTrip()"
+            [class.live-tab--home]="isHome()"
+            [attr.aria-busy]="liveTabPending()"
             [class.live-tab--active]="isOnLiveTrip()"
             [attr.aria-current]="isOnLiveTrip() ? 'page' : null"
             [attr.aria-label]="liveTabLabel()"
             (click)="handleLiveTab()"
           >
             <span class="live-tab__circle">
-              <ion-icon [icon]="carIcon" aria-hidden="true" />
+              @if (liveTabPending()) {
+                <ion-spinner name="crescent" aria-hidden="true" />
+              } @else {
+                <ion-icon [icon]="liveTabIcon()" aria-hidden="true" />
+              }
             </span>
-            <span aria-hidden="true">{{ liveTabText() }}</span>
+            <!-- «Inicio», la hora del próximo o «En curso» (el nombre, en aria-label) -->
+            @if (liveTabText(); as text) {
+              <span aria-hidden="true">{{ text }}</span>
+            }
           </button>
         }
         <a
@@ -141,21 +168,19 @@
           [ariaCurrentWhenActive]="isOnLiveTrip() ? undefined : 'page'"
           >{{ tab.labelKey | transloco }}
           @if (tab.path === 'messages' && unreadMessages() > 0) {
-            <span class="count-badge tab-badge" aria-hidden="true">{{
-              unreadMessagesLabel()
-            }}</span>
+            <span
+              class="count-badge tab-badge"
+              [class.count-badge--pop]="messagesRing() === 'pop'"
+              [class.count-badge--bump]="messagesRing() === 'bump'"
+              aria-hidden="true"
+              >{{ unreadMessagesLabel() }}</span
+            >
             <span class="visually-hidden">{{ 'common.nav.newMessages' | transloco }}</span>
           }
         </a>
       }
     </nav>
-    <div class="top-nav__actions">
-      <ng-container
-        [ngTemplateOutlet]="headerActions"
-        [ngTemplateOutletContext]="{ $implicit: true }"
-      />
-    </div>
-  </header>
+  </div>
   <!-- Franja con el título y el subtítulo de la pantalla. En el móvil se ve
      en las secciones (la cabecera lleva el logotipo); en los detalles no, porque
      ahí el título ya va en la barra con la flecha de volver, ni en las listas
@@ -203,7 +228,17 @@
 <!-- Solo cambia lo de dentro. La barra de pestañas, solo en el móvil (en
      escritorio está oculta, pero sigue marcando la pestaña activa) -->
 <ion-tabs #tabsEl>
-  <ion-tab-bar slot="bottom" class="tab-bar ion-hide-md-up" [class.tab-bar--live]="isOnLiveTrip()">
+  <!-- Accesibilidad, no corregible: axe (best-practice «region», no WCAG) pide
+       que la barra esté dentro de un landmark, pero Ionic le pone siempre
+       role="tablist" al pintarla y no deja cambiarlo ni envolverla (va en el
+       slot de ion-tabs). Se queda así: cada pestaña se anuncia con su nombre
+       y la lista lleva el suyo (aria-label) -->
+  <ion-tab-bar
+    slot="bottom"
+    class="tab-bar ion-hide-md-up"
+    [class.tab-bar--live]="isOnLiveTrip()"
+    [attr.aria-label]="'common.nav.mainAria' | transloco"
+  >
     @for (tab of tabs; track tab.path) {
       <!-- En medio, el coche: en curso, la salida del próximo o para qué sirve -->
       @if ($index === liveTabIndex) {
@@ -213,23 +248,43 @@
           class="live-tab live-tab--bar"
           [class.live-tab--on]="liveTrip()"
           [class.live-tab--next]="nextTrip()"
+          [class.live-tab--home]="isHome()"
+          [attr.aria-busy]="liveTabPending()"
           [class.live-tab--active]="isOnLiveTrip()"
           [attr.aria-selected]="isOnLiveTrip()"
           [attr.aria-label]="liveTabLabel()"
           (click)="handleLiveTab()"
         >
           <span class="live-tab__circle">
-            <ion-icon [icon]="carIcon" aria-hidden="true" />
+            @if (liveTabPending()) {
+              <ion-spinner name="crescent" aria-hidden="true" />
+            } @else {
+              <ion-icon [icon]="liveTabIcon()" aria-hidden="true" />
+            }
           </span>
-          <span class="live-tab__text" aria-hidden="true">{{ liveTabText() }}</span>
+          @if (liveTabText(); as text) {
+            <span class="live-tab__text" aria-hidden="true">{{ text }}</span>
+          }
         </button>
       }
       <ion-tab-button [tab]="tab.path">
         <ion-icon [icon]="tab.icon" aria-hidden="true" />
+        @if (tab.path === 'messages' && messagesRing()) {
+          <!-- Llega un mensaje: un trazo azul recorre el bocadillo -->
+          <svg class="messages-trace" viewBox="0 0 512 512" aria-hidden="true">
+            @for (path of messagesTracePaths; track $index) {
+              <path pathLength="1" [attr.d]="path" />
+            }
+          </svg>
+        }
         @if (tab.path === 'messages' && unreadMessages() > 0) {
-          <span class="count-badge tab-badge--icon" aria-hidden="true">{{
-            unreadMessagesLabel()
-          }}</span>
+          <span
+            class="count-badge tab-badge--icon"
+            [class.count-badge--pop]="messagesRing() === 'pop'"
+            [class.count-badge--bump]="messagesRing() === 'bump'"
+            aria-hidden="true"
+            >{{ unreadMessagesLabel() }}</span
+          >
         }
         <ion-label>
           {{ tab.labelKey | transloco }}
@@ -244,7 +299,7 @@
 
 <!-- Escritorio: pie con el nombre y los derechos a la izquierda y, a la
      derecha, los perfiles y el nombre del autor. Con el ancho de la página -->
-<footer class="app-footer ion-hide-md-down">
+<footer #footer class="app-footer ion-hide-md-down">
   <p class="text-caption text-color-muted">
     {{ 'common.footer.rights' | transloco: { year } }}
   </p>

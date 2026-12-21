@@ -1,6 +1,7 @@
 import type { Point } from 'typeorm';
 import { TRIP_CANCELLED_REASON } from '../requests/request-status';
 import type { RequestsService } from '../requests/requests.service';
+import type { DriverDelayService } from '../requests/driver-delay.service';
 import { NotRequestPassengerError } from '../requests/errors/not-request-passenger.error';
 import type { TripsService } from '../trips/trips.service';
 import { RequestNotRelocatableError } from './errors/request-not-relocatable.error';
@@ -56,6 +57,7 @@ function match(
 describe('RelocationService', () => {
   let get: jest.Mock;
   let findMatches: jest.Mock;
+  let canLeave: jest.Mock;
   let service: RelocationService;
 
   // La primera búsqueda es la de su horario; la segunda, la de todo el día
@@ -68,6 +70,7 @@ describe('RelocationService', () => {
   beforeEach(() => {
     get = jest.fn().mockResolvedValue({ request: cancelledRequest() });
     findMatches = jest.fn().mockResolvedValue([]);
+    canLeave = jest.fn().mockResolvedValue(false);
     service = new RelocationService(
       { get } as unknown as RequestsService,
       {
@@ -81,6 +84,7 @@ describe('RelocationService', () => {
         }),
       } as unknown as TripsService,
       { findMatches } as unknown as MatchingService,
+      { canLeave } as unknown as DriverDelayService,
     );
   });
 
@@ -170,6 +174,53 @@ describe('RelocationService', () => {
         RequestNotRelocatableError,
       );
     }
+    expect(findMatches).not.toHaveBeenCalled();
+  });
+
+  it('also with the seat still accepted when its driver is late, to search without giving it up', async () => {
+    get.mockResolvedValue({
+      request: cancelledRequest({
+        status: 'accepted',
+        rejectionReason: null,
+        cancelledAt: null,
+      }),
+    });
+    canLeave.mockResolvedValue(true);
+
+    await service.findOptions('pia', 'r1');
+
+    expect(canLeave).toHaveBeenCalledWith('pia', 'r1');
+    expect(findMatches).toHaveBeenCalled();
+  });
+
+  // El viaje que se retrasa sigue confirmado y con plazas: la búsqueda lo da
+  it('does not offer the trip it is replacing', async () => {
+    givenMatches(
+      [match('t-cancelled', 0), match('t-near', 10)],
+      [match('t-cancelled', 0), match('t-near', 10), match('t-later', 120)],
+    );
+
+    const options = await service.findOptions('pia', 'r1');
+
+    expect(options.exactMatch?.match.candidate.tripId).toBe('t-near');
+    expect(options.matches).toEqual([]);
+    expect(
+      options.sameDayMatches.map(({ match }) => match.candidate.tripId),
+    ).toEqual(['t-later']);
+  });
+
+  it('not with an accepted seat whose driver is not late or that already boarded', async () => {
+    get.mockResolvedValue({
+      request: cancelledRequest({
+        status: 'accepted',
+        rejectionReason: null,
+        cancelledAt: null,
+      }),
+    });
+
+    await expect(service.findOptions('pia', 'r1')).rejects.toBeInstanceOf(
+      RequestNotRelocatableError,
+    );
     expect(findMatches).not.toHaveBeenCalled();
   });
 

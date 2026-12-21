@@ -25,14 +25,15 @@
   gap: var(--space-s);
   grid-area: status;
   padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-base);
-  border: var(--border-width-s) solid var(--color-primary);
-  border-radius: var(--radius-base);
+  // Borde suave: el azul mezclado con el fondo (el pleno pesaba demasiado)
+  border: var(--border-width-s) solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  border-radius: var(--radius-s); // 8px, como los avisos
   background: var(--color-primary-subtle);
   color: var(--color-text);
 }
 
 .twin__status--warning {
-  border-color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, transparent);
   background: var(--color-warning-subtle);
 }
 
@@ -74,6 +75,7 @@
 // (estrecho)
 .twin__events-head {
   display: flex;
+  flex-direction: row; // ion-card-header va en columna
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -81,11 +83,17 @@
   padding-block: var(--space-base);
 }
 
-// Móvil: el título y el tipo, mitad y mitad (así el desplegable se ve entero)
+// Móvil: el tipo de evento debajo del título, a todo el ancho
 @include bp.down(md) {
   .twin__events-head {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-base); // 16px: la etiqueta del desplegable no roza el título
+  }
+
+  // En columna, el ancho base del título (192px) se volvía alto
+  .twin__events-head .twin__events-title {
+    flex: none;
   }
 }
 
@@ -142,16 +150,55 @@
   border-bottom: 0;
 }
 
-// El tipo abre el payload: parece un enlace, con el foco visible del tema
+// Cada evento se despliega, como un acordeón: el tipo es el botón (en el color
+// del texto, no en azul de enlace: no lleva a otra pantalla) y toda la fila se
+// pulsa (su ::after la cubre); la flecha de la última columna gira al abrir
+.twin__table tbody tr:has(.twin__toggle) {
+  position: relative;
+
+  &:hover td {
+    background: var(--color-surface-subtle);
+  }
+}
+
 .twin__toggle {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-link);
+  color: var(--color-text);
   font: inherit;
   font-weight: var(--font-weight-semibold);
   text-align: left;
   cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.twin__cell-chevron {
+  width: 1%; // lo justo para la flecha
+  text-align: end;
+}
+
+.twin__chevron {
+  display: block;
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-base);
+  transition: transform var(--motion-duration-fast) ease;
+}
+
+.twin__chevron--open {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twin__chevron {
+    transition: none;
+  }
 }
 
 .twin__mono,
@@ -166,9 +213,10 @@
 // debajo, a todo el ancho
 @include bp.container-down(admin-list, md) {
   .twin__table tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'type date';
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'type date chevron';
     align-items: center;
+    padding: var(--space-s) 0; // 8px arriba y abajo: la lista no se alarga
   }
 
   .twin__table tbody tr.twin__payload-row {
@@ -187,6 +235,11 @@
 
   .twin__cell-date {
     grid-area: date;
+  }
+
+  .twin__cell-chevron {
+    grid-area: chevron;
+    width: auto;
   }
 }
 

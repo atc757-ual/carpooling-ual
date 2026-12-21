@@ -1,24 +1,15 @@
+import { Component, computed, DestroyRef, effect, inject, resource, signal } from '@angular/core';
 import {
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  inject,
-  input,
-  resource,
-  signal,
-} from '@angular/core';
-import { Router } from '@angular/router';
-import {
-  IonButton,
   IonCard,
-  IonIcon,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
   IonItem,
   IonLabel,
   IonList,
   IonSkeletonText,
+  ModalController,
 } from '@ionic/angular';
-import { arrowBackOutline } from 'ionicons/icons';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { TwinKind } from '../../../../core/models/digital-twin.model';
 import { AdminOverviewService } from '../../../../core/services/admin/admin-overview.service';
@@ -29,8 +20,8 @@ import { getErrorMessage } from '../../../../shared/utils/error-message.util';
 import { DIGITAL_TWIN_TABS } from '../../admin-sections';
 import { TwinLagChart } from './twin-lag-chart/twin-lag-chart';
 import { LoopPulse, TwinLoop } from './twin-loop/twin-loop';
-import { TwinTripView } from './twin-trip-view/twin-trip-view';
-import { activityLine, shortId } from './twin-diagram.util';
+import { openTwinTripModal } from './twin-trip-modal/twin-trip-modal';
+import { activityLine } from './twin-diagram.util';
 
 // Cada cuánto se pide el estado del gemelo: bastante para ver moverse el
 // bucle sin cargar el servidor (el gemelo se sincroniza cada 250 ms)
@@ -40,26 +31,25 @@ const TRIPS_EVERY = 5;
 // Lo que dura el pulso del bucle tras un cambio
 const PULSE_MS = 1500;
 const TRIPS_LIMIT = 20;
-const DIAGRAM_PATH = '/admin/digital-twin/diagram';
 
 // Esquema del gemelo: el bucle con sus cifras en vivo, la actividad reciente
 // y el retraso de la sincronización; al elegir un viaje en curso, lo que el
-// gemelo piensa de él (mapa y recogidas estimadas)
+// gemelo piensa de él (mapa y recogidas estimadas), en una ventana
 @Component({
   selector: 'app-admin-twin-diagram-page',
   imports: [
     AdminSectionTabs,
     HeadingContent,
-    IonButton,
     IonCard,
-    IonIcon,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
     IonItem,
     IonLabel,
     IonList,
     IonSkeletonText,
     TwinLagChart,
     TwinLoop,
-    TwinTripView,
   ],
   templateUrl: './admin-twin-diagram.page.html',
   styleUrls: ['../twin-cards.scss', './admin-twin-diagram.page.scss'],
@@ -67,18 +57,11 @@ const DIAGRAM_PATH = '/admin/digital-twin/diagram';
 export class AdminTwinDiagramPage {
   private readonly overviewService = inject(AdminOverviewService);
   private readonly tripsService = inject(AdminTripsService);
-  private readonly router = inject(Router);
-
-  // El viaje elegido (?trip=), de la URL
-  readonly trip = input<string>();
+  private readonly modalController = inject(ModalController);
 
   readonly twin = resource({ loader: () => this.overviewService.digitalTwin() });
   readonly trips = resource({
     loader: () => this.tripsService.list({ status: 'in_progress', offset: 0, limit: TRIPS_LIMIT }),
-  });
-  readonly tripTwin = resource({
-    params: () => this.trip(),
-    loader: ({ params }) => this.overviewService.tripTwin(params),
   });
 
   readonly pulse = signal<LoopPulse>(null);
@@ -119,25 +102,12 @@ export class AdminTwinDiagramPage {
       route: `${row.originName ?? 'Origen'} → ${row.destinationName ?? 'Destino'}`,
     })),
   );
-  readonly selectedTrip = computed(() => {
-    const id = this.trip();
-    if (!id) {
-      return null;
-    }
-    const row = this.tripRows().find((trip) => trip.id === id);
-    return row ? `${row.code} · ${row.route}` : `Viaje ${shortId(id)}`;
-  });
-  readonly tripError = computed(() => {
-    const error = this.tripTwin.error();
-    return error ? getErrorMessage(ApiError.fromHttpError(error)) : null;
-  });
   readonly twinError = computed(() => {
     const error = this.twin.error();
     return error ? getErrorMessage(ApiError.fromHttpError(error)) : null;
   });
 
   protected readonly sectionTabs = DIGITAL_TWIN_TABS;
-  protected readonly backIcon = arrowBackOutline;
 
   constructor() {
     let ticks = 0;
@@ -145,9 +115,6 @@ export class AdminTwinDiagramPage {
       ticks += 1;
       this.now.set(Date.now());
       this.twin.reload();
-      if (this.trip()) {
-        this.tripTwin.reload();
-      }
       if (ticks % TRIPS_EVERY === 0) {
         this.trips.reload();
       }
@@ -161,8 +128,11 @@ export class AdminTwinDiagramPage {
     effect(() => this.detectChange());
   }
 
-  async handleTrip(tripId: string | null): Promise<void> {
-    await this.router.navigate([DIAGRAM_PATH], { queryParams: { trip: tripId } });
+  handleTrip(row: { id: string; code: string; route: string }): Promise<void> {
+    return openTwinTripModal(this.modalController, {
+      id: row.id,
+      title: `${row.code} · ${row.route}`,
+    });
   }
 
   private detectChange(): void {

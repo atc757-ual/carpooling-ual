@@ -43,10 +43,11 @@ function busTimeSaved(covered: readonly Commuter[]): {
 }
 
 // Quien iba en coche y no comparte (no adopta, se queda sin plaza o conduce
-// sin pasajeros) viaja como hoy: a las personas por coche de su grupo (1,97
-// los alumnos y 1,32 el personal, encuesta de la UAL). Quien iba en otro
-// modo y no comparte sigue en su modo: no suma ningún coche. Un viaje
-// compartido es un coche entero
+// sin pasajeros) viaja como hoy: a las personas por coche de su grupo (1,2
+// los alumnos, DGT e IDAE, y 1,32 el personal, encuesta de la UAL). Quien
+// iba en otro modo y no comparte sigue en su modo: no suma ningún coche. Un
+// viaje compartido es un coche entero. Quien vuelve en bus porque se quedó
+// sin vuelta no llega aquí (return-leg.ts)
 export function tallyLeg(
   leg: Leg,
   population: Population,

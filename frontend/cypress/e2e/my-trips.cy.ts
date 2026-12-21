@@ -115,13 +115,15 @@ for (const viewport of VIEWPORTS) {
       cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
       cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
       cy.contains('ion-button', 'Entrar').click();
-      cy.location('pathname').should('be.oneOf', ['/tabs/search', '/tabs/publish']);
+      cy.location('pathname').should('eq', '/tabs/live');
       cy.contains(isDesktop ? 'app-tabs .top-nav__link' : 'ion-tab-button', 'Tus viajes').click();
     }
 
     // Abre el detalle del viaje desde su tarjeta resumida
     function openTripDetail(): void {
-      cy.get('app-driver-trip-summary ion-item.driver-summary').click();
+      cy.get('app-my-trips app-driver-trip-summary ion-item.driver-summary')
+        .filter(':visible')
+        .click();
       cy.location('pathname').should('eq', '/tabs/trips/published/t1');
     }
 
@@ -131,12 +133,11 @@ for (const viewport of VIEWPORTS) {
 
     it('accepts a pending request of an upcoming trip', () => {
       openMyTrips([trip(3, 'published')]);
-      // La flecha solo se ve: el lector oye «Roquetas de Mar a Campus UAL…»
-      cy.contains('app-my-trips app-route-text', 'Roquetas de Mar').should(
+      // Hacia dónde y, debajo, desde dónde (las plazas, en el detalle)
+      cy.contains('app-my-trips app-route-lines', 'Hacia Campus UAL · Parking P1 (Sur)').should(
         'contain.text',
-        'Campus UAL · Parking P1 (Sur)',
+        'Desde Roquetas de Mar',
       );
-      cy.contains('app-my-trips', '3 de 3 libres');
       cy.contains('app-driver-trip-summary', '1 solicitud por responder').should('be.visible');
       openTripDetail();
       cy.contains('app-driver-trip-detail .driver-trip__request', 'Mario Pérez').should(
@@ -153,20 +154,20 @@ for (const viewport of VIEWPORTS) {
       // El estado va en la franja fija del título, fuera de la página
       cy.contains('.greeting-bar', 'Confirmado');
       cy.contains('app-driver-trip-passengers', '2 de 3 plazas ocupadas');
-      cy.contains('app-driver-trip-detail .driver-trip__request', 'Aceptada');
+      cy.contains('app-driver-trip-detail .driver-trip__request', 'Confirmada');
     });
 
     it('highlights the trip in progress at the top', () => {
       openMyTrips([trip(1, 'in_progress', -10)]);
 
-      cy.contains('app-live-trip-banner', 'Viaje en curso')
+      cy.contains('app-my-trips app-live-trip-banner', 'Viaje en curso')
         .should('be.visible')
         // Ya en marcha, solo adónde va, y si conduce o viaja
         .and('contain', 'Hacia Campus UAL · Parking P1 (Sur)')
         .and('contain', 'Conduces')
         .and('contain', '2 de 3 plazas ocupadas');
       // El aviso entero (un ion-item con enlace) lleva al viaje en curso
-      cy.get('app-live-trip-banner ion-item.live-trip-banner').should(
+      cy.get('app-my-trips app-live-trip-banner ion-item.live-trip-banner').should(
         'have.attr',
         'href',
         '/tabs/trips/drive/t1',

@@ -18,10 +18,11 @@ export const STAFF_OCCUPANCY = 1.32;
 
 // Turnos: las horas medias de la encuesta de la UAL (mañana 8:42-14:30, tarde
 // 16:55-20:18; el reglamento del PAS de 2011 pone el horario general de 7:45
-// a 15:15), con media hora arriba o abajo (supuesto declarado). El 80 % de
-// mañana es un supuesto declarado: el reglamento pone el turno general por la
-// mañana y el de tarde solo en algunos puestos; la sensibilidad prueba 70/30
-// y 90/10 (parameters.staffMorningShare)
+// a 15:15), con media hora arriba o abajo (supuesto declarado: la encuesta solo
+// da las medias, y se toma la media hora de las franjas del resto del
+// horario). El 80 % de mañana es un supuesto declarado: el reglamento pone
+// el turno general por la mañana y el de tarde solo en algunos puestos; la
+// sensibilidad prueba 70/30 y 90/10 (parameters.staffMorningShare)
 export const STAFF_MORNING_SHARE = 0.8;
 const SPREAD_MIN = 30;
 
@@ -42,7 +43,7 @@ export const AFTERNOON_SHIFT: Shift = {
 };
 
 // Un valor del escenario o, si no lo trae (o no vale), el de por defecto
-function parameterOf(
+export function parameterOf(
   config: ScenarioConfig,
   { name, fallback, max }: { name: string; fallback: number; max: number },
 ): number {

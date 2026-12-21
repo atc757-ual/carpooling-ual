@@ -34,6 +34,8 @@ import {
   carOutline,
   checkmarkCircle,
   checkmarkCircleOutline,
+  chevronBackOutline,
+  chevronForwardOutline,
   leafOutline,
 } from 'ionicons/icons';
 import { map } from 'rxjs';
@@ -61,7 +63,7 @@ import { DatetimeField } from '../../../shared/components/ui/datetime-field/date
 import { RouteTimeline } from '../../../shared/components/ui/route-timeline/route-timeline';
 import { QuickFaqs } from '../../../shared/components/ui/quick-faqs/quick-faqs';
 import { StepIndicator } from '../../../shared/components/ui/step-indicator/step-indicator';
-import { RouteFields } from '../../matching/route-fields/route-fields';
+import { missingRouteText, RouteFields } from '../../matching/route-fields/route-fields';
 import { estimateDurationMin } from '../../matching/trip-impact';
 import {
   RoutePoint,
@@ -75,12 +77,16 @@ import {
   PickupModeControls,
   PickupModeField,
 } from '../pickup-mode-field/pickup-mode-field';
-import { NextTripCard } from '../next-trip-card/next-trip-card';
 import { PublishNextSteps } from '../publish-next-steps/publish-next-steps';
 import { VehiclePicker } from '../vehicle-picker/vehicle-picker';
 import { ReturnTripControls, ReturnTripField } from '../return-trip-field/return-trip-field';
 import { RepeatDaysControls, RepeatDaysField } from '../repeat-days-field/repeat-days-field';
-import { publishErrorMessage, repeatDatesFor } from '../repeat-days-field/repeat-days';
+import {
+  publishErrorMessage,
+  repeatDatesFor,
+  repeatDatesLabel,
+  totalTrips,
+} from '../repeat-days-field/repeat-days';
 import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
 import { AutoAcceptField } from '../auto-accept-field/auto-accept-field';
 import {
@@ -108,8 +114,9 @@ import { lazyList } from '../../../core/i18n/lazy-labels';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
 // Plazo mínimo para publicar; el valor inicial se redondea al siguiente
-// intervalo de 5 min para mantener al menos una hora de antelación.
-const PUBLISH_LEAD_MINUTES = 60;
+// intervalo de 5 min para mantener al menos 30 min de antelación (como
+// MIN_DEPARTURE_LEAD_MIN en el backend).
+const PUBLISH_LEAD_MINUTES = 30;
 const DEFAULT_TIME_STEP_MINUTES = 5;
 export const STEPS: readonly string[] = lazyList([
   'screens.publishSteps.route',
@@ -132,6 +139,13 @@ const DEFAULT_ARRIVAL_MARGIN_MINUTES = 45;
 function toLocalTime(iso: string): string {
   const date = new Date(iso);
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+// La hora elegida (la llegada o, desde el campus, la salida) ya pasó o queda
+// a menos de la antelación mínima: no se podría publicar
+function isTimeGone(date: string, time: string, now = new Date()): boolean {
+  const chosen = new Date(`${date}T${time}`).getTime();
+  return Number.isNaN(chosen) || chosen - now.getTime() < PUBLISH_LEAD_MINUTES * 60_000;
 }
 
 function getDefaultArrival(now = new Date()): { date: string; time: string } {
@@ -184,7 +198,6 @@ function getDefaultArrival(now = new Date()): { date: string; time: string } {
     TripRouteMap,
     PublishNextSteps,
     VehiclePicker,
-    NextTripCard,
     TranslocoPipe,
   ],
   templateUrl: './publish-trip.page.html',
@@ -205,7 +218,6 @@ export class PublishTripPage implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly celebration = inject(CelebrationService);
   private readonly publishDraft = inject(PublishDraftService);
-  private readonly nextTrip = viewChild(NextTripCard);
   private readonly stepIndicator = viewChild(StepIndicator);
   private readonly initialDeparture = getDefaultArrival();
 
@@ -282,6 +294,9 @@ export class PublishTripPage implements OnInit {
   // se recuperó uno (el aviso con «Empezar de nuevo»)
   private readonly isDraftReady = signal(false);
   readonly isDraftRestored = signal(false);
+  // El borrador tenía una hora que ya ha pasado (o sin la antelación mínima):
+  // vuelve al primer paso con otra propuesta y el aviso lo dice
+  readonly isDraftTimeReplaced = signal(false);
   readonly step = computed(() => {
     if (this.published()) {
       return PUBLISHED_STEP;
@@ -306,11 +321,19 @@ export class PublishTripPage implements OnInit {
     () => !this.published() && (this.isFormChanged() || this.step() > 1),
   );
 
-  // Con el origen (o destino) y el parking elegidos, «Siguiente» se activa
+  // Con el origen (o destino) y el parking elegidos se puede pasar al paso 2
   readonly isRouteComplete = computed(() => {
     const { place, parking } = this.tripValue();
     return Boolean(place && parking);
   });
+  // «Siguiente» no espera al trayecto: al pulsarlo sin él, los campos que
+  // faltan se ponen en rojo y la alerta de encima dice cuáles
+  readonly hasTriedNext = signal(false);
+  // Cuántas veces se ha intentado: cada una sacude los campos que faltan
+  readonly nextAttempts = signal(0);
+  readonly missingRoute = computed(() =>
+    this.hasTriedNext() ? missingRouteText(this.tripValue()) : null,
+  );
   // Hacia el campus se elige la llegada (como en Buscar); desde él, la salida
   readonly isArrivalTime = computed(() => this.tripValue().isToCampus ?? true);
   // Donde se abre el mapa al elegir una parada: la dirección de salida
@@ -374,6 +397,10 @@ export class PublishTripPage implements OnInit {
       ? repeatDatesFor(this.tripValueDate(), repeatWeekdays, repeatUntil)
       : [];
   });
+  // Cuántos viajes se crean, para el botón de la revisión
+  readonly publishTripCount = computed(() =>
+    totalTrips(this.repeatDates().length, this.hasReturnTrip()),
+  );
   // Marcada «Repetir otros días» sin ningún día que salga
   readonly isRepeatEmpty = computed(
     () =>
@@ -381,9 +408,7 @@ export class PublishTripPage implements OnInit {
   );
   readonly repeatSummary = localizedComputed(() => {
     const dates = this.repeatDates();
-    return dates.length > 0
-      ? translate('publish.repeat.reviewDates', { dates: dates.map(formatDateLabel).join(', ') })
-      : null;
+    return dates.length > 0 ? repeatDatesLabel(dates) : null;
   });
   // Cómo recoge, en una línea del resumen (desde el campus todos suben allí)
   readonly pickupSummary = localizedComputed(() => {
@@ -553,12 +578,13 @@ export class PublishTripPage implements OnInit {
     const modal = await this.modalController.create({
       component: ProfilePreferencesModal,
       cssClass: 'info-dialog',
-      componentProps: { user: this.auth.currentUser(), showTolerance: false },
+      componentProps: { user: this.auth.currentUser() },
     });
     await modal.present();
   }
 
-  // «Volver a Trayecto»: el paso anterior, por su nombre (al publicar, no hay)
+  // «Atrás, volver a Trayecto»: el paso anterior, por su nombre (al publicar,
+  // no hay)
   readonly previousStep = computed(() => {
     const step = this.step();
     return step > 1 && step < PUBLISHED_STEP ? { number: step - 1, name: STEPS[step - 2] } : null;
@@ -677,13 +703,14 @@ export class PublishTripPage implements OnInit {
     published: checkmarkCircleOutline,
     declared: checkmarkCircle,
     suspended: alertCircleOutline,
+    back: chevronBackOutline,
+    next: chevronForwardOutline,
   };
 
   // Ionic guarda la pantalla: al volver a la pestaña se piden de nuevo el
-  // próximo viaje, el estado del conductor y sus vehículos, que pueden haber
-  // cambiado en Mi perfil. La primera vez los pide ngOnInit
+  // estado del conductor y sus vehículos, que pueden haber cambiado en Mi
+  // perfil. La primera vez los pide ngOnInit
   ionViewWillEnter(): void {
-    this.nextTrip()?.reload();
     if (this.hasEntered) {
       void this.load({ isRefresh: true });
     }
@@ -705,7 +732,21 @@ export class PublishTripPage implements OnInit {
     } else {
       this.tripForm.patchValue(draft.value);
       this.isDraftRestored.set(true);
-      await this.goToStep(draft.step, { replaceUrl: true });
+      const { date = '', time = '' } = this.tripForm.getRawValue();
+      if (isTimeGone(date, time)) {
+        // La ruta, el vehículo y lo demás se quedan; la hora, otra vez la
+        // propuesta, y desde el primer paso, que es donde se elige
+        const arrival = getDefaultArrival();
+        this.tripForm.patchValue({
+          date: arrival.date,
+          time: arrival.time,
+          returnTime: defaultReturnTime(arrival.time),
+        });
+        this.isDraftTimeReplaced.set(true);
+        await this.goToStep(1, { replaceUrl: true });
+      } else {
+        await this.goToStep(draft.step, { replaceUrl: true });
+      }
     }
     this.isDraftReady.set(true);
   }
@@ -714,6 +755,8 @@ export class PublishTripPage implements OnInit {
   async handleDiscardDraft(): Promise<void> {
     this.tripForm.reset(JSON.parse(this.startingValue()) as typeof this.tripForm.value);
     this.isDraftRestored.set(false);
+    this.isDraftTimeReplaced.set(false);
+    this.hasTriedNext.set(false);
     await this.goToStep(1, { replaceUrl: true });
     this.stepIndicator()?.focusCurrentIfLost();
   }
@@ -830,7 +873,7 @@ export class PublishTripPage implements OnInit {
   }
 
   // El botón de cada paso envía el formulario: «Siguiente» (sin trayecto, lo
-  // marca en rojo), «Revisar detalle» y, en el último, «Publicar viaje»
+  // marca en rojo) y, en el último, «Publicar viaje»
   async handleSubmit(): Promise<void> {
     if (this.isSuspended()) {
       return;
@@ -842,6 +885,8 @@ export class PublishTripPage implements OnInit {
     }
     const { place, parking } = this.tripForm.controls;
     if (step === 1 && (place.invalid || parking.invalid)) {
+      this.hasTriedNext.set(true);
+      this.nextAttempts.update((count) => count + 1);
       place.markAsTouched();
       return;
     }

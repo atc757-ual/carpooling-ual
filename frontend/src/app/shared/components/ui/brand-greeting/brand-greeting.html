@@ -5,11 +5,13 @@
     <span
       class="brand-greeting__word brand-greeting__word--brand"
       [class.brand-greeting__word--out]="isGreeting()"
+      [attr.aria-hidden]="isGreeting() || null"
       >Carpooling UAL</span
     >
     <span
       class="brand-greeting__word brand-greeting__word--hello"
       [class.brand-greeting__word--out]="!isGreeting()"
+      [attr.aria-hidden]="!isGreeting() || null"
       >{{ 'common.greeting' | transloco: { name: name() } }}</span
     >
   </span>

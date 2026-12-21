@@ -58,6 +58,61 @@ describe('ToastService', () => {
     expect(create.mock.calls[1][0].enterAnimation).toBeUndefined();
   });
 
+  it('shows the same message again as a bar when the window shrinks to mobile', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    await TestBed.inject(ToastService).showSuccess('Ajustes guardados.');
+
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    globalThis.dispatchEvent(new Event('resize'));
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+    vi.unstubAllGlobals();
+
+    expect(toasts[0].dismiss).toHaveBeenCalled();
+    expect(create.mock.calls[1][0]).toEqual(
+      expect.objectContaining({
+        message: 'Ajustes guardados.',
+        cssClass: expect.arrayContaining(['toast--success', 'toast--bar']),
+      }),
+    );
+  });
+
+  it('keeps the toast and stops following the window once it is dismissed', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    await TestBed.inject(ToastService).showInfo('Aún no disponible.');
+    globalThis.dispatchEvent(new Event('resize'));
+
+    const stop = toasts[0].addEventListener.mock.calls.find(
+      ([type]) => type === 'ionToastWillDismiss',
+    )?.[1] as () => void;
+    stop();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    globalThis.dispatchEvent(new Event('resize'));
+    vi.unstubAllGlobals();
+
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves the bar with the form column when the window is resized', async () => {
+    const panel = document.createElement('div');
+    panel.className = 'ion-page';
+    panel.innerHTML = '<div class="auth-layout__panel"></div>';
+    document.body.append(panel);
+    const column = panel.querySelector('.auth-layout__panel') as HTMLElement;
+    const at = (left: number) =>
+      vi.spyOn(column, 'getBoundingClientRect').mockReturnValue({ left, width: 400 } as DOMRect);
+    at(600);
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    await TestBed.inject(ToastService).showError('Correo o contraseña incorrectos.');
+
+    at(900);
+    globalThis.dispatchEvent(new Event('resize'));
+    vi.unstubAllGlobals();
+    panel.remove();
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(toasts[0].style.setProperty).toHaveBeenCalledWith('--start', '900px');
+  });
+
   it('closes when tapped', async () => {
     await TestBed.inject(ToastService).showError('Sin conexión.');
 

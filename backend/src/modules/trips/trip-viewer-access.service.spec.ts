@@ -1,9 +1,9 @@
+import { CAMPUS_PARKING_RADIUS_METERS } from '../places/campus-parkings.service';
 import type { Point } from 'typeorm';
 import type { CampusParkingsService } from '../places/campus-parkings.service';
 import type { Trip } from './entities/trip.entity';
 import type { TripRoute } from './entities/trip-route.entity';
 import {
-  CAMPUS_PARKING_RADIUS_METERS,
   type PassengerLeg,
   TripViewerAccessService,
 } from './trip-viewer-access.service';

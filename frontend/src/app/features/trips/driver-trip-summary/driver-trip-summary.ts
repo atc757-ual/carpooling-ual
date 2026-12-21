@@ -8,7 +8,6 @@ import { DriverTrackingService } from '../../../core/services/drivers/driver-tra
 import { formatDateLabel } from '../../../shared/components/ui/datetime-field/datetime-field';
 import { tripStatusLabel } from '../../../shared/utils/trip-status.util';
 import { formatTime } from '../../matching/trip-results';
-import { tripWayOf } from '../trip-way';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
 // Cuánto antes de la salida se puede iniciar (START_WINDOW_MIN del backend)
@@ -19,11 +18,12 @@ const START_WINDOW_MS = 10 * 60 * 1000;
 // chat y cancelar) o, si está en curso, a la pantalla del viaje; abajo, la
 // acción principal
 import { routeEnds } from '../my-trips/my-trips-summary';
-import { RouteText, routeLine } from '../../../shared/components/ui/route-text/route-text';
+import { RouteLines } from '../../../shared/components/ui/route-text/route-lines';
+import { routeLine } from '../../../shared/components/ui/route-text/route-text';
 
 @Component({
   selector: 'app-driver-trip-summary',
-  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, TranslocoPipe, RouteText],
+  imports: [RouterLink, IonRouterLink, IonItem, IonLabel, IonIcon, TranslocoPipe, RouteLines],
   templateUrl: './driver-trip-summary.html',
   styleUrl: './driver-trip-summary.scss',
 })
@@ -65,15 +65,6 @@ export class DriverTripSummary {
     }
     return tripStatusLabel(this.trip().status);
   });
-  readonly seatsLabel = localizedComputed(() => {
-    // El código delante: «VJ-0042 · 2 libres de 3»
-    const { availableSeats, offeredSeats, code } = this.trip();
-    const seats = translate('screens.driverTripSummary.freeOf', {
-      available: availableSeats,
-      offered: offeredSeats,
-    });
-    return `${code} · ${seats}`;
-  });
   // Lo que lee el lector de pantalla del enlace (toda la tarjeta)
   readonly linkLabel = localizedComputed(() =>
     translate('screens.driverTripSummary.linkLabel', {
@@ -103,5 +94,4 @@ export class DriverTripSummary {
 
   protected readonly roleIcon = carOutline;
   // «Ida al campus» o «Vuelta a casa», encima del trayecto
-  readonly way = computed(() => tripWayOf(this.trip()));
 }

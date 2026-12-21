@@ -1,8 +1,9 @@
-<section class="results" aria-labelledby="results-title">
-  <header class="results__header">
-    <h2 id="results-title" class="text-title">{{ title() }}</h2>
-    <span [class]="'status results__chip--' + criterion().tone">{{ criterion().label }}</span>
-  </header>
+<!-- Va dentro de una ion-card (la de la ejecución): su cabecera y su contenido -->
+<ion-card-header class="card-header--row">
+  <ion-card-title id="results-title">{{ title() }}</ion-card-title>
+  <span [class]="'status status--' + criterion().tone">{{ criterion().label }}</span>
+</ion-card-header>
+<ion-card-content class="results">
   @if (adjustments(); as changes) {
     <div class="notice notice--info">
       <span>
@@ -48,4 +49,4 @@
       [scenarioLabel]="run().scenario"
     />
   }
-</section>
+</ion-card-content>

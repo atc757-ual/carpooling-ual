@@ -14,7 +14,7 @@ const PASSWORD_REQUIRED = new ApiError('PASSWORD_CONFIRMATION_REQUIRED', 403);
 describe('TotpSetup', () => {
   let fixture: ComponentFixture<TotpSetup>;
   let setup: TotpSetup;
-  const totp = { start: vi.fn(), confirm: vi.fn() };
+  const totp = { requestEmailCode: vi.fn(), start: vi.fn(), confirm: vi.fn() };
   const save = vi.fn();
   const showSuccess = vi.fn();
 
@@ -41,6 +41,14 @@ describe('TotpSetup', () => {
     return render();
   }
 
+  // Hasta el QR, con el código del correo
+  async function openApp(): Promise<HTMLElement> {
+    await open();
+    setup.emailCode.setValue('654321');
+    await setup.handleEmailCode();
+    return render();
+  }
+
   async function render(): Promise<HTMLElement> {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -48,17 +56,34 @@ describe('TotpSetup', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the QR code right after the login, without the password', async () => {
+  it('sends the email code right after the login, without the password', async () => {
     const element = await open();
 
-    expect(setup.view()).toBe('app');
+    expect(totp.requestEmailCode).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(setup.view()).toBe('email');
     expect(setup.step()).toBe(1);
+    expect(element.textContent).toMatch(/Reenviar código en \d\d:\d\d/);
+  });
+
+  it('shows the QR code after the code of the email', async () => {
+    await open();
+    await setup.handleEmailCode();
+    expect(totp.start).not.toHaveBeenCalled();
+
+    setup.emailCode.setValue('654321');
+    await setup.handleEmailCode();
+    const element = await render();
+
+    expect(totp.start).toHaveBeenCalledWith('654321');
+    expect(setup.view()).toBe('app');
+    expect(setup.step()).toBe(2);
+    expect(element.textContent).toContain('Si tienes otro dispositivo');
     expect(element.querySelector('app-qr-code path')?.getAttribute('d')).toMatch(/^M\d+ \d+h1v1/);
     expect(element.querySelector('code')?.textContent).toBe('ABCD EFGH IJ');
   });
 
   it('asks for the password in an older session, without counting it as a step', async () => {
-    totp.start.mockRejectedValueOnce(PASSWORD_REQUIRED);
+    totp.requestEmailCode.mockRejectedValueOnce(PASSWORD_REQUIRED);
     let element = await open();
     expect(setup.view()).toBe('password');
     expect(setup.errorMessage()).toBeNull();
@@ -66,21 +91,67 @@ describe('TotpSetup', () => {
 
     await setup.handlePassword();
     expect(setup.password.touched).toBe(true);
-    expect(totp.start).toHaveBeenCalledTimes(1);
+    expect(totp.requestEmailCode).toHaveBeenCalledTimes(1);
 
     setup.password.setValue('secret-password');
     await setup.handlePassword();
     element = await render();
 
-    expect(totp.start).toHaveBeenLastCalledWith('secret-password');
-    expect(setup.view()).toBe('app');
-    expect(setup.password.value).toBe('');
+    expect(totp.requestEmailCode).toHaveBeenLastCalledWith('secret-password');
+    expect(setup.view()).toBe('email');
     // «Continuar» ha desaparecido: el foco va al paso
     expect(document.activeElement).toBe(element.querySelector('[aria-current="step"]'));
+
+    // La contraseña se guarda para reenviar el código, solo hasta tener el QR
+    setup.emailCode.setValue('654321');
+    await setup.handleEmailCode();
+    expect(setup.password.value).toBe('');
+  });
+
+  it('resends the email code once the wait is over', async () => {
+    await open();
+    await setup.handleResend();
+    expect(totp.requestEmailCode).toHaveBeenCalledTimes(1);
+
+    setup['resend'].countdown.seconds.set(0);
+    const element = await render();
+    expect(element.textContent).not.toContain('Reenviar código en');
+    await setup.handleResend();
+
+    expect(totp.requestEmailCode).toHaveBeenCalledTimes(2);
+    expect(showSuccess).toHaveBeenCalledWith('Código enviado.');
+    expect(setup['resend'].isBlocked()).toBe(true);
+  });
+
+  it('goes back to the password when the session gets old before resending', async () => {
+    await open();
+    setup['resend'].countdown.seconds.set(0);
+    totp.requestEmailCode.mockRejectedValueOnce(PASSWORD_REQUIRED);
+
+    await setup.handleResend();
+
+    expect(setup.view()).toBe('password');
+    expect(showSuccess).not.toHaveBeenCalled();
+  });
+
+  it('empties the field after a wrong email code, and allows a new one after too many', async () => {
+    totp.start.mockRejectedValueOnce(new ApiError('INVALID_VERIFICATION_CODE', 400));
+    await open();
+    setup.emailCode.setValue('000000');
+    await setup.handleEmailCode();
+    expect(setup.view()).toBe('email');
+    expect(setup.errorMessage()).not.toBeNull();
+    expect(setup.emailCode.value).toBe('');
+    expect(setup['resend'].isBlocked()).toBe(true);
+
+    totp.start.mockRejectedValueOnce(new ApiError('TOO_MANY_ATTEMPTS', 429));
+    setup.emailCode.setValue('000000');
+    await setup.handleEmailCode();
+    expect(setup['resend'].isBlocked()).toBe(false);
   });
 
   it('only talks about the password when it is wrong', async () => {
-    totp.start
+    totp.requestEmailCode
       .mockRejectedValueOnce(PASSWORD_REQUIRED)
       .mockRejectedValueOnce(new ApiError('INVALID_CREDENTIALS', 401));
     await open();
@@ -92,8 +163,8 @@ describe('TotpSetup', () => {
     expect(setup.view()).toBe('password');
   });
 
-  it('can be retried when the QR code does not load', async () => {
-    totp.start.mockRejectedValueOnce(new ApiError('INTERNAL_ERROR', 500));
+  it('can be retried when the email code is not sent', async () => {
+    totp.requestEmailCode.mockRejectedValueOnce(new ApiError('INTERNAL_ERROR', 500));
     await open();
     let element = await render();
     expect(setup.view()).toBe('starting');
@@ -102,14 +173,14 @@ describe('TotpSetup', () => {
     await setup.handleRetry();
     element = await render();
 
-    expect(setup.view()).toBe('app');
+    expect(setup.view()).toBe('email');
     expect(setup.errorMessage()).toBeNull();
     expect(document.activeElement).toBe(element.querySelector('[aria-current="step"]'));
   });
 
   it('shows the recovery codes after the first code, and downloads them', async () => {
     totp.confirm.mockResolvedValue(['ABCDE-FGHIJ', 'KLMNO-PQRST']);
-    await open();
+    await openApp();
     const finished = vi.fn();
     setup.finished.subscribe(finished);
 
@@ -120,7 +191,7 @@ describe('TotpSetup', () => {
     await setup.handleCode();
     const element = await render();
 
-    expect(setup.step()).toBe(2);
+    expect(setup.step()).toBe(3);
     expect(element.querySelectorAll('.totp-setup__codes li')).toHaveLength(2);
 
     await setup.handleDownload();
@@ -135,7 +206,7 @@ describe('TotpSetup', () => {
 
   it('empties the field after a wrong code', async () => {
     totp.confirm.mockRejectedValue(new ApiError('INVALID_TOTP_CODE', 400));
-    await open();
+    await openApp();
     setup.code.setValue('000000');
 
     await setup.handleCode();

@@ -51,12 +51,32 @@ function settingsWith(thresholdMin: number, leaveRate: number): DelaySettings {
   };
 }
 
-function hooksThat(canRebook: boolean): DelayHooks & { left: string[] } {
+// Un viaje alternativo que llega a su hora más los minutos dados
+function laterOffer(minutes: number): RideOffer {
+  const offer = offerWith('d-alt', []);
+  offer.driver = {
+    ...offer.driver,
+    desiredArrivalMin: offer.driver.desiredArrivalMin + minutes,
+  };
+  return offer;
+}
+
+function hooksThat(
+  alternative: RideOffer | null,
+): DelayHooks & { left: string[]; order: string[] } {
   const left: string[] = [];
+  const order: string[] = [];
   return {
     left,
-    leave: (_offer, passengerId) => left.push(passengerId),
-    rebook: () => canRebook,
+    order,
+    leave: (_offer, passengerId) => {
+      order.push(`leave ${passengerId}`);
+      left.push(passengerId);
+    },
+    rebook: (passengerId) => {
+      order.push(`rebook ${passengerId}`);
+      return alternative;
+    },
   };
 }
 
@@ -87,15 +107,10 @@ describe('applyDelays', () => {
     const outcome = applyDelays(offers, {
       settings: settingsWith(5, 0),
       random: sequence(LATE, drawFor(3), LATE, drawFor(6.2), 0.5),
-      hooks: hooksThat(true),
+      hooks: hooksThat(laterOffer(0)),
     });
 
-    expect(outcome.tally).toEqual({
-      alerts: 1,
-      left: 0,
-      relocated: 0,
-      stranded: 0,
-    });
+    expect(outcome.tally).toEqual({ alerts: 1, searched: 0, relocated: 0 });
     expect(outcome.delayByDriverId).toEqual(
       new Map([
         ['d-1', 3],
@@ -104,39 +119,59 @@ describe('applyDelays', () => {
     );
   });
 
-  it('relocates or strands those who leave', () => {
-    const late = sequence(LATE, drawFor(10), 0);
+  it('searches without giving up the seat and leaves only with another trip', () => {
+    const found = hooksThat(laterOffer(0));
     const relocated = applyDelays([offerWith('d-1', ['p-1'])], {
       settings: settingsWith(5, 1),
-      random: late,
-      hooks: hooksThat(true),
+      random: sequence(LATE, drawFor(10), 0),
+      hooks: found,
     });
-    const hooks = hooksThat(false);
-    const stranded = applyDelays([offerWith('d-1', ['p-1', 'p-2'])], {
+    const notFound = hooksThat(null);
+    const stayed = applyDelays([offerWith('d-1', ['p-1', 'p-2'])], {
       settings: settingsWith(5, 1),
       random: sequence(LATE, drawFor(10), 0),
-      hooks,
+      hooks: notFound,
     });
 
-    expect(relocated.tally).toMatchObject({ left: 1, relocated: 1 });
-    expect(stranded.tally).toMatchObject({ alerts: 2, left: 2, stranded: 2 });
-    expect(stranded.strandedIds).toEqual(['p-1', 'p-2']);
-    expect(hooks.left).toEqual(['p-1', 'p-2']);
+    expect(relocated.tally).toEqual({ alerts: 1, searched: 1, relocated: 1 });
+    expect(found.order).toEqual(['rebook p-1', 'leave p-1']);
+    expect(stayed.tally).toEqual({ alerts: 2, searched: 2, relocated: 0 });
+    expect(notFound.left).toEqual([]);
+    expect(stayed.exposure).toEqual({
+      affected: 2,
+      waitMin: 20,
+      arrivalDelayMin: 20,
+    });
   });
 
-  it('counts the wait of those who stay and of those who leave', () => {
-    // p-1 se queda (espera todo el retraso) y p-2 lo deja con el aviso
+  it('counts the wait and the late arrival of those who stay and of those who move', () => {
+    // p-1 no busca (espera y llega con todo el retraso) y p-2 encuentra otro
+    // viaje que llega 4 min más tarde que el suyo
     const outcome = applyDelays([offerWith('d-1', ['p-1', 'p-2'])], {
       settings: settingsWith(5, 0.5),
       random: sequence(LATE, drawFor(10), 0.9, 0),
-      hooks: hooksThat(true),
+      hooks: hooksThat(laterOffer(4)),
     });
 
-    expect(outcome.exposure).toEqual({ affected: 2, waitMin: 10 });
-    expect(outcome.tally).toMatchObject({ alerts: 2, left: 1 });
+    expect(outcome.exposure).toEqual({
+      affected: 2,
+      waitMin: 10,
+      arrivalDelayMin: 14,
+    });
+    expect(outcome.tally).toEqual({ alerts: 2, searched: 1, relocated: 1 });
   });
 
-  it('without the twin, waits up to the threshold and searches with less margin', () => {
+  it('does not count an earlier alternative as arriving early', () => {
+    const outcome = applyDelays([offerWith('d-1', ['p-1'])], {
+      settings: settingsWith(5, 1),
+      random: sequence(LATE, drawFor(10), 0),
+      hooks: hooksThat(laterOffer(-3)),
+    });
+
+    expect(outcome.exposure.arrivalDelayMin).toBe(0);
+  });
+
+  it('without the twin, the same rule after waiting up to the threshold', () => {
     const lostMinutes: number[] = [];
     const outcome = applyDelays([offerWith('d-1', ['p-1', 'p-2'])], {
       settings: { ...settingsWith(5, 0.5), hasTwin: false },
@@ -145,22 +180,21 @@ describe('applyDelays', () => {
         leave: () => undefined,
         rebook: (_passengerId, _from, lostMin) => {
           lostMinutes.push(lostMin);
-          return false;
+          return laterOffer(0);
         },
       },
     });
 
-    expect(outcome.tally).toEqual({
-      alerts: 0,
-      left: 1,
-      relocated: 0,
-      stranded: 1,
+    expect(outcome.tally).toEqual({ alerts: 0, searched: 1, relocated: 1 });
+    expect(outcome.exposure).toEqual({
+      affected: 2,
+      waitMin: 15,
+      arrivalDelayMin: 10,
     });
-    expect(outcome.exposure).toEqual({ affected: 2, waitMin: 15 });
     expect(lostMinutes).toEqual([5]);
   });
 
-  it('with the twin, searches with the whole margin', () => {
+  it('with the twin, searches as soon as it is alerted', () => {
     const lostMinutes: number[] = [];
     applyDelays([offerWith('d-1', ['p-1'])], {
       settings: settingsWith(5, 1),
@@ -169,7 +203,7 @@ describe('applyDelays', () => {
         leave: () => undefined,
         rebook: (_passengerId, _from, lostMin) => {
           lostMinutes.push(lostMin);
-          return true;
+          return null;
         },
       },
     });
@@ -183,7 +217,7 @@ describe('applyDelays', () => {
     const outcome = applyDelays([cancelled, offerWith('d-2', [])], {
       settings: settingsWith(0, 1),
       random: sequence(LATE),
-      hooks: hooksThat(true),
+      hooks: hooksThat(laterOffer(0)),
     });
 
     expect(outcome.delayByDriverId.size).toBe(0);

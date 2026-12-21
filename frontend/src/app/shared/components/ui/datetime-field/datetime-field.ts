@@ -2,6 +2,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Capacitor } from '@capacitor/core';
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -26,6 +27,7 @@ import { TRANSLOCO_TRANSPILER, TranslocoService } from '@jsverse/transloco';
 import { calendarOutline, timeOutline } from 'ionicons/icons';
 import { toIsoDate } from '../../../utils/date.util';
 import { focusPickerInterior } from './datetime-focus';
+import { translatePickerNames } from './datetime-names';
 import { appLanguage } from '../../../../core/i18n/app-locale';
 import { localizedComputed } from '../../../../core/i18n/localized-computed';
 
@@ -187,6 +189,7 @@ export class DatetimeField implements ControlValueAccessor {
         }
       });
     });
+    afterRenderEffect(() => this.translateInlineNames());
     afterNextRender(() => {
       this.isInline.set(this.host.nativeElement.parentElement?.closest('ion-modal') != null);
     });
@@ -215,11 +218,20 @@ export class DatetimeField implements ControlValueAccessor {
     }
   }
 
+  // En línea no hay desplegable que avise de que se ha abierto
+  private translateInlineNames(): void {
+    if (this.isInline() && this.isOpen()) {
+      void translatePickerNames(this.host.nativeElement.querySelector('ion-datetime'));
+    }
+  }
+
   // Al abrirse el desplegable o la hoja, el foco entra en el calendario o en
   // las ruedas: si no, con el teclado no se llega (ver focusPickerInterior)
   protected handlePresented(event: Event): Promise<void> {
     const overlay = event.target as HTMLElement | null;
-    return focusPickerInterior(overlay?.querySelector('ion-datetime') ?? null);
+    const datetime = overlay?.querySelector<HTMLElement>('ion-datetime') ?? null;
+    void translatePickerNames(datetime);
+    return focusPickerInterior(datetime);
   }
 
   // La hora elegida, siempre como «HH:mm» (la rueda la da con fecha si la

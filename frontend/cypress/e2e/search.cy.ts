@@ -1,4 +1,4 @@
-import { chooseParking, choosePlace, VIEWPORTS } from '../support/e2e';
+import { chooseParking, choosePlace, chooseTime, VIEWPORTS } from '../support/e2e';
 
 const EMAIL = 'mario.perez@ual.es';
 
@@ -58,6 +58,9 @@ function logIn(profiles: string[]): void {
   cy.get('app-login ion-input[formControlName="email"] input').type(EMAIL);
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
+  // Se entra por Inicio; Buscar, en su pestaña (la del móvil o la de escritorio)
+  cy.location('pathname').should('eq', '/tabs/live');
+  cy.contains('app-tabs .top-nav__link:visible, app-tabs ion-tab-button:visible', 'Buscar').click();
   cy.location('pathname').should('eq', '/tabs/search');
 }
 
@@ -65,6 +68,7 @@ function logIn(profiles: string[]): void {
 function searchTrips(place: string): void {
   choosePlace('app-trip-search app-trip-search-form', place);
   chooseParking('app-trip-search app-trip-search-form', 'Parking P1');
+  chooseTime('app-trip-search app-trip-search-form');
   cy.contains('app-trip-search app-trip-search-form ion-button', 'Buscar viaje').click();
   cy.location('pathname').should('eq', '/tabs/search/results');
 }
@@ -199,7 +203,7 @@ for (const viewport of VIEWPORTS) {
           seats: 1,
           direction: 'to-campus',
           pickupLocation: { type: 'Point', coordinates: [-2.46, 36.84] },
-          pickupName: 'Roquetas de Mar',
+          pickupName: 'Roquetas de Mar, 1',
         });
       cy.location('pathname').should('eq', '/tabs/trips/requests/r1');
       cy.contains('app-passenger-request-detail', 'Tu solicitud está en manos de Lucía').should(
@@ -255,9 +259,10 @@ for (const viewport of VIEWPORTS) {
       cy.intercept('POST', '/api/trips/search', []).as('empty');
       searchTrips('Roquetas de Mar');
 
-      cy.wait('@empty').its('request.body').should('include', { marginMin: 20 });
+      // El rango de horas (30 min por defecto), no el margen ±
+      cy.wait('@empty').its('request.body').should('include', { rangeMin: 30 });
       cy.contains('app-search-results', 'Aún no hay viajes para esa hora').should('be.visible');
-      // ±20 min ya es el margen mayor: no se ofrece ampliarlo
+      // Con rango no se ofrece ampliar el margen ±
       cy.contains('app-search-results ion-button', 'Ampliar margen').should('not.exist');
     });
 
@@ -272,7 +277,7 @@ for (const viewport of VIEWPORTS) {
         cy.get('app-tabs .app-header .back-button').click();
       }
       cy.location('pathname').should('eq', '/tabs/search');
-      cy.get('app-trip-search app-place-field input').should('have.value', 'Roquetas de Mar');
+      cy.get('app-trip-search app-place-field input').should('have.value', 'Roquetas de Mar, 1');
 
       cy.contains('app-trip-search .search-form__new', 'Nueva búsqueda').click();
 
@@ -290,7 +295,7 @@ for (const viewport of VIEWPORTS) {
       cy.contains('app-trip-search .quick-faqs__more', 'Ver todas las preguntas').should(
         'have.attr',
         'href',
-        '/tabs/profile/help',
+        '/tabs/help',
       );
     });
   });

@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiError } from '../../models/api-error.model';
 import { AuthService } from '../auth/auth.service';
+import { MyTripsChangesService } from '../trips/my-trips-changes.service';
 import {
   DriverStatus,
   DriverTrip,
@@ -25,6 +26,7 @@ import { SeatRequest } from '../../models/seat-request.model';
 export class DriverService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly myTripsChanges = inject(MyTripsChangesService);
   private readonly apiUrl = environment.apiUrl;
 
   getStatus(): Promise<DriverStatus> {
@@ -76,11 +78,13 @@ export class DriverService {
   // Pasa esos viajes a otro coche suyo, todos o ninguno; sus pasajeros
   // aceptados reciben el aviso
   changeTripsVehicle(tripIds: readonly string[], vehicleId: string): Promise<DriverTrip[]> {
-    return this.request(
-      this.http.post<DriverTrip[]>(`${this.apiUrl}/trips/vehicle-changes`, {
-        tripIds,
-        vehicleId,
-      }),
+    return this.changing(
+      this.request(
+        this.http.post<DriverTrip[]>(`${this.apiUrl}/trips/vehicle-changes`, {
+          tripIds,
+          vehicleId,
+        }),
+      ),
     );
   }
 
@@ -108,50 +112,64 @@ export class DriverService {
 
   // RF-09: aceptar (resta sus plazas) o rechazar una solicitud
   decideRequest(requestId: string, decision: 'accept' | 'reject'): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/${decision}`, null),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/${decision}`, null),
+      ),
     );
   }
 
   // Validar subida del pasajero con su código de recogida de 4 cifras
   boardPassenger(requestId: string, code: string): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/board`, { code }),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/board`, { code }),
+      ),
     );
   }
 
   // «Ha bajado»: cierra la plaza de un pasajero a bordo; al bajarse el
   // último, el viaje termina solo
   dropOffPassenger(requestId: string): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/drop-off`, null),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/drop-off`, null),
+      ),
     );
   }
 
   // Marcar «No se presentó» tras esperar 5 minutos de cortesía
   markNoShow(requestId: string): Promise<SeatRequest> {
-    return this.request(
-      this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/no-show`, null),
+    return this.changing(
+      this.request(
+        this.http.post<SeatRequest>(`${this.apiUrl}/requests/${requestId}/no-show`, null),
+      ),
     );
   }
 
   publishTrip(trip: PublishTripRequest): Promise<PublishedTrip> {
-    return this.request(this.http.post<PublishedTrip>(`${this.apiUrl}/trips`, trip));
+    return this.changing(this.request(this.http.post<PublishedTrip>(`${this.apiUrl}/trips`, trip)));
   }
 
   cancelTrip(tripId: string): Promise<DriverTrip> {
-    return this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/cancel`, null));
+    return this.changing(
+      this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/cancel`, null)),
+    );
   }
 
   // RF-11: desde START_WINDOW_MIN (10 min) antes de la salida
   startTrip(tripId: string): Promise<DriverTrip> {
-    return this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/start`, null));
+    return this.changing(
+      this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/start`, null)),
+    );
   }
 
   // Con su posición, si se sabe: la API guarda a cuántos metros del destino
   finishTrip(tripId: string, coordinates: [number, number] | null = null): Promise<DriverTrip> {
     const body = coordinates ? { position: { type: 'Point', coordinates } } : null;
-    return this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/finish`, body));
+    return this.changing(
+      this.request(this.http.post<DriverTrip>(`${this.apiUrl}/trips/${tripId}/finish`, body)),
+    );
   }
 
   // Dónde está ahora el conductor ([longitud, latitud]); la hora la pone el servidor
@@ -160,6 +178,13 @@ export class DriverService {
     await this.request(
       this.http.post<void>(`${this.apiUrl}/trips/${tripId}/positions`, { position }),
     );
+  }
+
+  // Tras un cambio en los viajes del usuario, el aviso (solo si sale bien)
+  private async changing<T>(change: Promise<T>): Promise<T> {
+    const result = await change;
+    this.myTripsChanges.notify();
+    return result;
   }
 
   private async request<T>(response: Observable<T>): Promise<T> {

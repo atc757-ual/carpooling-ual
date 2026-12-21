@@ -22,7 +22,18 @@
         "subject": "Your code to download your Carpooling UAL data",
         "intro": "Your code to download a copy of your Carpooling UAL data is:",
         "ignore": "If you did not ask for it, ignore this email and change your password: nobody can download your data without this code."
+      },
+      "totpSetup": {
+        "subject": "Your code to turn on Carpooling UAL two-factor authentication",
+        "intro": "Your code to turn on two-factor authentication in the Carpooling UAL panel is:",
+        "ignore": "If you did not ask for it, someone knows your password: change it now and tell the principal administrator. They cannot get into the panel without this code."
       }
+    },
+    "totpReset": {
+      "subject": "Your Carpooling UAL two-factor authentication has been reset",
+      "what": "The principal administrator has reset your two-factor authentication. The old one and its recovery codes no longer work, and we have closed your sessions.",
+      "next": "To get back into the panel, sign in with your password and turn it on again: we will send a code to this address.",
+      "warning": "If you did not ask for it, change your password and tell the principal administrator."
     },
     "trip": {
       "origin": "Origin",
@@ -34,8 +45,8 @@
         "title": "{{ driver }} has confirmed your seat.",
         "leaves": "It leaves on {{ when }}.",
         "pickup": "You are picked up at {{ place }} at {{ time }}.",
-        "details": "See the details and your boarding code in the app: {{ url }}",
-        "boardingCode": "The boarding code appears in the app 10 minutes before departure.",
+        "details": "See the details and your pick-up code in the app: {{ url }}",
+        "boardingCode": "The pick-up code appears in the app 10 minutes before departure.",
         "button": "See your seat"
       },
       "finished": {

@@ -58,7 +58,7 @@ describe('TripDriver', () => {
 
     const link = root.querySelector('app-participant-link button');
     expect(link?.textContent?.trim()).toBe('Lucía Martín');
-    expect(link?.getAttribute('aria-label')).toBe('Ver el perfil de Lucía');
+    expect(link?.getAttribute('aria-label')).toBe('Ver el perfil de Lucía Martín');
   });
 
   it('speaks of one trip', () => {

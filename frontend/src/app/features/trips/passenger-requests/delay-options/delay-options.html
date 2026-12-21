@@ -1,0 +1,99 @@
+<!-- En la hoja del móvil, su título con la línea de las cabeceras; en la
+     ventana, su cabecera con la ✕ -->
+@if (isInSheet()) {
+  <h2 #title class="delay-options__title" tabindex="-1">{{ titleKey() | transloco }}</h2>
+} @else {
+  <app-modal-header [title]="titleKey() | transloco" (closed)="closed.emit()" />
+}
+<div class="delay-options" [class.modal-body]="!isInSheet()">
+  @if (isConfirmingLeave()) {
+    <!-- La confirmación, en el mismo sitio: dejarlo o esperar (cierra) -->
+    <!-- Decorativa: el coche y, encima, la marca de salir -->
+    <div class="delay-options__badge" aria-hidden="true">
+      <ion-icon [icon]="carIcon" />
+      <span class="delay-options__badge-exit"><ion-icon [icon]="exitIcon" /></span>
+    </div>
+    <p #confirmText class="delay-options__confirm-text text-body">
+      {{ 'request.driverDelay.confirmMessage' | transloco }}
+    </p>
+    <div class="delay-options__actions">
+      <ion-button expand="block" [attr.aria-busy]="isLeaving()" (click)="handleConfirmLeave()">
+        @if (isLeaving()) {
+          <ion-spinner name="crescent" slot="start" aria-hidden="true" />
+        }
+        {{ 'request.driverDelay.confirm' | transloco }}
+      </ion-button>
+      <ion-button expand="block" fill="outline" (click)="closed.emit()">
+        {{ 'request.driverDelay.keep' | transloco }}
+      </ion-button>
+    </div>
+  } @else {
+    <section class="delay-options__section" aria-labelledby="delay-wait-title">
+      <div class="delay-options__body">
+        <h3 id="delay-wait-title" class="text-card-title text-card-title--nested">
+          {{ 'request.driverDelay.wait.title' | transloco: { driver: driverName() } }}
+        </h3>
+        <p class="text-body-s text-color-muted">
+          {{ 'request.driverDelay.wait.text' | transloco: { driver: driverName() } }}
+        </p>
+      </div>
+      <!-- Esperar: cierra y vuelve al viaje (la plaza sigue reservada) -->
+      <ion-button class="delay-options__action" size="small" (click)="closed.emit()">
+        {{ 'request.driverDelay.wait.button' | transloco }}
+      </ion-button>
+    </section>
+
+    <section class="delay-options__section" aria-labelledby="delay-other-title">
+      <div class="delay-options__body">
+        <h3 id="delay-other-title" class="text-card-title text-card-title--nested">
+          {{ 'request.driverDelay.other.title' | transloco }}
+        </h3>
+        @if (pending.isWaiting()) {
+          <p class="text-body-s">
+            @if (pending.trip(); as other) {
+              {{
+                'request.driverDelay.waiting'
+                  | transloco
+                    : {
+                        driver: firstName(other.driver.name),
+                        time: formatTime(other.departureAt),
+                        current: driverName(),
+                      }
+              }}
+            } @else {
+              {{ 'request.driverDelay.waitingShort' | transloco: { current: driverName() } }}
+            }
+          </p>
+        } @else {
+          <p class="text-body-s text-color-muted">
+            {{ 'request.driverDelay.other.text' | transloco: { driver: driverName() } }}
+          </p>
+        }
+      </div>
+      <!-- Los viajes ocupan el ancho entero de la opción -->
+      @if (!pending.isWaiting()) {
+        <app-delay-alternatives
+          class="delay-options__list"
+          [request]="request()"
+          [trip]="trip()"
+          (leaving)="closed.emit()"
+        />
+      }
+    </section>
+
+    <section class="delay-options__section" aria-labelledby="delay-leave-title">
+      <div class="delay-options__body">
+        <h3 id="delay-leave-title" class="text-card-title text-card-title--nested">
+          {{ 'request.driverDelay.leaveSection.title' | transloco }}
+        </h3>
+        <p class="text-body-s text-color-muted">
+          {{ 'request.driverDelay.leaveSection.text' | transloco }}
+        </p>
+      </div>
+      <!-- Pide confirmación en el mismo sitio -->
+      <ion-button class="delay-options__action" size="small" fill="outline" (click)="handleLeave()">
+        {{ 'request.driverDelay.leave' | transloco }}
+      </ion-button>
+    </section>
+  }
+</div>

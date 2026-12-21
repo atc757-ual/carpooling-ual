@@ -36,6 +36,7 @@
     "greeting": "Hello, {{ name }}!",
     "nav": {
       "mainAria": "Main navigation",
+      "skipToContent": "Skip to content",
       "search": "Search",
       "publish": "Publish",
       "trips": "Your trips",
@@ -48,7 +49,9 @@
       "logoutShort": "Log out",
       "liveTrip": "Live",
       "liveTripOpen": "Open the live trip",
-      "liveTripNone": "Live, no trip now. See what it is for",
+      "home": "Home",
+      "liveTripLoading": "Loading your trip",
+      "liveTripNone": "Home, no confirmed trips yet",
       "nextTripOpen": "{{ when }}, open your next trip",
       "newMessages": "(new messages)",
       "notifications": "Notifications",
@@ -59,7 +62,7 @@
     },
     "liveTripIntro": {
       "title": "Your trip, live",
-      "description": "Here you will see when your next trip leaves and, once it starts, the live map. To get going, find a trip or publish yours.",
+      "description": "Here you will see when your next trip leaves and, once it starts, the live map.",
       "search": "Find a trip",
       "publish": "Publish a trip"
     },
@@ -86,7 +89,15 @@
       "increase": "One more seat"
     },
     "datetime": {
-      "calendar": "Calendar: the arrow keys change the day and Enter picks it"
+      "calendar": "Calendar: the arrow keys change the day and Enter picks it",
+      "pickMonth": "Pick month and year",
+      "backToDays": "Back to the days",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "hour": "Hour",
+      "minute": "Minutes",
+      "month": "Month",
+      "year": "Year"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -154,9 +165,20 @@
         "5": "Friday",
         "6": "Saturday",
         "7": "Sunday"
+      },
+      "plural": {
+        "1": "Mondays",
+        "2": "Tuesdays",
+        "3": "Wednesdays",
+        "4": "Thursdays",
+        "5": "Fridays",
+        "6": "Saturdays",
+        "7": "Sundays"
       }
     },
-    "scrollHint": "Scroll for more"
+    "scrollHint": "Scroll for more",
+    "routeTowards": "To {{ place }}",
+    "routeFromPlace": "From {{ place }}"
   },
   "search": {
     "pending": {
@@ -176,11 +198,41 @@
     "swapLabel": "Switch the direction of the trip",
     "route": "Route",
     "parkingPlaceholder": "Choose a campus car park",
-    "viewOnMap": "View on the map",
     "cartoCredit": "CartoCiudad courtesy of © Instituto Geográfico Nacional",
     "adjustOnMap": "Adjust on the map",
     "arrivalTime": "Arrival time",
-    "departureTime": "Departure time"
+    "departureTime": "Departure time",
+    "clearParking": "Remove the car park",
+    "parkingsFor": "Car parks for {{ label }}",
+    "campusParkings": "Campus car parks",
+    "viewCampusMap": "See the campus map",
+    "campusMap": "Campus map with its car parks",
+    "pickParking": "Choose {{ name }}",
+    "pickParkingHint": "Tap a car park to choose it.",
+    "backToList": "Back to the list",
+    "missing": {
+      "text": "Choose {{ fields }} to continue.",
+      "and": " and ",
+      "origin": "the origin",
+      "destination": "the destination",
+      "arrivalTime": "Pick the arrival time.",
+      "departureTime": "Pick the departure time."
+    },
+    "range": {
+      "canArriveEarlier": "I can arrive earlier",
+      "canLeaveLater": "I can leave later",
+      "pick": "Pick a time",
+      "questionArrival": "What time do you need to be at the campus?",
+      "questionDeparture": "What time do you leave the campus?",
+      "earliestArrivalPin": "Arrivals from",
+      "arrivalPin": "Arrivals until",
+      "departurePin": "Departures from",
+      "latestDeparturePin": "Departures until",
+      "searchArrival": "We look for trips that arrive between {{ from }} and {{ to }}.",
+      "searchDeparture": "We look for trips that leave between {{ from }} and {{ to }}.",
+      "inRangeArrival": "We will show you trips that arrive within this time range.",
+      "inRangeDeparture": "We will show you trips that leave within this time range."
+    }
   },
   "searchFilters": {
     "title": "Filters",
@@ -202,6 +254,10 @@
     }
   },
   "searchResults": {
+    "otherParking": {
+      "to-campus": "Arrives at {{ parking }}",
+      "from-campus": "Leaves from {{ parking }}"
+    },
     "edit": "Edit search",
     "yourSearch": "Your search",
     "searching": "Finding trips…",
@@ -214,7 +270,7 @@
     },
     "myTripsLink": "Your trips ›",
     "empty": "No trips for that time yet",
-    "emptyHint": "Try another time or widen the margin. We won't change your search without telling you.",
+    "emptyHint": "Try another day or time. We will not change your search without telling you.",
     "widen": "Widen margin to ± {{ margin }} min",
     "change": "Change the search",
     "sortLabel": "Sort trips",
@@ -228,6 +284,7 @@
     "preferenceMatch": "Matches your preferences",
     "requested": "Already requested",
     "lastSeat": "Last seat",
+    "onlySeat": "Only seat",
     "expectedDelay": "May leave about {{ minutes }} min late: the driver is still on another trip",
     "facts": {
       "arrival": "Arrive by",
@@ -243,10 +300,23 @@
       "onTimeTitle": "No trips are a 100% match, but these depart at your preferred time.",
       "noneTitle": "We searched for trips like yours, but none depart at your preferred time.",
       "othersTitle": "Other trips that day on your route"
+    },
+    "closest": "Closest time",
+    "outside": {
+      "noneArriving": "No trips arrive between {{ from }} and {{ to }}.",
+      "noneLeaving": "No trips leave between {{ from }} and {{ to }}.",
+      "closest": "These are the closest:",
+      "arrival": {
+        "before": "Arrives {{ time }} before your times",
+        "after": "Arrives {{ time }} after your times"
+      },
+      "departure": {
+        "before": "Leaves {{ time }} before your times",
+        "after": "Leaves {{ time }} after your times"
+      }
     }
   },
   "location": {
-    "mapAria": "Map: {{ title }}",
     "gotIt": "Got it",
     "introTitle": "We'll fill in the address based on your location",
     "introPermission": "When you tap «Continue», if you haven't given permission yet, your browser or phone will ask for it.",
@@ -258,6 +328,7 @@
     "continue": "Continue",
     "locating": "Finding your location…",
     "mapLabel": "Map with your location",
+    "centerOnMe": "Centre on my location",
     "mapHint": "Not quite your spot? Drag the pin or tap the map.",
     "resolving": "Finding the address…",
     "notCovered": "We don't serve {{ municipality }} yet",
@@ -282,7 +353,7 @@
     "ratingAria": "Rated {{ rating }} out of 5"
   },
   "reviewList": {
-    "loadingMore": "Loading more reviews…",
+    "loadingMore": "Loading more ratings…",
     "allSeen": "You have seen them all",
     "noComment": "No comment"
   },
@@ -303,6 +374,11 @@
     "coPassengersForward": "Show more fellow passengers"
   },
   "tripDetail": {
+    "otherParking": {
+      "to-campus": "This trip arrives at {{ parking }}",
+      "from-campus": "This trip leaves from {{ parking }}",
+      "hint": "It is not the {{ searched }} you searched for. If it suits you, request a seat."
+    },
     "route": "Your route",
     "mapLoading": "Loading the trip map…",
     "mapError": "We couldn't load the route map.",
@@ -330,6 +406,7 @@
     "viewRequest": "View your request",
     "cancel": "Cancel request",
     "cancelHint": "This frees up {{ seats }} for other passengers.",
+    "aside": "Request a seat, driver and vehicle",
     "driverAndCar": "Driver and vehicle",
     "plate": "Licence plate",
     "notFound": "We couldn't find this trip",
@@ -450,7 +527,7 @@
   "profile": {
     "preferencesAndSettings": "Settings & preferences",
     "tripSettingsNav": "Trip preferences",
-    "tripSettingsDesc": "On-route preferences, vehicles, and reviews",
+    "tripSettingsDesc": "On-route preferences, vehicles, and ratings",
     "adminDesc": "Users, trips, incidents and simulation",
     "appSettingsNav": "Settings and privacy",
     "appSettingsDesc": "Phone, language, theme, alerts, GPS, and consents",
@@ -463,15 +540,14 @@
     "avatar": "Choose your avatar",
     "travelPreferences": "Travel preferences",
     "editPreferences": "Edit travel preferences",
-    "emptyPreferences": "Not specified",
-    "timeTolerance": "Search margin",
-    "reviews": "Reviews",
-    "emptyReviews": "You don't have any reviews yet.",
+    "emptyPreferences": "Not set",
+    "reviews": "Ratings",
+    "emptyReviews": "You don't have any ratings yet.",
     "reviewsSubtitle": "They will appear after your first trips.",
     "reviewsModal": {
-      "title": "Your reviews",
-      "titleRole": "Your reviews · {{ role }}",
-      "empty": "You have no reviews in this role yet."
+      "title": "Your ratings",
+      "titleRole": "Your ratings · {{ role }}",
+      "empty": "You have no ratings in this role yet."
     },
     "contactPhone": "Contact phone",
     "managePhone": "Manage or edit phone",
@@ -567,8 +643,7 @@
       "conversation": "Conversation",
       "music": "Music",
       "smoking": "Smoking",
-      "pets": "Pets",
-      "searchTolerance": "Search time flexibility"
+      "pets": "Pets"
     },
     "phoneModal": {
       "confirmTitle": "Verify your phone",
@@ -612,7 +687,7 @@
       "includesAccount": "Your account, your profiles, your vehicles and the consents you have given.",
       "includesTrips": "The trips you have published and the seats you have requested.",
       "includesMessages": "The messages you have written.",
-      "includesReviews": "Your reviews, your incidents and your notifications.",
+      "includesReviews": "Your ratings, your incidents and your notifications.",
       "excludesOthers": "It does not include other people's data or your password.",
       "readyTitle": "Your data is ready.",
       "readyDesc": "Save it now: to download it again you will need another code.",
@@ -695,6 +770,7 @@
   "publish": {
     "draft": {
       "restored": "We've restored the trip you left halfway.",
+      "timeReplaced": "The time you chose has passed: check the new one.",
       "discard": "Start again"
     },
     "preparandoFormulario": "Getting the form ready…",
@@ -709,14 +785,21 @@
     "hemosPodidoPrepararFormulario": "We couldn't prepare the form. Check your connection and try again.",
     "reintentar": "Try again",
     "fecha": "Date",
-    "paraLlegarEsaHora": "To arrive at that time you'd leave in less than an hour: choose a later arrival.",
-    "viajeDebeSalirMenos": "The trip must leave at least one hour from now.",
+    "paraLlegarEsaHora": "To arrive at that time you'd leave in less than 30 minutes: choose a later arrival.",
+    "viajeDebeSalirMenos": "The trip must leave at least 30 minutes from now.",
     "cargandoTusVehiculos": "Loading your vehicles…",
     "hemosPodidoCargarTus": "We couldn't load your vehicles. Check your connection and try again.",
-    "revisarDetalle": "Review details",
     "declaracionDelConductorAceptada": "Driver declaration accepted",
     "tienesPermisoConducirVigor": "You hold a valid driving licence and the car has insurance and a valid MOT. You share costs, you don't charge anyone for the trip.",
     "publicarViaje": "Publish trip",
+    "publicarViajes": "Publish {{ count }} trips",
+    "review": {
+      "date": "Date",
+      "seats": "Seats",
+      "pickup": "Pick-up",
+      "return": "Return",
+      "repeats": "Repeats"
+    },
     "enhorabuenaHasPublicadoViaje": "Congratulations! You've published a trip.",
     "aceptaremosSolasLasSolicitudes": "We'll accept the requests that fit on our own and let you know.",
     "avisaremosCadaSolicitudPara": "We'll let you know about each request so you can accept or decline it.",
@@ -757,11 +840,12 @@
     "publicarTambienVuelta": "Also publish the return trip",
     "otroViajeDesdeCampus": "Another trip from the campus to your origin, on the same day and with the same car. Afterwards you manage it separately.",
     "salidaVuelta": "Return departure",
-    "mismoNumeroPlazasIda": "Same number of seats outbound and return",
+    "mismoNumeroPlazasIda": "Same seats both ways",
     "plazasIdaVuelta": "Seats (outbound and return)",
     "ida": "There",
     "vuelta": "Back",
     "suspended": "You can't publish trips until {{ date }} because of late cancellations.",
+    "previousStep": "Back",
     "backTo": "Back to {{ step }}",
     "departureHint": "You'll leave around <b>{{ time }}</b> to arrive on time even if you pick someone up.",
     "impact": {
@@ -769,12 +853,12 @@
       "other": "Taking <b>{{ count }} passengers</b> avoids up to <b>about {{ co2 }} kg of CO₂</b> on this trip of <b>about {{ km }} km</b>."
     },
     "offered": {
-      "one": "You offer 1 seat, with {{ margin }} min of margin for pick-ups.",
-      "other": "You offer {{ count }} seats, with {{ margin }} min of margin for pick-ups."
+      "one": "You offer 1 seat, with a maximum detour of {{ margin }} min.",
+      "other": "You offer {{ count }} seats, with a maximum detour of {{ margin }} min."
     },
     "meta": {
-      "one": "1 seat · {{ margin }} min of margin for pick-ups",
-      "other": "{{ count }} seats · {{ margin }} min of margin for pick-ups"
+      "one": "1 seat · {{ margin }} min maximum detour",
+      "other": "{{ count }} seats · {{ margin }} min maximum detour"
     },
     "vehicleDeclaration": "vehicle declaration",
     "vehicleDeclarationTail": ": it has valid compulsory insurance and an up-to-date MOT.",
@@ -792,7 +876,7 @@
       "noDays": "Choose at least one day of the week.",
       "summary": "{{ count }} trips will be published, one each day.",
       "summaryWithReturn": "{{ count }} trips will be published: outbound and return on {{ days }} days.",
-      "reviewDates": "Also: {{ dates }}",
+      "reviewDates": "{{ dates }} ({{ weekdays }})",
       "published": "We have published {{ count }} trips.",
       "dateRejected": "No trip was published: {{ date }} is not possible (you already have 4 trips that day or it overlaps another one). Remove it and try again."
     },
@@ -811,7 +895,10 @@
   "nextTrip": {
     "proximoViaje": "Next trip",
     "driving": "You drive",
-    "riding": "You ride"
+    "riding": "You ride",
+    "viewTrip": "See the trip",
+    "viewSeat": "See your seat",
+    "viewRequest": "See your request"
   },
   "myTrips": {
     "pagesAria": "Trip list pages",
@@ -897,14 +984,45 @@
   "request": {
     "driverDelay": {
       "title": "{{ driver }} will be late for your pick-up.",
-      "text": "If you can't wait, leave this trip without a penalty and find another one.",
-      "leave": "Find another trip",
+      "text": "You can wait, look for another trip or leave this one.",
+      "leave": "Leave the trip",
       "confirmHeader": "Leave this trip?",
       "confirmMessage": "Your seat is freed and it doesn't count as a late cancellation. Then we'll show you other trips like yours.",
       "confirm": "Leave the trip",
       "keep": "Wait",
       "left": "You left the trip",
-      "checkFailed": "We couldn't check whether your driver is running late."
+      "checkFailed": "We couldn't check whether your driver is running late.",
+      "alternativesLoading": "Looking for other trips…",
+      "noAlternatives": "No other trips leave in time. You can wait or leave this trip.",
+      "seeAll": "See all trips ({{ count }})",
+      "freeSeats": {
+        "one": "{{ count }} free seat",
+        "other": "{{ count }} free seats"
+      },
+      "waiting": "You requested a seat from {{ driver }}, leaving at {{ time }}. You keep your seat with {{ current }} until they accept.",
+      "waitingShort": "You requested a seat on another trip. You keep your seat with {{ current }} until they accept.",
+      "replaced": "You were accepted on the other trip. We freed your seat on this one, without penalty.",
+      "optionsButton": "Options",
+      "optionsTitle": "Options",
+      "wait": {
+        "title": "Wait for {{ driver }}",
+        "text": "Your seat stays booked. You can message {{ driver }}.",
+        "button": "Wait"
+      },
+      "other": {
+        "title": "Request a seat on another trip",
+        "text": "You keep your seat with {{ driver }} until you are accepted."
+      },
+      "leaveSection": {
+        "title": "Leave this trip",
+        "text": "No late cancellation penalty."
+      },
+      "row": {
+        "pickup": "Picks you up at {{ time }}",
+        "pickupStop": "Picks you up at the {{ stop }} stop at {{ time }}",
+        "departs": "Leaves at {{ time }}",
+        "arrives": "you arrive at {{ time }}"
+      }
     },
     "relocation": {
       "title": "Your driver has cancelled the trip",
@@ -1092,6 +1210,8 @@
       "recoveryLabel": "Recovery code",
       "recoveryError": "Enter the full code, like ABCDE-FGHIJ.",
       "recoveryInvalid": "That recovery code is not valid or you have already used it.",
+      "lostTitle": "Don't have the codes either?",
+      "lostText": "Ask the principal administrator to reset your two-factor authentication. If that is you, it has to be done on the server.",
       "useApp": "Use my authenticator app",
       "back": "Back to password"
     },
@@ -1588,7 +1708,13 @@
       "publishTitle": "Publish a trip",
       "publishDetail": "Share your route to campus",
       "searchTitle": "Find a trip",
-      "searchDetail": "Find someone heading your way"
+      "searchDetail": "Find someone heading your way",
+      "helpTitle": "Any questions?",
+      "helpDetail": "FAQs and support",
+      "setupTitle": "Set up your trips",
+      "setupDetail": "Your vehicles and travel preferences",
+      "profileTitle": "Your profile",
+      "profileDetail": "Your photo, details and privacy"
     },
     "quickReplies": {
       "at_pickup": "I'm at the pick-up point",
@@ -1619,7 +1745,6 @@
       "useLocation": "Use my location",
       "usingLocation": "Using your current location",
       "addressesFor": "Addresses for {{ label }}",
-      "pickAddress": "Choose an address from the list.",
       "origin": "Origin",
       "destination": "Destination",
       "fromWhere": "Where are you leaving from?",
@@ -1628,8 +1753,7 @@
       "editVehicle": "Edit vehicle",
       "editPlate": "Edit {{ plate }}",
       "deletePlate": "Delete {{ plate }}",
-      "timeMargin": "Search time margin",
-      "preferencesHelp": "They help you match with like-minded people, as a driver and as a passenger.",
+      "preferencesHelp": "Seen by whoever travels with you, whether you drive or ride.",
       "appLanguage": "App language",
       "appTheme": "App theme",
       "modelError": "Enter the model, such as Ibiza.",
@@ -1662,7 +1786,7 @@
     },
     "publish": {
       "title": "Publish a trip",
-      "subtitle": "Share your route with the community. You accept each request."
+      "subtitle": "Share your route with the community."
     },
     "request": {
       "title": "Your request",
@@ -1684,6 +1808,10 @@
       "title": "Your trips",
       "subtitle": "Your trips and seat requests."
     },
+    "live": {
+      "title": "Your next trip",
+      "subtitle": "Once it starts, you will see the live map here."
+    },
     "messages": {
       "title": "Messages",
       "subtitle": "Talk to whoever is driving or travelling with you."
@@ -1702,7 +1830,7 @@
     },
     "profilePreferences": {
       "title": "Trip preferences",
-      "subtitle": "Travel preferences, vehicles, and reviews."
+      "subtitle": "Travel preferences, vehicles, and ratings."
     },
     "profileSettings": {
       "title": "Settings and privacy",
@@ -1732,7 +1860,25 @@
       "newPassword": "New password",
       "accountCreated": "Account verified",
       "accountDisabled": "Account without active profiles",
-      "legalUpdate": "Updated documents"
+      "legalUpdate": "Updated documents",
+      "adminSimulation": "Simulation · Admin",
+      "adminSimulationDaily": "Day-by-day simulation · Admin",
+      "adminSimulationRun": "Simulation run · Admin",
+      "adminSimulationDay": "Simulated day · Admin",
+      "adminDigitalTwin": "Digital twin · Admin",
+      "adminTwinDiagram": "Twin diagram · Admin",
+      "adminTwinSuggestions": "Twin suggestions · Admin",
+      "adminCalibration": "Calibration · Admin",
+      "adminUsers": "Users · Admin",
+      "adminUser": "User · Admin",
+      "adminIncidents": "Incidents · Admin",
+      "adminIncident": "Incident · Admin",
+      "adminTrips": "Trips · Admin",
+      "adminTrip": "Trip · Admin",
+      "adminCatalogs": "Catalogs · Admin",
+      "adminSettings": "Settings · Admin",
+      "adminSecurity": "Security · Admin",
+      "protectAccount": "Protect your account"
     }
   },
   "offlineSession": {
@@ -1768,9 +1914,14 @@
     "placeSearch": {
       "pickOnMap": "Pick on the map",
       "yourLocation": "Your location",
-      "clear": "Remove the address"
+      "clear": "Remove the address",
+      "searching": "Searching addresses…",
+      "noResults": "We can't find that address. Try another one or pick it on the map."
     },
     "placeField": {
+      "addNumber": "Add the street number to continue.",
+      "chosen": "Address chosen: {{ place }}",
+      "missingNumber": "No number: add it so the point is exact, or adjust it on the map.",
       "comprobandoDireccion": "Checking the address…",
       "buscandoUbicacion": "Finding your location…",
       "buscandoDireccion": "Looking up the address…",
@@ -1837,7 +1988,7 @@
     "tripResultCard": {
       "desvioMin": "{{ pickupDetourMinutes }} min detour",
       "ruta": "On their route",
-      "verViaje": "See {{ name }}'s trip: from {{ departureTime }} to {{ arrivalTime }}, from {{ origin }} to {{ destination }}",
+      "route": "from {{ origin }} to {{ destination }}",
       "pickupAt": "{{ detour }} · picks you up at {{ time }}",
       "departsAt": "{{ detour }} · leaves at {{ time }}",
       "stopAt": "At the {{ stop }} stop ({{ walk }} away) · at {{ time }}",
@@ -1936,7 +2087,7 @@
       "pickupAt": "Pick-up: {{ place }} · {{ time }}",
       "status": {
         "pending": "Pending",
-        "accepted": "Accepted",
+        "accepted": "Confirmed",
         "rejected": "Not accepted",
         "cancelled": "Cancelled",
         "expired": "Expired",
@@ -1969,7 +2120,6 @@
       "verSolicitudes": "See requests",
       "verViaje": "See trip",
       "oneRequest": "1 request to answer",
-      "freeOf": "{{ available }} of {{ offered }} free",
       "linkLabel": "{{ action }}, you drive: {{ when }}, {{ route }}"
     },
     "myTrips": {
@@ -2035,8 +2185,8 @@
     "publishTrip": {
       "viajePublicado": "Trip published.",
       "returnSummary": {
-        "one": "Return: you leave campus at {{ time }} · 1 seat",
-        "other": "Return: you leave campus at {{ time }} · {{ count }} seats"
+        "one": "You leave campus at {{ time }} · 1 seat",
+        "other": "You leave campus at {{ time }} · {{ count }} seats"
       },
       "stops": {
         "one": "You pick up at 1 stop: {{ names }}",
@@ -2089,7 +2239,8 @@
     "matchFit": {
       "good": "Very good fit",
       "fair": "Good fit",
-      "tight": "Tight fit"
+      "tight": "Tight fit",
+      "outside": "Outside your time"
     },
     "incidentCategories": {
       "technical": "Problem with the vehicle or a breakdown",
@@ -2215,6 +2366,7 @@
     "PASSWORD_CONFIRMATION_REQUIRED": "Confirm your password to turn on two-factor authentication.",
     "TOTP_ALREADY_ENABLED": "Two-factor authentication is already on.",
     "TOTP_NOT_ENABLED": "Two-factor authentication isn't on. Start again.",
+    "CANNOT_RESET_OWN_TOTP": "You can't reset your own two-factor authentication. Change it in Security with a code.",
     "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed attempts. Try again in 5 minutes.",
     "EMAIL_ALREADY_REGISTERED": "An account already exists with this email.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Use your University of Almería email address.",
@@ -2228,7 +2380,7 @@
     "VEHICLE_ALREADY_REGISTERED": "This number plate is already registered. If it is your vehicle, write to us from Help & support.",
     "DRIVER_NOT_READY": "Register a vehicle and accept the declaration before publishing.",
     "PUBLISHING_SUSPENDED": "Publishing is temporarily suspended due to late cancellations. Check the notice in Publish.",
-    "DEPARTURE_TOO_SOON": "The trip must depart at least one hour from now.",
+    "DEPARTURE_TOO_SOON": "The trip must depart at least 30 minutes from now.",
     "SEATS_EXCEED_CAPACITY": "Offered seats exceed vehicle capacity.",
     "DEPARTURE_IN_THE_PAST": "Departure time is in the past. Please choose a later time.",
     "TRIP_OVERLAPS": "This time overlaps another of your trips. Choose another time.",
@@ -2262,10 +2414,10 @@
     "REPORT_WINDOW_CLOSED": "You can only report a trip in the 7 days after it finishes.",
     "PICKUP_GRACE_PERIOD_ACTIVE": "Wait at least 5 minutes after the pick-up time to mark them as a no-show.",
     "ACCOUNT_HAS_ACTIVE_TRIPS": "You cannot delete your account with upcoming trips or bookings. Cancel them first.",
-    "LAST_ADMIN": "This is the last administrator. Appoint another one first.",
+    "ACCOUNT_IS_PRINCIPAL_ADMIN": "You are the principal administrator. Another one must be appointed on the server before you delete your account.",
+    "PRINCIPAL_ADMIN_REQUIRED": "Only the principal administrator can manage other administrators.",
     "CANNOT_CHANGE_OWN_ADMIN": "You cannot remove your own administrator role.",
     "CANNOT_DISABLE_OWN_ACCOUNT": "You cannot disable your own account.",
-    "ACCOUNT_IS_ADMIN": "This user is an administrator. Remove their administrator role first.",
     "USER_HAS_ACTIVE_TRIPS": "This user has unfinished trips or accepted seats. Wait until they end or are cancelled.",
     "USER_NOT_SUSPENDED": "This user is no longer suspended.",
     "USER_NOT_FOUND": "User not found.",
@@ -2309,6 +2461,7 @@
     "REQUEST_NOT_FOUND": "We couldn't find this request.",
     "NOT_REQUEST_PASSENGER": "Only the passenger of this request can do this.",
     "REQUEST_NOT_RELOCATABLE": "You can no longer find another trip from this request. Use Search instead.",
+    "REQUEST_NOT_REPLACEABLE": "You can no longer swap this seat for another: the driver is no longer late or you are already on board.",
     "INVALID_REQUEST_TRANSITION": "The request has changed in the meantime. Refresh the screen.",
     "NOT_TRIP_PASSENGER": "Only the driver or a passenger with a seat on this trip can do this.",
     "PARTICIPANT_PROFILE_FORBIDDEN": "You can only see the profile of people travelling with you.",
@@ -2375,18 +2528,38 @@
     "step": "Step {{ current }} of {{ total }}",
     "steps": {
       "main": "Getting to campus, one tap away",
+      "home": "Home changes with your trip",
       "updates": "Always in the loop",
       "account": "Your account and help"
     },
     "items": {
       "search": "Find a car passing nearby and request a seat.",
       "publish": "Driving? Offer your free seats.",
-      "liveTrip": "The time of your next trip and, once it starts, the live map.",
       "trips": "The ones you publish and the ones you have a seat on.",
       "notifications": "Requests, accepted seats, changes and delays.",
       "messages": "Talk to the driver or to the people travelling with you.",
       "profile": "Your details, your vehicle, your preferences and your privacy.",
       "help": "FAQs, support and this tour, in case you want to see it again."
+    },
+    "homeStates": {
+      "none": {
+        "tab": "Home",
+        "when": "No trips"
+      },
+      "next": {
+        "tab": "Today 8:30",
+        "when": "Trip coming up"
+      },
+      "live": {
+        "tab": "Live",
+        "when": "Trip under way"
+      }
     }
+  },
+  "liveTab": {
+    "following": "Next trips",
+    "allTrips": "See all in Your trips",
+    "emptyTitle": "No trips yet",
+    "emptySubtitle": "Find a trip or publish yours, and you will see here when it leaves."
   }
 }

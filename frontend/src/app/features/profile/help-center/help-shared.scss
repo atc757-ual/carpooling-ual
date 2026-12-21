@@ -54,7 +54,7 @@
   }
 }
 
-// El buscador y su desplegable, por encima del fondo que se oscurece
+// El buscador y su desplegable, por encima del contenido de debajo
 .help-search {
   position: relative;
   z-index: var(--z-dropdown-anchor);
@@ -73,7 +73,8 @@
   }
 }
 
-// Las preguntas que coinciden, en una lista bajo el buscador
+// Las preguntas que coinciden (o «No hemos encontrado nada»), bajo el
+// buscador: sale de él, así que sin borde arriba, solo a los lados y abajo
 .help-search__panel {
   position: absolute;
   top: calc(100% + var(--space-xs));
@@ -82,9 +83,26 @@
   max-height: min(24rem, 60vh); // 384px como mucho
   overflow-y: auto;
   border: var(--border-width-s) solid var(--color-border-subtle);
+  border-top: 0;
   border-radius: var(--radius-s); // 8px
   background: var(--color-surface);
   box-shadow: var(--shadow-l);
+}
+
+// En el móvil, justo debajo de la franja y de todo el ancho de la pantalla
+// (sale del margen de 16px de la franja), sin bordes a los lados, esquinas ni
+// sombra: solo la línea de abajo. Las filas mantienen sus 16px a cada lado
+@include bp.down(md) {
+  .help-search__panel {
+    top: calc(100% + var(--space-base) + var(--border-width-s));
+    right: calc(-1 * var(--page-gutter-min));
+    left: calc(-1 * var(--page-gutter-min));
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+    // Sin sombra: subía sobre la franja; ya la separa el fondo oscurecido
+    box-shadow: none;
+  }
 }
 
 // Sin el fondo de ion-list
@@ -127,8 +145,9 @@
   padding: var(--space-base);
 }
 
-// Fuera del desplegable: transparente en escritorio (solo cierra al pulsar)
-// y, en el móvil, el fondo oscurecido
+// Sobre el contenido, por debajo de la franja (pegada arriba, por encima):
+// transparente en escritorio (solo cierra al pulsar) y, en el móvil,
+// oscurecido
 .help-search__backdrop {
   position: fixed;
   z-index: var(--z-dropdown);
@@ -225,15 +244,13 @@
   border-radius: var(--radius-s); // 8px
 }
 
-// Los temas: una tarjeta cada uno, con borde, dentro de la grande; en
-// escritorio, dos por fila (cada fila, del alto de la tarjeta más alta)
+// Los temas: una tarjeta cada uno, con borde, dentro de la grande. Uno
+// debajo de otro también en escritorio: van en el orden en que
+// se usa la app (empezar, buscar o publicar, el día del viaje...) y a dos
+// columnas se leían en zigzag y dejaban huecos junto a los temas cortos
 .help-topics-grid {
   display: grid;
   gap: var(--space-base);
-
-  @include bp.up(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 // Un tema: el título con su icono en un círculo azul claro y las preguntas
@@ -254,7 +271,8 @@
   border-bottom: var(--border-width-s) solid var(--color-border);
   color: var(--color-text);
   font-family: var(--font-family-card-title);
-  font-size: var(--font-size-subtitle-s);
+  // Tarjeta dentro de otra (la de las preguntas): un nivel por debajo, 16px
+  font-size: var(--font-size-card-title-nested);
   font-weight: var(--font-weight-card-title);
   line-height: var(--line-height-title);
 }

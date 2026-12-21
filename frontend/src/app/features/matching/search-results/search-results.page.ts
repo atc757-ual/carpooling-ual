@@ -1,6 +1,7 @@
 import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { Component, computed, effect, inject, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   IonButton,
   IonCard,
@@ -8,7 +9,6 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonContent,
-  IonHeader,
   IonIcon,
   IonList,
   IonModal,
@@ -50,14 +50,14 @@ import { AuthService } from '../../../core/services/auth/auth.service';
 import { getMatchFit, MatchFit } from '../match-fit';
 import { toSearchRequest, toTripResult } from '../trip-results';
 import { MARGINS } from '../trip-search';
-import { TripSearchForm } from '../trip-search-form/trip-search-form';
+import { shiftTime, TripSearchForm } from '../trip-search-form/trip-search-form';
 import { TripSearchStateService } from '../trip-search-state.service';
 import { EmptyState } from '../../../shared/components/ui/empty-state/empty-state';
 import { LoadingState } from '../../../shared/components/ui/loading-state/loading-state';
 import { Illustration } from '../../../shared/components/ui/illustration/illustration';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
 
-type SearchSortOrder = 'arrival' | 'detour';
+type SearchSortOrder = 'closest' | 'arrival' | 'detour';
 
 // Los viajes encontrados. Tras la cancelación del conductor, arriba y aparte
 // el que encaja al 100 % o, si no hay, los que encajan con su horario; en
@@ -75,6 +75,21 @@ export type RelocationOutcome = 'exact' | 'onTime' | 'none';
 const ACTIVE_REQUEST_STATUSES = new Set(['pending', 'accepted']);
 
 // «3 viajes llegan a destino entre 08:45 y 09:15»; al volver del campus, «salen»
+// Los dos lados del rango: al ir, de time menos range a time; al volver, de
+// time a time más range
+export function rangeTimesOf(
+  time: string,
+  range: number,
+  direction: TripDirection,
+): { from: string; to: string } {
+  return direction === 'to-campus'
+    ? { from: shiftTime(time, -range), to: time }
+    : { from: time, to: shiftTime(time, range) };
+}
+
+// Lo que se espera, ya en la pantalla, para que el lector lea antes el título
+const ANNOUNCE_DELAY_MS = 500;
+
 export function describeResults(trips: TripResult[], direction: TripDirection): string {
   const isToCampus = direction === 'to-campus';
   const times = trips
@@ -118,13 +133,13 @@ export function timeWindowText(trips: TripResult[], direction: TripDirection): s
     EmptyState,
     LoadingState,
     RouterLink,
+    NgTemplateOutlet,
     IonButton,
     IonCard,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
     IonContent,
-    IonHeader,
     IonIcon,
     IonList,
     IonModal,
@@ -220,9 +235,30 @@ export class SearchResultsPage {
   // Al buscar otro viaje, lo mejor ya va destacado arriba: abajo no hay
   // «Mejor coincidencia»
   readonly bestTripId = computed(() =>
-    this.trips().length > 0 && !this.isRelocation() ? this.trips()[0].id : null,
+    this.trips().length > 0 && !this.isRelocation() && !this.isOutsideRange()
+      ? this.trips()[0].id
+      : null,
   );
-  readonly sortOrder = signal<SearchSortOrder>('detour');
+  // Con rango de horas: no hay ninguno dentro y estos son los más cercanos
+  // fuera de él
+  readonly isOutsideRange = computed(
+    () =>
+      this.trips().length > 0 &&
+      this.trips().every(({ minutesOutsideRange }) => minutesOutsideRange !== undefined),
+  );
+  // «08:30» y «09:00»: los dos lados del rango de la búsqueda
+  readonly rangeTimes = computed(() => {
+    const search = this.search();
+    return search?.range === undefined
+      ? null
+      : rangeTimesOf(search.time, search.range, search.direction);
+  });
+  readonly hasRange = computed(() => this.rangeTimes() !== null);
+  // Con rango, primero lo más cercano a tu hora (el orden de la API); sin
+  // él, el de siempre
+  readonly sortOrder = linkedSignal<SearchSortOrder>(() =>
+    this.hasRange() ? 'closest' : 'detour',
+  );
   // Filtros por las preferencias del conductor (solo en la lista; el
   // matching no cambia) y la etiqueta «Coincide con tus preferencias»
   readonly preferenceFilters = signal<ReadonlySet<PreferenceFilter>>(new Set());
@@ -233,6 +269,9 @@ export class SearchResultsPage {
   private readonly myPreferences = computed(() => this.auth.currentUser()?.preferences);
   readonly sortedTrips = computed(() => {
     const trips = [...this.filteredTrips()];
+    if (this.sortOrder() === 'closest') {
+      return trips;
+    }
     if (this.sortOrder() === 'detour') {
       return trips.sort(
         (left, right) =>
@@ -247,6 +286,9 @@ export class SearchResultsPage {
     return error ? getErrorMessage(ApiError.fromHttpError(error)) : '';
   });
   readonly widerMargin = computed(() => {
+    if (this.hasRange()) {
+      return null;
+    }
     const margin = this.search()?.margin ?? 0;
     return MARGINS.find((value) => value > margin) ?? null;
   });
@@ -272,7 +314,7 @@ export class SearchResultsPage {
         ? 'searchResults.details.arrival'
         : 'searchResults.details.departure',
     );
-    return `${formatDateLabel(search.date)} · ${time} ${search.time} ± ${search.margin} min · ${formatSeats(search.seats)}`;
+    return `${formatDateLabel(search.date)} · ${time} ${this.timeText()} · ${formatSeats(search.seats)}`;
   });
 
   readonly searchFacts = localizedComputed(() => {
@@ -287,9 +329,41 @@ export class SearchResultsPage {
     );
     return [
       { label: translate('screens.searchResults.dia'), value: formatDateLabel(search.date) },
-      { label: timeLabel, value: `${search.time} ± ${search.margin} min` },
+      { label: timeLabel, value: this.timeText() },
       { label: translate('searchResults.facts.seats'), value: formatSeats(search.seats) },
     ];
+  });
+
+  // «08:30–09:00» con rango; «08:00 ± 15 min» sin él
+  private readonly timeText = computed(() => {
+    const search = this.search();
+    const range = this.rangeTimes();
+    if (!search) {
+      return '';
+    }
+    return range ? `${range.from}–${range.to}` : `${search.time} ± ${search.margin} min`;
+  });
+
+  // Lo que oye el lector al terminar la búsqueda o al filtrar. Vacío hasta que
+  // la pantalla ha entrado y se ha leído su título (si no, se lo pisa)
+  private readonly canAnnounce = signal(false);
+  readonly announcement = localizedComputed(() => {
+    if (!this.canAnnounce() || !this.search() || !this.results.hasValue()) {
+      return '';
+    }
+    if (this.results.isLoading()) {
+      return '';
+    }
+    if (this.isRelocation()) {
+      return translate(`searchResults.relocation.${this.relocationOutcome()}Title`);
+    }
+    if (this.trips().length === 0) {
+      return translate('searchResults.empty');
+    }
+    if (this.hasFilters()) {
+      return this.resultsCountLabel();
+    }
+    return this.isOutsideRange() ? this.outsideRangeText() : this.resultsSummary();
   });
 
   readonly isEditing = signal(false);
@@ -331,6 +405,26 @@ export class SearchResultsPage {
     this.myRequests.reload();
   }
 
+  ionViewDidEnter(): void {
+    setTimeout(() => this.canAnnounce.set(true), ANNOUNCE_DELAY_MS);
+  }
+
+  ionViewWillLeave(): void {
+    this.canAnnounce.set(false);
+  }
+
+  private outsideRangeText(): string {
+    const none =
+      this.search()?.direction === 'to-campus'
+        ? 'searchResults.outside.noneArriving'
+        : 'searchResults.outside.noneLeaving';
+    return [
+      translate(none, this.rangeTimes() ?? {}),
+      translate('searchResults.outside.closest'),
+      this.resultsSummary(),
+    ].join(' ');
+  }
+
   handleWidenMargin(): void {
     const search = this.search();
     const margin = this.widerMargin();
@@ -367,7 +461,7 @@ export class SearchResultsPage {
   }
 
   handleSortChange(value: string | number | undefined): void {
-    if (value === 'arrival' || value === 'detour') {
+    if (value === 'closest' || value === 'arrival' || value === 'detour') {
       this.sortOrder.set(value);
     }
   }

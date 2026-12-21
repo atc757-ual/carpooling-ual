@@ -4,5 +4,6 @@ export type AdminActionType =
   | 'profile.deactivated'
   | 'account.disabled'
   | 'account.enabled'
+  | 'totp.reset'
   | 'suspension.lifted'
   | 'setting.changed';

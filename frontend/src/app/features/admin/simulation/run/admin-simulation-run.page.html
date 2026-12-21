@@ -1,0 +1,84 @@
+<!-- La franja del panel (la pinta su cabecera): qué se comparó y cuándo. En el
+     móvil, la cabecera lleva «Atrás» y el título -->
+<ng-template appHeadingContent mobileTitle="Ejecución" (mobileBack)="handleBack()">
+  <div class="admin-heading__text">
+    @if (current(); as run) {
+      <h1 class="admin-heading__title">{{ text.comparisonLabel(run) }}</h1>
+      <p class="text-body-s admin-heading__subtitle">{{ summary() }}</p>
+    } @else {
+      <h1 class="admin-heading__title">Ejecución</h1>
+    }
+  </div>
+  <!-- En escritorio, la ruta (vuelve al historial); en el móvil se vuelve desde
+       la cabecera -->
+  <ion-breadcrumbs class="admin-detail__breadcrumbs ion-hide-md-down">
+    <ion-breadcrumb [href]="simulationPath" (click)="handleBack($event)">Simulación</ion-breadcrumb>
+    <ion-breadcrumb [active]="true">Ejecución</ion-breadcrumb>
+  </ion-breadcrumbs>
+</ng-template>
+
+@if (current(); as run) {
+  <!-- Como el detalle de un viaje: los resultados en la columna de 8 (primero
+       en el móvil) y los datos de la ejecución, con sus acciones, en la de 4 -->
+  <div class="admin-detail admin-detail--main-first">
+    <div class="admin-detail__main">
+      <ion-card role="region" class="run__card" aria-live="polite">
+        @if (isRunning()) {
+          <ion-card-header>
+            <ion-card-title>En curso</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-progress-bar [value]="run.progress / run.replicas" />
+            <p class="text-body-s run__muted">{{ run.progress }}/{{ run.replicas }} réplicas</p>
+          </ion-card-content>
+        } @else if (results.value(); as result) {
+          <app-simulation-results [run]="run" [results]="result" />
+        } @else if (run.status === 'finished') {
+          <ion-card-content>
+            <p class="text-body-s run__muted">Cargando los resultados…</p>
+          </ion-card-content>
+        } @else {
+          <ion-card-content>
+            <p class="text-body run__muted">
+              {{
+                run.status === 'cancelled'
+                  ? 'Se canceló antes de terminar: no tiene resultados.'
+                  : 'Falló antes de terminar: no tiene resultados.'
+              }}
+            </p>
+          </ion-card-content>
+        }
+      </ion-card>
+    </div>
+
+    <aside class="admin-detail__aside" aria-label="Datos de la ejecución">
+      <ion-card role="region" aria-labelledby="run-data">
+        <ion-card-header>
+          <ion-card-title id="run-data">Ejecución</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="admin-detail__card">
+          <dl class="text-body-s run__data">
+            @for (fact of facts(); track fact.label) {
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            }
+          </dl>
+          @if (isRunning()) {
+            <ion-button fill="outline" expand="block" (click)="handleCancel()">
+              Cancelar ejecución
+            </ion-button>
+          } @else if (results.hasValue()) {
+            <!-- Exportar, junto a los datos de la ejecución que exporta -->
+            <ion-button fill="outline" expand="block" (click)="handleExport()">
+              Exportar CSV
+            </ion-button>
+          }
+        </ion-card-content>
+      </ion-card>
+    </aside>
+  </div>
+} @else if (run.error()) {
+  <p class="notice notice--danger" role="alert">No se ha encontrado la ejecución.</p>
+} @else {
+  <p class="text-body-s run__muted">Cargando la ejecución…</p>
+}

@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'live-car';
 
 // Cabeceras arriba e ion-tabs ocupa el resto
 ion-tabs {
@@ -97,8 +98,10 @@ ion-tab-button {
   z-index: var(--z-sticky-header);
 
   // Pantallas bajas: baja con el contenido (--top-nav-height pasa a 0)
+  // En pantallas muy bajas, baja con el contenido, pero sigue por encima del
+  // oscurecido de la búsqueda de Ayuda
   @media (max-height: 31.25rem) {
-    position: static;
+    position: relative;
   }
   display: grid;
   grid-template-areas:
@@ -114,6 +117,35 @@ ion-tab-button {
 
   .top-nav__brand {
     grid-area: brand;
+  }
+}
+
+// «Saltar al contenido»: en el sitio del logotipo, solo mientras tiene el foco
+.top-nav__skip {
+  position: absolute;
+  top: var(--space-base);
+  left: var(--page-gutter);
+  z-index: var(--z-raised);
+  min-height: var(--control-height-s);
+  padding-inline: var(--space-base);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-link);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+
+  &:focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+
+  // El logotipo es más ancho: asomaba por detrás
+  &:focus + .top-nav__brand {
+    visibility: hidden;
   }
 }
 
@@ -315,7 +347,9 @@ ion-tab-button {
 // con su icono alineado con el margen de la página (sobresale lo que el
 // círculo de 44px rodea al icono de 24px)
 .app-header ion-buttons .header-action:last-child {
-  margin-inline-end: -0.625rem; // -10px: (44 − 24) / 2
+  // −17px: 10 de la caja ((44 − 24) / 2), 4 del relleno de la barra y 3 del
+  // aire del dibujo. Así la campana, no su caja, acaba en el margen de 16px
+  margin-inline-end: -1.0625rem;
 }
 
 // El icono, con el contador encima en la campana
@@ -373,31 +407,132 @@ ion-tab-button {
   right: -0.3125rem;
 }
 
-.bell-button--pulse ion-icon {
-  animation: notification-bell-pulse 850ms ease-out;
+// Llega un aviso: la campana se balancea colgada de arriba (800 ms) y luego
+// entra su globo. Llega un mensaje: un trazo azul recorre el bocadillo (1 s),
+// se queda un momento, se apaga y entra el globo azul. BELL_RING_MS y
+// MESSAGES_RING_MS (tabs.page.ts) duran lo mismo que esto
+.bell-button--ring ion-icon {
+  transform-origin: 50% 8%;
+  animation: notification-bell-ring 800ms ease-in-out;
 }
 
-@keyframes notification-bell-pulse {
+.bell-button--ring .count-badge--pop,
+.bell-button--ring .count-badge--bump {
+  animation-delay: 800ms;
+}
+
+@keyframes notification-bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18% {
+    transform: rotate(18deg);
+  }
+  35% {
+    transform: rotate(-15deg);
+  }
+  52% {
+    transform: rotate(11deg);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+  86% {
+    transform: rotate(3deg);
+  }
+}
+
+// El globo entra desde cero (no había) o da un salto (sube la cifra)
+.count-badge--pop {
+  animation: count-badge-pop 350ms ease-out backwards;
+}
+
+.count-badge--bump {
+  animation: count-badge-bump 350ms ease-out;
+}
+
+@keyframes count-badge-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes count-badge-bump {
   0%,
   100% {
     transform: scale(1);
   }
-  35% {
-    transform: scale(1.22);
+  50% {
+    transform: scale(1.25);
   }
-  65% {
-    transform: scale(0.96);
+}
+
+// Encima del icono de Mensajes, en su mismo sitio (Ionic le pone 6px arriba)
+.messages-trace {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - var(--tab-icon-size) / 2);
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 32px;
+    stroke-linecap: round;
+    stroke-miterlimit: 10;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: messages-trace 1800ms linear forwards;
+  }
+}
+
+// El globo de Mensajes, cuando el trazo se apaga
+.tab-badge--icon.count-badge--pop,
+.tab-badge--icon.count-badge--bump {
+  animation-delay: 1400ms;
+}
+
+@keyframes messages-trace {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  55%,
+  77% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bell-button--pulse ion-icon {
+  .bell-button--ring ion-icon,
+  .count-badge--pop,
+  .count-badge--bump {
     animation: none;
+  }
+
+  .messages-trace {
+    display: none;
   }
 }
 
 // El coche del viaje en curso: un círculo con borde. Apagado (gris) hasta
-// que empieza el viaje; entonces, en azul y con un pulso suave
+// que empieza el viaje; entonces, el coche azul recorriendo el círculo o, con la
+// pantalla abierta, relleno de azul (el coche en blanco) y quieto. Igual en la
+// barra de abajo y en el menú de escritorio
 .live-tab {
   display: flex;
   align-items: center;
@@ -430,37 +565,38 @@ ion-tab-button {
   }
 }
 
-.live-tab--on {
-  color: var(--color-link);
-
-  .live-tab__circle {
-    border-color: var(--color-primary);
-    background: var(--color-surface);
-    color: var(--color-link);
-    animation: live-tab-pulse 2s ease-out infinite;
-  }
+// Con un viaje en marcha y estando en otra pestaña: el círculo azul claro, con
+// el trazo y el coche en movimiento, y el texto en gris como las demás. Así
+// solo la pestaña abierta se ve seleccionada (antes, relleno de azul y en
+// negrita, parecía que había dos marcadas)
+.live-tab--on:not(.live-tab--active) .live-tab__circle {
+  @include live-car.circle;
 }
 
-// Con un próximo viaje: en azul y con su salida debajo, pero quieto (el pulso
-// es solo del viaje en curso)
-.live-tab--next {
-  color: var(--color-link);
-
-  .live-tab__circle {
-    border-color: var(--color-primary);
-    background: var(--color-primary-subtle);
-    color: var(--color-link);
-  }
+// Dentro del viaje en curso: relleno de azul, la pestaña seleccionada
+.live-tab--on.live-tab--active .live-tab__circle {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
+
+// Con un próximo viaje: su salida debajo, pero en gris como las demás
+// pestañas. El azul es de la pestaña abierta (--active) y del viaje en curso
+// (--on): si no, parecían marcadas dos a la vez
 
 // En la barra de abajo, en medio: el círculo y, debajo, su texto, alineado
 // con el de las demás pestañas
 .live-tab--bar {
   flex: 1;
+  // El margen y las esquinas de las demás pestañas (ion-tab-button), para que
+  // el fondo de la seleccionada sea igual
+  margin: var(--space-xs);
+  border-radius: var(--radius-s);
   flex-direction: column;
   gap: min(0.125rem, 2px);
   min-width: min(4rem, 72px); // 64px: cabe «Hoy 07:40»
-  padding: 0 0 min(0.375rem, 6px);
+  // 6px arriba y abajo: el círculo no queda pegado al borde de la barra
+  padding: min(0.375rem, 6px) 0;
 
   .live-tab__circle {
     width: min(2.25rem, 42px); // 36px, con tope (texto grande del sistema)
@@ -473,19 +609,14 @@ ion-tab-button {
   white-space: nowrap;
 }
 
-.live-tab--on .live-tab__text,
-.live-tab--next .live-tab__text {
-  font-weight: var(--font-weight-semibold);
-}
-
 // En escritorio, entre los destinos: el círculo pequeño y el texto
 .top-nav .live-tab {
   // La línea de abajo, transparente como en las demás (.live-tab la quita)
   border-bottom: var(--border-width-xl) solid transparent;
-  color: var(--color-text-muted);
+  // Del color de los demás destinos; en azul con el viaje en curso y abierta
+  color: var(--color-text);
 
-  &.live-tab--on,
-  &.live-tab--next {
+  &.live-tab--active {
     color: var(--color-link);
   }
 
@@ -499,17 +630,72 @@ ion-tab-button {
   }
 }
 
-// En una pantalla En curso: el coche seleccionado, en blanco sobre el círculo
-// azul, y el texto como el de la pestaña activa
+// En la pestaña En curso o en una pantalla del viaje en curso: el coche
+// seleccionado, con el texto como el de la pestaña activa
 .live-tab--active {
   color: var(--color-link);
   font-weight: var(--font-weight-semibold);
 
-  .live-tab__circle {
+  // Abierta sin viaje en marcha: como las demás pestañas seleccionadas, el
+  // icono azul sobre azul claro, sin relleno ni latido (con el viaje en
+  // marcha sigue relleno de azul)
+  &:not(.live-tab--on) .live-tab__circle {
     border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-on-primary);
+    background: var(--color-primary-subtle);
+    color: var(--color-link);
   }
+}
+
+// «Inicio» (sin viajes): una pestaña más, sin círculo. En la barra de abajo,
+// la casa del tamaño de los demás iconos y el texto como el suyo; en
+// escritorio, solo el texto, como los demás destinos. Seleccionada, igual que
+// ellas (el fondo o la raya, y el color)
+.live-tab--home {
+  .live-tab__circle {
+    width: auto;
+    height: auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+}
+
+.live-tab--bar.live-tab--home .live-tab__circle ion-icon {
+  font-size: var(--tab-icon-size);
+}
+
+// Mientras se pregunta: el indicador de carga, del tamaño de los iconos y en
+// el gris de las pestañas
+.live-tab ion-spinner {
+  --color: var(--color-text-muted);
+
+  width: var(--icon-size-m);
+  height: var(--icon-size-m);
+}
+
+.live-tab--bar ion-spinner {
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+}
+
+.top-nav .live-tab--home {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+
+  &.live-tab--active {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  // Sin icono, como los demás destinos (salvo el indicador de carga)
+  &:not([aria-busy='true']) .live-tab__circle {
+    display: none;
+  }
+}
+
+// En la barra de abajo, el fondo azul claro de la pestaña seleccionada (con
+// el viaje en marcha no: ya destaca el círculo relleno de azul)
+.live-tab--bar.live-tab--active:not(.live-tab--on) {
+  background: var(--color-primary-subtle);
 }
 
 // En escritorio, la línea azul de abajo, como la pestaña activa (con
@@ -528,24 +714,16 @@ ion-tab-button {
   }
 }
 
-@keyframes live-tab-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 0.625rem transparent; // 10px
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-tab--on .live-tab__circle {
-    animation: none;
-  }
-}
+@include live-car.keyframes;
 
 // Pie de escritorio: una franja gris de 56px con la línea arriba; el contenido,
-// con el mismo ancho y margen que la cabecera y la página
+// con el mismo ancho y margen que la cabecera y la página. Va al final del
+// contenido de cada pantalla (tabs-chrome.ts), no fijo; con poco contenido,
+// sticky con top al 100 % lo deja abajo en vez de a media pantalla
 .app-footer {
+  position: sticky;
+  flex: none;
+  top: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -587,14 +765,21 @@ ion-tab-button {
   }
 }
 
-// Mensajes sin leer: en escritorio, junto al nombre de la pestaña
+// Mensajes sin leer: en azul (el rojo queda para los avisos de la campana).
+// En escritorio, junto al nombre de la pestaña
+.tab-badge,
+.tab-badge--icon {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
 .tab-badge {
   margin-inline-start: var(--space-xs);
 }
 
-// En el móvil, en la esquina del icono (8px a la derecha de su centro)
+// En el móvil, sobre la esquina del bocadillo (4px a la derecha de su centro)
 .tab-badge--icon {
   position: absolute;
   top: var(--space-xs);
-  left: calc(50% + 0.5rem);
+  left: calc(50% + var(--space-xs));
 }

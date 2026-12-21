@@ -4,7 +4,7 @@ import type { SimulationJob } from '../runner/simulation-runner';
 import type { ScenarioConfig } from '../scenario-config';
 import { agentReplica, detourWeightOf, simulateDay } from './agent-replica';
 import { SLOT_COUNT } from './day-slots';
-import { BASELINE_OCCUPANCY, createRandom } from './population';
+import { BASELINE_OCCUPANCY, createDayRandom } from './population';
 import { twinTripsOf } from './twin-offers';
 import type { SystemTwinSnapshot } from '../../digital-twin/model/twin-snapshot';
 import {
@@ -71,10 +71,10 @@ describe('detourWeightOf', () => {
 
 describe('simulateDay', () => {
   it('without adoption, every car user drives as today, there and back', () => {
-    const day = simulateDay(BASELINE, createRandom(1));
+    const day = simulateDay(BASELINE, createDayRandom(1));
 
     expect(day.people).toBe(180);
-    // 180 personas a 1,97 por coche, a la ida y a la vuelta
+    // 180 personas a 1,2 por coche, a la ida y a la vuelta
     const perLeg = 180 / BASELINE_OCCUPANCY;
     expect(day.vehicles).toBeCloseTo(2 * perLeg);
     expect(day.returnVehicles).toBeCloseTo(perLeg);
@@ -89,7 +89,7 @@ describe('simulateDay', () => {
   it('shares cars and covers part of the passengers', () => {
     const day = simulateDay(
       { ...BASELINE, adoptionRate: 0.5 },
-      createRandom(1),
+      createDayRandom(1),
     );
 
     expect(day.coveredPassengers).toBeGreaterThan(0);
@@ -97,9 +97,53 @@ describe('simulateDay', () => {
     expect(day.vehicles).toBeLessThan(300);
   });
 
+  it('lets a car user without an outbound seat drive back instead of asking for a return seat', () => {
+    // Sin conductores, nadie consigue plaza a la ida: todos van y vuelven en
+    // su coche, como si no se hubieran apuntado
+    const config = {
+      ...BASELINE,
+      adoptionRate: 0.5,
+      parameters: { ...BASELINE.parameters, driverShare: 0 },
+    };
+    const day = simulateDay(config, createDayRandom(1));
+    const withoutAdoption = simulateDay(BASELINE, createDayRandom(1));
+
+    expect(day.coveredPassengers).toBe(0);
+    // Solo piden plaza a la ida: nadie llegó de pasajero
+    expect(day.passengers).toBeGreaterThan(0);
+    expect(day.passengers).toBeLessThan(day.people);
+    expect(day.strandedPassengers).toBe(0);
+    expect(day.vehicles).toBeCloseTo(withoutAdoption.vehicles);
+  });
+
+  it('counts the passengers left without a way back, at most those who came as passengers', () => {
+    const config = { ...BASELINE, users: 3000, adoptionRate: 0.5 };
+    const day = simulateDay(config, createDayRandom(4));
+
+    expect(day.strandedPassengers).toBeGreaterThanOrEqual(0);
+    expect(day.strandedPassengers).toBeLessThanOrEqual(day.coveredPassengers);
+    // Todos los núcleos de origen tienen bus: todos vuelven en él
+    expect(day.busReturnPassengers).toBe(day.strandedPassengers);
+  });
+
+  it('applies the return rule to the staff and the other modes too', () => {
+    const config = {
+      ...BASELINE,
+      users: 3000,
+      adoptionRate: 0.5,
+      parameters: { staffUsers: 400, nonCarAdoptionRate: 0.3 },
+    };
+    const day = simulateDay(config, createDayRandom(5));
+
+    expect(day.strandedPassengers).toBeLessThanOrEqual(day.coveredPassengers);
+    expect(day.busReturnPassengers).toBe(day.strandedPassengers);
+    // Los de otros modos piden los dos tramos y nunca cuentan sin vuelta
+    expect(day.otherModePassengers % 2).toBe(0);
+  });
+
   it('ends each driver trip as on the platform: done with passengers or expired', () => {
     const config = { ...BASELINE, users: 3000, adoptionRate: 0.5 };
-    const day = simulateDay(config, createRandom(2));
+    const day = simulateDay(config, createDayRandom(2));
     const drivers = day.trips.finished + day.trips.expired;
 
     expect(day.trips.finished).toBeGreaterThan(0);
@@ -113,7 +157,7 @@ describe('simulateDay', () => {
         ...config,
         parameters: { ...config.parameters, cancellationRate: 0.5 },
       },
-      createRandom(2),
+      createDayRandom(2),
     );
     expect(s5.trips.cancelled).toBeGreaterThan(0);
     expect(s5.trips.finished + s5.trips.expired + s5.trips.cancelled).toBe(
@@ -124,7 +168,8 @@ describe('simulateDay', () => {
   it('takes the pickup mode and how far drivers go out of the way from the scenario', () => {
     const config = { ...BASELINE, users: 3000, adoptionRate: 0.5 };
     const covered = (parameters: Record<string, unknown>): number =>
-      simulateDay({ ...config, parameters }, createRandom(3)).coveredPassengers;
+      simulateDay({ ...config, parameters }, createDayRandom(3))
+        .coveredPassengers;
 
     const byDefault = covered({});
     expect(covered({ maxDetourM: 150 })).toBeLessThan(byDefault);
@@ -281,13 +326,14 @@ describe('agentReplica', () => {
 
     expect(agentReplica(job(), 0).twinAblation).toBeNull();
     expect(ablation).not.toBeNull();
-    // Los mismos retrasos y abandonos en las dos variantes
+    // Los mismos retrasos y búsquedas en las dos variantes: nadie encuentra
+    // más viajes de los que busca
     for (const variant of [ablation?.withTwin, ablation?.withoutTwin]) {
-      expect((variant?.relocated ?? 0) + (variant?.stranded ?? 0)).toBe(
-        ablation?.leftPassengers,
+      expect(variant?.relocated ?? 0).toBeLessThanOrEqual(
+        ablation?.searchedPassengers ?? 0,
       );
     }
-    expect(ablation?.leftPassengers).toBeLessThanOrEqual(
+    expect(ablation?.searchedPassengers).toBeLessThanOrEqual(
       ablation?.affectedPassengers ?? 0,
     );
   });

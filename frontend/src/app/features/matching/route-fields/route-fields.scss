@@ -26,8 +26,9 @@
 }
 
 // La etiqueta y, debajo, origen y destino. En el móvil (estrecho), uno
-// encima del otro y «Cambiar sentido» como enlace pequeño a la derecha de la
-// etiqueta; con sitio, los tres en una fila con el botón gris en medio
+// encima del otro, a todo el ancho, y el botón de cambiar el sentido encima
+// del borde derecho, entre los dos; con sitio, los tres en una fila con el
+// botón en medio
 .route-fields__head {
   display: flex;
   align-items: center;
@@ -36,123 +37,150 @@
 }
 
 .route-fields__route {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-s);
   align-items: start;
 }
 
-// Chip del móvil, con los colores del botón de escritorio (fondo azul claro,
-// azul de los enlaces, esquinas de 8px) y el azul más oscuro al pulsarlo (y
-// al pasar el ratón, si lo hay). Se ve de 32px y se toca en 44px (franja
-// invisible arriba y abajo)
-.route-fields__swap-link {
-  position: relative;
-  display: inline-flex;
-  // A la derecha, también cuando no hay etiqueta (Publicar)
-  margin-inline-start: auto;
-  align-items: center;
-  gap: var(--space-xs);
-  min-height: var(--box-size-s);
-  padding: 0 var(--space-s);
-  border: 0;
-  border-radius: var(--radius-s);
-  background: var(--color-primary-subtle);
-  color: var(--color-link);
-  font: inherit;
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-
-  &::after {
-    position: absolute;
-    inset: calc((var(--box-size-s) - var(--control-height-s)) / 2) 0;
-    content: '';
+// En el móvil, el texto de los dos campos acaba antes del botón
+@container (width < 28rem) {
+  .route-fields__route {
+    --route-fields-swap-room: calc(var(--control-height-s) + var(--space-base));
   }
 
-  ion-icon {
-    font-size: var(--icon-size-s);
-    transform: rotate(90deg);
-  }
-
-  // Al pulsar o pasar el ratón, subrayado y no otro azul: el azul más claro
-  // se quedaba en 4,38:1 sobre el fondo azul claro (WCAG 1.4.3)
-  &:active {
-    text-decoration: underline;
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  &:focus-visible {
-    outline: var(--focus-ring);
+  .route-fields__route ::ng-deep app-place-field ion-input,
+  .route-fields__parking-input {
+    --padding-end: var(--route-fields-swap-room);
   }
 }
 
-// El parking y, debajo, «Ver en el mapa»: enlace pequeño como «Ajustar en el
-// mapa» del campo de dirección
+// El parking: el desplegable de escritorio se coloca debajo, de su ancho
 .route-fields__parking {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  position: relative;
   min-width: 0;
+}
 
-  // Sin rojo ni verde al elegir: lo pone el tema (_components.scss)
-  ion-select {
-    width: 100%;
+.route-fields__parking-input {
+  width: 100%;
+  cursor: pointer;
+}
+
+// El icono del campo (origen o destino), gris como los de la fecha y la hora;
+// Con la clase repetida: Ionic le pone 16px
+.route-fields__parking-input.route-fields__parking-input ion-icon {
+  margin-inline-end: var(--space-s);
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-base);
+}
+
+// Como el de la dirección (place-field): bajo el campo, por encima del resto
+.route-fields__dropdown {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  padding: var(--space-xs) 0;
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-base);
+}
+
+// Cada fila, 48px como mínimo; el elegido, con la marca a la derecha
+.route-fields__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+  min-height: var(--control-height-base);
+  padding: var(--space-s) var(--space-base);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-subtle);
   }
 
-  // El texto ocupa el hueco y la flecha queda a la derecha
-  ion-select::part(container) {
-    flex: 1;
+  // El elegido: celeste claro, como al tocarlo; la resaltada con el teclado,
+  // con el anillo de foco (puede ser también la elegida)
+  &--selected {
+    background: var(--color-primary-subtle);
   }
 
-  // El icono del campo (origen o destino), gris como los de la fecha y la hora
-  ion-select > ion-icon {
-    margin-inline-end: var(--space-s);
-    color: var(--color-text-muted);
+  &--active {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset-inset);
+  }
+
+  // Las fijas (el mapa, quitarlo): el icono en azul, como en la dirección
+  &--fixed ion-icon {
+    flex: none;
+    color: var(--color-primary);
     font-size: var(--icon-size-base);
   }
 }
 
-.route-fields__map-link {
-  min-height: var(--box-size-s);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-link);
-  font: inherit;
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: var(--focus-ring);
-  }
+// Una línea separa los parkings de las opciones de debajo
+.route-fields__option:not(.route-fields__option--fixed) + .route-fields__option--fixed {
+  margin-top: var(--space-xs);
+  border-top: var(--border-width-s) solid var(--color-border-subtle);
 }
 
-// Botón de escritorio: del alto de los campos, con el fondo azul muy claro y el
-// icono en el color de los enlaces (el único toque de color del bloque: los
-// campos van en blanco). 44px de ancho, el mínimo táctil
+.route-fields__check {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--color-link);
+  font-size: var(--icon-size-base);
+}
+
+// Cambiar el sentido: fondo azul muy claro y el icono en el color de los
+// enlaces (el único toque de color del bloque: los campos van en blanco).
+// 44px, el mínimo táctil; con sitio, del alto de los campos
 .route-fields__swap {
-  display: none;
+  display: flex;
+  // En el móvil, encima del borde derecho de los campos y fijo: medido desde
+  // arriba (el campo de origen mide siempre 56px), con su centro al pie del
+  // origen. Así no se mueve cuando aparecen «Ajustar en el mapa» o «Ver en el
+  // mapa». El anillo del color de la tarjeta lo separa de los bordes
+  position: absolute;
+  z-index: 3; // por encima de los campos (ion-input e ion-select llevan 2)
+  top: calc(var(--control-height-l) + (var(--space-s) - var(--control-height-s)) / 2);
+  right: var(--space-s);
+  box-shadow: 0 0 0 var(--space-xs) var(--color-surface);
   align-items: center;
   justify-content: center;
   width: var(--control-height-s); // 44px
-  height: var(--control-height-l); // 56px
+  height: var(--control-height-s);
   padding: 0;
-  border: 0;
+  border: var(--border-width-s) solid var(--color-primary);
   border-radius: var(--radius-s);
   background: var(--color-primary-subtle);
   color: var(--color-link);
   font-size: var(--icon-size-l); // Así el icono se ve más grueso
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-hover);
+  // Al pasar el ratón y al pulsarlo, el fondo algo más fuerte: así se nota que
+  // es un botón. El hover, solo con ratón: en una pantalla táctil, tras
+  // tocarlo, el navegador lo daba por «encima» y el color se quedaba pegado
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-primary) 14%, var(--color-primary-subtle));
+      color: var(--color-primary-hover);
+    }
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--color-primary) 24%, var(--color-primary-subtle));
+  }
+
+  // En el móvil, uno encima del otro: las flechas, arriba y abajo
+  ion-icon {
+    transform: rotate(90deg);
   }
 
   &:focus-visible {
@@ -165,14 +193,18 @@
   // 448px
   .route-fields__route {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-inline-end: 0;
   }
 
+  // En la fila, del alto de los campos y con las flechas a los lados
   .route-fields__swap {
-    display: flex;
-  }
+    position: static;
+    height: var(--control-height-l); // 56px
+    box-shadow: none;
 
-  .route-fields__swap-link {
-    display: none;
+    ion-icon {
+      transform: none;
+    }
   }
 }
 

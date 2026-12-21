@@ -79,7 +79,7 @@ describe('Trip lifecycle API (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     const vehicleId = (vehicle.body as { id: string }).id;
@@ -251,7 +251,7 @@ describe('Trip lifecycle API (e2e)', () => {
     expect(event.version).toBe(EVENT_VERSIONS['trip.started']);
     expect(event.payload).toMatchObject({
       driverDeclarationVersion: expect.stringMatching(/^\d+\.\d+$/) as string,
-      vehicleDeclarationVersion: '1.0',
+      vehicleDeclarationVersion: '1.1',
     });
   });
 

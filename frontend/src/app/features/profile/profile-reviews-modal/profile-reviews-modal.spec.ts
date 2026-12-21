@@ -83,7 +83,7 @@ describe('ProfileReviewsModal', () => {
 
     expect(listReceived).toHaveBeenCalledWith('passenger', 0, 5);
     expect(getMyRating).toHaveBeenCalledWith('passenger');
-    expect(root.querySelector('ion-title')?.textContent).toContain('Tus reseñas · Pasajero');
+    expect(root.querySelector('ion-title')?.textContent).toContain('Tus valoraciones · Pasajero');
     expect(root.querySelector('.segmented-tabs')).toBeNull();
     // El resumen y la lista tienen sus propios tests
     expect(root.querySelector('.rating-summary__value')?.textContent).toBe('4,8');

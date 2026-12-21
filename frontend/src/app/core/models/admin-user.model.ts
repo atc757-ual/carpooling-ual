@@ -20,6 +20,7 @@ export interface AdminUserRow {
   name: string;
   email: string;
   profiles: { profile: Profile; isActive: boolean }[];
+  isPrincipalAdmin: boolean;
   // Del más grave al más leve; «active» solo si no hay otro
   statuses: AdminUserStatus[];
   tripCount: number;
@@ -90,4 +91,6 @@ export interface AdminUserDetail extends Omit<AdminUserRow, '@type'> {
     waivedAt: string | null;
   }[];
   consents: UserConsents | null;
+  // Solo lo tienen los administradores
+  isTotpEnabled: boolean;
 }

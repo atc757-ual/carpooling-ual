@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { TotpService } from '../auth/totp/totp.service';
 import type { Incident } from '../incidents/entities/incident.entity';
 import { IncidentsService } from '../incidents/incidents.service';
 import type { SeatRequest } from '../requests/entities/seat-request.entity';
@@ -30,6 +31,7 @@ export interface AdminUserDetail {
   lateCancellations: LateCancellation[];
   // null si la cuenta está eliminada (sus consentimientos ya se retiraron)
   consents: UserConsentsView | null;
+  isTotpEnabled: boolean;
 }
 
 // Detalle de un usuario para el panel: compone lo que exportan usuarios,
@@ -44,6 +46,7 @@ export class AdminUserDetailService {
     private readonly tripStats: TripStatsService,
     private readonly requestStats: RequestStatsService,
     private readonly incidents: IncidentsService,
+    private readonly totp: TotpService,
   ) {}
 
   // Los consentimientos; una cuenta eliminada (desactivada) no tiene, y el
@@ -62,15 +65,23 @@ export class AdminUserDetailService {
   // Lanza UserNotFoundError si no existe
   async get(userId: string): Promise<AdminUserDetail> {
     const row = await this.adminUsers.getRow(userId);
-    const [vehicles, trips, requests, incidents, lateCancellations, consents] =
-      await Promise.all([
-        this.vehicles.listByDriver(userId, { offset: 0, limit: RECENT_ITEMS }),
-        this.tripStats.recentByDriver(userId, RECENT_ITEMS),
-        this.requestStats.recentByPassenger(userId, RECENT_ITEMS),
-        this.incidents.listInvolving(userId, RECENT_ITEMS),
-        this.tripStats.recentLateCancellations(userId),
-        this.consentsOf(userId),
-      ]);
+    const [
+      vehicles,
+      trips,
+      requests,
+      incidents,
+      lateCancellations,
+      consents,
+      isTotpEnabled,
+    ] = await Promise.all([
+      this.vehicles.listByDriver(userId, { offset: 0, limit: RECENT_ITEMS }),
+      this.tripStats.recentByDriver(userId, RECENT_ITEMS),
+      this.requestStats.recentByPassenger(userId, RECENT_ITEMS),
+      this.incidents.listInvolving(userId, RECENT_ITEMS),
+      this.tripStats.recentLateCancellations(userId),
+      this.consentsOf(userId),
+      this.totp.isEnabled(userId),
+    ]);
     const requestTrips = await this.tripsService.getByIds(
       requests.map(({ tripId }) => tripId),
     );
@@ -88,6 +99,7 @@ export class AdminUserDetailService {
       })),
       lateCancellations,
       consents,
+      isTotpEnabled,
     };
   }
 }

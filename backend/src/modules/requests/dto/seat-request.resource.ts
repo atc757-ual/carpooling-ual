@@ -154,9 +154,18 @@ export class SeatRequestResource {
     nullable: true,
     example: '4821',
     description:
-      '4-digit boarding code for pickup validation (visible to passenger)',
+      '4-digit pick-up code for pickup validation (visible to passenger)',
   })
   boardCode: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'My accepted seat on a delayed trip that this request replaces: it is cancelled when this one is accepted (visible to passenger)',
+  })
+  replacesRequestId: string | null;
 
   @ApiProperty({
     type: String,
@@ -239,6 +248,7 @@ export function toSeatRequestResource(
     rejectionReason: request.rejectionReason ?? null,
     // El código para subir, solo para el pasajero
     boardCode: isPassenger ? (request.boardCode ?? null) : null,
+    replacesRequestId: isPassenger ? (request.replacesRequestId ?? null) : null,
     boardedAt: isoOrNull(request.boardedAt),
     droppedOffAt: isoOrNull(request.droppedOffAt),
     droppedOffBy: request.droppedOffBy ?? null,

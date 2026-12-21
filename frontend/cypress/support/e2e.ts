@@ -66,7 +66,8 @@ beforeEach(() => {
   ]);
   cy.intercept('GET', /\/api\/places\?/, (req) => {
     const text = String(req.query['q']);
-    req.reply([{ id: encodeURIComponent(text), name: text, locality: 'Almería' }]);
+    const name = `${text}, 1`;
+    req.reply([{ id: encodeURIComponent(name), name, locality: 'Almería' }]);
   });
   // La dirección de un punto (ubicación del dispositivo o pin del mapa)
   cy.intercept('GET', /\/api\/places\/reverse\?/, {
@@ -103,6 +104,8 @@ export function choosePlace(scope: string, place: string): void {
       cy.get('app-place-search-modal ion-searchbar input').clear();
       cy.get('app-place-search-modal ion-searchbar input').type(place);
       cy.contains('app-place-search-modal .place-search__results ion-item', place).click();
+      // La hoja se cierra y después pasa la dirección al campo
+      cy.get(`${scope} app-place-field input`).invoke('val').should('contain', place);
     } else {
       cy.wrap($input).clear();
       cy.wrap($input).type(place);
@@ -113,8 +116,22 @@ export function choosePlace(scope: string, place: string): void {
 
 // Elige el parking del campus (empieza vacío en Buscar y en Publicar)
 export function chooseParking(scope: string, parking: string): void {
-  cy.get(`${scope} .route-fields__parking ion-select`).click();
-  cy.contains('ion-select-popover ion-radio', parking).click();
+  cy.window().then((win) => {
+    cy.get(`${scope} .route-fields__parking-input input`).click();
+    if (win.matchMedia('(min-width: 768px)').matches) {
+      cy.contains(`${scope} .route-fields__option`, parking).click();
+    } else {
+      cy.contains('app-parking-sheet .parking-sheet__choose', parking).click();
+    }
+  });
+}
+
+// Elige la hora de Buscar (empieza vacía): abre su ventana y acepta la que
+// propone, dentro de media hora, con el margen por defecto (30 min)
+export function chooseTime(scope: string): void {
+  cy.get(`${scope} app-time-range-field .time-range__box`).click();
+  cy.contains('ion-modal.location-dialog ion-button', 'Aceptar').click();
+  cy.get(`${scope} app-time-range-field .time-range__value`).should('not.contain', 'Elige hora');
 }
 
 // La ubicación del navegador simulada (Calle Lachambre, Almería) y el estado

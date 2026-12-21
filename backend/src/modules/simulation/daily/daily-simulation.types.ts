@@ -55,4 +55,4 @@ export interface DayWeather {
   isRainy: boolean;
 }
 
-export type { DelayTally } from '../engine/delays';
+export type { DelayTally, StoredDelayTally } from '../engine/delays';

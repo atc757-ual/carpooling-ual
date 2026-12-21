@@ -249,17 +249,38 @@ describe('PublishTripPage', () => {
     await harness.fixture.whenStable();
     expect(page.step()).toBe(2);
     expect(page.tripForm.controls.time.value).toBe('07:40');
-    expect(harness.routeNativeElement?.textContent).toContain(
-      'Hemos recuperado el viaje que dejaste a medias.',
-    );
+    // «Empezar de nuevo», dentro de la frase y como botón (borra el borrador)
+    const notice = harness.routeNativeElement?.querySelector('.notice--info p');
+    expect(notice?.textContent).toContain('Hemos recuperado el viaje que dejaste a medias.');
+    const discard = notice?.querySelector<HTMLButtonElement>('button.publish-draft__discard');
+    expect(discard?.textContent?.trim()).toBe('Empezar de nuevo');
 
-    await page.handleDiscardDraft();
+    discard?.click();
+    await harness.fixture.whenStable();
     TestBed.tick();
 
     expect(page.step()).toBe(1);
     expect(page.tripForm.controls.place.value).toBeNull();
     expect(page.isDraftRestored()).toBe(false);
     await vi.waitFor(() => expect(draftStore.remove).toHaveBeenCalled());
+  });
+
+  it('replaces an expired draft time and returns to the first step', async () => {
+    await openPage('/publish', {
+      draft: {
+        savedAt: '2020-01-01T00:00:00.000Z',
+        step: 2,
+        value: { place: PLACE, parking: 'p1', date: '2020-01-01', time: '07:40', seats: 2 },
+      },
+    });
+
+    expect(page.step()).toBe(1);
+    expect(page.tripForm.controls.date.value).not.toBe('2020-01-01');
+    expect(page.tripForm.controls.place.value).toEqual(PLACE);
+    expect(page.tripForm.controls.parking.value).toBe('p1');
+    expect(page.isDraftTimeReplaced()).toBe(true);
+    await page.handleDiscardDraft();
+    expect(page.isDraftTimeReplaced()).toBe(false);
   });
 
   it('has nothing to lose once published, nor when starting another trip', async () => {
@@ -279,16 +300,6 @@ describe('PublishTripPage', () => {
     expect(page.hasUnsavedChanges()).toBe(false);
   });
 
-  it('asks again for the next trip when coming back to the tab', async () => {
-    await openPage();
-    expect(listMyTripEntries).toHaveBeenCalledTimes(1);
-
-    page.ionViewWillEnter();
-    await harness.fixture.whenStable();
-
-    expect(listMyTripEntries).toHaveBeenCalledTimes(2);
-  });
-
   it('moves forward with the buttons and back to the previous step by its name', async () => {
     await openPage();
     fillTrip();
@@ -306,6 +317,26 @@ describe('PublishTripPage', () => {
     expect(page.previousStep()).toEqual({ number: 2, name: 'Vehículo' });
   });
 
+  it('shows «Atrás» on the left, whose name starts with what it says and tells where it goes', async () => {
+    await openPage();
+    fillTrip({ withVehicle: true });
+    await submit();
+    await submit();
+    expect(page.step()).toBe(3);
+
+    const back = (harness.fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '.publish__back',
+    )!;
+    expect(back.textContent?.trim()).toBe('Atrás');
+    // El nombre que oye el lector empieza por el texto visible (WCAG 2.5.3)
+    expect(back.getAttribute('aria-label')).toBe('Atrás, volver a Vehículo');
+    expect(back.querySelector('ion-icon')?.getAttribute('aria-hidden')).toBe('true');
+
+    back.click();
+    await harness.fixture.whenStable();
+    expect(page.step()).toBe(2);
+  });
+
   it('marks the address in red instead of moving on without it', async () => {
     await openPage();
 
@@ -315,10 +346,10 @@ describe('PublishTripPage', () => {
     expect(page.tripForm.controls.place.touched).toBe(true);
   });
 
-  it('requires the trip to depart at least one hour from now', async () => {
+  it('requires the trip to depart at least 30 minutes from now', async () => {
     await openPage();
     fillTrip();
-    const departure = new Date(Date.now() + 30 * 60_000);
+    const departure = new Date(Date.now() + 20 * 60_000);
     const localDate = [
       departure.getFullYear(),
       String(departure.getMonth() + 1).padStart(2, '0'),
@@ -465,7 +496,7 @@ describe('PublishTripPage', () => {
     expect(page.step()).toBe(1);
 
     page.tripForm.patchValue({ returnTime: '15:00' });
-    expect(page.returnSummary()).toBe('Vuelta: sales del campus a las 15:00 · 2 plazas');
+    expect(page.returnSummary()).toBe('Sales del campus a las 15:00 · 2 plazas');
     await page.goToStep(2);
     await page.goToStep(3);
     await submit();
@@ -490,7 +521,12 @@ describe('PublishTripPage', () => {
     });
 
     expect(page.repeatDates()).toEqual(['2099-01-22', '2099-01-29']);
-    expect(page.repeatSummary()).toContain('También:');
+    expect(page.publishTripCount()).toBe(3);
+    // Con la vuelta de cada día, el doble
+    page.tripForm.patchValue({ hasReturn: true, returnTime: '15:00' });
+    expect(page.publishTripCount()).toBe(6);
+    page.tripForm.patchValue({ hasReturn: false });
+    expect(page.repeatSummary()).toBe('22 ene y 29 ene (jueves)');
     driver['publishTrip'].mockResolvedValue({
       id: 't1',
       offeredSeats: 2,
@@ -668,11 +704,13 @@ describe('PublishTripPage', () => {
     page.ionViewWillEnter();
     expect(page.loadState()).toBe('ready');
     expect(page.vehiclesState()).toBe('ready');
-    await harness.fixture.whenStable();
-
-    expect(page.vehicles()).toEqual(otherCars);
-    // El selector pone el primero en lugar del borrado
-    expect(page.tripForm.controls.vehicleId.value).toBe('v2');
+    // La recarga no la sigue la estabilidad de Angular: se espera a los coches
+    await vi.waitFor(() => expect(page.vehicles()).toEqual(otherCars));
+    // El efecto del selector elige el primero al actualizarse la vista
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(page.tripForm.controls.vehicleId.value).toBe('v2');
+    });
   });
 
   it('keeps the cars it had when refreshing them fails', async () => {

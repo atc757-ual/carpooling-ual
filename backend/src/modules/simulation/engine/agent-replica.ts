@@ -6,10 +6,12 @@ import type { ScenarioConfig } from '../scenario-config';
 import { DEFAULT_MAX_DETOUR_M } from '../../trips/trip-timing';
 import {
   Commuter,
+  createDayRandom,
   createRandom,
   Driver,
   generatePopulation,
   Population,
+  DayRandom,
   Random,
 } from './population';
 import {
@@ -22,6 +24,7 @@ import {
   stopsOf,
 } from './ride-matcher';
 import { LegTally, tallyLeg } from './leg-tally';
+import { returnPopulationOf, returnsByBus, strandedOf } from './return-leg';
 import {
   RealTripTally,
   realTripMetricsOf,
@@ -45,6 +48,7 @@ import {
 import {
   type DayOptions,
   recordLeg,
+  tallyTimeOffset,
   runDelays,
   sumDelays,
 } from './day-options';
@@ -66,6 +70,13 @@ interface ReplicaContext {
 }
 
 interface LegResult extends LegTally, RealTripTally {
+  // Quienes se quedan sin plaza en el emparejamiento del tramo, antes de los
+  // retrasos: a la ida, para saber quién pide la vuelta (return-leg.ts)
+  unmatchedIds: ReadonlySet<string>;
+  // A la vuelta, quienes llegaron de pasajero y se quedan sin vuelta, y de
+  // ellos, los que vuelven en bus
+  strandedPassengers: number;
+  busReturnPassengers: number;
   passengers: number;
   coveredPassengers: number;
   affectedPassengers: number;
@@ -89,6 +100,10 @@ export interface DayResult extends RealTripTally {
   matchingP95Ms: number;
   affectedPassengers: number;
   recoveredPassengers: number;
+  // Quienes llegaron de pasajero y se quedan sin vuelta (return-leg.ts), y
+  // de ellos, los que vuelven en bus: ese tramo no va en coche
+  strandedPassengers: number;
+  busReturnPassengers: number;
   trips: TripStates;
   // Tramos de quienes iban en otro modo: los que piden plaza, los que la
   // consiguen y los coches que salen de más
@@ -204,7 +219,7 @@ function matchAll(
   {
     passengers,
     offers,
-    context: { searchMs, detourWeight },
+    context: { searchMs, detourWeight, options },
   }: {
     passengers: readonly Commuter[];
     offers: readonly RideOffer[];
@@ -225,6 +240,12 @@ function matchAll(
       unmatched.push(passenger);
     } else {
       board(feed, passenger, match);
+      if (options.timeOffsets) {
+        tallyTimeOffset(
+          options.timeOffsets[match.offer.leg],
+          match.timeDifferenceMin,
+        );
+      }
     }
   }
   return unmatched;
@@ -373,7 +394,7 @@ function simulateLeg(
   });
   closeTrips(feed, offers);
 
-  const unmatched = [...firstUnmatched, ...stillUnmatched, ...delayed.stranded];
+  const unmatched = [...firstUnmatched, ...stillUnmatched];
   recordLeg(options, {
     offers,
     unmatched,
@@ -382,8 +403,22 @@ function simulateLeg(
     delayed,
   });
   const { states, sharedIds } = readTrips(feed);
+  const isReturn = leg === 'from-campus';
+  const stranded = isReturn ? strandedOf(unmatched) : [];
+  // A la vuelta, quien se queda sin plaza y tiene bus no suma ningún coche
+  const byBus = isReturn ? unmatched.filter(returnsByBus) : [];
+  const talliedUnmatched = unmatched.filter(
+    (commuter) => !byBus.includes(commuter),
+  );
   return {
-    ...tallyLeg(leg, tallied, { unmatched, sharedIds }),
+    ...tallyLeg(leg, tallied, { unmatched: talliedUnmatched, sharedIds }),
+    // Sin los que deja un retraso: la vuelta es otra solicitud, con otro
+    // conductor, y así las dos variantes de HE2 tienen la misma tarde
+    unmatchedIds: new Set(
+      [...firstUnmatched, ...stillUnmatched].map(({ id }) => id),
+    ),
+    strandedPassengers: stranded.length,
+    busReturnPassengers: byBus.length,
     passengers: population.passengers.length,
     coveredPassengers: population.passengers.length - unmatched.length,
     affectedPassengers: affected.length,
@@ -399,14 +434,14 @@ function simulateLeg(
 // ese tramo, o en su modo si no iba en coche)
 export function simulateDay(
   config: ScenarioConfig,
-  random: Random,
+  random: DayRandom,
   twinSnapshot: SystemTwinSnapshot | null = null,
   options: DayOptions = {},
 ): DayResult {
   const population = generatePopulation(config, random);
   const context: ReplicaContext = {
     options,
-    random,
+    random: random.people,
     searchMs: [],
     twinSnapshot,
     twinTrips: twinTripsOf(twinSnapshot),
@@ -414,7 +449,7 @@ export function simulateDay(
   };
   const toCampus = simulateLeg('to-campus', { population, config, context });
   const fromCampus = simulateLeg('from-campus', {
-    population,
+    population: returnPopulationOf(population, toCampus.unmatchedIds),
     config,
     context,
   });
@@ -438,6 +473,8 @@ export function simulateDay(
     matchingP95Ms: p95(context.searchMs),
     affectedPassengers: sum((leg) => leg.affectedPassengers),
     recoveredPassengers: sum((leg) => leg.recoveredPassengers),
+    strandedPassengers: fromCampus.strandedPassengers,
+    busReturnPassengers: fromCampus.busReturnPassengers,
     trips: {
       finished: sum((leg) => leg.trips.finished),
       expired: sum((leg) => leg.trips.expired),
@@ -493,7 +530,7 @@ function delayedDayOf(
   const exposure = emptyDelayExposure();
   const day = simulateDay(
     job.scenario,
-    createRandom(seed),
+    createDayRandom(seed),
     job.twinSnapshot ?? null,
     {
       delays: {
@@ -514,15 +551,16 @@ function delayedDayOf(
 // Una réplica: el escenario y la base (S0) con la misma semilla, es decir,
 // con la misma población (semillas emparejadas). Los vehículos y la ocupación
 // son los del día entero (ida y vuelta); cada persona que iba en coche hace
-// dos viajes en coche, y quien iba en otro modo, los tramos en que comparte
+// dos viajes en coche, salvo quien vuelve en bus (return-leg.ts), y quien iba
+// en otro modo, los tramos en que comparte
 export function agentReplica(
   job: SimulationJob,
   index: number,
 ): ReplicaMetrics {
   const seed = job.seed + index;
   const snapshot = job.twinSnapshot ?? null;
-  const day = simulateDay(job.scenario, createRandom(seed), snapshot);
-  const base = simulateDay(job.baseline, createRandom(seed), snapshot);
+  const day = simulateDay(job.scenario, createDayRandom(seed), snapshot);
+  const base = simulateDay(job.baseline, createDayRandom(seed), snapshot);
   const metrics = replicaMetricsOf(day, base, {
     replica: index + 1,
     seed,
@@ -552,7 +590,10 @@ export function replicaMetricsOf(
   }: { replica: number; seed: number; scenario: ScenarioConfig },
 ): ReplicaMetrics {
   const personTrips = (result: DayResult): number =>
-    result.people * 2 + result.otherModeCovered + result.addedVehicles;
+    result.people * 2 -
+    result.busReturnPassengers +
+    result.otherModeCovered +
+    result.addedVehicles;
   return {
     replica,
     seed,
@@ -571,6 +612,7 @@ export function replicaMetricsOf(
       base.vehicles > 0 ? round(personTrips(base) / base.vehicles) : 0,
     matchingP95Ms: round(day.matchingP95Ms),
     recoveryPct: hasIncidents(scenario) ? recoveryPctOf(day) : null,
+    strandedReturnPassengers: day.strandedPassengers,
     trips: day.trips,
     vehiclesBySlot: day.vehiclesBySlot.map(Math.round),
     baselineVehiclesBySlot: base.vehiclesBySlot.map(Math.round),

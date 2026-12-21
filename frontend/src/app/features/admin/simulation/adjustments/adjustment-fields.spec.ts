@@ -32,6 +32,9 @@ describe('adjustment fields', () => {
       timeWindowMin: '15',
       vehicleCapacity: '4',
       cancellationRate: '0',
+      driverShare: '40',
+      staffMorningShare: '80',
+      baselineOccupancy: '1,2',
     });
     expect(draftsOf(RANDOM)).toMatchObject({ timeWindowMin: '', vehicleCapacity: '' });
     expect(Object.values(draftsOf(undefined)).every((text) => text === '')).toBe(true);
@@ -60,6 +63,49 @@ describe('adjustment fields', () => {
       timeWindowMin: 30,
       cancellationRate: 0.075,
     });
+  });
+
+  it('reads the occupancy without the app with two decimals and tells its sources', () => {
+    expect(read(S1, { baselineOccupancy: '1,97' }).adjustments).toEqual({
+      baselineOccupancy: 1.97,
+    });
+    for (const text of ['0,9', '2,5', '1,205']) {
+      expect(read(S1, { baselineOccupancy: text }).errors).toEqual({
+        baselineOccupancy: 'De 1 a 2, con dos decimales.',
+      });
+    }
+    const occupancy = ADJUSTMENT_FIELDS.find(({ name }) => name === 'baselineOccupancy')!;
+    expect(fieldHint(occupancy, S1)).toBe(
+      '1,2 y 1,3: DGT e IDAE (2019); 1,97: encuesta de la UAL (2010). De 1 a 2, con dos decimales.',
+    );
+    expect(adjustmentsSummary({ baselineOccupancy: 1.97 })).toBe(
+      '1,97 personas por coche sin la app',
+    );
+  });
+
+  it('reads the share of drivers in steps of 5', () => {
+    expect(read(S1, { driverShare: '35' }).adjustments).toEqual({ driverShare: 0.35 });
+    for (const text of ['33', '5', '65']) {
+      expect(read(S1, { driverShare: text }).errors).toEqual({
+        driverShare: 'De 10 a 60, de 5 en 5.',
+      });
+    }
+    expect(adjustmentsSummary({ driverShare: 0.35 })).toBe(
+      '35 % de conductores entre quienes se apuntan',
+    );
+  });
+
+  it('reads the staff shifts in steps of 5', () => {
+    expect(read(S1, { staffMorningShare: '70' }).adjustments).toEqual({ staffMorningShare: 0.7 });
+    expect(read(S1, { staffMorningShare: '55' }).adjustments).toEqual({ staffMorningShare: 0.55 });
+    for (const text of ['72', '70,5', '45', '105']) {
+      expect(read(S1, { staffMorningShare: text })).toEqual({
+        adjustments: null,
+        errors: { staffMorningShare: 'De 50 a 100, de 5 en 5.' },
+      });
+    }
+    const other = { ...S1, parameters: { staffMorningShare: 0.9 } };
+    expect(draftsOf(other).staffMorningShare).toBe('90');
   });
 
   it('takes a fixed value where the scenario draws it', () => {
@@ -100,6 +146,7 @@ describe('adjustment fields', () => {
     expect(adjustmentsSummary({ timeWindowMin: 30, adoptionRate: 0.5 })).toBe(
       'adopción del 50 % · margen de 30 min',
     );
+    expect(adjustmentsSummary({ staffMorningShare: 0.7 })).toBe('70 % del personal de mañana');
     expect(
       adjustmentsSummary({
         users: 20000,

@@ -80,7 +80,7 @@ describe('Publishing the outbound and the return trip (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     const parking = await api('get', '/campus-parkings/p1', driver).expect(200);

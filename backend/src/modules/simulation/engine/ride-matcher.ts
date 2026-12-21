@@ -1,4 +1,8 @@
-import { MatchCandidate, scoreCandidates } from '../../matching/compatibility';
+import {
+  MatchCandidate,
+  scoreCandidates,
+  TimeWindow,
+} from '../../matching/compatibility';
 import { fitsBudget, usedDetourMin } from '../../trips/pickup-plan';
 import {
   MAX_TRIP_STOPS,
@@ -8,12 +12,16 @@ import {
 import type { Commuter, Driver, PlanePoint } from './population';
 import { atMinute } from './twin-feed';
 
-// Distancia por carretera ≈ línea recta × 1,3 (como trip-impact.ts del
-// frontend) a 40 km/h de media. El desvío máximo es el presupuesto TOTAL del
-// viaje: los desvíos y las paradas
-// (STOP_TIME_MIN cada una) de todos sus pasajeros caben en 10 min, como en la
-// plataforma (trips/pickup-plan.ts)
-export const DETOUR_FACTOR = 1.3;
+// Distancia por carretera ≈ línea recta × 1,38 a 40 km/h de media: el rodeo
+// y la velocidad de las rutas reales de cada núcleo de origen al campus con
+// el OSRM local (OpenStreetMap, 15/12/2026), ponderados por la procedencia:
+// 1,38 y 41,1 km/h (docs/supuestos-simulacion.md; antes, 1,3). El desvío
+// máximo es el presupuesto TOTAL del viaje: los desvíos y las paradas
+// (STOP_TIME_MIN cada una, como en la plataforma) de todos sus pasajeros caben
+// en 10 min. Los 10 min son un valor fijo de la simulación: la plataforma
+// calcula el presupuesto según las plazas y el radio (trips/trip-timing.ts,
+// detourBudgetMin)
+export const DETOUR_FACTOR = 1.38;
 const SPEED_KMH = 40;
 const MAX_DETOUR_MIN = 10;
 const CAMPUS: PlanePoint = { x: 0, y: 0 };
@@ -193,19 +201,31 @@ interface OfferCandidate extends MatchCandidate {
   meetingPoint: PlanePoint;
 }
 
-// A la ida, el conductor sale para llegar a su hora por la ruta directa; a la
-// vuelta, sale del campus a la suya. El desvío es el de todo el viaje con
-// este pasajero y los que ya lleva
+// Minuto del día en que sale el conductor: a la ida, para llegar a su hora
+// por la ruta directa; a la vuelta, sale del campus a la suya
+export function departureMinOf(offer: RideOffer): number {
+  const { driver } = offer;
+  return offer.leg === 'to-campus'
+    ? driver.desiredArrivalMin - travelMin(driver.origin, CAMPUS)
+    : driver.desiredDepartureMin;
+}
+
+// La hora que importa al pasajero: a la ida, la de llegada al campus; a la
+// vuelta, la de salida del campus
+export function scheduledMinOf(offer: RideOffer): number {
+  return offer.leg === 'to-campus'
+    ? offer.driver.desiredArrivalMin
+    : offer.driver.desiredDepartureMin;
+}
+
+// El desvío es el de todo el viaje con este pasajero y los que ya lleva
 function toCandidate(
   offer: RideOffer,
   meetingPoint: PlanePoint,
 ): OfferCandidate {
   const { driver } = offer;
   const durationMin = travelMin(driver.origin, CAMPUS);
-  const departureMin =
-    offer.leg === 'to-campus'
-      ? driver.desiredArrivalMin - durationMin
-      : driver.desiredDepartureMin;
+  const departureMin = departureMinOf(offer);
   return {
     offer,
     meetingPoint,
@@ -222,6 +242,20 @@ export interface RideMatch {
   offer: RideOffer;
   // Donde sube a la ida (su origen o una parada) o baja a la vuelta
   meetingPoint: PlanePoint;
+  // Minutos entre la hora del viaje y la deseada (llegada a la ida, salida a
+  // la vuelta): negativo si es antes
+  timeDifferenceMin: number;
+}
+
+// S6: a la ida, llegar a la hora deseada o hasta windowMin antes; a la
+// vuelta, salir a la hora deseada o hasta windowMin después
+export function oneSidedWindow(
+  windowMin: number,
+  isToCampus: boolean,
+): TimeWindow {
+  return isToCampus
+    ? { beforeMin: windowMin, afterMin: 0 }
+    : { beforeMin: 0, afterMin: windowMin };
 }
 
 // El mejor viaje para un pasajero con la misma puntuación pura que usa la
@@ -247,10 +281,17 @@ export function findRide(
     ),
     timeReference: isToCampus ? 'arrival' : 'departure',
     marginMin: passenger.windowMin,
+    ...(passenger.isOneSidedWindow && {
+      window: oneSidedWindow(passenger.windowMin, isToCampus),
+    }),
     seats: 1,
     detourWeight,
   });
   return best
-    ? { offer: best.candidate.offer, meetingPoint: best.candidate.meetingPoint }
+    ? {
+        offer: best.candidate.offer,
+        meetingPoint: best.candidate.meetingPoint,
+        timeDifferenceMin: best.timeDifferenceMin,
+      }
     : null;
 }

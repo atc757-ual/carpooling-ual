@@ -29,7 +29,7 @@ describe('RoundTripSeats', () => {
     const { controls, root, legends } = render();
 
     expect(root.querySelector('ion-checkbox')?.textContent).toContain(
-      'Mismo número de plazas en la ida y la vuelta',
+      'Mismas plazas a la ida y a la vuelta',
     );
     expect(legends()).toEqual(['Plazas (ida y vuelta)']);
     controls.seats.setValue(3);

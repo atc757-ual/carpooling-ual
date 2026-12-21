@@ -50,3 +50,33 @@
 .calibration__table-scroll .twin__table {
   min-width: 40rem; // 640px: las siete columnas sin partir las cifras
 }
+
+// Lista estrecha (el móvil): cada día, una tarjeta. Arriba el día; debajo las
+// seis cifras con su nombre, de tres en tres
+@include bp.container-down(admin-list, md) {
+  .calibration__table-scroll .twin__table {
+    min-width: 0;
+
+    tbody tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  // El día a la izquierda y «Sintético» en la esquina derecha
+  .calibration__day {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// El día y su marca «Sintético», en una sola línea
+.calibration__day {
+  white-space: nowrap;
+}
+
+.calibration__synthetic {
+  margin-inline-start: var(--space-xs);
+}

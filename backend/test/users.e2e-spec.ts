@@ -119,8 +119,8 @@ describe('Users API (e2e)', () => {
       language: 'es',
       profiles: ['passenger'],
       isAccessRevoked: false,
+      isPrincipalAdmin: false,
       activeMode: null,
-      timeToleranceMin: 15,
       avatarKey: null,
       bio: null,
       preferences: {
@@ -494,7 +494,6 @@ describe('Users API (e2e)', () => {
           firstName: '  Ana   María ',
           lastName: ' García   López',
           phone: '+34 611 22 33 44',
-          timeToleranceMin: 10,
         },
         ana.accessToken,
       ).expect(200);
@@ -504,24 +503,17 @@ describe('Users API (e2e)', () => {
         lastName: 'García López',
         email: `${EMAIL_PREFIX}ana@ual.es`,
         phone: '+34611223344',
-        timeToleranceMin: 10,
       });
       const events = await dataSource.query<{ payload: object }[]>(
         `SELECT payload FROM events
           WHERE type = 'user.updated' AND source_entity_id = $1`,
         [ana.id],
       );
-      // Sin el nombre ni el teléfono: solo qué cambió y la tolerancia
+      // Sin el nombre ni el teléfono: solo qué cambió
       expect(events).toEqual([
         {
           payload: {
-            changedFields: [
-              'firstName',
-              'lastName',
-              'phone',
-              'timeToleranceMin',
-            ],
-            timeToleranceMin: 10,
+            changedFields: ['firstName', 'lastName', 'phone'],
           },
         },
       ]);
@@ -530,7 +522,7 @@ describe('Users API (e2e)', () => {
     it('records nothing when nothing changes', async () => {
       const ana = await createUser('ana');
 
-      await updateMe({ timeToleranceMin: 15 }, ana.accessToken).expect(200);
+      await updateMe({ firstName: 'ana' }, ana.accessToken).expect(200);
 
       const events = await dataSource.query<unknown[]>(
         `SELECT id FROM events
@@ -595,7 +587,6 @@ describe('Users API (e2e)', () => {
         {
           payload: {
             changedFields: ['avatarKey', 'bio', 'preferences'],
-            timeToleranceMin: 15,
           },
         },
       ]);
@@ -619,7 +610,6 @@ describe('Users API (e2e)', () => {
     });
 
     it.each([
-      [{ timeToleranceMin: 7 }],
       [{ firstName: 'Ana 2' }],
       [{ lastName: '' }],
       [{ phone: '123' }],

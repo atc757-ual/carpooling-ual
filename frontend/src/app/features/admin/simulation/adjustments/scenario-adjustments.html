@@ -14,6 +14,7 @@
            salir del campo, y sin ellas quitaría el error -->
       @for (field of fields(); track field.name) {
         <ion-input
+          [class.adjustments__field--wide]="field.isWide"
           [label]="field.label"
           labelPlacement="stacked"
           fill="outline"

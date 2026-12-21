@@ -19,74 +19,94 @@
 
   <!-- Columna de 8: las pendientes y el historial -->
   <div class="suggestions__main">
-    <section aria-labelledby="suggestions-pending">
-      <h2 id="suggestions-pending" class="text-title suggestions__title">Pendientes</h2>
-      @for (view of pending(); track view.suggestion.id) {
-        <ion-card class="suggestions__card">
-          <div class="suggestions__head">
-            <h3 class="text-label suggestions__setting">{{ view.title }}</h3>
-            <span class="suggestions__scope" [class.suggestions__scope--real]="view.isRealApp">{{
-              view.scope
-            }}</span>
-          </div>
-          <p class="suggestions__change" [attr.aria-label]="'De ' + view.change">
-            {{ view.change }}
-          </p>
-          <p class="text-body-s suggestions__evidence">{{ view.suggestion.evidence.text }}</p>
-          <div class="suggestions__actions">
-            <ion-button
-              fill="clear"
-              [disabled]="decidingId() === view.suggestion.id"
-              [attr.aria-label]="'Descartar: ' + view.title"
-              (click)="handleDismiss(view.suggestion)"
-            >
-              Descartar
-            </ion-button>
-            <ion-button
-              [disabled]="decidingId() === view.suggestion.id"
-              [attr.aria-label]="'Aceptar: ' + view.title"
-              (click)="handleAccept(view.suggestion)"
-            >
-              Aceptar
-            </ion-button>
-          </div>
-        </ion-card>
-      } @empty {
-        @if (list.hasValue()) {
-          <p class="text-body-s suggestions__empty">
-            No hay sugerencias pendientes. Aparecen cuando la simulación diaria tiene suficientes
-            días para proponer algo (al menos 5).
-          </p>
+    <!-- Las pendientes, en una tarjeta; cada una, una fila de la lista con su
+         título pequeño (16px), separadas por una línea -->
+    <ion-card role="region" aria-labelledby="suggestions-pending">
+      <ion-card-header>
+        <ion-card-title id="suggestions-pending">Pendientes</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @if (pending().length > 0) {
+          <ion-list lines="full" class="suggestions__list">
+            @for (view of pending(); track view.suggestion.id) {
+              <ion-item class="suggestions__item">
+                <div class="suggestions__body">
+                  <div class="suggestions__head">
+                    <h3 class="text-card-title text-card-title--nested suggestions__setting">
+                      {{ view.title }}
+                    </h3>
+                    <span
+                      class="suggestions__scope"
+                      [class.suggestions__scope--real]="view.isRealApp"
+                      >{{ view.scope }}</span
+                    >
+                  </div>
+                  <p class="suggestions__change" [attr.aria-label]="'De ' + view.change">
+                    {{ view.change }}
+                  </p>
+                  <p class="text-body-s suggestions__evidence">
+                    {{ view.suggestion.evidence.text }}
+                  </p>
+                  <div class="suggestions__actions">
+                    <ion-button
+                      fill="clear"
+                      [disabled]="decidingId() === view.suggestion.id"
+                      [attr.aria-label]="'Descartar: ' + view.title"
+                      (click)="handleDismiss(view.suggestion)"
+                    >
+                      Descartar
+                    </ion-button>
+                    <ion-button
+                      [disabled]="decidingId() === view.suggestion.id"
+                      [attr.aria-label]="'Aceptar: ' + view.title"
+                      (click)="handleAccept(view.suggestion)"
+                    >
+                      Aceptar
+                    </ion-button>
+                  </div>
+                </div>
+              </ion-item>
+            }
+          </ion-list>
+        } @else {
+          @if (list.hasValue()) {
+            <p class="text-body-s suggestions__empty">
+              No hay sugerencias pendientes. Aparecen cuando la simulación diaria tiene suficientes
+              días para proponer algo (al menos 5).
+            </p>
+          }
         }
-      }
-    </section>
+      </ion-card-content>
+    </ion-card>
 
     @if (history().length > 0) {
       <section aria-labelledby="suggestions-history">
-        <ion-card class="admin-list admin-list--padded">
-          <div class="admin-list__head">
-            <h2 id="suggestions-history" class="admin-list__title">Historial</h2>
-          </div>
-          <table class="admin-table suggestions__table">
-            <thead>
-              <tr>
-                <th scope="col">Ajuste</th>
-                <th scope="col">Cambio</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Cuándo</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (view of history(); track view.suggestion.id) {
+        <ion-card class="admin-list">
+          <ion-card-header class="admin-list__head card-header--row">
+            <ion-card-title id="suggestions-history">Historial</ion-card-title>
+          </ion-card-header>
+          <ion-card-content class="admin-list--padded">
+            <table class="admin-table suggestions__table">
+              <thead>
                 <tr>
-                  <td>{{ view.title }}</td>
-                  <td>{{ view.change }}</td>
-                  <td>{{ view.status }}</td>
-                  <td>{{ view.decided ?? '—' }}</td>
+                  <th scope="col">Ajuste</th>
+                  <th scope="col">Cambio</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Cuándo</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (view of history(); track view.suggestion.id) {
+                  <tr>
+                    <td class="suggestions__cell-title">{{ view.title }}</td>
+                    <td class="suggestions__cell-change">{{ view.change }}</td>
+                    <td class="suggestions__cell-status">{{ view.status }}</td>
+                    <td class="suggestions__cell-decided">{{ view.decided ?? '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </ion-card-content>
         </ion-card>
       </section>
     }
@@ -94,18 +114,22 @@
 
   <!-- Columna de 4 (debajo en el móvil) -->
   <aside class="suggestions__aside" aria-labelledby="suggestions-help">
-    <ion-card class="suggestions__card">
-      <h2 id="suggestions-help" class="admin-list__title">Qué pasa al aceptar</h2>
-      <p class="text-body-s suggestions__evidence">
-        <b>Cambia la app real:</b> el ajuste cambia para todos los usuarios, como desde Ajustes.
-        Antes te pedimos confirmación.
-      </p>
-      <p class="text-body-s suggestions__evidence">
-        <b>Solo la simulación diaria:</b> los usuarios no notan nada.
-      </p>
-      <p class="text-body-s suggestions__evidence">
-        Si la descartas, no cambia nada. Aceptada o descartada, queda en el historial.
-      </p>
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title id="suggestions-help">Qué pasa al aceptar</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="text-body-s suggestions__evidence">
+          <b>Cambia la app real:</b> el ajuste cambia para todos los usuarios, como desde Ajustes.
+          Antes te pedimos confirmación.
+        </p>
+        <p class="text-body-s suggestions__evidence">
+          <b>Solo la simulación diaria:</b> los usuarios no notan nada.
+        </p>
+        <p class="text-body-s suggestions__evidence">
+          Si la descartas, no cambia nada. Aceptada o descartada, queda en el historial.
+        </p>
+      </ion-card-content>
     </ion-card>
   </aside>
 </div>

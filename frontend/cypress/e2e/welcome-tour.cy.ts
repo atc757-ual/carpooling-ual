@@ -36,7 +36,7 @@ function logIn(isFirstTime: boolean): void {
   cy.get('app-login ion-input[formControlName="email"] input').type('mario.perez@ual.es');
   cy.get('app-login ion-input[formControlName="password"] input').type('secreta123');
   cy.contains('ion-button', 'Entrar').click();
-  cy.location('pathname').should('eq', '/tabs/search');
+  cy.location('pathname').should('eq', '/tabs/live');
 }
 
 const TOUR = 'app-welcome-tour-modal';
@@ -54,14 +54,18 @@ for (const viewport of VIEWPORTS) {
       logIn(true);
 
       cy.contains(`${TOUR} h2`, 'Viajar al campus, a un toque').should('be.visible');
-      cy.contains(`${TOUR} .tour__top`, 'Paso 1 de 3');
-      cy.get(`${TOUR} .tour__item`).should('have.length', 4);
+      cy.contains(`${TOUR} .tour__top`, 'Paso 1 de 4');
+      cy.get(`${TOUR} .tour__item`).should('have.length', 3);
       cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
 
-      cy.contains(`${TOUR} h2`, 'Siempre al tanto').should('have.focus');
+      // Inicio, con sus tres estados
+      cy.contains(`${TOUR} h2`, 'Inicio cambia con tu viaje').should('have.focus');
+      cy.get(`${TOUR} .tour__state`).should('have.length', 3);
       cy.contains(`${TOUR} ion-button`, 'Atrás').click();
       cy.contains(`${TOUR} h2`, 'Viajar al campus, a un toque');
       cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
+      cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
+      cy.contains(`${TOUR} h2`, 'Siempre al tanto');
       cy.contains(`${TOUR} ion-button`, 'Siguiente').click();
 
       cy.contains(`${TOUR} h2`, 'Tu cuenta y la ayuda');
@@ -72,7 +76,7 @@ for (const viewport of VIEWPORTS) {
       // Ya visto en este dispositivo: al volver a entrar no sale
       cy.intercept('POST', '/api/auth/refresh', accessToken(['passenger']));
       cy.reload();
-      cy.location('pathname').should('eq', '/tabs/search');
+      cy.location('pathname').should('eq', '/tabs/live');
       cy.get('app-tabs .help-button').filter(':visible').should('exist');
       cy.get(TOUR).should('not.exist');
     });
@@ -87,7 +91,7 @@ for (const viewport of VIEWPORTS) {
       cy.get(TOUR).should('not.exist');
 
       cy.get('app-tabs .help-button').filter(':visible').click();
-      cy.location('pathname').should('eq', '/tabs/profile/help');
+      cy.location('pathname').should('eq', '/tabs/help');
       cy.contains('app-help-tour-card ion-button', 'Ver el recorrido').click();
       cy.contains(`${TOUR} h2`, 'Viajar al campus, a un toque').should('be.visible');
     });

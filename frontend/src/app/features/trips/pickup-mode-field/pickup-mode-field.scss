@@ -74,7 +74,7 @@
 .pickup-mode__choice-detail {
   color: var(--color-text-muted);
   font-size: var(--font-size-caption);
-  line-height: 1.3;
+  line-height: var(--line-height-caption);
 }
 
 // Las paradas, juntas a 8px: la cabecera, las pastillas y el buscador

@@ -4,11 +4,12 @@ export const LOGIN_PATH = '/auth/login';
 export const WELCOME_PATH = '/auth/welcome';
 // Final del registro: la abre la verificación del correo, con la sesión ya abierta
 export const ACCOUNT_CREATED_PATH = '/account-created';
-// Área con sesión: abre Buscar al entrar (Publicar si solo es conductor)
+// Área con sesión: abre En curso al entrar
 export const HOME_PATH = '/tabs';
-// La pestaña Publicar (adonde lleva HOME_PATH si solo es conductor)
+// Adonde lleva HOME_PATH: la pestaña En curso
+export const LIVE_PATH = '/tabs/live';
+// Las pestañas Publicar y Buscar (también entradas a la app)
 export const PUBLISH_PATH = '/tabs/publish';
-// Adonde lleva HOME_PATH (con perfil de pasajero): la pestaña Buscar
 export const SEARCH_PATH = '/tabs/search';
 export const PROFILE_PATH = '/tabs/profile';
 // Panel de administración (solo con el perfil de administrador)

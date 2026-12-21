@@ -1,11 +1,9 @@
 import { provideAppTransloco } from '../../../core/i18n/testing-transloco';
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
 import { TripSearch } from '../../../core/models/trip-search.model';
-import { AuthService } from '../../../core/services/auth/auth.service';
 import { PlacesService } from '../../../core/services/places/places.service';
 import { TripSearchStateService } from '../trip-search-state.service';
 import {
@@ -80,8 +78,9 @@ describe('TripSearchForm', () => {
     expect(root.querySelector('app-route-banner')).toBeNull();
   });
 
-  it('starts without a parking, today from now with ±20 min and 1 seat, by default', () => {
-    const { place, parking, isToCampus, time, margin, seats, date } = form.form.getRawValue();
+  // Sin hora: se elige en la ventana del rango (30 min por defecto)
+  it('starts without a parking or a time, today with a 30 min range and 1 seat, by default', () => {
+    const { place, parking, isToCampus, time, range, seats, date } = form.form.getRawValue();
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
@@ -90,8 +89,8 @@ describe('TripSearchForm', () => {
     expect(parking).toBe('');
     expect(isToCampus).toBe(true);
     expect(form.timeType()).toBe('arrival');
-    expect(time).toMatch(/^\d{2}:\d[05]$/);
-    expect(margin).toBe(20);
+    expect(time).toBe('');
+    expect(range).toBe(30);
     expect(seats).toBe(1);
     expect(date).toBe(`${today.getFullYear()}-${month}-${day}`);
   });
@@ -135,102 +134,43 @@ describe('TripSearchForm', () => {
     });
   });
 
-  it('uses the user preferred time tolerance if available', () => {
-    const auth = TestBed.inject(AuthService);
-    vi.spyOn(auth, 'currentUser').mockReturnValue({ timeToleranceMin: 10 } as never);
-    const customFixture = TestBed.createComponent(TripSearchForm);
-    const customForm = customFixture.componentInstance;
-    customFixture.detectChanges();
+  it('says which route fields are missing after trying to search, and only then', async () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const alert = () => root.querySelector('.search-form__missing');
+    fixture.detectChanges();
+    expect(alert()).toBeNull();
 
-    expect(customForm.form.getRawValue().margin).toBe(10);
-    customForm.clear();
-    expect(customForm.form.getRawValue().margin).toBe(10);
-  });
+    await form.handleSubmit();
+    fixture.detectChanges();
+    expect(alert()?.getAttribute('role')).toBe('alert');
+    expect(alert()?.textContent?.trim()).toBe(
+      'Falta elegir el origen y el destino. Falta elegir la hora de llegada.',
+    );
 
-  it('falls back to default margin if user tolerance is not in allowed margins', () => {
-    const auth = TestBed.inject(AuthService);
-    vi.spyOn(auth, 'currentUser').mockReturnValue({ timeToleranceMin: 99 } as never);
-    const customFixture = TestBed.createComponent(TripSearchForm);
-    const customForm = customFixture.componentInstance;
-    customFixture.detectChanges();
+    form.form.patchValue({ place: ROQUETAS, time: '08:00' });
+    fixture.detectChanges();
+    expect(alert()?.textContent?.trim()).toBe('Falta elegir el destino.');
 
-    expect(customForm.form.getRawValue().margin).toBe(20);
-  });
+    // Al volver, la dirección es el destino y el parking, el origen
+    form.form.controls.isToCampus.setValue(false);
+    fixture.detectChanges();
+    expect(alert()?.textContent?.trim()).toBe('Falta elegir el origen.');
 
-  it('dynamically syncs margin with user tolerance unless dirty', () => {
-    const user = signal<{ timeToleranceMin: number } | null>({ timeToleranceMin: 10 });
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      imports: [TripSearchForm],
-      providers: [
-        provideAppTransloco(),
-        provideIonicAngular(),
-        provideRouter([]),
-        { provide: PlacesService, useValue: PLACES_SERVICE_STUB },
-        { provide: PlatformSettingsService, useValue: settingsStub() },
-        { provide: AuthService, useValue: { currentUser: user.asReadonly() } },
-      ],
-    });
-    const customFixture = TestBed.createComponent(TripSearchForm);
-    const customForm = customFixture.componentInstance;
-    customFixture.detectChanges();
-    expect(customForm.form.controls.margin.value).toBe(10);
-
-    // Profile updates preference to 15
-    user.set({ timeToleranceMin: 15 });
-    customFixture.detectChanges();
-    expect(customForm.form.controls.margin.value).toBe(15);
-
-    // If margin is dirty, it is not overwritten
-    customForm.form.controls.margin.markAsDirty();
-    user.set({ timeToleranceMin: 5 });
-    customFixture.detectChanges();
-    expect(customForm.form.controls.margin.value).toBe(15);
-  });
-
-  it('takes a new tolerance even with a remembered search, which sets the margin on opening', () => {
-    const user = signal<{ timeToleranceMin: number } | null>({ timeToleranceMin: 10 });
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      imports: [TripSearchForm],
-      providers: [
-        provideAppTransloco(),
-        provideIonicAngular(),
-        provideRouter([]),
-        { provide: PlacesService, useValue: PLACES_SERVICE_STUB },
-        { provide: PlatformSettingsService, useValue: settingsStub() },
-        { provide: AuthService, useValue: { currentUser: user.asReadonly() } },
-      ],
-    });
-    TestBed.inject(TripSearchStateService).set(SEARCH);
-    const customFixture = TestBed.createComponent(TripSearchForm);
-    const customForm = customFixture.componentInstance;
-    customFixture.detectChanges();
-    expect(customForm.form.controls.margin.value).toBe(SEARCH.margin);
-
-    // Another change of the user (same tolerance) keeps the remembered margin
-    user.set({ timeToleranceMin: 10 });
-    customFixture.detectChanges();
-    expect(customForm.form.controls.margin.value).toBe(SEARCH.margin);
-
-    user.set({ timeToleranceMin: 5 });
-    customFixture.detectChanges();
-    expect(customForm.form.controls.margin.value).toBe(5);
-    TestBed.inject(TripSearchStateService).clear();
+    form.form.patchValue({ parking: 'p1' });
+    fixture.detectChanges();
+    expect(alert()).toBeNull();
   });
 
   it('asks for the arrival time going to the campus and the departure time coming back', () => {
     const root = fixture.nativeElement as HTMLElement;
-    const label = () =>
-      root
-        .querySelector('app-datetime-field[presentation="time"] .text-label')
-        ?.textContent?.trim();
+    const label = () => root.querySelector('app-time-range-field .text-label')?.textContent?.trim();
     const impact = () => root.querySelector('.search-form__impact')?.textContent;
     fixture.detectChanges();
 
-    // Sin dirección, el botón espera y aún no se muestra la tarjeta de impacto
+    // Sin dirección aún no se muestra la tarjeta de impacto, y el botón está
+    // activo: al pulsarlo dice qué falta
     expect(impact()).toBeUndefined();
-    expect(root.querySelector('ion-button[type="submit"]')?.hasAttribute('disabled')).toBe(true);
+    expect(root.querySelector('ion-button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
 
     form.form.patchValue({ place: ROQUETAS, parking: 'p1', time: '08:00' });
     fixture.detectChanges();
@@ -320,13 +260,14 @@ describe('TripSearchForm', () => {
       date: '2026-10-27',
       time: '08:00',
       margin: 20,
+      range: 30,
       seats: 2,
     });
     expect(navigate).toHaveBeenCalledWith(['/tabs/search/results']);
   });
 
   it('goes from the campus when the direction is swapped', async () => {
-    form.form.patchValue({ place: ROQUETAS, parking: 'p3' });
+    form.form.patchValue({ place: ROQUETAS, parking: 'p3', time: '14:00' });
     form.form.controls.isToCampus.setValue(false);
 
     await form.handleSubmit();
@@ -347,6 +288,7 @@ describe('TripSearchForm', () => {
       date: '2026-10-28',
       time: '14:00',
       margin: 10,
+      range: 30,
       seats: 2,
     });
     expect(form.timeType()).toBe('departure');
@@ -367,8 +309,9 @@ describe('TripSearchForm', () => {
 describe('earliestTime', () => {
   const now = new Date(2026, 10, 26, 10, 32);
 
-  it('is the time now, rounded up to 5 minutes, only today', () => {
-    expect(earliestTime('2026-11-26', now)).toBe('10:35');
+  // Hoy, dentro de media hora (como la hora por defecto)
+  it('is half an hour from now, rounded up to 5 minutes, only today', () => {
+    expect(earliestTime('2026-11-26', now)).toBe('11:05');
     expect(earliestTime('2026-11-27', now)).toBeNull();
     expect(earliestTime(undefined, now)).toBeNull();
   });
@@ -387,7 +330,7 @@ describe('getDefaultTime', () => {
     expect(getDefaultTime(new Date(2026, 9, 27, hours, minutes))).toBe(proposed);
   });
 
-  it('uses another lead when given (Publicar: one hour)', () => {
+  it('uses another lead when given', () => {
     expect(getDefaultTime(new Date(2026, 9, 27, 10, 52), 60)).toBe('11:55');
   });
 });

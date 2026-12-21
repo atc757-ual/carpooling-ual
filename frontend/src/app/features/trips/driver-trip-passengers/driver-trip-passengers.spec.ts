@@ -132,13 +132,18 @@ describe('DriverTripPassengers', () => {
     const [pending, accepted] = [...root.querySelectorAll('.driver-trip__request')];
 
     expect(pending.querySelector('app-participant-link')).toBeNull();
-    // Su correo solo con la plaza aceptada (o ya viajada), junto a las plazas
+    // Su correo solo con la plaza aceptada (o ya viajada), debajo del nombre
     expect(pending.querySelector('app-participant-email')).toBeNull();
-    expect(accepted.querySelector('.driver-trip__sub app-participant-email')).not.toBeNull();
+    expect(accepted.querySelector('.driver-trip__user-info app-participant-email')).not.toBeNull();
+    expect(accepted.querySelector('.driver-trip__avatar')).toBeNull();
+    expect(accepted.querySelector('.participant-link__chevron')).toBeNull();
     expect(pending.querySelector('.driver-trip__preference-tag')?.textContent).toBe('Charlar');
     expect(accepted.querySelector('app-participant-link button')?.getAttribute('aria-label')).toBe(
-      'Ver el perfil de Mario',
+      'Ver el perfil de Mario Pérez',
     );
+    expect(
+      accepted.querySelector('app-participant-link button')?.getAttribute('aria-haspopup'),
+    ).toBe('dialog');
     expect(accepted.querySelector('.driver-trip__preferences')).toBeNull();
   });
 
@@ -156,7 +161,7 @@ describe('DriverTripPassengers', () => {
     // La prioridad, en su etiqueta; las plazas, aparte
     expect(root.querySelector('.status--pending')?.textContent).toContain('Prioridad');
     expect(root.textContent).toContain('2 plazas');
-    expect(root.textContent).toContain('Aceptada');
+    expect(root.textContent).toContain('Confirmada');
   });
 
   it('accepts a request and says so', async () => {

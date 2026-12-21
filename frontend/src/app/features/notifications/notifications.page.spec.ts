@@ -136,6 +136,17 @@ describe('NotificationsPage', () => {
     expect(root.querySelector('.notification--unread.notification--travel')).not.toBeNull();
   });
 
+  it('shows an icon and label for every notification filter', async () => {
+    const root = await render(() => Promise.resolve([]));
+    const chips = [...root.querySelectorAll('.notifications__filter-chip')];
+
+    expect(chips).toHaveLength(5);
+    for (const chip of chips) {
+      expect(chip.querySelector('ion-icon')).not.toBeNull();
+      expect(chip.querySelector('.notifications__chip-label')?.textContent?.trim()).not.toBe('');
+    }
+  });
+
   it('asks again for everything it showed when it comes back, not the first time', async () => {
     let items = [notification('n1', 'request_received')];
     const root = await render(() => Promise.resolve(items));
@@ -302,9 +313,7 @@ describe('NotificationsPage', () => {
 
     await fixture.componentInstance.handleOpen(fixture.componentInstance.all()[0]);
 
-    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith(
-      '/tabs/profile/help?incident=i1',
-    );
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/tabs/help?incident=i1');
   });
 
   it('tells an admin who is reviewing it and opens it in the panel', async () => {
@@ -351,6 +360,72 @@ describe('NotificationsPage', () => {
     expect(root.textContent).toContain('No tienes notificaciones en esta categoría');
   });
 
+  // Entre dos categorías vacías, el spinner encogía la tarjeta y la
+  // ilustración parecía saltar: se queda lo que se veía hasta la respuesta
+  it('keeps what it showed while another filter loads, without the spinner', async () => {
+    const root = await render(() => Promise.resolve([]));
+    service['list'].mockImplementation(() => new Promise(() => undefined));
+
+    void fixture.componentInstance.handleFilter('account');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.isLoading()).toBe(true);
+    expect(root.querySelector('app-loading-state')).toBeNull();
+    expect(root.querySelector('app-empty-state')).not.toBeNull();
+  });
+
+  describe('the opening of the chosen filter', () => {
+    let animate: ReturnType<typeof vi.fn>;
+
+    // Elegido, 100px; los demás, 40px (jsdom no mide)
+    function measureChips(): void {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const width = this.classList.contains('notifications__filter-chip--selected') ? 100 : 40;
+        return { width } as DOMRect;
+      });
+      animate = vi.fn();
+      HTMLElement.prototype.animate = animate as unknown as HTMLElement['animate'];
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+    });
+
+    it('grows the chosen chip and shrinks the one before, from their old widths', async () => {
+      await render(() => Promise.resolve([]));
+      measureChips();
+
+      void fixture.componentInstance.handleFilter('unread');
+      fixture.detectChanges();
+
+      expect(animate).toHaveBeenCalledTimes(2);
+      const widths = animate.mock.calls.map(([frames]) =>
+        (frames as { width: string }[]).map(({ width }) => width),
+      );
+      expect(widths).toEqual(
+        expect.arrayContaining([
+          ['100px', '40px'],
+          ['40px', '100px'],
+        ]),
+      );
+    });
+
+    it('does not move them when the system asks to reduce motion', async () => {
+      await render(() => Promise.resolve([]));
+      measureChips();
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+
+      void fixture.componentInstance.handleFilter('unread');
+      fixture.detectChanges();
+
+      expect(animate).not.toHaveBeenCalled();
+    });
+  });
+
   // En la lista lateral del escritorio, el elegido solo se veía resaltado
   it('tells screen readers which side filter is chosen', async () => {
     const root = await render(() => Promise.resolve([]));
@@ -360,6 +435,10 @@ describe('NotificationsPage', () => {
         .map((item) => item.textContent?.replace(', elegido', '').trim() ?? '');
 
     expect(chosen()).toEqual(['Todas']);
+    // Sin espacio antes de la coma: el lector decía «Todas , elegido»
+    expect(root.querySelector('.notifications__sidebar-item--all')?.textContent?.trim()).toBe(
+      'Todas, elegido',
+    );
 
     await fixture.componentInstance.handleFilter('unread');
     fixture.detectChanges();

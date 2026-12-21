@@ -110,4 +110,13 @@ export class RequestSeatsDto {
   @IsOptional()
   @IsUUID()
   stopId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'My accepted seat on a trip whose driver is late that this request replaces: I keep it until this one is accepted, and then it is cancelled without penalty',
+  })
+  @IsOptional()
+  @IsUUID()
+  replacesRequestId?: string;
 }

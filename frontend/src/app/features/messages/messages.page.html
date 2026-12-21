@@ -17,7 +17,6 @@
                 <legend class="visually-hidden">{{ 'messages.filterLegend' | transloco }}</legend>
                 <ion-chip
                   appChipButton
-                  [outline]="onlyUnread()"
                   [class.messages__chip--selected]="!onlyUnread()"
                   [attr.aria-pressed]="!onlyUnread()"
                   (click)="handleFilter(false)"
@@ -27,7 +26,6 @@
                 </ion-chip>
                 <ion-chip
                   appChipButton
-                  [outline]="!onlyUnread()"
                   [class.messages__chip--selected]="onlyUnread()"
                   [attr.aria-pressed]="onlyUnread()"
                   (click)="handleFilter(true)"
@@ -80,6 +78,7 @@
                   class="messages__state"
                   [icon]="icon"
                   illustration="/images/messages-community-illustration.svg"
+                  illustrationRatio="528 / 395"
                   [heading]="(onlyUnread() ? 'messages.emptyUnread' : 'messages.empty') | transloco"
                   [hint]="
                     (onlyUnread() ? 'messages.emptyUnreadHint' : 'messages.emptyHint') | transloco
@@ -123,7 +122,7 @@
                             <span
                               class="status"
                               [class.status--accepted]="conversation.trip.status === 'confirmed'"
-                              [class.status--info]="conversation.trip.status === 'in_progress'"
+                              [class.status--live]="conversation.trip.status === 'in_progress'"
                               >{{ statusLabel(conversation) }}</span
                             >
                           }

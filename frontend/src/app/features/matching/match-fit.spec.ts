@@ -33,11 +33,28 @@ describe('getMatchFit', () => {
     ).toBe('tight');
   });
 
+  it('says a trip outside the searched range does not fit, whatever its detour', () => {
+    const trip = { arrivalTime: '08:00', departureTime: '07:30', pickupDetourMinutes: 0 };
+    expect(getMatchFit({ ...trip, minutesOutsideRange: -90 }, SEARCH)).toBe('outside');
+    expect(getMatchFit({ ...trip, minutesOutsideRange: 15 }, SEARCH)).toBe('outside');
+    expect(getMatchFit({ ...trip, minutesOutsideRange: 0 }, SEARCH)).toBe('good');
+    expect(MATCH_FIT_LABELS.outside).toBe('Fuera de tu horario');
+  });
+
   it('compares the departure when coming back from the campus, and a margin of 0', () => {
     const back = { direction: 'from-campus' as const, time: '14:00', margin: 0 };
     expect(
       getMatchFit({ arrivalTime: '14:40', departureTime: '14:00', pickupDetourMinutes: 2 }, back),
     ).toBe('good');
     expect(MATCH_FIT_LABELS.tight).toBe('Encaja justo');
+  });
+
+  // Su hora es la salida del viaje que deja: se compara con la salida
+  it('compares the departure in a search that comes from a seat', () => {
+    const fromSeat = { ...SEARCH, time: '07:30', margin: 20, relocationRequestId: 'r1' };
+    const sara = { arrivalTime: '07:55', departureTime: '07:38', pickupDetourMinutes: 2 };
+
+    expect(getMatchFit(sara, fromSeat)).toBe('fair');
+    expect(getMatchFit(sara, { ...fromSeat, relocationRequestId: undefined })).toBe('tight');
   });
 });

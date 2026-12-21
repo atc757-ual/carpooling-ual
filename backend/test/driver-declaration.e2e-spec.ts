@@ -70,7 +70,8 @@ describe('Driver declaration (e2e)', () => {
       .send(body);
   }
 
-  // La 1.1, publicada por su migración: el seguro y la ITV van con cada vehículo
+  // La 1.2, publicada por su migración: el seguro y la ITV van con cada
+  // vehículo (desde la 1.1) y la app se llama Carpooling UAL
   it('serves the declaration as a versioned document', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/legal-documents/driver_declaration')
@@ -78,7 +79,7 @@ describe('Driver declaration (e2e)', () => {
 
     expect(response.body).toMatchObject({
       type: 'driver_declaration',
-      version: '1.1',
+      version: '1.2',
       changeType: 'minor',
     });
     const { content } = response.body as { content: string };
@@ -89,7 +90,7 @@ describe('Driver declaration (e2e)', () => {
     const english = await request(app.getHttpServer())
       .get('/api/legal-documents/driver_declaration?lang=en')
       .expect(200);
-    expect(english.body).toMatchObject({ version: '1.1', lang: 'en' });
+    expect(english.body).toMatchObject({ version: '1.2', lang: 'en' });
     expect((english.body as { content: string }).content).toContain(
       'declared with each vehicle',
     );
@@ -107,7 +108,7 @@ describe('Driver declaration (e2e)', () => {
     expect((outdated.body as { code: string }).code).toBe(
       'LEGAL_DOCUMENT_OUTDATED',
     );
-    const accepted = await declare(dan.token, { version: '1.1' }).expect(200);
+    const accepted = await declare(dan.token, { version: '1.2' }).expect(200);
     expect(accepted.body).toMatchObject({ hasLicenseDeclared: true });
     // Repetirla no añade otra aceptación; sin versión, se acepta la vigente
     await declare(dan.token).expect(200);
@@ -123,13 +124,13 @@ describe('Driver declaration (e2e)', () => {
     expect(rows).toHaveLength(1);
     const [row] = rows;
     expect(row).toMatchObject({
-      document_version: '1.1',
+      document_version: '1.2',
       source: 'driver_setup',
       content_hash: row.hash,
       fingerprint: computeConsentFingerprint({
         userId: dan.id,
         type: 'driver_declaration',
-        documentVersion: '1.1',
+        documentVersion: '1.2',
         action: 'granted',
         recordedAt: new Date(row.recorded_at),
       }),
@@ -149,7 +150,7 @@ describe('Driver declaration (e2e)', () => {
       .expect(200);
     expect(consents.body).toMatchObject({
       current: {
-        driverDeclaration: { documentVersion: '1.1', source: 'driver_setup' },
+        driverDeclaration: { documentVersion: '1.2', source: 'driver_setup' },
       },
     });
   });

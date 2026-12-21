@@ -71,6 +71,8 @@ export class AdminSecurityPage {
   private readonly title = viewChild<ElementRef<HTMLElement>>('title');
 
   protected readonly sectionTabs = CONFIGURATION_TABS;
+  // El suyo no se restablece desde el panel: solo en el servidor
+  readonly isPrincipalAdmin = computed(() => this.auth.currentUser()?.isPrincipalAdmin === true);
   readonly status = resource({ loader: () => this.totp.getStatus() });
   readonly loadError = computed(() => {
     const error = this.status.error();

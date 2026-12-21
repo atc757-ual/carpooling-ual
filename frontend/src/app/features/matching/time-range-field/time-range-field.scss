@@ -1,0 +1,436 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+// El campo del formulario (como el de la fecha): la etiqueta y el botón
+.time-range__control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.time-range__box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  min-height: var(--control-height-l);
+  padding: 0 var(--space-base);
+  border: var(--border-width-s) solid var(--ion-border-color);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body);
+  text-align: start;
+  cursor: pointer;
+
+  ion-icon {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: var(--icon-size-base);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.time-range__box--error {
+  border-color: var(--color-danger);
+}
+
+.time-range__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-range__value--placeholder {
+  color: var(--color-text-muted);
+}
+
+// La ventana: una columna, con los espacios del formulario de búsqueda
+.time-range__dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+// A: la rueda a todo el ancho
+.time-range__wheel {
+  width: 100%;
+  max-width: none;
+  --background: var(--color-surface);
+}
+
+// A: la pregunta, como título del cuerpo (puede ocupar dos líneas)
+.time-range__question {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+}
+
+// El rango como una línea con dos pines (bocadillos con la hora y lo que
+// significa). La hora que manda, en color; la otra, en gris
+.time-range__line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.time-range__pins {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.time-range__pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--space-s);
+  border: var(--border-width-s) solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+
+  b {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// A: el pico del bocadillo, hacia su extremo de la barra (en B no: la aguja
+// está en el centro y el pico no apuntaría a ella)
+.time-range__line--pointed .time-range__pin::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: var(--space-s);
+  width: 10px;
+  height: 10px;
+  border-right: var(--border-width-s) solid var(--color-border);
+  border-bottom: var(--border-width-s) solid var(--color-border);
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.time-range__line--pointed .time-range__pin--end::after {
+  left: auto;
+  right: var(--space-s);
+}
+
+.time-range__line--pointed .time-range__pin--anchor::after {
+  border-color: var(--color-primary);
+}
+
+.time-range__pin--end {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.time-range__pin--anchor {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+
+  b {
+    color: inherit;
+  }
+}
+
+// La barra: de suave a intenso hacia la hora que manda, con un punto en cada
+// extremo (el de la hora que manda, más grande) y lo que abarca en medio
+.time-range__track {
+  position: relative;
+  height: var(--space-s); // 8px
+  margin: var(--space-xs) calc(var(--space-s) + 4px);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-primary) 20%, transparent),
+    var(--color-primary)
+  );
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  &::before {
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border: var(--border-width-m) solid var(--color-primary);
+    background: var(--color-surface);
+  }
+
+  &::after {
+    left: 100%;
+    width: 18px;
+    height: 18px;
+    border: var(--border-width-l) solid var(--color-surface);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--border-width-m) var(--color-primary);
+  }
+}
+
+// Al volver, la hora que manda es la de la izquierda
+.time-range__track--from-campus {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--color-primary) 20%, transparent),
+    var(--color-primary)
+  );
+
+  &::before {
+    width: 18px;
+    height: 18px;
+    border: var(--border-width-l) solid var(--color-surface);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--border-width-m) var(--color-primary);
+  }
+
+  &::after {
+    width: 12px;
+    height: 12px;
+    border: var(--border-width-m) solid var(--color-primary);
+    background: var(--color-surface);
+    box-shadow: none;
+  }
+}
+
+// Pegada a la barra: la separa de ella lo mismo que separa los pines de la
+// barra (--space-s), no el hueco entre bloques de la ventana
+.time-range__summary {
+  margin: calc(var(--space-s) - var(--space-base)) 0 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+// B: la regla. La aguja, fija en el centro; la regla se desliza debajo, con
+// relleno de media anchura a cada lado para que las 00:00 y las 23:55 lleguen
+// a la aguja
+.time-range__tape-wrap {
+  position: relative;
+}
+
+// El foco del range nativo (oculto) se ve en la cinta
+.time-range__tape-wrap:has(.time-range__tape-input:focus-visible) .time-range__tape {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+// El margen: azul claro, fijo junto a la aguja (al ir, a su izquierda; al
+// volver, a su derecha); la regla pasa por detrás
+.time-range__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 50%;
+  width: var(--band-width);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  pointer-events: none;
+}
+
+.time-range__band--from-campus {
+  right: auto;
+  left: 50%;
+}
+
+.time-range__tape {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  cursor: grab;
+  // Los bordes se desvanecen: se entiende que sigue
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.time-range__tape--dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.time-range__ruler {
+  display: flex;
+  width: max-content;
+  height: var(--control-height-s); // 44px
+  padding-inline: calc(50% - 4px);
+}
+
+.time-range__tick {
+  position: relative;
+  flex: 0 0 8px;
+  scroll-snap-align: center;
+
+  // La marca: corta cada 5 min, media cada 30 y larga cada hora
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    height: 7px;
+    background: var(--color-border-strong);
+    transform: translateX(-50%);
+  }
+}
+
+.time-range__tick--half::before {
+  height: 12px;
+}
+
+.time-range__tick--hour::before {
+  width: 2px;
+  height: 18px;
+  background: var(--color-text-muted);
+}
+
+// Las horas en punto, sobre el fondo de la regla
+.time-range__tick-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+// Lo que ya ha pasado hoy: apagado
+.time-range__tick--past {
+  &::before,
+  .time-range__tick-label {
+    opacity: 0.35;
+  }
+}
+
+// La aguja: la hora que manda, una línea con una cabeza arriba
+.time-range__needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--color-primary);
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    transform: translate(-50%, -50%);
+  }
+}
+
+// El margen: un fieldset sin su marco; la leyenda, como la etiqueta de un campo
+.time-range__margin {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-s);
+    padding: 0;
+  }
+}
+
+.time-range__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+// Cada margen: la etiqueta de un radio nativo (oculto), con aspecto de botón
+.time-range__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--box-size-l); // 40px
+  padding: 0 var(--space-base);
+  border: var(--border-width-s) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body-s);
+  cursor: pointer;
+
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// Un margen que no cabe (hoy, más que el tiempo que queda hasta la hora)
+.time-range__chip--disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.time-range__chip--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.time-range__accept {
+  margin: 0;
+}
+
+// El margen y «Aceptar»: en columna en el móvil; en el escritorio, en una
+// fila, con «Aceptar» a la derecha, a la altura de los botones
+.time-range__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    .time-range__accept {
+      flex: 0 0 auto;
+      min-width: 8rem;
+    }
+  }
+}

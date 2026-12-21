@@ -23,7 +23,7 @@ import { TripCallService } from '../../../core/services/trips/trip-call.service'
 import { ToastService } from '../../../core/services/ui/toast.service';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { formatSeats } from '../../../shared/utils/seats.util';
-import { getFirstName, getInitials } from '../../matching/trip-driver/trip-driver';
+import { getFirstName } from '../../matching/trip-driver/trip-driver';
 import { ParticipantEmail } from '../../../shared/components/ui/participant-email/participant-email';
 import { formatTime } from '../../matching/trip-results';
 import { lazyLabels } from '../../../core/i18n/lazy-labels';
@@ -75,8 +75,6 @@ export class DriverTripPassengers {
 
   readonly trip = input.required<DriverTrip>();
   readonly changed = output<void>();
-
-  protected readonly passengerInitials = getInitials;
 
   readonly isOpen = computed(() => OPEN_STATUSES.has(this.trip().status));
   // El chat existe desde que hay pasajeros aceptados (confirmado) y en curso:

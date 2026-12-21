@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Point } from 'typeorm';
-import { CampusParkingsService } from '../places/campus-parkings.service';
+import {
+  CAMPUS_PARKING_RADIUS_METERS,
+  CampusParkingsService,
+} from '../places/campus-parkings.service';
 import type { Trip } from './entities/trip.entity';
 import { passengerRoute } from './passenger-route';
 import { approximatePoint } from './trip-location-privacy';
@@ -41,10 +44,6 @@ interface TripEndpoint extends TripPlace {
 interface ShownPlace extends TripPlace {
   isApproximate: boolean;
 }
-
-// Un extremo a menos de esta distancia de un parking del campus es ese
-// parking: un lugar público (el mismo radio que usa el panel para «en uso»)
-export const CAMPUS_PARKING_RADIUS_METERS = 75;
 
 // Los extremos del viaje son datos personales (suelen ser la casa del
 // conductor), y solo los ve exactos el conductor (los administradores, en el

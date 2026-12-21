@@ -22,7 +22,6 @@ describe('ProfilePreferencesPage', () => {
       lastName: 'García',
       email: 'ana@ual.es',
       profiles,
-      timeToleranceMin: 20,
       ratings: withRatings
         ? {
             driver: { averageRating: 4.8, ratingCount: 5 },
@@ -67,7 +66,6 @@ describe('ProfilePreferencesPage', () => {
     const { root, page } = render(['passenger']);
 
     expect(root.querySelector('app-profile-vehicles')).not.toBeNull();
-    expect(page.timeToleranceLabel()).toBe('± 20 min');
     expect(page.preferencesItems().length).toBeGreaterThan(0);
     expect(page.reviewRows()).toHaveLength(2);
   });
@@ -99,7 +97,7 @@ describe('ProfilePreferencesPage', () => {
     expect(getMe).not.toHaveBeenCalled();
   });
 
-  it('handles default timeToleranceMin, chosen preference values, and ApiError in refreshData', async () => {
+  it('handles chosen preference values, and ApiError in refreshData', async () => {
     const { page } = render(['passenger'], false);
     const auth = TestBed.inject(AuthService);
     (auth.currentUser as unknown as { set: (u: User | null) => void }).set({
@@ -109,7 +107,6 @@ describe('ProfilePreferencesPage', () => {
       profiles: ['passenger'],
       preferences: { music: 'pop', chat: 'quiet', smoking: 'no', pets: 'yes' },
     } as unknown as User);
-    expect(page.timeToleranceLabel()).toBe('± 15 min');
     expect(page.preferencesItems().length).toBeGreaterThan(0);
 
     const { ApiError, NETWORK_ERROR } = await import('../../../core/models/api-error.model');

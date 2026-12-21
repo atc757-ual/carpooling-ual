@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular';
+import { IonSearchbar, provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
 import { provideTestingTransloco } from '../../../core/i18n/testing-transloco';
 import { ApiError } from '../../../core/models/api-error.model';
@@ -130,7 +130,7 @@ describe('HelpCenterPage', () => {
 
     expect(topicNames(root)).toEqual(['Buscar y pedir plaza', 'Privacidad y datos']);
     const link = root.querySelector('.help-topic-card__item');
-    expect(link?.getAttribute('href')).toBe('/tabs/profile/help/margen');
+    expect(link?.getAttribute('href')).toBe('/tabs/help/margen');
   });
 
   it('shows the driver topics when the tab changes, without asking again', async () => {
@@ -149,7 +149,7 @@ describe('HelpCenterPage', () => {
 
     expect(headingContent.content()).not.toBeNull();
     fixture.componentInstance.ionViewWillLeave();
-    fixture.componentInstance.ionViewDidEnter();
+    fixture.componentInstance.ionViewWillEnter();
     expect(headingContent.content()).not.toBeNull();
   });
 
@@ -172,7 +172,7 @@ describe('HelpCenterPage', () => {
 
     page.handleCloseSearch();
     expect(page.isSearchOpen()).toBe(false);
-    page.handleOpenSearch();
+    page.handleOpenSearch(searchbarStub());
     expect(page.isSearchOpen()).toBe(true);
   });
 
@@ -188,7 +188,7 @@ describe('HelpCenterPage', () => {
 
     const items = heading.querySelectorAll('.help-search__item');
     expect(items).toHaveLength(2);
-    expect(items[0].getAttribute('href')).toBe('/tabs/profile/help/margen');
+    expect(items[0].getAttribute('href')).toBe('/tabs/help/margen');
     // Solo la pregunta, sin el nombre de su tema
     expect(items[0].textContent?.trim()).toBe('¿margen?');
     // El lector oye cuántas hay (WCAG 4.1.3)
@@ -196,9 +196,20 @@ describe('HelpCenterPage', () => {
       '2 preguntas encontradas',
     );
 
-    heading.querySelector<HTMLElement>('.help-search__backdrop')?.click();
+    // El fondo va en la página, no en la franja: la franja entera queda
+    // por encima y solo se oscurece el contenido
+    expect(heading.querySelector('.help-search__backdrop')).toBeNull();
+    const backdrop = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'ion-content > .help-search__backdrop',
+    );
+    expect(backdrop).not.toBeNull();
+    backdrop!.click();
+    await settle(fixture);
     host.detectChanges();
     expect(heading.querySelector('.help-search__panel')).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.help-search__backdrop'),
+    ).toBeNull();
   });
 
   it('says so when no question matches', async () => {
@@ -228,6 +239,39 @@ describe('HelpCenterPage', () => {
     expect(page.isSearchOpen()).toBe(false);
   });
 
+  it('restores an open search and refreshes incidents when returning', async () => {
+    const fixture = await render([myIncident('open')]);
+    const page = fixture.componentInstance;
+    const listMine = TestBed.inject(IncidentsService).listMine;
+    const initialCalls = vi.mocked(listMine).mock.calls.length;
+
+    page.ionViewWillEnter();
+    page.handleSearch('plaza');
+    page.ionViewWillLeave();
+    expect(page.isSearchOpen()).toBe(false);
+    page.ionViewWillEnter();
+    await settle(fixture);
+
+    expect(page.isSearchOpen()).toBe(true);
+    expect(vi.mocked(listMine).mock.calls.length).toBeGreaterThan(initialCalls);
+  });
+
+  it('clears the search and ignores the immediate refocus from Ionic', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    const input = document.createElement('input');
+    const blur = vi.spyOn(input, 'blur');
+    const searchbar = { getInputElement: () => Promise.resolve(input) } as unknown as IonSearchbar;
+
+    page.handleSearch('plaza');
+    page.handleClearSearch(searchbar);
+    page.handleOpenSearch(searchbar);
+    await settle(fixture);
+
+    expect(page.search()).toBe('');
+    expect(page.isSearchOpen()).toBe(false);
+    expect(blur).toHaveBeenCalled();
+  });
   it('shows the error and tries again', async () => {
     const fixture = await render();
     const page = fixture.componentInstance;
@@ -240,3 +284,9 @@ describe('HelpCenterPage', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).not.toBeNull();
   });
 });
+
+// Lo único que usa la página del buscador: su campo, para quitarle el foco
+function searchbarStub(): IonSearchbar {
+  const input = document.createElement('input');
+  return { getInputElement: () => Promise.resolve(input) } as unknown as IonSearchbar;
+}

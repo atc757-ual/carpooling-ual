@@ -2,7 +2,7 @@ import { VIEWPORTS } from '../support/e2e';
 
 // Sesión recuperada al abrir la app: el token de renovación guardado
 // (Preferences en la web) y la renovación que devuelve el usuario
-function accessToken(profiles: string[]) {
+function accessToken(profiles: string[], isPrincipalAdmin = false) {
   return {
     '@type': 'AccessToken',
     accessToken: 'access-1',
@@ -18,6 +18,7 @@ function accessToken(profiles: string[]) {
       lastName: 'UAL',
       email: 'admin@ual.es',
       profiles,
+      isPrincipalAdmin,
     },
   };
 }
@@ -33,6 +34,7 @@ const USER_ROW = {
     { profile: 'driver', isActive: true },
     { profile: 'passenger', isActive: true },
   ],
+  isPrincipalAdmin: false,
   statuses: ['open_incidents'],
   tripCount: 42,
   openIncidents: 2,
@@ -54,6 +56,7 @@ const USER_DETAIL = {
   incidents: [],
   lateCancellations: [],
   consents: null,
+  isTotpEnabled: false,
 };
 
 // Una incidencia abierta de GET /api/incidents
@@ -92,8 +95,8 @@ const SCENARIO_S1 = {
   parameters: {},
 };
 
-function visitWithSession(path: string, profiles: string[]): void {
-  cy.intercept('POST', '/api/auth/refresh', accessToken(profiles));
+function visitWithSession(path: string, profiles: string[], isPrincipalAdmin = false): void {
+  cy.intercept('POST', '/api/auth/refresh', accessToken(profiles, isPrincipalAdmin));
   cy.visit(path, {
     onBeforeLoad(win) {
       win.localStorage.setItem('CapacitorStorage.auth.refresh-token', 'refresh-1');
@@ -473,6 +476,36 @@ for (const viewport of VIEWPORTS) {
         .should('contain', 'Perfil de conductor inhabilitado.');
     });
 
+    it('lets the principal reset the two-factor authentication of another administrator', () => {
+      const url = `/api/admin/users/${USER_ROW.id}`;
+      const admin = {
+        ...USER_DETAIL,
+        profiles: [{ profile: 'admin', isActive: true }],
+        isTotpEnabled: true,
+      };
+      cy.intercept('GET', url, admin);
+      cy.intercept('POST', `/api/users/${USER_ROW.id}/totp/reset`, { statusCode: 204 }).as('reset');
+      visitWithSession(`/admin/users/${USER_ROW.id}`, ['admin'], true);
+
+      cy.contains('ion-button', 'Restablecer doble factor').click();
+      cy.intercept('GET', url, { ...admin, isTotpEnabled: false });
+      cy.get('app-reason-confirm-modal').within(() => {
+        cy.contains('Confirma antes, en persona o por teléfono');
+        cy.get('ion-textarea textarea').type('Lost the phone, checked in person');
+        cy.contains('ion-button', 'Restablecer doble factor').should('not.have.attr', 'disabled');
+        cy.contains('ion-button', 'Restablecer doble factor').click();
+      });
+
+      cy.wait('@reset')
+        .its('request.body')
+        .should('deep.equal', { reason: 'Lost the phone, checked in person' });
+      cy.get('ion-toast')
+        .shadow()
+        .find('.toast-message')
+        .should('contain', 'Doble factor restablecido.');
+      cy.contains('ion-button', 'Restablecer doble factor').should('not.exist');
+    });
+
     it('runs a scenario, follows its progress and shows its results', () => {
       const run = {
         id: 'r1',
@@ -481,7 +514,7 @@ for (const viewport of VIEWPORTS) {
         baselineScenario: 'S0',
         scenarioConfig: { scenario: SCENARIO_S1, baseline: { ...SCENARIO_S1, code: 'S0' } },
         replicas: 3,
-        seed: 20261101,
+        seed: 20261201,
         status: 'running',
         progress: 1,
         requestedBy: 'admin-1',
@@ -506,6 +539,7 @@ for (const viewport of VIEWPORTS) {
           },
         }),
       );
+      cy.intercept('GET', '/api/admin/simulation-sweeps?*', { body: [] });
       cy.intercept('POST', '/api/admin/simulations', (request) => {
         runs = [run];
         request.reply(201, run);
@@ -513,9 +547,10 @@ for (const viewport of VIEWPORTS) {
       let polls = 0;
       cy.intercept('GET', '/api/admin/simulations/r1', (request) => {
         polls += 1;
-        request.reply(
-          polls < 2 ? run : { ...run, status: 'finished', progress: 3, criterionMet: true },
-        );
+        const finished = { ...run, status: 'finished', progress: 3, criterionMet: true };
+        // Al terminar, el historial también la tiene terminada
+        if (polls >= 2) runs = [finished];
+        request.reply(polls < 2 ? run : finished);
       });
       cy.intercept('GET', '/api/admin/simulations/r1/results', {
         href: '/api/admin/simulations/r1/results',
@@ -544,7 +579,7 @@ for (const viewport of VIEWPORTS) {
         scenario: 'S1',
         baselineScenario: 'S0',
         replicas: 3,
-        seed: 20261101,
+        seed: 20261201,
       });
       cy.contains('1/3 réplicas');
 
@@ -555,7 +590,16 @@ for (const viewport of VIEWPORTS) {
       cy.get('svg[role="img"]')
         .should('have.attr', 'aria-label')
         .and('contain', '07:30: S0 20, S1 17');
-      cy.contains('.simulation__table', 'S1 frente a S0');
+      // La ejecución se sigue en su pantalla; la ruta vuelve al historial
+      cy.location('pathname').should('eq', '/admin/simulation/runs/r1');
+      cy.contains('h1', 'S1 frente a S0');
+      // En escritorio, la ruta; en el móvil, «Atrás» en la cabecera: las dos
+      // vuelven a la página anterior
+      cy.go('back');
+      cy.contains('.simulation__table tr', 'S1 frente a S0').contains(
+        'ion-button',
+        'Ver resultados',
+      );
     });
 
     it('adjusts the assumptions of a run and tells it is exploratory', () => {
@@ -580,11 +624,47 @@ for (const viewport of VIEWPORTS) {
       cy.get('@margin').find('input').clear().type('30').blur();
       cy.get('@margin').find('.error-text').should('not.be.visible');
       cy.contains('summary', '1 cambio');
+
+      // Los turnos del personal, de 5 en 5
+      cy.contains('app-scenario-adjustments ion-input', 'Personal de mañana (%)').as('shifts');
+      cy.get('@shifts').find('input').should('have.value', '80').clear().type('72').blur();
+      cy.get('@shifts')
+        .find('.error-text')
+        .should('be.visible')
+        .and('contain', 'De 50 a 100, de 5 en 5.');
+      cy.get('@shifts').find('input').clear().type('70').blur();
+      cy.contains('summary', '2 cambios');
+
+      // El reparto entre conductores y pasajeros
+      cy.contains('app-scenario-adjustments ion-input', 'Conducen, de quienes se apuntan (%)')
+        .find('input')
+        .should('have.value', '40')
+        .clear()
+        .type('50')
+        .blur();
+      cy.contains('summary', '3 cambios');
+
+      // La ocupación sin la app, con dos decimales
+      cy.contains('app-scenario-adjustments ion-input', 'Personas por coche sin la app (alumnos)')
+        .find('input')
+        .should('have.value', '1,2')
+        .clear()
+        .type('1,97')
+        .blur();
+      cy.contains('summary', '4 cambios');
       cy.contains('app-scenario-adjustments', 'Ejecución exploratoria');
       cy.contains('ion-button', 'Ejecutar S1 ajustado frente a S0').click();
       cy.wait('@start')
         .its('request.body')
-        .should('deep.include', { scenario: 'S1', adjustments: { timeWindowMin: 30 } });
+        .should('deep.include', {
+          scenario: 'S1',
+          adjustments: {
+            timeWindowMin: 30,
+            driverShare: 0.5,
+            staffMorningShare: 0.7,
+            baselineOccupancy: 1.97,
+          },
+        });
     });
 
     it('runs a sensitivity analysis and compares its variants', () => {
@@ -609,7 +689,7 @@ for (const viewport of VIEWPORTS) {
         baselineScenario: 'S0',
         parameter: 'ownCarShare',
         replicas: 3,
-        seed: 20261101,
+        seed: 20261201,
         status: 'running',
         variants: [variant(0.2, 4), variant(0.5, null)],
         createdAt: '2026-11-09T22:00:00.000Z',
@@ -647,7 +727,7 @@ for (const viewport of VIEWPORTS) {
           scenario: 'S1',
           baselineScenario: 'S0',
           replicas: 3,
-          seed: 20261101,
+          seed: 20261201,
           parameter: 'ownCarShare',
           values: [0.2, 0.5],
         });
@@ -723,6 +803,12 @@ for (const viewport of VIEWPORTS) {
 
       cy.wait('@users');
       cy.contains('h1', 'Usuarios');
+      cy.get('.admin-users__own').should('contain.text', 'Admin UAL');
+      cy.contains('.admin-users__own a', 'Ver mi perfil').should(
+        'have.attr',
+        'href',
+        '/admin/users/admin-1',
+      );
       cy.contains('tbody tr', 'Lucía Cortés').within(() => {
         cy.contains('Conductor · Pasajero');
         cy.contains('.status', '2 incidencias');

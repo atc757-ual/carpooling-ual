@@ -88,7 +88,7 @@ describe('HelpFaqPage', () => {
     expect(crumbs).toEqual(['Ayuda y soporte', 'Pregunta']);
 
     fixture.componentInstance.ionViewWillLeave();
-    fixture.componentInstance.ionViewDidEnter();
+    fixture.componentInstance.ionViewWillEnter();
     expect(headingContent.content()).not.toBeNull();
   });
 

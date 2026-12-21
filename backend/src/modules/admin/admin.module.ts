@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { EventsModule } from '../../events/events.module';
 import { IncidentsModule } from '../incidents/incidents.module';
 import { PlacesModule } from '../places/places.module';
@@ -19,6 +20,7 @@ import { AdminUsersService } from './admin-users.service';
 // todos sin dependencias circulares
 @Module({
   imports: [
+    AuthModule,
     UsersModule,
     TripsModule,
     RequestsModule,

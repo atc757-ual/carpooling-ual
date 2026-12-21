@@ -4,9 +4,8 @@ import { TravelPreferencesStore } from '../../../core/services/catalogs/travel-p
 import { MATCH_FIT_LABELS, MatchFit } from '../match-fit';
 import { RouterLink } from '@angular/router';
 import { IonIcon, IonItem, IonRouterLink } from '@ionic/angular';
-import { timeOutline } from 'ionicons/icons';
+import { locationOutline, timeOutline } from 'ionicons/icons';
 import { TripResult } from '../../../core/models/trip-result.model';
-import { getFirstName } from '../trip-driver/trip-driver';
 import { formatWalkingDistance } from '../../../shared/utils/distance.util';
 import { formatSeats } from '../../../shared/utils/seats.util';
 import { localizedComputed } from '../../../core/i18n/localized-computed';
@@ -41,11 +40,31 @@ export class TripResultCard {
   readonly isPreferenceMatch = input(false);
   // Cómo encaja con la búsqueda: el color del borde de abajo
   readonly fit = input<MatchFit>('fair');
+
+  // «Llega 1 h antes de tu horario»: solo si no había viajes en el rango
+  readonly outsideRangeLabel = localizedComputed(() => outsideRangeText(this.trip()));
   protected readonly fitLabel = computed(() => MATCH_FIT_LABELS[this.fit()]);
 
+  // Otro parking que el buscado: «Llega al Parking P3 (Este)» (al volver, «Sale del»)
+  protected readonly parkingIcon = locationOutline;
+  readonly otherParkingLabel = localizedComputed(() => {
+    const { otherParking, direction } = this.trip();
+    return otherParking === undefined
+      ? null
+      : translate(`searchResults.otherParking.${direction}`, { parking: otherParking });
+  });
+
   readonly isLastSeat = computed(() => this.trip().freeSeats === 1);
-  // «3 plazas»
-  readonly seatsLabel = localizedComputed(() => formatSeats(this.trip().freeSeats));
+  // «3 plazas»; con una libre, «Única plaza» si solo ofrecía esa y «Última
+  // plaza» si ya se han ocupado las demás. Lo mismo en la píldora y en la
+  // etiqueta del enlace
+  readonly seatsLabel = localizedComputed(() => {
+    const { freeSeats, offeredSeats } = this.trip();
+    if (freeSeats !== 1) {
+      return formatSeats(freeSeats);
+    }
+    return translate(offeredSeats === 1 ? 'searchResults.onlySeat' : 'searchResults.lastSeat');
+  });
 
   // Sin repetir la calle de la ruta: dónde y cuándo le recoge. En paradas, la
   // suya (andando); si no, el desvío y la hora de recogida (o de salida)
@@ -70,31 +89,37 @@ export class TripResultCard {
       : translate('screens.tripResultCard.departsAt', { detour, time: departureTime });
   });
 
-  // Lo que lee el lector de pantalla del enlace (cubre toda la tarjeta y su
-  // nombre sustituye a lo que lleva dentro): todo lo que se ve, en frases y
-  // sin «→» (se leía «flecha derecha»; WCAG 1.3.1). Las preferencias, en el detalle
-  readonly linkLabel = localizedComputed(() => {
-    const { driver, departureTime, arrivalTime, origin, destination, expectedDelayMin } =
-      this.trip();
-    const route = translate('screens.tripResultCard.verViaje', {
-      name: getFirstName(driver.name),
-      departureTime,
-      arrivalTime,
-      origin,
-      destination,
-    });
-    const parts = [
-      route,
-      this.fitLabel(),
-      this.isBestMatch() ? translate('searchResults.bestMatch') : null,
-      this.isRequested() ? translate('searchResults.requested') : this.seatsLabel(),
-      this.pickupMetaLabel(),
-      expectedDelayMin
-        ? translate('searchResults.expectedDelay', { minutes: expectedDelayMin })
-        : null,
-    ];
-    return `${parts.filter((part) => part !== null).join('. ')}.`;
+  // «de Purchena a Campus UAL»: no se ve en la tarjeta, pero el lector lo oye
+  // con las horas
+  readonly routeText = localizedComputed(() => {
+    const { origin, destination } = this.trip();
+    return translate('screens.tripResultCard.route', { origin, destination });
   });
 
   protected readonly timeIcon = timeOutline;
+}
+
+// «1 h 5 min» o «20 min»
+function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return `${rest} min`;
+  }
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+// Cuánto se sale el viaje del rango buscado, o null si está dentro
+export function outsideRangeText(
+  trip: Pick<TripResult, 'minutesOutsideRange' | 'direction'>,
+): string | null {
+  const outside = trip.minutesOutsideRange;
+  if (outside === undefined || outside === 0) {
+    return null;
+  }
+  const side = outside < 0 ? 'before' : 'after';
+  const kind = trip.direction === 'to-campus' ? 'arrival' : 'departure';
+  return translate(`searchResults.outside.${kind}.${side}`, {
+    time: formatMinutes(Math.abs(outside)),
+  });
 }

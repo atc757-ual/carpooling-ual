@@ -81,7 +81,7 @@ describe('openNotificationTarget', () => {
     await openNotificationTarget(deps(), { type: 'incident_reviewed', incidentId: 'i1' }, true);
 
     expect(setMode).not.toHaveBeenCalled();
-    expect(navigateByUrl).toHaveBeenCalledWith('/tabs/profile/help?incident=i1', {
+    expect(navigateByUrl).toHaveBeenCalledWith('/tabs/help?incident=i1', {
       replaceUrl: true,
     });
   });

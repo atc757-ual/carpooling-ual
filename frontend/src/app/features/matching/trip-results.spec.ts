@@ -31,6 +31,7 @@ const MATCH: TripMatch = {
   departureAt: new Date('2026-10-27T07:40:00').toISOString(),
   arrivalAt: new Date('2026-10-27T08:12:00').toISOString(),
   availableSeats: 1,
+  offeredSeats: 3,
   detourMin: 4,
   pickupAt: null,
   stop: null,
@@ -52,6 +53,37 @@ describe('trip results', () => {
     });
   });
 
+  // Con rango de horas manda el rango, no el margen ±
+  it('sends the time range instead of the margin when there is one', () => {
+    const request = toSearchRequest({ ...SEARCH, range: 45 });
+
+    expect(request).toEqual(expect.objectContaining({ rangeMin: 45 }));
+    expect(request).not.toHaveProperty('marginMin');
+  });
+
+  it('keeps how far a trip is outside the range, and nothing when it is inside', () => {
+    expect(toTripResult({ ...MATCH, minutesOutsideRange: -90 }, SEARCH).minutesOutsideRange).toBe(
+      -90,
+    );
+    expect(toTripResult({ ...MATCH, minutesOutsideRange: null }, SEARCH)).not.toHaveProperty(
+      'minutesOutsideRange',
+    );
+  });
+
+  it('names the parking of the trip when it is not the searched one', () => {
+    const p3 = { id: 'p3', name: 'Parking P3 (Este)' };
+    const other = toTripResult({ ...MATCH, campusParking: p3 }, SEARCH);
+    expect(other.otherParking).toBe('Parking P3 (Este)');
+    expect(toTripDetail(other, SEARCH).destinationDetail).toBe('Parking P3 (Este)');
+
+    const { id, name } = PARKING_P1;
+    for (const campusParking of [{ id, name }, null, undefined]) {
+      const same = toTripResult({ ...MATCH, campusParking }, SEARCH);
+      expect(same).not.toHaveProperty('otherParking');
+      expect(toTripDetail(same, SEARCH).destinationDetail).toBe(name);
+    }
+  });
+
   it('turns a trip of the API into a result row', () => {
     expect(toTripResult(MATCH, SEARCH)).toEqual({
       id: 't1',
@@ -70,6 +102,7 @@ describe('trip results', () => {
         isEmailVerified: true,
       },
       freeSeats: 1,
+      offeredSeats: 3,
       pickupDetourMinutes: 4,
       passengerStop: ROQUETAS.name,
       vehicle: MATCH.vehicle,

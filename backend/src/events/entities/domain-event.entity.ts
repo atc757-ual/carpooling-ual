@@ -1,12 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
-import type { ValueTransformer } from 'typeorm';
+import { numericTransformer } from '../../shared/database/numeric.transformer';
 import type { DomainEventType } from '../domain-event-type';
-
-// PostgreSQL devuelve bigint como texto; la secuencia cabe en un number
-const BIGINT_AS_NUMBER: ValueTransformer = {
-  to: (value: number | undefined) => value,
-  from: (value: string | null) => (value === null ? null : Number(value)),
-};
 
 // Tabla events: un cambio de estado de una entidad de la plataforma (RNF-08),
 // con el sobre común de DP-05 (identificador, secuencia, tipo, versión,
@@ -19,12 +13,13 @@ export class DomainEvent {
   @PrimaryColumn({ type: 'uuid' })
   id: string;
 
-  // Número creciente que pone la base de datos al guardarlo (no se escribe)
+  // Número creciente que pone la base de datos al guardarlo (no se escribe).
+  // PostgreSQL devuelve bigint como texto; la secuencia cabe en un number
   @Column({
     type: 'bigint',
     insert: false,
     update: false,
-    transformer: BIGINT_AS_NUMBER,
+    transformer: numericTransformer,
   })
   sequence: number;
 

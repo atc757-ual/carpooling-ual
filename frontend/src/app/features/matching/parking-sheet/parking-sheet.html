@@ -1,0 +1,63 @@
+<app-modal-header [title]="headerTitle()" (closed)="handleClose()" />
+
+<!-- Sin ion-content: la ventana toma el alto de lo que enseña -->
+<div class="modal-body parking-sheet">
+  @if (isOnMap()) {
+    <app-parkings-map
+      [parkings]="parkings"
+      [selectedId]="selectedId"
+      (picked)="handleSelect($event)"
+    />
+    @if (canGoBack()) {
+      <ion-button class="parking-sheet__back" expand="block" fill="outline" (click)="handleBack()">
+        {{ 'search.backToList' | transloco }}
+      </ion-button>
+    }
+  } @else {
+    <!-- Los parkings (el elegido, con la marca y anunciado como el actual) y,
+         debajo, como en escritorio: el mapa del campus y, con uno elegido,
+         quitarlo -->
+    <ion-list class="parking-sheet__list" lines="full">
+      @for (parking of parkings; track parking.id) {
+        <ion-item
+          class="parking-sheet__item"
+          [class.parking-sheet__item--selected]="parking.id === selectedId"
+        >
+          <button
+            type="button"
+            class="parking-sheet__choose"
+            [attr.aria-current]="parking.id === selectedId ? 'true' : null"
+            (click)="handleSelect(parking.id)"
+          >
+            <span>{{ parkingName(parking) }}</span>
+            @if (parking.id === selectedId) {
+              <ion-icon class="parking-sheet__check" [icon]="checkIcon" aria-hidden="true" />
+            }
+          </button>
+        </ion-item>
+      }
+      <ion-item class="parking-sheet__item">
+        <button
+          type="button"
+          class="parking-sheet__choose parking-sheet__option"
+          (click)="handleShowMap()"
+        >
+          <ion-icon [icon]="mapIcon" aria-hidden="true" />
+          <span>{{ 'search.viewCampusMap' | transloco }}</span>
+        </button>
+      </ion-item>
+      @if (selectedId) {
+        <ion-item class="parking-sheet__item">
+          <button
+            type="button"
+            class="parking-sheet__choose parking-sheet__option"
+            (click)="handleClear()"
+          >
+            <ion-icon [icon]="clearIcon" aria-hidden="true" />
+            <span>{{ 'search.clearParking' | transloco }}</span>
+          </button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</div>

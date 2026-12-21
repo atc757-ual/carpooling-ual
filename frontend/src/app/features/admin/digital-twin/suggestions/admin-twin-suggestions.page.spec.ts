@@ -68,13 +68,13 @@ describe('AdminTwinSuggestionsPage', () => {
     service.dismiss.mockResolvedValue(suggestionOf({ status: 'dismissed' }));
   });
 
-  it('shows the synthetic notice, the pending card and the history', async () => {
+  it('shows the synthetic notice, the pending row and the history', async () => {
     const element = await render();
 
     expect(element.querySelector('.notice--warning')?.textContent).toContain(
       'Salen de la simulación diaria',
     );
-    const card = element.querySelector('.suggestions__card');
+    const card = element.querySelector('.suggestions__item');
     expect(card?.textContent).toContain('5 min → 7 min');
     expect(card?.textContent).toContain('Cambia la app real');
     const names = [...(card?.querySelectorAll('ion-button') ?? [])].map((button) =>

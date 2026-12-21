@@ -5,7 +5,7 @@ import { provideAppTransloco } from '../../../../core/i18n/testing-transloco';
 import { Trip } from '../../../../core/models/driver.model';
 import { SeatRequest } from '../../../../core/models/seat-request.model';
 import { SeatRequestsService } from '../../../../core/services/requests/seat-requests.service';
-import { ConfirmService } from '../../../../core/services/ui/confirm.service';
+import { TripsService } from '../../../../core/services/trips/trips.service';
 import { ToastService } from '../../../../core/services/ui/toast.service';
 import { DELAY_REFRESH_MS, DriverDelayNotice } from './driver-delay-notice';
 
@@ -15,29 +15,45 @@ const IN_PROGRESS = { id: 't1', status: 'in_progress', driver: { name: 'Dani Rui
 describe('DriverDelayNotice', () => {
   let fixture: ComponentFixture<DriverDelayNotice>;
   let driverDelay: ReturnType<typeof vi.fn>;
-  let leaveDelayed: ReturnType<typeof vi.fn>;
-  let ask: ReturnType<typeof vi.fn>;
-  let showError: ReturnType<typeof vi.fn>;
+  let listMine: ReturnType<typeof vi.fn>;
 
   async function render({
     canLeave = true,
     request = WAITING,
     trip = IN_PROGRESS,
+    mine = [] as SeatRequest[],
   } = {}): Promise<HTMLElement> {
     driverDelay = vi.fn().mockResolvedValue({ canLeave });
-    leaveDelayed = vi.fn().mockResolvedValue({ ...request, status: 'cancelled' });
-    ask = vi.fn().mockResolvedValue(true);
-    showError = vi.fn().mockResolvedValue(undefined);
+    listMine = vi.fn().mockResolvedValue(mine);
     TestBed.configureTestingModule({
       imports: [DriverDelayNotice],
       providers: [
         provideAppTransloco(),
         provideIonicAngular(),
-        { provide: SeatRequestsService, useValue: { driverDelay, leaveDelayed } },
-        { provide: ConfirmService, useValue: { ask } },
+        {
+          provide: SeatRequestsService,
+          useValue: {
+            driverDelay,
+            leaveDelayed: vi.fn(),
+            relocationOptions: vi
+              .fn()
+              .mockResolvedValue({ exactMatch: null, matches: [], sameDayMatches: [] }),
+            listMine,
+          },
+        },
+        {
+          provide: TripsService,
+          useValue: {
+            getTrip: vi.fn().mockResolvedValue({
+              id: 't2',
+              departureAt: '2026-12-16T07:45:00Z',
+              driver: { name: 'Luis Gil' },
+            }),
+          },
+        },
         {
           provide: ToastService,
-          useValue: { showSuccess: vi.fn().mockResolvedValue(undefined), showError },
+          useValue: { showSuccess: vi.fn(), showError: vi.fn() },
         },
       ],
     });
@@ -49,12 +65,70 @@ describe('DriverDelayNotice', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('offers to leave the trip when the twin warned of the delay', async () => {
+  it('warns of the delay with a button to see the options', async () => {
     const root = await render();
 
     expect(driverDelay).toHaveBeenCalledWith('r1');
     expect(root.textContent).toContain('Dani llegará tarde a tu recogida.');
-    expect(root.textContent).toContain('Buscar otro viaje');
+    expect(root.textContent).toContain('Puedes esperar, buscar otro viaje o dejar este.');
+    expect(root.querySelector('.driver-delay-notice__options')?.textContent?.trim()).toBe(
+      'Opciones',
+    );
+  });
+
+  it('says it waits for the other driver once a seat was requested elsewhere', async () => {
+    const root = await render({
+      mine: [
+        { id: 'new', status: 'pending', replacesRequestId: 'r1', trip: { id: 't2' } },
+      ] as SeatRequest[],
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(root.textContent).toMatch(
+      /Has pedido plaza a Luis, que sale a las \d{2}:\d{2}\. Mantienes tu plaza con Dani hasta que acepte\./,
+    );
+    expect(root.textContent).not.toContain('Puedes esperar, buscar otro viaje');
+  });
+
+  it('opens the options in a window outside the sheet', async () => {
+    await render();
+    const requested = vi.fn();
+    fixture.componentInstance.optionsRequested.subscribe(requested);
+
+    fixture.componentInstance.handleOptions();
+
+    expect(fixture.componentInstance.isOptionsOpen()).toBe(true);
+    expect(requested).not.toHaveBeenCalled();
+
+    fixture.componentInstance.handleOptionsClosed();
+
+    expect(fixture.componentInstance.isOptionsOpen()).toBe(false);
+  });
+
+  it('asks the page to show the options in the sheet on mobile', async () => {
+    await render();
+    fixture.componentRef.setInput('isOptionsInSheet', true);
+    const requested = vi.fn();
+    fixture.componentInstance.optionsRequested.subscribe(requested);
+
+    fixture.componentInstance.handleOptions();
+
+    expect(requested).toHaveBeenCalled();
+    expect(fixture.componentInstance.isOptionsOpen()).toBe(false);
+  });
+
+  it('closes the window and tells the page after leaving from the options', async () => {
+    await render();
+    const left = vi.fn();
+    fixture.componentInstance.left.subscribe(left);
+    fixture.componentInstance.handleOptions();
+    const cancelled = { ...WAITING, status: 'cancelled' } as SeatRequest;
+
+    fixture.componentInstance.handleLeft(cancelled);
+
+    expect(left).toHaveBeenCalledWith(cancelled);
+    expect(fixture.componentInstance.isOptionsOpen()).toBe(false);
   });
 
   it('shows nothing without a delay notice', async () => {
@@ -122,7 +196,7 @@ describe('DriverDelayNotice', () => {
       root = fixture.nativeElement as HTMLElement;
 
       expect(root.textContent).not.toContain('No hemos podido comprobar');
-      expect(root.textContent).toContain('Buscar otro viaje');
+      expect(root.textContent).toContain('Dani llegará tarde a tu recogida.');
     });
 
     it('stops asking once on board', async () => {
@@ -134,35 +208,5 @@ describe('DriverDelayNotice', () => {
 
       expect(driverDelay).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('leaves the trip after confirming and tells the page', async () => {
-    await render();
-    const left = vi.fn();
-    fixture.componentInstance.left.subscribe(left);
-
-    await fixture.componentInstance.handleLeave();
-
-    expect(leaveDelayed).toHaveBeenCalledWith('r1');
-    expect(left).toHaveBeenCalledWith(expect.objectContaining({ status: 'cancelled' }));
-  });
-
-  it('keeps the seat if the passenger decides to wait', async () => {
-    await render();
-    ask.mockResolvedValue(false);
-
-    await fixture.componentInstance.handleLeave();
-
-    expect(leaveDelayed).not.toHaveBeenCalled();
-  });
-
-  it('shows the error if leaving fails', async () => {
-    await render();
-    leaveDelayed.mockRejectedValue(new Error('offline'));
-
-    await fixture.componentInstance.handleLeave();
-
-    expect(showError).toHaveBeenCalled();
-    expect(fixture.componentInstance.isLeaving()).toBe(false);
   });
 });

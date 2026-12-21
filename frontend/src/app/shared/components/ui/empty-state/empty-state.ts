@@ -23,7 +23,13 @@ export type EmptyStateTone = 'info' | 'success';
       <div class="empty-state">
         <div class="empty-state__top"><ng-content select="[emptyStateTop]" /></div>
         @if (illustration(); as image) {
-          <img class="empty-state__illustration" [src]="image" alt="" aria-hidden="true" />
+          <img
+            class="empty-state__illustration"
+            [src]="image"
+            [style.--empty-state-illustration-ratio]="illustrationRatio()"
+            alt=""
+            aria-hidden="true"
+          />
         } @else if (hasArt()) {
           <div class="empty-state__art"><ng-content select="[emptyStateArt]" /></div>
         } @else {
@@ -95,9 +101,13 @@ export type EmptyStateTone = 'info' | 'success';
       margin-bottom: var(--space-xs);
     }
 
+    // Con su hueco desde el principio (la proporción de la imagen, hasta que
+    // llega): sin él, el texto salía arriba y bajaba al cargarse la imagen
     .empty-state__illustration {
       display: block;
       width: min(var(--empty-state-illustration-width, 240px), 100%);
+      height: auto;
+      aspect-ratio: auto var(--empty-state-illustration-ratio, 4 / 3);
       max-width: 100%;
       max-height: 15rem;
       margin-bottom: var(--space-xs);
@@ -156,6 +166,9 @@ export type EmptyStateTone = 'info' | 'success';
 export class EmptyState {
   readonly icon = input.required<string>();
   readonly illustration = input<string | null>(null);
+  // La proporción de la ilustración (ancho / alto), para guardarle el sitio
+  // mientras se descarga
+  readonly illustrationRatio = input('4 / 3');
   readonly hasArt = input(false);
   readonly heading = input.required<string>();
   readonly hint = input<string | null>(null);

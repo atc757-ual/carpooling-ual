@@ -1,18 +1,11 @@
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { Co2Source } from '../../../../shared/components/ui/co2-source/co2-source';
 import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon } from '@ionic/angular';
 import {
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonRouterLink,
-} from '@ionic/angular';
+  Suggestion,
+  SuggestionsCard,
+} from '../../../../shared/components/ui/suggestions-card/suggestions-card';
 import {
   addCircleOutline,
   carOutline,
@@ -26,13 +19,6 @@ import { appLocale } from '../../../../core/i18n/app-locale';
 import { formatAmount } from '../../../matching/trip-impact';
 import { localizedComputed } from '../../../../core/i18n/localized-computed';
 
-interface Suggestion {
-  link: string;
-  title: string;
-  detail: string;
-  icon: string;
-}
-
 // La columna de 4 de Tus viajes (a la derecha en escritorio, debajo en el
 // móvil): arriba el impacto (el CO₂ ahorrado estimado, con la hoja verde, y
 // los km compartidos con cada papel); debajo, «Te puede interesar» con
@@ -43,16 +29,12 @@ interface Suggestion {
   host: { class: 'live-column' },
   imports: [
     Co2Source,
-    RouterLink,
-    IonRouterLink,
     IonCard,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
     IonIcon,
-    IonItem,
-    IonLabel,
-    IonList,
+    SuggestionsCard,
     TranslocoPipe,
   ],
   templateUrl: './my-trips-aside.html',

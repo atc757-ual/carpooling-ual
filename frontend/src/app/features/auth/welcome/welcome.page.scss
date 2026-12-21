@@ -1,11 +1,13 @@
 // El título y su texto, con .auth-intro (auth-form.scss), como las demás
 // pantallas de acceso
 
-// 16px entre botones seguidos, como en todas las pantallas de acceso
+// 16px entre botones seguidos, como en todas las pantallas de acceso, y 32px
+// entre el texto y los botones (24 del layout + 8): aquí no hay campos en medio
 .welcome__actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-base);
+  margin-top: var(--space-s);
 
   ion-button {
     margin: 0;

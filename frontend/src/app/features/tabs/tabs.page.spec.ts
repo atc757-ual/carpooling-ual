@@ -1,9 +1,12 @@
 import { setAppLocale } from '../../core/i18n/app-locale';
-import { Component, signal, TemplateRef } from '@angular/core';
+import { Component, signal, TemplateRef, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { ModalController, NavController, provideIonicAngular } from '@ionic/angular';
+import { IonTabs, NavController, provideIonicAngular } from '@ionic/angular';
+import { By } from '@angular/platform-browser';
+import { NavigationHistoryService } from '../../core/services/ui/navigation-history.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { carSportOutline, homeOutline } from 'ionicons/icons';
 import { vi } from 'vitest';
 import { Profile, User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth/auth.service';
@@ -22,7 +25,8 @@ import { TabHeading } from '../../core/models/tab-heading.model';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
 import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { NextDeparture, NextDepartureService } from './next-departure.service';
-import { MESSAGES_REFRESH_MS, TabsPage } from './tabs.page';
+import { MyTripsChangesService } from '../../core/services/trips/my-trips-changes.service';
+import { BELL_RING_MS, MESSAGES_REFRESH_MS, MESSAGES_RING_MS, TabsPage } from './tabs.page';
 
 @Component({ template: '' })
 class BlankPage {}
@@ -70,10 +74,13 @@ describe('TabsPage', () => {
   const arrivalVersion = signal(0);
   const refreshUnread = vi.fn().mockResolvedValue(undefined);
   const unreadMessages = signal(0);
+  const messagesArrivalVersion = signal(0);
   const refreshUnreadMessages = vi.fn().mockResolvedValue(undefined);
   const liveTrip = signal<LiveTrip | null>(null);
   const refreshLiveTrip = vi.fn().mockResolvedValue(undefined);
+  const liveTripKnown = signal(true);
   const nextDeparture = signal<NextDeparture | null>(null);
+  const nextDepartureKnown = signal(true);
   const refreshNextDeparture = vi.fn().mockResolvedValue(undefined);
   const listMyTripEntries = vi.fn();
   const resume = vi.fn().mockResolvedValue(undefined);
@@ -101,7 +108,8 @@ describe('TabsPage', () => {
             data: { heading: { ...HEADING, scrollsWithContent: true } },
           },
           { path: 'tabs/profile', component: BlankPage },
-          { path: 'tabs/profile/help', component: BlankPage },
+          { path: 'tabs/help', component: BlankPage },
+          { path: 'admin/settings', component: BlankPage },
         ]),
         {
           provide: AuthService,
@@ -126,8 +134,10 @@ describe('TabsPage', () => {
           provide: ChatService,
           useValue: {
             unreadConversationCount: unreadMessages,
+            arrivalVersion: messagesArrivalVersion,
             refreshUnread: refreshUnreadMessages,
             liveTrip,
+            liveTripKnown,
             refreshLiveTrip,
           },
         },
@@ -137,7 +147,11 @@ describe('TabsPage', () => {
         },
         {
           provide: NextDepartureService,
-          useValue: { next: nextDeparture, refresh: refreshNextDeparture },
+          useValue: {
+            next: nextDeparture,
+            isKnown: nextDepartureKnown,
+            refresh: refreshNextDeparture,
+          },
         },
         { provide: DriverTrackingService, useValue: { resume } },
         {
@@ -165,9 +179,12 @@ describe('TabsPage', () => {
     arrivalVersion.set(0);
     refreshUnread.mockClear();
     unreadMessages.set(0);
+    messagesArrivalVersion.set(0);
     refreshUnreadMessages.mockClear();
     liveTrip.set(null);
+    liveTripKnown.set(true);
     nextDeparture.set(null);
+    nextDepartureKnown.set(true);
     refreshNextDeparture.mockClear();
     setMode.mockClear();
   });
@@ -212,7 +229,8 @@ describe('TabsPage', () => {
       fixture.nativeElement.querySelectorAll('.top-nav__link'),
       (el: HTMLElement) => el.textContent?.trim(),
     );
-    expect(links).toEqual(['Buscar', 'Publicar', 'En curso', 'Tus viajes', 'Mensajes']);
+    // Sin viajes, el destino del centro es «Inicio»
+    expect(links).toEqual(['Buscar', 'Publicar', 'Inicio', 'Tus viajes', 'Mensajes']);
   });
 
   it('gives the car of the tab bar the role its tablist requires', () => {
@@ -224,28 +242,46 @@ describe('TabsPage', () => {
     expect(car.getAttribute('aria-selected')).toBe('false');
   });
 
-  it('explains what the car is for without trips, and goes where the user chooses', async () => {
+  it('shows Inicio with the house without trips, and opens the Inicio screen', async () => {
     const page = render();
     fixture.detectChanges();
-    const onDidDismiss = vi.fn().mockResolvedValue({ role: 'backdrop' });
-    const create = vi
-      .spyOn(TestBed.inject(ModalController), 'create')
-      .mockResolvedValue({ present: vi.fn(), onDidDismiss } as unknown as HTMLIonModalElement);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
+    expect(page.isHome()).toBe(true);
+    expect(page.liveTabIcon()).toBe(homeOutline);
+    expect(page.liveTabText()).toBe('Inicio');
+    expect(page.liveTabLabel()).toBe('Inicio, aún no tienes viajes confirmados');
+    expect(fixture.nativeElement.querySelectorAll('.live-tab--home')).toHaveLength(2);
+    await page.handleLiveTab();
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/live');
+  });
+
+  // Al entrar, hasta saber si hay viaje en curso y cuál es el próximo: ni
+  // «Inicio» ni la hora, el indicador de carga
+  it('shows a spinner in the car tab until it knows what to show', () => {
+    liveTripKnown.set(false);
+    const page = render();
+    fixture.detectChanges();
+
+    expect(page.liveTabPending()).toBe(true);
+    expect(page.liveTabText()).toBe('');
+    expect(page.liveTabLabel()).toBe('Cargando tu viaje');
+    const cars = fixture.nativeElement.querySelectorAll('.live-tab');
+    expect(fixture.nativeElement.querySelectorAll('.live-tab ion-spinner')).toHaveLength(2);
+    expect(cars[0].getAttribute('aria-busy')).toBe('true');
+
+    // Sabe que no hay en curso, pero aún no cuál es el próximo
+    liveTripKnown.set(true);
+    nextDepartureKnown.set(false);
+    expect(page.liveTabPending()).toBe(true);
+    // Con un viaje en curso, el próximo no hace falta
+    liveTrip.set({ tripId: 't1', myRole: 'driver' });
+    expect(page.liveTabPending()).toBe(false);
     expect(page.liveTabText()).toBe('En curso');
-    expect(page.liveTabLabel()).toBe('En curso, sin viaje ahora. Ver para qué sirve');
-    await page.handleLiveTab();
-    expect(create).toHaveBeenCalledTimes(1);
-    expect(navigate).not.toHaveBeenCalled();
-
-    onDidDismiss.mockResolvedValueOnce({ role: 'search' });
-    await page.handleLiveTab();
-    expect(navigate).toHaveBeenLastCalledWith('/tabs/search');
-
-    onDidDismiss.mockResolvedValueOnce({ role: 'publish' });
-    await page.handleLiveTab();
-    expect(navigate).toHaveBeenLastCalledWith('/tabs/publish');
+    nextDepartureKnown.set(true);
+    liveTrip.set(null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.live-tab ion-spinner')).toBeNull();
   });
 
   it('shows when the next trip leaves and opens it, unless one is in progress', async () => {
@@ -262,13 +298,50 @@ describe('TabsPage', () => {
     );
     expect(texts).toEqual(['Hoy 07:40', 'Hoy 07:40']);
     expect(page.liveTabLabel()).toBe('Hoy 07:40, abrir tu próximo viaje');
+    expect(page.liveTabIcon()).toBe(carSportOutline);
+    // A Inicio, donde está la tarjeta del próximo viaje
     await page.handleLiveTab();
-    expect(navigate).toHaveBeenLastCalledWith('/tabs/trips/published/t9');
+    expect(navigate).toHaveBeenLastCalledWith('/tabs/live');
 
     liveTrip.set({ tripId: 't1', myRole: 'driver' });
     fixture.detectChanges();
     expect(page.liveTabText()).toBe('En curso');
     expect(fixture.nativeElement.querySelector('.live-tab--next')).toBeNull();
+  });
+
+  // Empezar o terminar un viaje cambia el que está en curso: no espera al sondeo
+  it('asks for the trip in progress as soon as the user changes their trips', () => {
+    render();
+    TestBed.tick();
+    refreshLiveTrip.mockClear();
+
+    TestBed.inject(MyTripsChangesService).notify();
+    TestBed.tick();
+
+    expect(refreshLiveTrip).toHaveBeenCalledTimes(1);
+  });
+
+  // Un aviso nuevo suele ser un cambio de otro (una plaza aceptada, un viaje
+  // cancelado): las pantallas de viajes se ponen al día
+  it('tells that the trips changed when a new notice arrives, not on the first value', () => {
+    vi.useFakeTimers();
+    try {
+      render();
+      TestBed.tick();
+      const version = TestBed.inject(MyTripsChangesService).version;
+      expect(version()).toBe(0);
+
+      arrivalVersion.set(1);
+      TestBed.tick();
+      expect(version()).toBe(1);
+
+      // Sin avisos nuevos, nada
+      TestBed.tick();
+      expect(version()).toBe(1);
+      vi.advanceTimersByTime(900);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('opens the trip in progress: the driver, the trip; the passenger, the seat', async () => {
@@ -354,7 +427,7 @@ describe('TabsPage', () => {
     const page = render();
     const router = TestBed.inject(Router);
 
-    await router.navigateByUrl('/tabs/profile/help');
+    await router.navigateByUrl('/tabs/help');
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.isOnHelp()).toBe(true);
@@ -410,6 +483,75 @@ describe('TabsPage', () => {
       fixture.destroy();
       vi.useRealTimers();
     }
+  });
+
+  // Animaciones de llegada: la clase se pone tras RING_RESTART_MS (50 ms, para
+  // que la animación pueda volver a empezar) y se quita al acabar
+  describe('arrival animations', () => {
+    const RING_RESTART_MS = 50;
+    const query = (selector: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(selector);
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+      fixture.destroy();
+      vi.useRealTimers();
+    });
+
+    function arrive(
+      count: WritableSignal<number>,
+      version: WritableSignal<number>,
+      unreadAfter: number,
+    ): void {
+      count.set(unreadAfter);
+      version.update((value) => value + 1);
+      TestBed.tick();
+      vi.advanceTimersByTime(RING_RESTART_MS);
+      fixture.detectChanges();
+    }
+
+    it('rings the bell and pops its badge when a notice arrives without one', () => {
+      render();
+      fixture.detectChanges();
+
+      arrive(unread, arrivalVersion, 1);
+
+      expect(query('.bell-button')?.classList).toContain('bell-button--ring');
+      expect(query('.bell-button__badge')?.classList).toContain('count-badge--pop');
+
+      vi.advanceTimersByTime(BELL_RING_MS);
+      fixture.detectChanges();
+      expect(query('.bell-button')?.classList).not.toContain('bell-button--ring');
+      expect(query('.bell-button__badge')?.classList).not.toContain('count-badge--pop');
+    });
+
+    it('bumps the badge when there was one already', () => {
+      unread.set(2);
+      render();
+      fixture.detectChanges();
+
+      arrive(unread, arrivalVersion, 3);
+
+      expect(query('.bell-button')?.classList).toContain('bell-button--ring');
+      expect(query('.bell-button__badge')?.classList).toContain('count-badge--bump');
+      expect(query('.bell-button__badge')?.classList).not.toContain('count-badge--pop');
+    });
+
+    it('traces the Messages icon on mobile and pops its badge when a message arrives', () => {
+      render();
+      fixture.detectChanges();
+      expect(query('svg.messages-trace')).toBeNull();
+
+      arrive(unreadMessages, messagesArrivalVersion, 1);
+
+      expect(query('svg.messages-trace')).not.toBeNull();
+      expect(query('.tab-badge--icon')?.classList).toContain('count-badge--pop');
+
+      vi.advanceTimersByTime(MESSAGES_RING_MS);
+      fixture.detectChanges();
+      expect(query('svg.messages-trace')).toBeNull();
+      expect(query('.tab-badge--icon')?.classList).not.toContain('count-badge--pop');
+    });
   });
 
   it('does not count the notifications without a session (e.g. when logging out)', async () => {
@@ -476,6 +618,23 @@ describe('TabsPage', () => {
     expect(headingService.content()).toBeNull();
   });
 
+  // Sigue viva en la pila al entrar al panel: allí no borra la franja del
+  // panel al cambiar de sección con las pastillas (?section=)
+  it('keeps the admin heading strip when a section chip changes the query', async () => {
+    render();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/admin/settings?section=general');
+    const headingService = TestBed.inject(HeadingContentService);
+    const content = {} as TemplateRef<unknown>;
+    headingService.show(content);
+
+    await router.navigateByUrl('/admin/settings?section=delay');
+    await fixture.whenStable();
+
+    expect(headingService.content()).toBe(content);
+    headingService.clear();
+  });
+
   it('shows the bell and Mi perfil in the mobile header, but not in the details', async () => {
     render();
     const header = (): HTMLElement => fixture.nativeElement.querySelector('.app-header');
@@ -494,6 +653,40 @@ describe('TabsPage', () => {
     expect(header().querySelector('.profile-button')).toBeNull();
   });
 
+  // Volver, como el gesto del iPhone: primero la pila de la pestaña
+  describe('the back arrow', () => {
+    function outlet(canGoBack: boolean): { pop: ReturnType<typeof vi.fn> } {
+      const tabs = fixture.debugElement.query(By.directive(IonTabs)).injector.get(IonTabs);
+      const pop = vi.fn().mockResolvedValue(true);
+      tabs.outlet = { canGoBack: () => canGoBack, pop } as unknown as IonTabs['outlet'];
+      return { pop };
+    }
+
+    it('goes to the screen below in the tab, like the swipe back', () => {
+      const page = render();
+      const back = vi.spyOn(TestBed.inject(NavigationHistoryService), 'back');
+      const { pop } = outlet(true);
+
+      page.handleBack('/tabs/search');
+
+      expect(pop).toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('goes to the previous screen of the app when the tab has none below', () => {
+      const page = render();
+      const back = vi
+        .spyOn(TestBed.inject(NavigationHistoryService), 'back')
+        .mockImplementation(() => undefined);
+      const { pop } = outlet(false);
+
+      page.handleBack('/tabs/search');
+
+      expect(pop).not.toHaveBeenCalled();
+      expect(back).toHaveBeenCalledWith('/tabs/search');
+    });
+  });
+
   it('labels the desktop actions with text and keeps their accessible names', async () => {
     render();
     await TestBed.inject(Router).navigateByUrl('/tabs/search');
@@ -503,6 +696,39 @@ describe('TabsPage', () => {
     ].map((label: Element) => label.textContent?.trim());
 
     expect(labels).toEqual(['Ayuda', 'Mi perfil', 'Notificaciones', 'Salir']);
+  });
+
+  // El Tab sigue el orden del HTML: tiene que ser el que se ve (WCAG 2.4.3)
+  it('puts the skip link first and the header actions before the destinations', async () => {
+    render();
+    await TestBed.inject(Router).navigateByUrl('/tabs/search');
+    await fixture.whenStable();
+
+    const controls = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.top-nav__skip, .top-nav .header-action, .top-nav__link',
+      ),
+    ];
+    const kinds = controls.map((control) =>
+      ['top-nav__skip', 'header-action', 'top-nav__link'].find((name) =>
+        control.classList.contains(name),
+      ),
+    );
+
+    expect([...new Set(kinds)]).toEqual(['top-nav__skip', 'header-action', 'top-nav__link']);
+    expect(kinds.lastIndexOf('header-action')).toBeLessThan(kinds.indexOf('top-nav__link'));
+  });
+
+  it('moves the focus to the title of the screen with the skip link', async () => {
+    render();
+    document.body.append(fixture.nativeElement);
+    await TestBed.inject(Router).navigateByUrl('/tabs/search');
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.top-nav__skip')?.click();
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Buscar viaje');
   });
 
   it('logs out only after confirming it', async () => {

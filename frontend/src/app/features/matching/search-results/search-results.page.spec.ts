@@ -43,6 +43,7 @@ const MATCH: TripMatch = {
   departureAt: '2026-10-27T06:30:00.000Z',
   arrivalAt: '2026-10-27T07:02:00.000Z',
   availableSeats: 2,
+  offeredSeats: 3,
   detourMin: 3,
   pickupAt: null,
   stop: null,
@@ -164,6 +165,36 @@ describe('SearchResultsPage', () => {
     expect(page.details()).toContain('llegada 08:00 ± 20 min · 1 plaza');
   });
 
+  it('tells the screen reader what was found, once the page has entered', async () => {
+    const fixture = await setUp(SEARCH);
+    const announcement = (): string | undefined =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.search-results__announcement')
+        ?.textContent?.trim();
+    expect(announcement()).toBe('');
+
+    fixture.componentInstance.ionViewDidEnter();
+    await vi.waitFor(() => expect(announcement()).toMatch(/^1 viaje llega a destino a las/));
+
+    fixture.componentInstance.handlePreferenceToggle('pets');
+    await fixture.whenStable();
+    expect(announcement()).toBe(fixture.componentInstance.resultsCountLabel());
+
+    fixture.componentInstance.ionViewWillLeave();
+    await fixture.whenStable();
+    expect(announcement()).toBe('');
+  });
+
+  it('tells the screen reader when there are no trips', async () => {
+    const fixture = await setUp(SEARCH, () => Promise.resolve([]));
+
+    fixture.componentInstance.ionViewDidEnter();
+
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.announcement()).toBe('Aún no hay viajes para esa hora'),
+    );
+  });
+
   it('sorts by best match (detour) by default and by arrival on request', async () => {
     const fixture = await setUp(SEARCH, () =>
       Promise.resolve([MATCH, LOWER_DETOUR_MATCH, EARLIER_MATCH]),
@@ -270,6 +301,37 @@ describe('SearchResultsPage', () => {
 
     expect(page.stops().map(({ name }) => name)).toEqual(['Campus UAL', ROQUETAS.name]);
     expect(page.details()).toContain('salida 08:00 ± 20 min · 2 plazas');
+  });
+
+  // Con rango de horas: se pide el rango, se ordena por cercanía (el orden de
+  // la API) y no se ofrece ampliar el margen ±
+  it('searches a time range and keeps the API order, closest first', async () => {
+    const fixture = await setUp({ ...SEARCH, range: 30 }, () =>
+      Promise.resolve([MATCH, LOWER_DETOUR_MATCH, EARLIER_MATCH]),
+    );
+    const page = fixture.componentInstance;
+
+    expect(search).toHaveBeenCalledWith(expect.objectContaining({ rangeMin: 30 }));
+    expect(page.sortOrder()).toBe('closest');
+    expect(page.sortedTrips().map(({ id }) => id)).toEqual(['t1', 'lower-detour', 'earlier']);
+    expect(page.rangeTimes()).toEqual({ from: '07:30', to: '08:00' });
+    expect(page.widerMargin()).toBeNull();
+    expect(page.bestTripId()).toBe('t1');
+  });
+
+  // Nada en el rango: lo dice y enseña los más cercanos, sin «Mejor coincidencia»
+  it('says when nothing is in the range and shows the closest ones', async () => {
+    const fixture = await setUp({ ...SEARCH, range: 30 }, () =>
+      Promise.resolve([{ ...MATCH, minutesOutsideRange: -45 }]),
+    );
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const notice = root.querySelector('.search-results__outside')?.textContent ?? '';
+
+    expect(fixture.componentInstance.isOutsideRange()).toBe(true);
+    expect(notice).toContain('No hay viajes que lleguen entre las 07:30 y las 08:00.');
+    expect(notice).toContain('Estos son los más cercanos:');
+    expect(fixture.componentInstance.bestTripId()).toBeNull();
   });
 
   it('says there are no trips yet and widens the margin', async () => {
@@ -398,7 +460,9 @@ describe('SearchResultsPage', () => {
       const root = fixture.nativeElement as HTMLElement;
 
       expect(fixture.componentInstance.relocationOutcome()).toBe('none');
-      expect(root.querySelector('.search-results__exact .notice--warning')?.textContent).toContain(
+      // Solo el aviso, sin una tarjeta que se vería vacía
+      expect(root.querySelector('.search-results__exact')).toBeNull();
+      expect(root.querySelector('.notice--warning')?.textContent).toContain(
         'no hay ninguno a tu hora',
       );
       expect(root.querySelectorAll('.search-results__panel app-trip-result-card')).toHaveLength(1);

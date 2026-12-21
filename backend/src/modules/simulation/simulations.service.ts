@@ -140,6 +140,8 @@ export class SimulationsService implements SimulationRunListener {
             scenarioConfig: sweep
               ? {
                   ...applyVariant(configs, sweep.variant),
+                  // Guardados para que la siguiente variante los repita
+                  ...(adjustments !== null && { adjustments }),
                   variant: sweep.variant,
                   sweep: sweep.plan,
                 }

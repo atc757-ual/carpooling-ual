@@ -1,5 +1,6 @@
 import { translate } from '@jsverse/transloco';
 import { ApiError } from '../../../core/models/api-error.model';
+import { appLocale, dateTimeFormat } from '../../../core/i18n/app-locale';
 import { getErrorMessage } from '../../../shared/utils/error-message.util';
 import { formatDateLabel } from '../publish-trip/publish-trip.utils';
 import { addDays, weekdayOf } from '../../../shared/utils/weekdays.util';
@@ -45,6 +46,23 @@ export function repeatDatesFor(
     }
   }
   return dates;
+}
+
+// Cuántos viajes salen en total: este, los otros días y, si la hay, la vuelta
+// de cada uno
+export function totalTrips(dateCount: number, hasReturn: boolean): number {
+  return (dateCount + 1) * (hasReturn ? 2 : 1);
+}
+
+// Los otros días, en la revisión: «27 dic, 3 ene y 10 ene (domingos)»
+export function repeatDatesLabel(dates: readonly string[]): string {
+  const list = new Intl.ListFormat(appLocale(), { type: 'conjunction' });
+  const dayAndMonth = dateTimeFormat({ day: 'numeric', month: 'short' });
+  const weekdays = [...new Set(dates.map(weekdayOf))].sort((a, b) => a - b);
+  return translate('publish.repeat.reviewDates', {
+    dates: list.format(dates.map((date) => dayAndMonth.format(new Date(`${date}T00:00:00`)))),
+    weekdays: list.format(weekdays.map((day) => translate(`common.weekdays.plural.${day}`))),
+  });
 }
 
 // El día que la API no pudo publicar (REPEAT_DATE_REJECTED: su mensaje

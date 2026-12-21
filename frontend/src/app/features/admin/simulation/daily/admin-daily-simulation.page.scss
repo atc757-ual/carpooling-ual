@@ -1,33 +1,50 @@
+@use 'breakpoints' as bp;
+
+// Móvil: el aviso y el estado arriba y debajo la gráfica y los días.
+// Escritorio, como Simulación: la gráfica, los días y el día abierto en la
+// columna de 8, y el aviso, el estado y borrar el historial en la de 4
 .daily {
+  display: grid;
+  grid-template-areas: 'aside' 'main';
+  gap: var(--space-base);
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); // 256px
+    grid-template-areas: 'main aside';
+    align-items: start;
+  }
+}
+
+.daily__main,
+.daily__aside {
   display: flex;
   flex-direction: column;
   gap: var(--space-base);
   min-width: 0;
 }
 
-// Como las tarjetas de Simulación
-.daily__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
-  min-width: 0;
-  padding: var(--space-base);
-  border: var(--border-width-s) solid var(--color-card-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+.daily__main {
+  grid-area: main;
+}
 
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-subtitle-s);
-  }
+.daily__aside {
+  grid-area: aside;
+}
+
+// Como las tarjetas de Simulación
+// Es un ion-card (borde, esquinas y sombra del tema) con .admin-detail__card
+// (columna, relleno de 16px): solo no se ensancha más que su columna
+.daily__card {
+  min-width: 0;
 }
 
 .daily__status,
+.daily__hint,
 .daily__empty {
   margin: 0;
 }
 
+.daily__hint,
 .daily__empty {
   color: var(--color-text-muted);
 }
@@ -36,9 +53,76 @@
   overflow-x: auto;
 }
 
-// El día abierto se marca con el borde, no solo con el color
-.daily__row--open td:first-child {
-  box-shadow: inset var(--border-width-l) 0 0 var(--color-admin);
+// En la tabla, el nombre de la cifra lo da la cabecera
+.daily__cell-label {
+  display: none;
+}
+
+// Lista estrecha (el móvil o la columna de 8): cada día, una tarjeta. Arriba
+// la fecha y «Ver»; debajo el tipo, el tiempo y el estado, y las tres cifras
+// con su nombre
+@include bp.container-down(admin-list, md) {
+  .daily__table tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-areas:
+      'date date date action'
+      'type weather status status'
+      'avoided covered occupancy occupancy';
+    align-items: center;
+    row-gap: var(--space-xxs);
+    padding: var(--space-s) 0; // 8px arriba y abajo: la tarjeta no se alarga
+  }
+
+  .daily__cell-date {
+    grid-area: date;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .daily__cell-action {
+    grid-area: action;
+    justify-self: end;
+
+    // «Ver», sin el margen de Ionic: la fila de la fecha no crece
+    ion-button {
+      margin: 0;
+    }
+  }
+
+  .daily__cell-type {
+    grid-area: type;
+  }
+
+  .daily__cell-weather {
+    grid-area: weather;
+  }
+
+  .daily__cell-status {
+    grid-area: status;
+  }
+
+  .daily__cell-type,
+  .daily__cell-weather,
+  .daily__cell-status {
+    color: var(--color-text-muted);
+  }
+
+  .daily__cell-avoided {
+    grid-area: avoided;
+  }
+
+  .daily__cell-covered {
+    grid-area: covered;
+  }
+
+  .daily__cell-occupancy {
+    grid-area: occupancy;
+  }
+
+  .daily__cell-label {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+  }
 }
 
 .daily__actions {

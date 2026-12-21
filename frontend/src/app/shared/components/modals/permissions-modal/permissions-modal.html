@@ -28,10 +28,17 @@
   <div class="modal-body confirm permissions">
     <app-illustration class="permissions__art" [kind]="step" />
 
-    <h2 #stepTitle class="text-subtitle permissions__title" tabindex="-1">
+    <!-- En el segundo permiso el foco va al título: con la descripción, el
+         lector dice también para qué sirve -->
+    <h2
+      #stepTitle
+      class="text-subtitle permissions__title"
+      tabindex="-1"
+      aria-describedby="permission-description"
+    >
       {{ 'permissions.' + step + '.question' | transloco }}
     </h2>
-    <p class="text-body text-color-muted">
+    <p id="permission-description" class="text-body text-color-muted">
       {{ 'permissions.' + step + '.description' | transloco }}
     </p>
     @if (step === 'location') {

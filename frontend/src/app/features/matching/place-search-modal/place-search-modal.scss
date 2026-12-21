@@ -7,9 +7,11 @@
   padding: var(--space-s) var(--space-base) var(--space-l);
 }
 
+// El icono a 16px del texto (Ionic, en md, deja 32px)
 .place-search__clear ion-icon,
 .place-search__shortcuts ion-icon,
 .place-search__results ion-icon {
+  margin-inline-end: var(--space-base);
   color: var(--color-primary);
   font-size: var(--icon-size-base);
 }
@@ -43,6 +45,8 @@
   font-weight: var(--font-weight-semibold);
 }
 
+// Vacío no ocupa sitio, pero sigue en la página: con display: none, el lector no
+// oye el aviso cuando llega
 .place-search__status:empty {
-  display: none;
+  position: absolute;
 }

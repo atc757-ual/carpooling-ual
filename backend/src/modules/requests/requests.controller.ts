@@ -92,6 +92,7 @@ export class RequestsController {
       'TOO_MANY_PENDING_REQUESTS',
       'REQUESTING_SUSPENDED',
       'TRIP_CHANGED_RETRY',
+      'REQUEST_NOT_REPLACEABLE',
     ],
   })
   async request(
@@ -103,6 +104,7 @@ export class RequestsController {
     const request = toSeatRequestResource(
       await this.requestsService.request(passenger.sub, tripId, {
         seats: body.seats,
+        replacesRequestId: body.replacesRequestId,
         pickupContext: body.direction
           ? {
               direction: body.direction,

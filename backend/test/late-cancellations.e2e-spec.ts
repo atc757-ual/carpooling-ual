@@ -78,7 +78,7 @@ describe('Late cancellations (e2e)', () => {
         model: 'Ibiza',
         color: 'blue',
         engine: 'hybrid',
-        declarationVersion: '1.0',
+        declarationVersion: '1.1',
       })
       .expect(201);
     return { token, vehicleId: (vehicle.body as { id: string }).id };
@@ -183,9 +183,9 @@ describe('Late cancellations (e2e)', () => {
     expect(refused.body).toMatchObject({ code: 'PUBLISHING_SUSPENDED' });
   });
 
-  it('requires one hour to publish or to move the departure', async () => {
+  it('requires 30 minutes to publish or to move the departure', async () => {
     const driver = await readyDriver();
-    const soon = new Date(Date.now() + 50 * MINUTE_MS);
+    const soon = new Date(Date.now() + 25 * MINUTE_MS);
 
     const refused = await api('post', '/trips', driver.token)
       .send(tripBody(driver.vehicleId, soon))
@@ -197,7 +197,7 @@ describe('Late cancellations (e2e)', () => {
       .send({ departureAt: soon.toISOString() })
       .expect(400);
     // Cambiar solo las plazas de un viaje que sale pronto sigue permitido
-    await setDepartureIn(dataSource, tripId, 40);
+    await setDepartureIn(dataSource, tripId, 20);
     await api('patch', `/trips/${tripId}`, driver.token)
       .send({ offeredSeats: 1 })
       .expect(200);

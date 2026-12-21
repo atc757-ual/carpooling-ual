@@ -11,6 +11,8 @@ export interface TabsChromeOptions {
   // ion-tabs: mientras la pantalla no tiene contenido, van justo antes
   tabs: Signal<IonTabs>;
   tabsElement: Signal<ElementRef<HTMLElement>>;
+  // El pie forma parte del contenido desplazable de la pantalla activa
+  footer: Signal<ElementRef<HTMLElement>>;
   destroyRef: DestroyRef;
 }
 
@@ -27,12 +29,14 @@ export function keepChromeInActivePage(options: TabsChromeOptions): void {
   // moverlos: sacarlos un momento empujaba la pantalla y se veía como un
   // refresco. Si la que sale se destruye antes, siguen vivos (son nodos de
   // TabsPage) y se colocan en cuanto la nueva pinta. Solo si no llega a
-  // pintarlo (o no hay pantalla), van encima de las pestañas
+  // pintarlo (o no hay pantalla), van encima de las pestañas, y el pie, debajo
   const place = (page = activePage(options.tabs()), attemptsLeft = MAX_ATTEMPTS): void => {
     const chrome = options.chrome().nativeElement;
+    const footer = options.footer().nativeElement;
     const content = pageContent(page);
     if (content) {
       if (chrome.parentElement !== content) moveInto(chrome, content);
+      content.append(footer);
       return;
     }
     if (page && attemptsLeft > 0) {
@@ -41,6 +45,7 @@ export function keepChromeInActivePage(options: TabsChromeOptions): void {
     }
     const tabs = options.tabsElement().nativeElement;
     if (chrome.nextElementSibling !== tabs) tabs.before(chrome);
+    if (tabs.nextElementSibling !== footer) tabs.after(footer);
   };
 
   // Cuando va a entrar otra pantalla, se llevan a ella; al terminar la
@@ -76,10 +81,27 @@ function moveInto(chrome: HTMLElement, content: HTMLElement): void {
     snapshot.setAttribute('aria-hidden', 'true');
     snapshot.inert = true;
     snapshot.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+    freezeComponents(chrome, snapshot);
     chrome.replaceWith(snapshot);
   }
   content.querySelector(`:scope > .${SNAPSHOT_CLASS}`)?.remove();
   content.prepend(chrome);
+}
+
+// El buscador de Ayuda se pinta dentro de sí mismo: clonado, Ionic lo volvía
+// a pintar al entrar en la página junto a lo ya pintado y con su texto por
+// defecto (salía «Search» al lado del nuestro). En la copia se vacía y lleva
+// el texto y lo escrito del original, para que Ionic lo pinte una sola vez
+type Searchbar = HTMLElement & { placeholder?: string; value?: string | null };
+
+function freezeComponents(chrome: HTMLElement, snapshot: HTMLElement): void {
+  const originals = [...chrome.querySelectorAll<Searchbar>('ion-searchbar')];
+  snapshot.querySelectorAll<Searchbar>('ion-searchbar').forEach((copy, index) => {
+    const original = originals[index];
+    copy.replaceChildren();
+    copy.placeholder = original?.placeholder;
+    copy.value = original?.value;
+  });
 }
 
 // La pantalla que se ve ahora

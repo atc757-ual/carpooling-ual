@@ -2,7 +2,7 @@ import type { Point } from 'typeorm';
 import type { MatchCandidate } from './compatibility';
 
 // De dónde salen los candidatos del matching. La plataforma usa los viajes
-// publicados (PostGIS, en el módulo de viajes); el simulador usará una copia
+// que admiten solicitudes (PostGIS, en el módulo de viajes); el simulador usará una copia
 // en memoria con la misma interfaz, y la puntuación es la misma para los dos
 export const CANDIDATE_SOURCE = Symbol('CANDIDATE_SOURCE');
 
@@ -19,6 +19,15 @@ export interface CandidateQuery {
   // Salidas que pueden encajar (la ventana exacta la aplica la puntuación)
   departureFrom: Date;
   departureTo: Date;
+  // Hacia el campus, las llegadas que pueden encajar: deja fuera, antes de
+  // quedarse con los más cercanos, los viajes que no pueden llegar a tiempo
+  // ni con todo su desvío (sin él, los más cercanos que llegan a otra hora
+  // ocupaban los MAX_CANDIDATES y dejaban fuera a los que sí encajan)
+  arrivalFrom?: Date;
+  arrivalTo?: Date;
+  // La hora pedida (de llegada al ir, de salida al volver): antes de quedarse
+  // con los MAX_CANDIDATES, primero los más cercanos a ella
+  timeTarget?: Date;
   seats: number;
 }
 

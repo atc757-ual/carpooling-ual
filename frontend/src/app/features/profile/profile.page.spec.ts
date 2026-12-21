@@ -200,6 +200,6 @@ describe('ProfilePage', () => {
     );
     expect(links).toContain('/tabs/profile/preferences');
     expect(links).toContain('/tabs/profile/settings');
-    expect(links).toContain('/tabs/profile/help');
+    expect(links).toContain('/tabs/help');
   });
 });

@@ -18,10 +18,19 @@ export interface MatchCriteria {
   timeReference: TimeReference;
   // Minutos que acepta de diferencia, antes o después
   marginMin: number;
+  // Intervalo con distinto margen antes y después de la hora deseada (p. ej.
+  // llegar a esa hora o antes: { beforeMin: 30, afterMin: 0 }). Si se da,
+  // sustituye a marginMin; sin él, marginMin vale hacia los dos lados
+  window?: TimeWindow;
   seats: number;
   // Peso del desvío (0-1; la hora pesa el resto). Sin él, DETOUR_WEIGHT. La
   // simulación lo cambia para probar otros pesos (filtro por recompensa)
   detourWeight?: number;
+}
+
+export interface TimeWindow {
+  beforeMin: number;
+  afterMin: number;
 }
 
 export interface MatchCandidate {
@@ -76,19 +85,34 @@ export function scoreCandidate<T extends MatchCandidate>(
   const timeDifferenceMin = Math.round(
     (referenceAt.getTime() - criteria.desiredAt.getTime()) / MS_PER_MINUTE,
   );
-  if (Math.abs(timeDifferenceMin) > criteria.marginMin) {
+  const { beforeMin, afterMin } = criteria.window ?? {
+    beforeMin: criteria.marginMin,
+    afterMin: criteria.marginMin,
+  };
+  if (timeDifferenceMin < -beforeMin || timeDifferenceMin > afterMin) {
     return null;
   }
   // Cada criterio, de 0 (en el límite) a 1 (perfecto); con límite 0 (sin
   // desvío o sin margen permitidos), solo se llega aquí con el valor perfecto
   const detourFit = ratioFit(candidate.detourMin, candidate.maxDetourMin);
   // Con el retraso previsto, la hora real se aleja (como mucho hasta el
-  // límite del margen: 0)
+  // límite del margen de ese lado: 0)
+  const expectedShiftMin =
+    timeDifferenceMin + (candidate.expectedDelayMin ?? 0);
+  const sideLimitMin = expectedShiftMin < 0 ? beforeMin : afterMin;
   const expectedDifferenceMin = Math.min(
-    Math.abs(timeDifferenceMin + (candidate.expectedDelayMin ?? 0)),
-    criteria.marginMin,
+    Math.abs(expectedShiftMin),
+    sideLimitMin,
   );
-  const timeFit = ratioFit(expectedDifferenceMin, criteria.marginMin);
+  // Con un intervalo de un solo lado, salirse por el lado cerrado (p. ej.
+  // llegar tarde por el retraso previsto) es el peor ajuste, no el perfecto
+  const isOutsideClosedSide =
+    criteria.window !== undefined &&
+    sideLimitMin === 0 &&
+    expectedShiftMin !== 0;
+  const timeFit = isOutsideClosedSide
+    ? 0
+    : ratioFit(expectedDifferenceMin, sideLimitMin);
   const detourWeight = criteria.detourWeight ?? DETOUR_WEIGHT;
   const score = detourWeight * detourFit + (1 - detourWeight) * timeFit;
   return {

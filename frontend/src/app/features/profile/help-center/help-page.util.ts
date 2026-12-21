@@ -7,7 +7,7 @@ import { FaqLang } from '../../../core/models/faq.model';
 import { HeadingContentService } from '../../../core/services/ui/heading-content.service';
 
 export interface HeadingVisibility {
-  // En ionViewDidEnter: la navegación limpia la franja y hay que volver a
+  // En ionViewWillEnter: la navegación limpia la franja y hay que volver a
   // ponerla (el effect no se repite si nada cambia)
   enter: () => void;
   // En ionViewWillLeave: deja de ponerla mientras la pantalla no se ve
@@ -41,7 +41,7 @@ export function showHeadingWhileVisible(template: Signal<TemplateRef<unknown>>):
     )
     .subscribe((event) => {
       const url = event.urlAfterRedirects || event.url;
-      const isHelpRoute = url.startsWith('/tabs/profile/help');
+      const isHelpRoute = url.startsWith('/tabs/help');
       if (!isHelpRoute) {
         isVisible.set(false);
         headingContent.clear(template());

@@ -17,7 +17,6 @@ const RAISE_DAYS: DailyDayEvidence[] = Array.from({ length: 5 }, (_, i) => ({
   timeWindowMin: 15,
   alerts: 10,
   left: 1,
-  stranded: 0,
   delayedPassengers: 0,
   nearThresholdPassengers: 0,
   unmatchedByReason: { no_seats: 10, out_of_window: 0, no_driver: 10 },

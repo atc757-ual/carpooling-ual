@@ -201,30 +201,73 @@
   min-width: 0;
   margin: 0;
   overflow-x: auto;
-  padding: 0 0 var(--space-s);
+  // 6px arriba y abajo: el desplazamiento recorta, y ahí cabe la franja
+  // táctil de las respuestas (se ven de 32px y se tocan en 44px)
+  padding: calc((var(--control-height-s) - var(--box-size-s)) / 2) 0;
+  margin-bottom: calc(var(--space-s) - (var(--control-height-s) - var(--box-size-s)) / 2);
   border: 0;
   scrollbar-width: none;
+
+  // Como las pestañas del panel: el borde con respuestas fuera se difumina
+  // (1,5rem), así se ve que hay más al deslizar
+  --fade-start: 0rem;
+  --fade-end: 0rem;
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
 }
 
+.conversation-footer__quick--more-start {
+  --fade-start: 1.5rem;
+}
+
+.conversation-footer__quick--more-end {
+  --fade-end: 1.5rem;
+}
+
+// Azul claro: se distinguen de la caja de texto. Contraste del texto 7:1 en
+// claro (blue-500 sobre blue-50) y en oscuro (blue-200 sobre blue-900).
+// Altura 44 px (WCAG 2.5.5): se tocan con el coche en marcha
 .quick-reply {
+  position: relative;
   flex: none;
-  min-height: var(--control-height-s);
-  padding: 0 var(--space-base);
-  border: var(--border-width-s) solid var(--color-border);
+  height: var(--box-size-s); // Se ve de 32px...
+  padding: 0 calc(var(--space-s) * 1.5); // 12px
+  // Tonal, sin borde a la vista; transparente para que se vea en alto contraste
+  border: var(--border-width-s) solid transparent;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--color-primary-subtle);
+  color: var(--color-link);
   font: inherit;
   font-size: var(--font-size-body-s);
   cursor: pointer;
+  transition: background-color 0.15s ease;
 
-  &:hover {
-    background: var(--color-surface-subtle);
+  // Al pasar y al pulsar, el fondo algo más azul
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-link) 10%, var(--color-primary-subtle));
   }
 
+  &:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-link) 18%, var(--color-primary-subtle));
+  }
+
+  // Con teclado, el anillo de foco de la app, separado del botón
   &:focus-visible {
-    outline: var(--border-width-l) solid var(--color-focus);
+    outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
+  }
+
+  // ...pero se toca en 44px: una franja invisible de 6px arriba y abajo
+  &::after {
+    position: absolute;
+    inset: calc((var(--box-size-s) - var(--control-height-s)) / 2) 0;
+    content: '';
   }
 
   &:disabled {
@@ -233,24 +276,90 @@
   }
 }
 
+// El conductor en viaje solo tiene estas respuestas: grandes, 44px a la vista
+.quick-reply--large {
+  height: var(--control-height-s);
+  padding: 0 var(--space-base);
+}
+
 .conversation-footer__hint {
   margin: 0;
 }
 
-// Enviar, arriba, a la altura del campo (el contador va debajo)
+// Escribir y enviar en una sola barra redondeada, como en las apps de
+// mensajería: el borde de los campos del formulario, el campo sin borde ni
+// subrayado propios y el botón dentro, a la derecha. Con varias líneas la
+// barra crece y el botón se queda arriba, a la altura de la primera línea. Al escribir, el
+// borde se pone azul (el foco)
 .conversation-footer__form {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-s);
+  min-height: var(--control-height-base);
+  padding-inline-start: var(--space-base);
+  // Gris claro en reposo
+  border: var(--border-width-s) solid var(--color-border-soft);
+  border-radius: calc(var(--control-height-base) / 2);
+  background: var(--color-surface-raised);
+
+  // Al escribir, azul como los demás campos
+  &:focus-within {
+    border-color: var(--color-link);
+  }
 }
 
+// Una línea de texto (24px) centrada en los 48px de la barra
 .conversation-footer__input {
+  --padding-top: calc((var(--control-height-base) - 1.5rem) / 2);
+  --padding-bottom: calc((var(--control-height-base) - 1.5rem) / 2);
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-width: 0;
+  --highlight-height: 0;
+  --background: transparent;
+
   flex: 1;
+  min-height: var(--control-height-base);
+  margin: 0;
+
+  // Ionic pone line-height: normal (~19px) dentro del campo, y el texto
+  // quedaba alto: con 24px cuadra con el relleno de arriba. En el contenedor,
+  // para que lo hereden el texto y la copia oculta con la que crece. La clase
+  // doble gana a la de Ionic (.textarea-wrapper.sc-ion-textarea-md)
+  ::ng-deep .textarea-wrapper.textarea-wrapper {
+    line-height: var(--line-height-body);
+  }
 }
 
+// Enviar: un círculo relleno de 40px (el botón principal del tema) dentro de
+// la barra, con 4px de aire en los 48px. En gris si no hay texto, para que se
+// vea cuándo funciona (la media opacidad de Ionic apenas se distinguía)
 .conversation-footer__send {
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: var(--radius-full);
+
   flex: none;
-  margin: 0;
+  width: var(--box-size-l);
+  height: var(--box-size-l);
+  min-height: var(--box-size-l);
+  margin: calc((var(--control-height-base) - var(--box-size-l)) / 2);
+
+  ion-icon[slot='icon-only'] {
+    font-size: var(--icon-size-base); // 20px
+  }
+
+  &.button-disabled {
+    --background: var(--color-surface-subtle);
+    --color: var(--color-text-disabled);
+
+    opacity: 1;
+  }
+}
+
+.conversation-footer__counter {
+  margin: var(--space-xxs) var(--space-base) 0 0;
+  color: var(--color-text-muted);
+  text-align: end;
 }
 
 .conversation__heading-info {

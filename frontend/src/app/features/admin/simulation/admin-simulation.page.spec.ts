@@ -5,22 +5,12 @@ import { provideIonicAngular } from '@ionic/angular';
 import { ApiError } from '../../../core/models/api-error.model';
 import { AdminSimulationSweepsService } from '../../../core/services/admin/admin-simulation-sweeps.service';
 import { AdminSimulationsService } from '../../../core/services/admin/admin-simulations.service';
-import { ConfirmService } from '../../../core/services/ui/confirm.service';
 import { AdminSimulationPage } from './admin-simulation.page';
-import { RESULTS, RUN, SCENARIOS } from './simulation.testing';
+import { RUN, SCENARIOS } from './simulation.testing';
 
 describe('AdminSimulationPage', () => {
   let fixture: ComponentFixture<AdminSimulationPage>;
-  const simulations = {
-    scenarios: vi.fn(),
-    list: vi.fn(),
-    get: vi.fn(),
-    results: vi.fn(),
-    start: vi.fn(),
-    cancel: vi.fn(),
-    csv: vi.fn(),
-  };
-  const ask = vi.fn();
+  const simulations = { scenarios: vi.fn(), list: vi.fn(), start: vi.fn() };
 
   async function render(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
@@ -34,7 +24,6 @@ describe('AdminSimulationPage', () => {
           provide: AdminSimulationSweepsService,
           useValue: { latest: vi.fn().mockResolvedValue(null), get: vi.fn(), start: vi.fn() },
         },
-        { provide: ConfirmService, useValue: { ask } },
       ],
     });
     fixture = TestBed.createComponent(AdminSimulationPage);
@@ -54,8 +43,6 @@ describe('AdminSimulationPage', () => {
     vi.clearAllMocks();
     simulations.scenarios.mockResolvedValue(SCENARIOS);
     simulations.list.mockResolvedValue({ items: [], total: 0 });
-    simulations.get.mockResolvedValue(RUN);
-    simulations.results.mockResolvedValue(RESULTS);
   });
 
   it('explains each scenario and the chosen one with its settings', async () => {
@@ -87,7 +74,7 @@ describe('AdminSimulationPage', () => {
     expect(root.textContent).toContain('Aún no hay ejecuciones');
     expect(fixture.componentInstance.startLabel()).toBe('Ejecutar S1 frente a S0');
     simulations.start.mockResolvedValue({ ...RUN, status: 'queued', progress: 0 });
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     await fixture.componentInstance.handleStart();
 
@@ -95,19 +82,17 @@ describe('AdminSimulationPage', () => {
       scenario: 'S1',
       baselineScenario: 'S0',
       replicas: 30,
-      seed: 20261101,
+      seed: 20261201,
     });
-    expect(navigate).toHaveBeenCalledWith(
-      [],
-      expect.objectContaining({ queryParams: { run: 'r1' } }),
-    );
+    // La nueva se sigue en su pantalla
+    expect(navigateByUrl).toHaveBeenCalledWith('/admin/simulation/runs/r1');
   });
 
   it('starts an adjusted scenario, never the baseline, and not with invalid values', async () => {
     const root = await render();
     const page = fixture.componentInstance;
     simulations.start.mockResolvedValue({ ...RUN, adjustments: { adoptionRate: 0.5 } });
-    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     page.drafts.update((drafts) => ({ ...drafts, adoptionRate: '500' }));
     await page.handleStart();
@@ -129,32 +114,15 @@ describe('AdminSimulationPage', () => {
     expect(page.adjustments()).toBeNull();
   });
 
-  it('tells an adjusted run apart in the results, the history and the CSV', async () => {
+  it('tells an adjusted run apart in the history', async () => {
     const adjusted = { ...RUN, adjustments: { adoptionRate: 0.5, timeWindowMin: 30 } };
     simulations.list.mockResolvedValue({ items: [adjusted], total: 1 });
-    simulations.get.mockResolvedValue(adjusted);
 
     const root = await render();
 
-    const results = root.querySelector('app-simulation-results')?.textContent;
-    expect(results).toContain('S1 ajustado frente a S0');
-    expect(results).toContain('Ejecución exploratoria');
-    expect(results).toContain('adopción del 50 % · margen de 30 min');
     expect(root.querySelector('.simulation__table')?.textContent).toContain(
       'S1 ajustado frente a S0',
     );
-
-    simulations.csv.mockResolvedValue(new Blob(['replica']));
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv');
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      expect(this.download).toBe('simulacion-S1-ajustado-7.csv');
-    });
-    await fixture.componentInstance.handleExport();
-    expect(click).toHaveBeenCalled();
-    click.mockRestore();
   });
 
   it('does not start with invalid numbers and shows the API error', async () => {
@@ -181,69 +149,75 @@ describe('AdminSimulationPage', () => {
     expect(fixture.componentInstance.startError()).toContain('Ya hay una simulación en marcha');
   });
 
-  it('shows the latest finished run with its results and history', async () => {
-    simulations.list.mockResolvedValue({ items: [RUN], total: 1 });
-
+  it('lists the history 10 by 10 and opens each run in its screen', async () => {
+    const running = { ...RUN, id: 'r2', status: 'running' as const, progress: 4 };
+    const cancelled = { ...RUN, id: 'r3', status: 'cancelled' as const, criterionMet: null };
+    simulations.list.mockResolvedValue({ items: [RUN, running, cancelled], total: 23 });
     const root = await render();
+    const router = TestBed.inject(Router);
 
-    expect(simulations.get).toHaveBeenCalledWith('r1');
-    expect(root.querySelector('app-simulation-results')?.textContent).toContain(
-      '30/30 réplicas · criterio cumplido',
+    expect(simulations.list).toHaveBeenCalledWith({ offset: 0, limit: 10 });
+    expect(root.querySelector('app-pagination')?.textContent).toContain('1–10 de 23');
+    const actions = [...root.querySelectorAll('.simulation__cell-action')].map((cell) =>
+      cell.textContent?.trim(),
     );
-    expect(root.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toContain(
-      '07:00: S0 10, S1 8',
+    // La cancelada no tiene nada que ver
+    expect(actions).toEqual(['Ver resultados', 'Ver progreso', '']);
+
+    const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    await fixture.componentInstance.openRun('r2');
+    expect(navigateByUrl).toHaveBeenCalledWith('/admin/simulation/runs/r2');
+
+    // La página va en la URL, para seguir en ella al volver
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    await fixture.componentInstance.handleHistoryOffset(10);
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { offset: 10 }, queryParamsHandling: 'merge' }),
     );
-    expect(root.querySelector('.simulation__table')?.textContent).toContain('S1 frente a S0');
+    fixture.componentRef.setInput('offset', '10');
+    await settle();
+    expect(simulations.list).toHaveBeenLastCalledWith({ offset: 10, limit: 10 });
+    fixture.destroy();
   });
 
-  it('polls a running run every 2 seconds until it finishes', async () => {
+  it('shows the run in progress, blocks another one and polls until it ends', async () => {
     // Solo el intervalo, simulado: lo demás (whenStable, promesas) va con el
     // reloj de verdad
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     try {
-      simulations.list.mockResolvedValue({ items: [RUN], total: 1 });
-      simulations.get.mockResolvedValue({ ...RUN, status: 'running', progress: 12 });
+      const running = { ...RUN, status: 'running' as const, progress: 12 };
+      simulations.list.mockResolvedValue({ items: [running], total: 1 });
       const root = await render();
-      expect(root.textContent).toContain('12/30 réplicas');
 
-      simulations.get.mockResolvedValue(RUN);
+      expect(root.querySelector('.simulation__active')?.textContent).toContain('12/30 réplicas');
+      expect(fixture.componentInstance.isRunning()).toBe(true);
+
+      simulations.list.mockResolvedValue({ items: [RUN], total: 1 });
       await vi.advanceTimersByTimeAsync(2100);
       await settle();
 
-      expect(simulations.get).toHaveBeenCalledTimes(2);
-      expect(simulations.list).toHaveBeenCalledTimes(2);
       expect(fixture.componentInstance.isRunning()).toBe(false);
+      expect(root.querySelector('.simulation__active')).toBeNull();
+      // Al terminar, el historial se vuelve a pedir
+      expect(simulations.list.mock.calls.length).toBeGreaterThanOrEqual(4);
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('cancels a running run after confirming it', async () => {
-    simulations.list.mockResolvedValue({ items: [RUN], total: 1 });
-    simulations.get.mockResolvedValue({ ...RUN, status: 'running', progress: 3 });
+  it('reloads the history from the first page when a sweep starts', async () => {
     await render();
-    ask.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-    simulations.cancel.mockResolvedValue({ ...RUN, status: 'cancelled' });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const calls = simulations.list.mock.calls.length;
 
-    await fixture.componentInstance.handleCancel();
-    expect(simulations.cancel).not.toHaveBeenCalled();
-    await fixture.componentInstance.handleCancel();
-    expect(simulations.cancel).toHaveBeenCalledWith('r1');
-    fixture.destroy();
-  });
+    await fixture.componentInstance.handleSweepStarted();
+    await settle();
 
-  it('explains a cancelled run has no results and exports the CSV of a finished one', async () => {
-    simulations.list.mockResolvedValue({ items: [RUN], total: 1 });
-    simulations.get.mockResolvedValue({ ...RUN, status: 'cancelled', criterionMet: null });
-    const root = await render();
-    expect(root.textContent).toContain('Se canceló antes de terminar');
-
-    simulations.csv.mockResolvedValue(new Blob(['replica']));
-    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv');
-    const revokeUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    await fixture.componentInstance.handleExport();
-    expect(simulations.csv).toHaveBeenCalledWith('r1');
-    expect(createUrl).toHaveBeenCalled();
-    expect(revokeUrl).toHaveBeenCalledWith('blob:csv');
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { offset: null } }),
+    );
+    expect(simulations.list.mock.calls.length).toBeGreaterThan(calls);
   });
 });

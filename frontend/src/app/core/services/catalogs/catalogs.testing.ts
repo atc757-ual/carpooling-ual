@@ -33,9 +33,9 @@ export const TRAVEL_PREFERENCE_OPTIONS_FIXTURE: TravelPreferenceOptionItem[] = (
     ['music', 'none', 'Sin música', 'No music'],
     ['smoking', 'no', 'No se fuma', 'No smoking'],
     ['smoking', 'allowed', 'Se puede fumar', 'Smoking allowed'],
-    ['pets', 'none', 'Sin mascotas', 'No pets'],
-    ['pets', 'small_carrier', 'Mascota en transportín', 'Pets in a carrier'],
-    ['pets', 'pet_friendly', 'Se admiten mascotas', 'Pets welcome'],
+    ['pets', 'none', 'Mejor sin mascotas', 'Rather no pets'],
+    ['pets', 'small_carrier', 'En transportín', 'In a carrier'],
+    ['pets', 'pet_friendly', 'Mascotas bienvenidas', 'Pets welcome'],
   ] as const
 ).map(([preference, value, name, nameEn]) => ({
   key: `${preference}-${value}`,

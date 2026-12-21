@@ -1,8 +1,4 @@
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
-}
+@use 'breakpoints' as bp;
 
 .detail__title {
   margin: 0;
@@ -33,10 +29,6 @@
   font-style: italic;
 }
 
-.detail__subtitle {
-  margin: var(--space-s) 0 0;
-}
-
 .detail__table {
   overflow-x: auto;
 }
@@ -53,4 +45,62 @@
 .detail__empty {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+// Lista estrecha (el móvil): cada viaje, una tarjeta. Arriba la salida y la
+// llegada con el resultado; debajo el origen y el tramo, y las tres cifras con
+// su nombre
+@include bp.container-down(admin-list, md) {
+  .detail__table tbody tr {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'departure arrival outcome'
+      'origin origin leg'
+      'seats delay detour';
+  }
+
+  .detail__cell-departure,
+  .detail__cell-arrival {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .detail__cell-departure {
+    grid-area: departure;
+  }
+
+  .detail__cell-arrival {
+    grid-area: arrival;
+
+    &::before {
+      content: '→ ';
+    }
+  }
+
+  .detail__cell-outcome {
+    grid-area: outcome;
+    justify-self: end;
+    text-align: end;
+  }
+
+  .detail__cell-origin {
+    grid-area: origin;
+  }
+
+  .detail__cell-leg {
+    grid-area: leg;
+    justify-self: end;
+    color: var(--color-text-muted);
+  }
+
+  .detail__cell-seats {
+    grid-area: seats;
+  }
+
+  .detail__cell-delay {
+    grid-area: delay;
+  }
+
+  .detail__cell-detour {
+    grid-area: detour;
+  }
 }

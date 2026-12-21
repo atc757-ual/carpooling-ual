@@ -8,7 +8,7 @@
   --background-hover: var(--color-surface-subtle);
   --background-hover-opacity: 1;
   --border-radius: var(--radius-s);
-  --padding-start: var(--space-base);
+  --padding-start: var(--space-s);
   --padding-top: var(--space-s);
   --padding-bottom: var(--space-s);
   --inner-padding-end: var(--space-s);
@@ -39,6 +39,11 @@
   border-left-color: var(--color-danger);
 }
 
+// Fuera de tu horario: gris, no rojo (el rojo es para errores y cancelaciones)
+.trip-card--outside {
+  border-left-color: var(--color-border-strong);
+}
+
 .trip-card__body {
   display: flex;
   flex: 1 1 auto;
@@ -63,7 +68,7 @@
 
 .trip-card__driver {
   margin: 0;
-  line-height: 1.3;
+  line-height: var(--line-height-body-s);
 }
 
 // Las preferencias del conductor: píldoras como en el detalle, en una fila
@@ -108,22 +113,24 @@
   white-space: nowrap;
 }
 
-// Plazas libres en verde; «Última plaza» y «Ya solicitado» usan .status
-.trip-card__seats {
-  color: var(--color-eco-text);
-  font-size: var(--font-size-body-s);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-
 .trip-card__best {
   color: var(--color-eco-text);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
 }
 
+// Otro parking: un dato más del trayecto, en el color del texto, con su icono
+.trip-card__parking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-text);
+}
+
 // Retraso previsto: texto de aviso (su rol de color, también en modo oscuro)
-.trip-card__delay {
+.trip-card__delay,
+.trip-card__outside {
   margin: 0;
   color: var(--color-warning-text);
 }
