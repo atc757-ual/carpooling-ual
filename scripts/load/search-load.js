@@ -105,6 +105,7 @@ export function search(data) {
     parkingId: "p1",
     direction: "to-campus",
     desiredAt: desiredAt(),
+    rangeMin: 30,
   };
   const response = http.post(
     `${BASE_URL}/trips/search`,
