@@ -252,12 +252,13 @@
                 >
                   <ion-icon slot="start" [icon]="filter.icon" aria-hidden="true" />
                   <ion-label>
-                    {{ filter.labelKey | transloco }}
-                    <!-- El elegido solo se veía resaltado: el lector no sabía
-                         cuál era (WCAG 4.1.2; en el móvil, aria-pressed) -->
-                    @if (activeFilter() === filter.key) {
-                      <span class="visually-hidden">, {{ 'common.selected' | transloco }}</span>
-                    }
+                    <!-- El elegido solo se veía resaltado: el lector no sabía cuál
+                         era (WCAG 4.1.2; en el móvil, aria-pressed). El span va
+                         pegado al nombre: con un @if se leía «Todas , elegido» -->
+                    {{ filter.labelKey | transloco
+                    }}<span class="visually-hidden">{{
+                      activeFilter() === filter.key ? ', ' + ('common.selected' | transloco) : ''
+                    }}</span>
                   </ion-label>
                   @if (filter.key === 'unread' && unreadCount() > 0) {
                     <ion-badge slot="end">
