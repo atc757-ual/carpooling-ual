@@ -25,16 +25,16 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
-- **Publicar, revisión más clara:** el paso de revisión muestra filas de Fecha, Plazas, Recogida, Vuelta y Se repite; los otros días van juntos («27 dic, 3 ene y 10 ene (domingos)») y el botón dice cuántos viajes se crean, contando las vueltas.
-- **Detalle del viaje, solicitar plaza a la vista:** en escritorio la acción aparece al inicio de la columna derecha, antes de los datos del conductor. El pie deja de ser fijo: va al final del contenido de cada pantalla y, si hay poco, queda abajo.
-- **Detalle del conductor, fila de pasajeros:** se quita el avatar y la flecha, el nombre sigue abriendo el perfil con foco visible y zona táctil de 44 px, y las plazas salen junto al nombre solo si son más de una. El correo, que ahí no es un enlace, va en gris.
-- **Resultados de búsqueda, ajuste del horario:** se distinguen los viajes fuera del horario elegido con un borde neutral.
-- **Resultados y detalle, parking del campus:** las tarjetas y el detalle indican el parking real de llegada o salida cuando no coincide con el elegido.
-- **Publicar, días de la semana:** los siete días ocupan una fila de columnas iguales con área táctil de al menos 44 px.
-- **Publicar, plazas de ida y vuelta:** se aclara que la opción mantiene el mismo número de plazas en ambos trayectos y las etiquetas pueden ocupar varias líneas.
-- **Mis vehículos, acciones táctiles:** editar y eliminar tienen áreas de toque de 44 px aunque sus iconos sean más pequeños.
-- **Textos coherentes:** se unifican los nombres de estados, avisos, reseñas y código de recogida en español e inglés, también en los correos y en Ayuda (migración `RenamePickupCodeFaq`).
-- **API de búsqueda:** cada resultado incluye el parking activo del campus o `null`; se documenta el campo `campusParking`.
+- **Publicar, revisión más clara:** el paso de revisión muestra filas de Fecha, Plazas, Recogida, Vuelta y Se repite; los otros días van juntos («27 dic, 3 ene y 10 ene (domingos)») y el botón dice cuántos viajes se crean, contando las vueltas (#679).
+- **Detalle del viaje, solicitar plaza a la vista:** en escritorio la acción aparece al inicio de la columna derecha, antes de los datos del conductor. El pie deja de ser fijo: va al final del contenido de cada pantalla y, si hay poco, queda abajo (#679).
+- **Detalle del conductor, fila de pasajeros:** se quita el avatar y la flecha, el nombre sigue abriendo el perfil con foco visible y zona táctil de 44 px, y las plazas salen junto al nombre solo si son más de una. El correo, que ahí no es un enlace, va en gris (#679).
+- **Resultados de búsqueda, ajuste del horario:** se distinguen los viajes fuera del horario elegido con un borde neutral (#679).
+- **Resultados y detalle, parking del campus:** las tarjetas y el detalle indican el parking real de llegada o salida cuando no coincide con el elegido (#679).
+- **Publicar, días de la semana:** los siete días ocupan una fila de columnas iguales con área táctil de al menos 44 px (#679).
+- **Publicar, plazas de ida y vuelta:** se aclara que la opción mantiene el mismo número de plazas en ambos trayectos y las etiquetas pueden ocupar varias líneas (#679).
+- **Mis vehículos, acciones táctiles:** editar y eliminar tienen áreas de toque de 44 px aunque sus iconos sean más pequeños (#679).
+- **Textos coherentes:** se unifican los nombres de estados, avisos, reseñas y código de recogida en español e inglés, también en los correos y en Ayuda (migración `RenamePickupCodeFaq`) (#679).
+- **API de búsqueda:** cada resultado incluye el parking activo del campus o `null`; se documenta el campo `campusParking` (#679).
 - **Ayuda, en el orden en que se usa la app:** cinco temas (Empezar, Buscar o Publicar, El día del viaje, Cancelaciones y Privacidad) en lugar de diez, que eran tres vacíos y tres con una sola pregunta. «¿Hay que pagar algo?» y «¿Con quién voy a viajar?», esta ahora también para conductores, pasan a «Empezar», y «Ayuda» y «Seguridad» dejan de salir al quedarse vacíos. Las respuestas del margen y de «sin viajes» cuentan el rango hacia un lado y los viajes del mismo día. En escritorio, los temas van uno debajo de otro. Lo editado desde el panel no se toca (migración `RegroupHelpFaqs`).
 - **Buscar, fuera de tu horario:** sin viajes en el rango, salen todos los de ese día que van por la ruta, del más cercano al más lejano, en lugar de solo tres.
 - **Preferencias de viaje, neutras para conductor y pasajero:** la ayuda dice quién las ve («Las ve quien viaja contigo, conduzcas o vayas de pasajero.»), Mascotas pasa a «Mejor sin mascotas · En transportín · Mascotas bienvenidas» y lo que no se ha elegido dice «Sin indicar». Lo cambiado desde el panel no se toca (migración `NeutralPetPreferenceNames`).
@@ -55,7 +55,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Recorrido de bienvenida, un paso para Inicio:** cuatro pasos en vez de tres. Inicio sale del primero y tiene uno propio con sus tres estados en dibujo, como en la barra: la casa sin viajes, el coche con la hora del próximo y «En curso» en azul con su pulso.
 - **Publicar, los botones de los pasos:** «‹ Atrás» a la izquierda (el lector oye «Atrás, volver a Trayecto») y «Siguiente ›» a la derecha, también en el paso del vehículo, que antes decía «Revisar detalle». En el móvil, en la misma fila. El subtítulo queda en «Comparte tu recorrido con la comunidad.»
 - **«En curso», en azul sólido:** la etiqueta de un viaje en marcha, en Tus viajes y en Mensajes (la lista y la cabecera del chat), es azul de la marca con texto blanco, para distinguirla de «Publicado», en azul claro. El aviso «Viaje en curso» tiene el fondo azul claro.
-- **Notificaciones, los filtros:** todos muestran icono y nombre; el filtro elegido va en azul y en el móvil la fila se desplaza de lado si no caben.
+- **Notificaciones, los filtros:** todos muestran icono y nombre; el filtro elegido va en azul y en el móvil la fila se desplaza de lado si no caben (#679).
 - **Mensajes, los filtros:** iguales que los de Tus viajes (borde, relleno, color y espaciado).
 - **Direcciones, la lista de sugerencias en escritorio:** la dirección tiene el tamaño del texto del campo (16 px) y cada fila va centrada en vertical.
 - **Cambiar el sentido, el botón:** se oscurece al pasar el ratón y al pulsarlo, para que se note que es un botón.
