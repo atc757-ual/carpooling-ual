@@ -702,8 +702,13 @@ ion-tab-button {
 }
 
 // Pie de escritorio: una franja gris de 56px con la línea arriba; el contenido,
-// con el mismo ancho y margen que la cabecera y la página
+// con el mismo ancho y margen que la cabecera y la página. Va al final del
+// contenido de cada pantalla (tabs-chrome.ts), no fijo; con poco contenido,
+// sticky con top al 100 % lo deja abajo en vez de a media pantalla
 .app-footer {
+  position: sticky;
+  flex: none;
+  top: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;

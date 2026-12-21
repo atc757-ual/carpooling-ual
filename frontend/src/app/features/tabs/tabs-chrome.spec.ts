@@ -16,8 +16,9 @@ describe('keepChromeInActivePage', () => {
   function setUp(active?: HTMLElement) {
     const host = document.createElement('div');
     const chrome = document.createElement('div');
+    const footer = document.createElement('footer');
     const tabsElement = document.createElement('ion-tabs');
-    host.append(chrome, tabsElement);
+    host.append(chrome, tabsElement, footer);
     if (active) tabsElement.append(active);
     const stackWillChange = new Subject<{ enteringView: { element: HTMLElement } }>();
     const stackDidChange = new Subject<void>();
@@ -31,20 +32,22 @@ describe('keepChromeInActivePage', () => {
         chrome: signal(new ElementRef(chrome)),
         tabs: signal({ outlet } as unknown as IonTabs),
         tabsElement: signal(new ElementRef(tabsElement)),
+        footer: signal(new ElementRef(footer)),
         destroyRef: TestBed.inject(DestroyRef),
       }),
     );
     TestBed.tick();
-    return { chrome, tabsElement, stackWillChange, stackDidChange };
+    return { chrome, footer, tabsElement, stackWillChange, stackDidChange };
   }
 
   const contentOf = (element: HTMLElement) => element.querySelector('ion-content');
 
   it('puts the menu and the strip at the start of the active page content', () => {
     const active = page();
-    const { chrome } = setUp(active);
+    const { chrome, footer } = setUp(active);
 
     expect(contentOf(active)?.firstElementChild).toBe(chrome);
+    expect(contentOf(active)?.lastElementChild).toBe(footer);
   });
 
   it('moves them to the entering page and leaves a still copy in the leaving one', () => {
@@ -125,8 +128,21 @@ describe('keepChromeInActivePage', () => {
   });
 
   it('keeps them before the tabs when there is no page to hold them', () => {
-    const { chrome, tabsElement } = setUp();
+    const { chrome, footer, tabsElement } = setUp();
 
     expect(chrome.nextElementSibling).toBe(tabsElement);
+    expect(tabsElement.nextElementSibling).toBe(footer);
+  });
+
+  it('puts the footer back under the tabs when the entering page has no content', () => {
+    vi.useFakeTimers();
+    const { chrome, footer, tabsElement, stackWillChange } = setUp(page());
+
+    stackWillChange.next({ enteringView: { element: page(false) } });
+    vi.runAllTimers();
+
+    expect(chrome.nextElementSibling).toBe(tabsElement);
+    expect(tabsElement.nextElementSibling).toBe(footer);
+    vi.useRealTimers();
   });
 });

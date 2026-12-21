@@ -8,6 +8,7 @@
   [class.trip-card--good]="fit() === 'good'"
   [class.trip-card--fair]="fit() === 'fair'"
   [class.trip-card--tight]="fit() === 'tight'"
+  [class.trip-card--outside]="fit() === 'outside'"
   [routerLink]="['/tabs/search/trips', trip().id]"
   [detail]="true"
   lines="none"
@@ -54,6 +55,14 @@
     <p class="trip-card__driver text-body-s text-color-muted">
       {{ 'screens.tripResultCard.drives' | transloco: { name: trip().driver.name } }}
     </p>
+
+    <!-- Otro parking que el buscado (la búsqueda admite los cercanos) -->
+    @if (trip().otherParking; as parking) {
+      <p class="trip-card__parking text-body-s">
+        <ion-icon [icon]="parkingIcon" aria-hidden="true" />
+        <span>{{ otherParkingLabel() }}</span>
+      </p>
+    }
 
     <!-- Fuera del rango buscado (no había ninguno dentro): cuánto se sale -->
     @if (outsideRangeLabel(); as outside) {

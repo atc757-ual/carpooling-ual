@@ -3,14 +3,11 @@ import type { GeoPoint } from '../places/geocoder/geocoder';
 import {
   CampusParkingChanges,
   CampusParkingsService,
+  CAMPUS_PARKING_RADIUS_METERS,
 } from '../places/campus-parkings.service';
 import type { CampusParking } from '../places/entities/campus-parking.entity';
 import { ParkingInUseError } from '../places/errors/parking-in-use.error';
 import { TripStatsService } from '../trips/trip-stats.service';
-
-// Distancia a la que un viaje cuenta como «del parking»: los viajes guardan
-// el punto del parking que eligieron, así que basta con un margen pequeño
-const PARKING_IN_USE_RADIUS_METERS = 75;
 
 // Parkings en el panel: compone el catálogo (places) con los viajes (trips),
 // que no se conocen entre sí. Un parking con viajes en marcha no se cierra ni
@@ -35,7 +32,7 @@ export class AdminParkingsService {
       const [lon, lat] = parking.location.coordinates;
       const activeTrips = await this.tripStats.countActiveNear(
         { lon, lat },
-        PARKING_IN_USE_RADIUS_METERS,
+        CAMPUS_PARKING_RADIUS_METERS,
       );
       if (activeTrips > 0) {
         throw new ParkingInUseError(id, activeTrips);

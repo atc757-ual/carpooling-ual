@@ -39,6 +39,11 @@
   border-left-color: var(--color-danger);
 }
 
+// Fuera de tu horario: gris, no rojo (el rojo es para errores y cancelaciones)
+.trip-card--outside {
+  border-left-color: var(--color-border-strong);
+}
+
 .trip-card__body {
   display: flex;
   flex: 1 1 auto;
@@ -112,6 +117,15 @@
   color: var(--color-eco-text);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
+}
+
+// Otro parking: un dato más del trayecto, en el color del texto, con su icono
+.trip-card__parking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-text);
 }
 
 // Retraso previsto: texto de aviso (su rol de color, también en modo oscuro)

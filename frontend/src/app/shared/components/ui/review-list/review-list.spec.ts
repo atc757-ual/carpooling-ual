@@ -89,7 +89,7 @@ describe('ReviewList', () => {
     fixture.componentRef.setInput('isLoading', true);
     fixture.detectChanges();
     expect(root.querySelector('.review-list__more')?.textContent).toContain(
-      'Cargando más reseñas…',
+      'Cargando más valoraciones…',
     );
     onVisible([{ isIntersecting: true }]);
     expect(reachedEnd).toHaveBeenCalledTimes(1);

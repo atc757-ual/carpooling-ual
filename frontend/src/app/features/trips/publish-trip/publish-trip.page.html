@@ -286,7 +286,12 @@
                           @if (isSaving()) {
                             <ion-spinner slot="start" name="crescent" aria-hidden="true" />
                           }
-                          {{ 'publish.publicarViaje' | transloco }}
+                          {{
+                            (publishTripCount() > 1
+                              ? 'publish.publicarViajes'
+                              : 'publish.publicarViaje'
+                            ) | transloco: { count: publishTripCount() }
+                          }}
                         </ion-button>
                       </div>
                     }
@@ -369,15 +374,43 @@
             @if (stops(); as stops) {
               <app-route-timeline [stops]="stops" />
             }
-            <!-- Como la fila de un resultado (TripRow): una línea de
-                        datos y el vehículo debajo -->
-            <p class="publish__meta text-body-s">
-              {{ dateLabel() }} ·
-              {{
-                (tripForm.controls.seats.value === 1 ? 'publish.meta.one' : 'publish.meta.other')
-                  | transloco: { count: tripForm.controls.seats.value, margin: detourBudget() }
-              }}
-            </p>
+            <!-- Los datos en filas de etiqueta y valor; el vehículo, debajo -->
+            <dl class="publish__review-facts">
+              <div>
+                <dt>{{ 'publish.review.date' | transloco }}</dt>
+                <dd>{{ dateLabel() }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'publish.review.seats' | transloco }}</dt>
+                <dd>
+                  {{
+                    (tripForm.controls.seats.value === 1
+                      ? 'publish.meta.one'
+                      : 'publish.meta.other'
+                    ) | transloco: { count: tripForm.controls.seats.value, margin: detourBudget() }
+                  }}
+                </dd>
+              </div>
+              <!-- Ya publicado, en su lugar van las paradas con su hora -->
+              @if (publishedStops().length === 0 && pickupSummary(); as pickup) {
+                <div>
+                  <dt>{{ 'publish.review.pickup' | transloco }}</dt>
+                  <dd>{{ pickup }}</dd>
+                </div>
+              }
+              @if (returnSummary(); as back) {
+                <div>
+                  <dt>{{ 'publish.review.return' | transloco }}</dt>
+                  <dd>{{ back }}</dd>
+                </div>
+              }
+              @if (repeatSummary(); as repeat) {
+                <div>
+                  <dt>{{ 'publish.review.repeats' | transloco }}</dt>
+                  <dd>{{ repeat }}</dd>
+                </div>
+              }
+            </dl>
             @if (publishedStops().length > 0) {
               <!-- Ya publicado: las paradas en orden, con su hora -->
               <ol
@@ -390,14 +423,6 @@
                   </li>
                 }
               </ol>
-            } @else if (pickupSummary(); as pickup) {
-              <p class="publish__meta text-body-s">{{ pickup }}</p>
-            }
-            @if (returnSummary(); as back) {
-              <p class="publish__meta text-body-s">{{ back }}</p>
-            }
-            @if (repeatSummary(); as repeat) {
-              <p class="publish__meta text-body-s">{{ repeat }}</p>
             }
             @if (selectedVehicle(); as vehicle) {
               <p class="publish__vehicle text-body-s text-color-muted">

@@ -12,6 +12,12 @@ ion-content::part(scroll) {
   flex: 1;
   align-items: stretch;
   min-height: 0;
+
+  // En escritorio, el pie va detrás (tabs-chrome.ts): en una ventana baja se
+  // desplaza la página en vez de quedar la conversación debajo del pie
+  @include bp.up(md) {
+    min-height: calc(30rem + 2 * var(--space-l)); // 480px y el margen de la página
+  }
 }
 
 // En el móvil, la conversación ocupa la pantalla de lado a lado: sin el margen
@@ -46,7 +52,7 @@ ion-content::part(scroll) {
 
   @include bp.up(md) {
     display: flex;
-    min-height: 32rem; // 512px
+    min-height: 30rem; // 480px
   }
 }
 
@@ -85,7 +91,7 @@ ion-content::part(scroll) {
   .messages__detail {
     display: flex;
     min-width: 0;
-    min-height: 32rem; // 512px
+    min-height: 30rem; // 480px
   }
 
   .messages__main ion-card,

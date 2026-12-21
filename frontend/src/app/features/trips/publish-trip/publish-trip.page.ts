@@ -81,7 +81,12 @@ import { PublishNextSteps } from '../publish-next-steps/publish-next-steps';
 import { VehiclePicker } from '../vehicle-picker/vehicle-picker';
 import { ReturnTripControls, ReturnTripField } from '../return-trip-field/return-trip-field';
 import { RepeatDaysControls, RepeatDaysField } from '../repeat-days-field/repeat-days-field';
-import { publishErrorMessage, repeatDatesFor } from '../repeat-days-field/repeat-days';
+import {
+  publishErrorMessage,
+  repeatDatesFor,
+  repeatDatesLabel,
+  totalTrips,
+} from '../repeat-days-field/repeat-days';
 import { PlatformSettingsService } from '../../../core/services/settings/platform-settings.service';
 import { AutoAcceptField } from '../auto-accept-field/auto-accept-field';
 import {
@@ -392,6 +397,10 @@ export class PublishTripPage implements OnInit {
       ? repeatDatesFor(this.tripValueDate(), repeatWeekdays, repeatUntil)
       : [];
   });
+  // Cuántos viajes se crean, para el botón de la revisión
+  readonly publishTripCount = computed(() =>
+    totalTrips(this.repeatDates().length, this.hasReturnTrip()),
+  );
   // Marcada «Repetir otros días» sin ningún día que salga
   readonly isRepeatEmpty = computed(
     () =>
@@ -399,9 +408,7 @@ export class PublishTripPage implements OnInit {
   );
   readonly repeatSummary = localizedComputed(() => {
     const dates = this.repeatDates();
-    return dates.length > 0
-      ? translate('publish.repeat.reviewDates', { dates: dates.map(formatDateLabel).join(', ') })
-      : null;
+    return dates.length > 0 ? repeatDatesLabel(dates) : null;
   });
   // Cómo recoge, en una línea del resumen (desde el campus todos suben allí)
   readonly pickupSummary = localizedComputed(() => {

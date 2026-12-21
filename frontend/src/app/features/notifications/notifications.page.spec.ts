@@ -136,6 +136,17 @@ describe('NotificationsPage', () => {
     expect(root.querySelector('.notification--unread.notification--travel')).not.toBeNull();
   });
 
+  it('shows an icon and label for every notification filter', async () => {
+    const root = await render(() => Promise.resolve([]));
+    const chips = [...root.querySelectorAll('.notifications__filter-chip')];
+
+    expect(chips).toHaveLength(5);
+    for (const chip of chips) {
+      expect(chip.querySelector('ion-icon')).not.toBeNull();
+      expect(chip.querySelector('.notifications__chip-label')?.textContent?.trim()).not.toBe('');
+    }
+  });
+
   it('asks again for everything it showed when it comes back, not the first time', async () => {
     let items = [notification('n1', 'request_received')];
     const root = await render(() => Promise.resolve(items));

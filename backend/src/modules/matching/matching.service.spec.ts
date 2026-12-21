@@ -38,12 +38,13 @@ const CANDIDATE: TripCandidate = {
 describe('MatchingService', () => {
   const findCandidates = jest.fn();
   const getActive = jest.fn();
+  const findActiveAt = jest.fn();
   const getPublicProfiles = jest.fn();
   const getRecognitionDetails = jest.fn();
   const busyUntil = jest.fn();
   const service = new MatchingService(
     { findCandidates },
-    { getActive } as unknown as CampusParkingsService,
+    { getActive, findActiveAt } as unknown as CampusParkingsService,
     { getPublicProfiles } as unknown as UsersService,
     { getRecognitionDetails } as unknown as VehiclesService,
     { busyUntil } as unknown as DriverAvailabilityService,
@@ -61,6 +62,14 @@ describe('MatchingService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     getActive.mockResolvedValue({ id: 'p1', location: PARKING_LOCATION });
+    findActiveAt.mockImplementation((points: unknown[]) =>
+      Promise.resolve(
+        points.map(() => ({
+          id: 'p3',
+          name: 'Parking P3 (Este)',
+        })),
+      ),
+    );
     busyUntil.mockReturnValue(new Map());
     getPublicProfiles.mockResolvedValue(
       new Map([
@@ -120,6 +129,12 @@ describe('MatchingService', () => {
       color: 'blue',
     });
     expect(result.match).toMatchObject({ score: 0.7, timeDifferenceMin: 0 });
+    // El parking al que llega, por su destino (puede no ser el buscado)
+    expect(findActiveAt).toHaveBeenCalledWith([PARKING_LOCATION]);
+    expect(result.campusParking).toEqual({
+      id: 'p3',
+      name: 'Parking P3 (Este)',
+    });
   });
 
   it('compares the departure when leaving the campus', async () => {
@@ -143,6 +158,8 @@ describe('MatchingService', () => {
     expect(query.arrivalFrom).toBeUndefined();
     expect(query.arrivalTo).toBeUndefined();
     expect(results).toHaveLength(1);
+    // Al volver, el parking del que sale: su origen
+    expect(findActiveAt).toHaveBeenCalledWith([CANDIDATE.origin]);
   });
 
   it('leaves out the trips past the request cutoff (10 min before departure)', async () => {

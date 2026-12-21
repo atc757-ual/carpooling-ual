@@ -156,7 +156,7 @@ describe('FAQs (e2e)', () => {
     const byPoint = await list({ q: 'cancelacion tardia' });
 
     expect(byQuestion.map((faq) => faq.question)).toEqual([
-      '¿Para qué es el código de embarque?',
+      '¿Para qué es el código de recogida?',
     ]);
     expect(byPoint.map((faq) => faq.question)).toEqual([
       '¿Puedo cancelar mi plaza?',
@@ -168,10 +168,10 @@ describe('FAQs (e2e)', () => {
   });
 
   it('answers and searches in English', async () => {
-    const faqs = await list({ lang: 'en', q: 'boarding code' });
+    const faqs = await list({ lang: 'en', q: 'pick-up code' });
 
     expect(faqs).toHaveLength(1);
-    expect(faqs[0].question).toBe('What is the boarding code for?');
+    expect(faqs[0].question).toBe('What is the pick-up code for?');
     expect(await list({ lang: 'en', q: 'embarque' })).toHaveLength(0);
   });
 

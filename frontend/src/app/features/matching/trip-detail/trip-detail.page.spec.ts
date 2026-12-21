@@ -337,11 +337,27 @@ describe('TripDetailPage', () => {
     expect(root.textContent).toContain('Primero solicitas y Lucía decide');
   });
 
-  it('puts the seat request under the route and the driver in the side column', async () => {
+  it('puts the seat request first in the side column', async () => {
     const root = await render('t1', SEARCH);
 
-    expect(root.querySelector('.trip-detail__main .trip-detail__actions')).not.toBeNull();
-    expect(root.querySelector('.trip-detail__aside app-trip-driver')).not.toBeNull();
+    expect(root.querySelector('.trip-detail__aside .trip-detail__actions')).not.toBeNull();
+    expect(
+      root.querySelector('.trip-detail__aside .trip-detail__actions')?.nextElementSibling,
+    ).toBe(root.querySelector('.trip-detail__aside ion-card:not(.trip-detail__actions)'));
+  });
+
+  it('warns before requesting when the trip goes to another parking', async () => {
+    const root = await render('t1', SEARCH);
+    expect(fixture.componentInstance.otherParkingNotice()).toBeNull();
+
+    TestBed.inject(TripSearchStateService).setResults([
+      { ...RESULT, otherParking: 'Parking P3 (Este)' },
+    ]);
+    await fixture.whenStable();
+
+    const notice = root.querySelector('.trip-detail__action-block .notice');
+    expect(notice?.textContent).toContain('Este viaje llega al Parking P3 (Este)');
+    expect(notice?.textContent).toContain(`No es el ${PARKING_P1.name} que buscabas`);
   });
 
   it('cancels only after confirming it', async () => {

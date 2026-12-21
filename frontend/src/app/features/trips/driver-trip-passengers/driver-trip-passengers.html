@@ -41,36 +41,26 @@
                 <div class="driver-trip__person">
                   <div class="driver-trip__row">
                     <div class="driver-trip__user">
-                      <span class="driver-trip__avatar" aria-hidden="true">
-                        {{ passengerInitials(request.passenger.name) }}
-                      </span>
                       <div class="driver-trip__user-info">
-                        @if (request.status === 'accepted' || request.status === 'completed') {
-                          <app-participant-link
-                            class="driver-trip__name"
-                            participantRole="passenger"
-                            [tripId]="trip().id"
-                            [userId]="request.passenger.id"
-                            [name]="request.passenger.name"
-                            >{{ request.passenger.name }}</app-participant-link
-                          >
-                        } @else {
-                          <span class="driver-trip__name">{{ request.passenger.name }}</span>
-                        }
-                        <div class="driver-trip__sub">
-                          <span class="text-caption text-color-muted">{{
-                            formatSeats(request.seats)
-                          }}</span>
+                        <!-- «Pablo · 2 plazas»: las plazas, solo si pide más de una -->
+                        <div class="driver-trip__name-line">
                           @if (request.status === 'accepted' || request.status === 'completed') {
-                            <app-participant-email
-                              class="text-caption"
-                              [isInline]="true"
-                              [showIcon]="false"
-                              [isLink]="false"
+                            <app-participant-link
+                              class="driver-trip__name"
+                              participantRole="passenger"
                               [tripId]="trip().id"
                               [userId]="request.passenger.id"
-                              [name]="firstName(request.passenger.name)"
-                            />
+                              [name]="request.passenger.name"
+                              [showChevron]="false"
+                              >{{ request.passenger.name }}</app-participant-link
+                            >
+                          } @else {
+                            <span class="driver-trip__name">{{ request.passenger.name }}</span>
+                          }
+                          @if (request.seats > 1) {
+                            <span class="driver-trip__seats text-body-s text-color-muted"
+                              >· {{ formatSeats(request.seats) }}</span
+                            >
                           }
                           @if (request.isPriority) {
                             <span class="status status--pending">{{
@@ -78,6 +68,17 @@
                             }}</span>
                           }
                         </div>
+                        @if (request.status === 'accepted' || request.status === 'completed') {
+                          <app-participant-email
+                            class="text-caption"
+                            [isInline]="false"
+                            [showIcon]="false"
+                            [isLink]="false"
+                            [tripId]="trip().id"
+                            [userId]="request.passenger.id"
+                            [name]="firstName(request.passenger.name)"
+                          />
+                        }
                       </div>
                     </div>
 

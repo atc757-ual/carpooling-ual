@@ -45,7 +45,7 @@ describe('ParticipantLink', () => {
     const button = render();
 
     expect(button.textContent?.trim()).toBe('Lucía');
-    expect(button.getAttribute('aria-label')).toBe('Ver el perfil de Lucía');
+    expect(button.getAttribute('aria-label')).toBe('Ver el perfil de Lucía Cortés');
   });
 
   it('opens the profile of that person in that trip', async () => {

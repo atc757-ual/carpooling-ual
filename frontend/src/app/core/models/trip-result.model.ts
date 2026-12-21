@@ -36,6 +36,8 @@ export interface TripResult {
   // Sin viajes en el rango de la búsqueda: cuánto se sale de él, en minutos
   // (negativo: antes)
   minutesOutsideRange?: number;
+  // Si llega a (o sale de) otro parking que el buscado: su nombre
+  otherParking?: string;
   // Minutos que se desvía el conductor para recoger al pasajero
   pickupDetourMinutes: number;
   // Dirección elegida por el pasajero; ya forma parte del estado de búsqueda

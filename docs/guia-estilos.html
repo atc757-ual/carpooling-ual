@@ -817,7 +817,7 @@
         <ul class="rules">
           <li><b>Avatar:</b> iniciales si no ha elegido uno. Si lo eligió, el del catálogo: un SVG de la plataforma (en <code>currentColor</code>) o una imagen subida por el panel, recortada en el mismo círculo (<code>object-fit: cover</code>) y decorativa (<code>alt=""</code>).</li>
           <li>La valoración, con <code>aria-label</code>.</li>
-          <li><b>Valoración pulsable</b> (si se conoce quien conduce): un botón con subrayado de puntos y área de 2,75rem que abre sus valoraciones en una ventana. Mismo resumen y lista que «Tus reseñas» (<code>app-rating-summary</code> y <code>app-review-list</code>, con <code>list-dialog</code>), de 5 en 5 al bajar, con «Desliza para ver más»; sin valoraciones, «Aún no tiene valoraciones».</li>
+          <li><b>Valoración pulsable</b> (si se conoce quien conduce): un botón con subrayado de puntos y área de 2,75rem que abre sus valoraciones en una ventana. Mismo resumen y lista que «Tus valoraciones» (<code>app-rating-summary</code> y <code>app-review-list</code>, con <code>list-dialog</code>), de 5 en 5 al bajar, con «Desliza para ver más»; sin valoraciones, «Aún no tiene valoraciones».</li>
           <li><b>Dentro de una tarjeta que lleva a otra pantalla:</b> la tarjeta no es un enlace entero. El enlace (con un <code>aria-label</code> que describe el viaje) la cubre con un <code>::after</code> y el botón queda encima.</li>
         </ul>
       </div>
@@ -976,7 +976,8 @@
           <li>Si sale antes de llegar: «La vuelta tiene que salir después de que llegues al campus (08:00).» en rojo y «Siguiente» desactivado.</li>
         </ul>
       </li>
-      <li><b>Margen para recoger:</b> no se pide; lo calcula el sistema con las plazas y los metros, o con las paradas. Revisión lo dice en la línea de datos («2 plazas · 8 min de margen para recoger») y, hacia el campus, ya va en la hora de salida.</li>
+      <li><b>Revisión:</b> los datos van en filas de etiqueta y valor (Fecha, Plazas, Recogida, Vuelta y Se repite), y solo el valor en seminegrita. Con varios viajes, el botón dice cuántos se crean, contando las vueltas («Publicar 6 viajes»), y los otros días van juntos («3 ene y 10 ene (domingos)»).</li>
+      <li><b>Desvío máximo:</b> no se pide; lo calcula el sistema con las plazas y los metros, o con las paradas. Revisión lo dice en la fila de Plazas («2 plazas · 8 min de desvío máximo») y, hacia el campus, ya va en la hora de salida.</li>
       <li><b>Aceptación automática</b> (<code>app-auto-accept-field</code>, en Revisión, encima de la declaración):
         <ul>
           <li>Un <code>ion-toggle</code> con la etiqueta a la izquierda, «Aceptar solicitudes automáticamente», desactivado por defecto; debajo, una línea gris que explica qué pasa con las que no caben.</li>
@@ -1377,14 +1378,14 @@
     <h4>Reseñas en Mi perfil</h4>
     <ul class="rules">
       <li><b>Cada papel es un <code>ion-item</code></b> como las filas de Privacidad (línea inferior gris muy clara, la flecha de Ionic): el icono del papel (el coche para «Conductor», la persona para «Pasajero», sin «Como»), su nombre y, a la derecha, la medalla, la media y el número.</li>
-      <li><b>Abre «Tus reseñas · Conductor»</b> (<code>app-profile-reviews-modal</code>, <code>info-dialog</code>) solo con ese papel, sin pestañas (cada fila abre la suya):
+      <li><b>Abre «Tus valoraciones · Conductor»</b> (<code>app-profile-reviews-modal</code>, <code>info-dialog</code>) solo con ese papel, sin pestañas (cada fila abre la suya):
         <ul>
           <li>el resumen de la nota (<code>app-rating-summary</code>, el mismo de las valoraciones del conductor): la media y la medalla en una línea («5,0 🏅») y debajo «N valoraciones», y una barra por nota de «5 · Excelente» a «1 · Correcto»;</li>
           <li>la lista de las recibidas, las más recientes primero.</li>
         </ul>
       </li>
       <li><b>La hoja,</b> tan alta como su contenido, con tope, del tamaño de las demás ventanas (<code>list-dialog</code>: como mucho el 60&nbsp;% de la pantalla en el móvil, como el buscador de lugares, y 512&nbsp;px en escritorio). Se desplaza dentro, como los comentarios de las redes sociales: una fila por reseña separada por una línea gris muy clara.</li>
-      <li><b>Carga 5</b> y, al bajar hasta el final, otras 5 solas, con «Cargando más reseñas…» y un spinner centrados mientras llegan (en un <code>&lt;output&gt;</code>, que lo anuncia al lector de pantalla). Si las que hay no llenan la hoja, se cargan las siguientes enseguida.</li>
+      <li><b>Carga 5</b> y, al bajar hasta el final, otras 5 solas, con «Cargando más valoraciones…» y un spinner centrados mientras llegan (en un <code>&lt;output&gt;</code>, que lo anuncia al lector de pantalla). Si las que hay no llenan la hoja, se cargan las siguientes enseguida.</li>
       <li>Mientras queda lista por debajo, «Desliza para ver más» (ver el marco común de las ventanas).</li>
       <li>Sin más, «✓ Has visto todas · 8 valoraciones», centrado con una línea encima, solo si eran más de 5 (con menos se ven sin bajar).</li>
       <li>Sin «Ver más», carrusel, números ni puntos.</li>
@@ -2057,7 +2058,7 @@
 
     <h4 style="margin-top:var(--space-l)">Detalle de un viaje en Buscar (<code>/search/trips/:id</code>)</h4>
     <ul class="rules">
-      <li>En escritorio, la columna de 8 con «Tu recorrido» y, debajo, «Solicitar plaza» (o «Tu solicitud»); la de 4, con «Conductor y coche».</li>
+      <li>En escritorio, la columna de 8 con «Tu recorrido»; la de 4, con «Solicitar plaza» (o «Tu solicitud»), lo primero, para que se vea sin desplazarse, y «Conductor y coche». En el móvil, en ese mismo orden. Si el viaje llega a otro parking que el buscado (o sale de él), un aviso lo dice encima del botón.</li>
       <li>En el móvil, en ese mismo orden, para que la acción principal no quede al final.</li>
       <li>Con una solicitud anterior rechazada, cancelada o caducada, la tarjeta muestra solo su aviso, sin el de cómo funciona («Primero solicitas…» o «Reserva directa»).</li>
     </ul>
@@ -2130,7 +2131,7 @@
       <li><b>Columna de 8:</b>
         <ul>
           <li>«Tu recorrido» (<code>app-driver-trip-route</code>): el mapa con la ruta, las paradas con la salida y la llegada aproximada, una fila con distancia, duración y desvío máximo, y el vehículo.</li>
-          <li>«Pasajeros» (<code>app-driver-trip-passengers</code>): las plazas como asientos rellenos u ocupados; las solicitudes con el punto y la hora estimada de recogida y la etiqueta «Prioridad» cuando aplica; «Aceptar» a la izquierda y «Rechazar» a la derecha, con área táctil de 44px; la llamada y el chat.</li>
+          <li>«Pasajeros» (<code>app-driver-trip-passengers</code>): las plazas como asientos rellenos u ocupados; las solicitudes con el punto y la hora estimada de recogida y la etiqueta «Prioridad» cuando aplica; «Aceptar» a la izquierda y «Rechazar» a la derecha, con área táctil de 44px; la llamada y el chat. Cada pasajero con plaza: su nombre como enlace azul, sin avatar ni chevron, que abre su perfil (se toca en 44px de alto), «· 2 plazas» solo si pidió más de una y, debajo, su correo en gris.</li>
         </ul>
       </li>
       <li><b>Columna de 4</b> (debajo en el móvil; se desplaza con la página):
@@ -2210,7 +2211,7 @@
             </ul>
           </li>
           <li>Columnas de 8 y 4 (de 12): el contenido a la izquierda y la ayuda a la derecha, fija al bajar (empieza bajo el menú: <code>calc(var(--top-nav-height) + var(--space-l))</code>).</li>
-          <li>Pie de página con el ancho de la página.</li>
+          <li>Pie de página con el ancho de la página, al final del contenido y no fijo; con poco contenido, queda abajo.</li>
         </ul>
       </div>
     </div>
@@ -2354,6 +2355,8 @@
       <li><b>26/11/2026.</b> Avisos: el icono toma el color del borde y se centra en vertical con el texto.</li>
       <li><b>26/11/2026.</b> Se quitaron los botones de icono que se desplegaban al tocarlos: obligaban a tocar dos veces, también el 112, y movían el botón bajo el dedo.</li>
       <li><b>04/12/2026.</b> Pantallas de acceso: la barra dice el flujo y el h1 la acción; h1 a 28px y sin icono en los formularios (#521).</li>
+      <li><b>21/12/2026.</b> Detalle de un viaje en Buscar, en escritorio: «Solicitar plaza» pasa a lo alto de la columna de 4 (bajo «Tu recorrido» quedaba fuera de la vista a 1280 × 800).</li>
+      <li><b>21/12/2026.</b> Notificaciones, filtros en el móvil: todos con su icono de 16px y su nombre, y el elegido en azul. Resultados: un viaje fuera del horario buscado lleva el borde gris, no el rojo.</li>
     </ul>
   </section>
 </main>

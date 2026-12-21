@@ -154,7 +154,7 @@ for (const viewport of VIEWPORTS) {
       // El estado va en la franja fija del título, fuera de la página
       cy.contains('.greeting-bar', 'Confirmado');
       cy.contains('app-driver-trip-passengers', '2 de 3 plazas ocupadas');
-      cy.contains('app-driver-trip-detail .driver-trip__request', 'Aceptada');
+      cy.contains('app-driver-trip-detail .driver-trip__request', 'Confirmada');
     });
 
     it('highlights the trip in progress at the top', () => {

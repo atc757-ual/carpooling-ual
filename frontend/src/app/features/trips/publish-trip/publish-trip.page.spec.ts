@@ -496,7 +496,7 @@ describe('PublishTripPage', () => {
     expect(page.step()).toBe(1);
 
     page.tripForm.patchValue({ returnTime: '15:00' });
-    expect(page.returnSummary()).toBe('Vuelta: sales del campus a las 15:00 · 2 plazas');
+    expect(page.returnSummary()).toBe('Sales del campus a las 15:00 · 2 plazas');
     await page.goToStep(2);
     await page.goToStep(3);
     await submit();
@@ -521,7 +521,12 @@ describe('PublishTripPage', () => {
     });
 
     expect(page.repeatDates()).toEqual(['2099-01-22', '2099-01-29']);
-    expect(page.repeatSummary()).toContain('También:');
+    expect(page.publishTripCount()).toBe(3);
+    // Con la vuelta de cada día, el doble
+    page.tripForm.patchValue({ hasReturn: true, returnTime: '15:00' });
+    expect(page.publishTripCount()).toBe(6);
+    page.tripForm.patchValue({ hasReturn: false });
+    expect(page.repeatSummary()).toBe('22 ene y 29 ene (jueves)');
     driver['publishTrip'].mockResolvedValue({
       id: 't1',
       offeredSeats: 2,

@@ -22198,7 +22198,7 @@
             "type": "string",
             "nullable": true,
             "example": "4821",
-            "description": "4-digit boarding code for pickup validation (visible to passenger)"
+            "description": "4-digit pick-up code for pickup validation (visible to passenger)"
           },
           "replacesRequestId": {
             "type": "string",
@@ -24026,6 +24026,23 @@
           "walkingDistanceM"
         ]
       },
+      "TripMatchParkingResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "p3"
+          },
+          "name": {
+            "type": "string",
+            "example": "Parking P3 (Este)"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "TripMatchResource": {
         "type": "object",
         "properties": {
@@ -24112,6 +24129,16 @@
             "nullable": true,
             "example": -60,
             "description": "Searching with rangeMin and no trip in the range: how far this trip is from the range, in minutes (negative: before it). null if it is in the range or the search has no range"
+          },
+          "campusParking": {
+            "nullable": true,
+            "description": "The campus parking the trip arrives at (towards the campus) or leaves from (from the campus). It may not be the one searched for: the search also admits nearby parkings. null if no active parking is there any more",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripMatchParkingResource"
+              }
+            ]
           }
         },
         "required": [
@@ -24130,7 +24157,8 @@
           "timeDifferenceMin",
           "score",
           "expectedDelayMin",
-          "minutesOutsideRange"
+          "minutesOutsideRange",
+          "campusParking"
         ]
       },
       "RelocationOptionsResource": {

@@ -6,6 +6,8 @@ import {
   publishErrorMessage,
   rejectedRepeatDate,
   repeatDatesFor,
+  repeatDatesLabel,
+  totalTrips,
 } from './repeat-days';
 
 describe('repeat days', () => {
@@ -19,6 +21,21 @@ describe('repeat days', () => {
       '2026-12-02',
     ]);
     expect(repeatDatesFor('2026-11-23', [], '2026-12-02')).toEqual([]);
+  });
+
+  it('counts the return of each day too', () => {
+    expect(totalTrips(0, false)).toBe(1);
+    expect(totalTrips(3, false)).toBe(4);
+    expect(totalTrips(3, true)).toBe(8);
+  });
+
+  it('lists the other days with their weekdays, from Monday to Sunday', () => {
+    expect(repeatDatesLabel(['2026-12-27', '2027-01-03', '2027-01-10'])).toBe(
+      '27 dic, 3 ene y 10 ene (domingos)',
+    );
+    expect(repeatDatesLabel(['2026-11-25', '2026-11-30'])).toBe(
+      '25 nov y 30 nov (lunes y miércoles)',
+    );
   });
 
   it('never gives more than 30 days', () => {

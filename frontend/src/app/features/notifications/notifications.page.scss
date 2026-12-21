@@ -125,46 +125,38 @@ ion-content {
 
     ion-icon {
       flex: none;
-      font-size: var(--icon-size-l); // 24px: algo mayor que el de los botones (20)
+      font-size: var(--icon-size-s);
       margin: 0;
       color: var(--color-text-muted);
     }
   }
 
   .notifications__filter-chip--selected {
-    // Del ancho de su contenido, como en Gmail (antes llenaba todo el hueco y
-    // se veía demasiado ancho); si no cabe, encoge con …
-    flex: 0 1 auto;
-    min-width: 0;
+    // En azul, como el elegido en Tus viajes y Mensajes
     font-weight: var(--font-weight-semibold);
-    @include selected-tones('notifications__filter-chip', 'chip');
-
-    --background: var(--chip-bg);
-    --background-hover: var(--chip-hover);
-    --background-focused: var(--chip-hover);
-    --background-activated: var(--chip-hover);
-    --color: var(--chip-color);
+    border-color: var(--color-primary);
+    --background: var(--color-primary);
+    --background-hover: var(--color-primary-hover);
+    --background-focused: var(--color-primary-hover);
+    --background-activated: var(--color-primary-hover);
+    --color: var(--color-on-primary);
 
     ion-icon {
-      color: var(--chip-color);
+      color: var(--color-on-primary);
     }
   }
 }
 
-// En el móvil, todos con 16px a los lados (abiertos o no) y la elegida, del
-// ancho de su nombre entero: si no caben, la fila se desplaza de lado con el
-// dedo, sin barra (como los filtros de Tus viajes)
+// En el móvil, todos muestran nombre e icono; si no caben, la fila se desplaza
+// de lado con el dedo, sin barra (como los filtros de Tus viajes)
 @include bp.down(md) {
   .notifications__filters {
     overflow-x: auto;
+    flex-wrap: nowrap;
     scrollbar-width: none;
 
     ion-chip {
       padding-inline: var(--space-base); // 16px
-    }
-
-    .notifications__filter-chip--selected {
-      flex: none;
     }
   }
 }
@@ -173,22 +165,8 @@ ion-content {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
   white-space: nowrap;
-  pointer-events: none;
-  // Solo un fundido corto del nombre: el ancho cambia al momento. Animar el
-  // ancho (max-width de 0 a 100%) dentro de un chip que ya había crecido
-  // dejaba ver «C…» antes de «Cuenta» y se veía forzado
-  transition: opacity var(--motion-duration-fast) ease;
-
-  .notifications__filter-chip--selected & {
-    max-width: 100%;
-    opacity: 1;
-    margin-inline-start: var(--space-xs);
-    pointer-events: auto;
-  }
+  margin-inline-start: var(--space-xs);
 }
 
 .notifications__chip-label {
