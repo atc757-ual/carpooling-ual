@@ -27,7 +27,7 @@
 <ion-modal
   class="location-dialog"
   [isOpen]="isOpen()"
-  (didPresent)="handlePresented()"
+  (didPresent)="handlePresented($event)"
   (didDismiss)="close()"
 >
   <ng-template>

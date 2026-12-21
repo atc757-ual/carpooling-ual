@@ -71,6 +71,22 @@ describe('TimeRangeField', () => {
     expect(field.isOpen()).toBe(false);
   });
 
+  it('names the wheels in the language of the app when it opens', async () => {
+    render();
+    const wheels = document.createElement('ion-datetime');
+    wheels.classList.add('hydrated');
+    const root = wheels.shadowRoot ?? wheels.attachShadow({ mode: 'open' });
+    root.innerHTML = '<div aria-label="Select an hour"></div>';
+    const modal = document.createElement('div');
+    modal.append(wheels);
+
+    field.handlePresented({ target: modal } as unknown as Event);
+
+    await vi.waitFor(() =>
+      expect(root.querySelector('div')?.getAttribute('aria-label')).toBe('Hora'),
+    );
+  });
+
   it('discards the draft when closed without accepting', () => {
     render();
     time.setValue('09:00');
