@@ -5,6 +5,7 @@ import {
   etaMinutes,
   interpolateLatLng,
   shouldRenderPassengerMarker,
+  splitRoute,
 } from './live-trip-map.utils';
 
 describe('live trip map utilities', () => {
@@ -38,5 +39,63 @@ describe('live trip map utilities', () => {
   it('interpolates marker coordinates and clamps progress', () => {
     expect(interpolateLatLng([0, 0], [10, 20], 0.5)).toEqual([5, 10]);
     expect(interpolateLatLng([0, 0], [10, 20], 2)).toEqual([10, 20]);
+  });
+
+  describe('splitRoute', () => {
+    // [latitud, longitud], en el ecuador: los grados de longitud no se deforman
+    const ROUTE: [number, number][] = [
+      [0, 0],
+      [0, 1],
+      [0, 2],
+    ];
+
+    it('leaves an empty route as it is', () => {
+      expect(splitRoute([], [0, 0])).toEqual({ travelled: [], remaining: [] });
+    });
+
+    it('splits at the vertex the car is on', () => {
+      expect(splitRoute(ROUTE, [0, 1])).toEqual({
+        travelled: [
+          [0, 0],
+          [0, 1],
+        ],
+        remaining: [
+          [0, 1],
+          [0, 1],
+          [0, 2],
+        ],
+      });
+    });
+
+    it('splits at the projection of the car between two vertices', () => {
+      expect(splitRoute(ROUTE, [0.1, 0.5])).toEqual({
+        travelled: [
+          [0, 0],
+          [0, 0.5],
+        ],
+        remaining: [
+          [0, 0.5],
+          [0, 1],
+          [0, 2],
+        ],
+      });
+    });
+
+    it('takes the nearest point of the route when the car is off it', () => {
+      expect(splitRoute(ROUTE, [0, -3])).toEqual({
+        travelled: [
+          [0, 0],
+          [0, 0],
+        ],
+        remaining: ROUTE,
+      });
+      expect(splitRoute(ROUTE, [0, 5])).toEqual({
+        travelled: ROUTE,
+        remaining: [
+          [0, 2],
+          [0, 2],
+        ],
+      });
+    });
   });
 });

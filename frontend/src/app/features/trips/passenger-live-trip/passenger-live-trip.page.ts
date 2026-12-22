@@ -257,11 +257,19 @@ export class PassengerLiveTripPage {
   // (en el detalle del viaje)
   readonly reviewState = signal<'form' | 'sent' | 'skipped'>('form');
 
-  // Tras valorar (u omitirlo): el resumen y «Ver tu viaje». La hoja se queda a
-  // la altura que tenía durante el viaje (no salta)
-  handleReviewDone(state: 'sent' | 'skipped', review: GivenReview | null = null): void {
+  // Tras valorar: el resumen y «Ver tu viaje». La hoja se queda a la altura que
+  // tenía durante el viaje (no salta). Con «Ahora no», el viaje ya no tiene
+  // nada más que enseñar: sale a Tus viajes (y la pestaña deja «En curso»)
+  async handleReviewDone(
+    state: 'sent' | 'skipped',
+    review: GivenReview | null = null,
+  ): Promise<void> {
     this.givenReview.set(review);
     this.reviewState.set(state);
+    if (state === 'skipped') {
+      await this.sheet.close();
+      await this.router.navigateByUrl('/tabs/trips');
+    }
   }
   // La valoración enviada, para el resumen (null si ya existía de antes)
   readonly givenReview = signal<GivenReview | null>(null);

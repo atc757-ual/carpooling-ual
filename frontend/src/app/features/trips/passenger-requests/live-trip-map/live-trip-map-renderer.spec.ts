@@ -45,6 +45,8 @@ describe('LiveTripMapRenderer', () => {
     remove: vi.fn(),
     setLatLng: vi.fn(),
   };
+  const remainingLine = { addTo: vi.fn(), remove: vi.fn(), setLatLngs: vi.fn() };
+  const travelledLine = { addTo: vi.fn(), remove: vi.fn(), setLatLngs: vi.fn() };
   const resizeObserver = { observe: vi.fn(), disconnect: vi.fn() };
   const leaflet = {
     map: vi.fn(),
@@ -54,6 +56,7 @@ describe('LiveTripMapRenderer', () => {
     circle: vi.fn(),
     circleMarker: vi.fn(),
     latLngBounds: vi.fn(),
+    polyline: vi.fn(),
   };
   let renderer: LiveTripMapRenderer;
   let element: HTMLElement;
@@ -71,6 +74,9 @@ describe('LiveTripMapRenderer', () => {
     passengerMarker.addTo.mockReturnThis();
     leaflet.circleMarker.mockReturnValue(passengerMarker);
     leaflet.latLngBounds.mockReturnValue({});
+    remainingLine.addTo.mockReturnThis();
+    travelledLine.addTo.mockReturnThis();
+    leaflet.polyline.mockReturnValueOnce(remainingLine).mockReturnValueOnce(travelledLine);
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -168,5 +174,81 @@ describe('LiveTripMapRenderer', () => {
     expect(resizeObserver.disconnect).toHaveBeenCalledOnce();
     expect(map.remove).toHaveBeenCalledOnce();
     expect(cancelAnimationFrame).toHaveBeenCalledWith(1);
+  });
+
+  describe('route', () => {
+    // [longitud, latitud], como la da la API; el coche (POSITION) va por la mitad
+    const ROUTE: [number, number][] = [
+      [-2.47, 36.84],
+      [-2.46, 36.84],
+      [-2.45, 36.84],
+    ];
+
+    it('draws nothing without a route', () => {
+      renderer.initialize(element, CENTER);
+      renderer.setRoute(null);
+      renderer.render(POSITION, null, null, 'Recogida', CENTER, true);
+
+      expect(leaflet.polyline).not.toHaveBeenCalled();
+    });
+
+    it('creates the remaining (dashed) and travelled lines split at the car', () => {
+      renderer.initialize(element, CENTER);
+      renderer.setRoute(ROUTE);
+      renderer.render(POSITION, null, null, 'Recogida', CENTER, true);
+
+      expect(leaflet.polyline).toHaveBeenCalledTimes(2);
+      const [remaining, remainingOptions] = leaflet.polyline.mock.calls[0];
+      const [travelled, travelledOptions] = leaflet.polyline.mock.calls[1];
+      expect(remaining).toEqual([
+        [36.84, -2.46],
+        [36.84, -2.46],
+        [36.84, -2.45],
+      ]);
+      expect(remainingOptions).toEqual(expect.objectContaining({ dashArray: '6 8' }));
+      expect(travelled).toEqual([
+        [36.84, -2.47],
+        [36.84, -2.46],
+      ]);
+      expect(travelledOptions).not.toHaveProperty('dashArray');
+      expect(remainingLine.addTo).toHaveBeenCalledWith(map);
+      expect(travelledLine.addTo).toHaveBeenCalledWith(map);
+    });
+
+    it('updates both lines with setLatLngs as the car moves', () => {
+      renderer.initialize(element, CENTER);
+      renderer.setRoute(ROUTE);
+      renderer.render(POSITION, null, null, 'Recogida', CENTER, true);
+      renderer.render(
+        { ...POSITION, position: { type: 'Point', coordinates: [-2.455, 36.84] } },
+        null,
+        null,
+        'Recogida',
+        CENTER,
+        true,
+      );
+
+      expect(leaflet.polyline).toHaveBeenCalledTimes(2);
+      expect(remainingLine.setLatLngs).toHaveBeenCalledWith([
+        [36.84, -2.455],
+        [36.84, -2.45],
+      ]);
+      expect(travelledLine.setLatLngs).toHaveBeenCalledWith([
+        [36.84, -2.47],
+        [36.84, -2.46],
+        [36.84, -2.455],
+      ]);
+    });
+
+    it('removes both lines when the route goes away', () => {
+      renderer.initialize(element, CENTER);
+      renderer.setRoute(ROUTE);
+      renderer.render(POSITION, null, null, 'Recogida', CENTER, true);
+      renderer.setRoute(null);
+      renderer.render(POSITION, null, null, 'Recogida', CENTER, true);
+
+      expect(remainingLine.remove).toHaveBeenCalledOnce();
+      expect(travelledLine.remove).toHaveBeenCalledOnce();
+    });
   });
 });

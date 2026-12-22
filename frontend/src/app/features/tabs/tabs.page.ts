@@ -7,6 +7,7 @@ import {
   effect,
   ElementRef,
   inject,
+  linkedSignal,
   OnInit,
   signal,
   untracked,
@@ -64,7 +65,7 @@ import { HeadingContentService } from '../../core/services/ui/heading-content.se
 import { LanguageService } from '../../core/services/ui/language.service';
 import { NavigationHistoryService } from '../../core/services/ui/navigation-history.service';
 import { DriverTrackingService } from '../../core/services/drivers/driver-tracking.service';
-import { ChatService } from '../../core/services/chat/chat.service';
+import { ChatService, LiveTrip } from '../../core/services/chat/chat.service';
 import { PermissionPromptsService } from '../../core/services/push/permission-prompts.service';
 import { WelcomeTourService } from '../../core/services/ui/welcome-tour.service';
 import { PushNotificationsService } from '../../core/services/push/push-notifications.service';
@@ -248,7 +249,14 @@ export class TabsPage implements OnInit {
 
   // El coche siempre sirve: con un viaje en curso se enciende y lo abre; si no,
   // enseña cuándo sale el próximo y lo abre; y sin viajes, explica para qué es
-  readonly liveTrip = this.chat.liveTrip;
+  // Al terminar, la pantalla del viaje sigue con la valoración: hasta salir de
+  // ella, la pestaña sigue en «En curso» con ese viaje (no salta a «Inicio» ni
+  // al próximo mientras aún se ve el que acaba de terminar)
+  readonly liveTrip = linkedSignal<{ live: LiveTrip | null; isOnPage: boolean }, LiveTrip | null>({
+    source: () => ({ live: this.chat.liveTrip(), isOnPage: this.isOnLiveTrip() }),
+    computation: ({ live, isOnPage }, previous) =>
+      live ?? (isOnPage ? (previous?.value ?? null) : null),
+  });
   readonly nextTrip = computed(() => (this.liveTrip() ? null : this.nextDeparture.next()));
   // Al entrar, mientras se pregunta: un indicador de carga en su sitio, en vez
   // de «Inicio» que enseguida pasa a la hora o a «En curso»

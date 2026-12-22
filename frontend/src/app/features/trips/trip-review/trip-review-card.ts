@@ -67,6 +67,8 @@ export class TripReviewCard {
   readonly isCarded = input(false);
   // De uno en uno: ya no queda nadie por valorar (cargadas y sin pendientes)
   readonly stepsDone = output<void>();
+  // De uno en uno y acabado con «Ahora no» a todos: no hay resumen que enseñar
+  readonly allSkipped = output<void>();
   // De uno en uno: en cuál va («1 de 2»), para la cabecera de quien la usa;
   // null al acabar
   readonly stepChange = output<{ number: number; total: number } | null>();
@@ -143,6 +145,9 @@ export class TripReviewCard {
       this.stepChange.emit(step ? { number: step.number, total: step.total } : null);
       if (step === null) {
         this.stepsDone.emit();
+        if (this.skippedIds().size > 0 && !this.hasSentHere()) {
+          this.allSkipped.emit();
+        }
       }
     });
   }
