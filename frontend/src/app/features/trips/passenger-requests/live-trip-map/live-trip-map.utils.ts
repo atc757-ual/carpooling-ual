@@ -45,6 +45,40 @@ export function etaMinutes(minutes: number): number | null {
   return rounded <= 1 ? null : rounded;
 }
 
+// Parte la ruta ([latitud, longitud]) por el punto más cercano al coche: lo
+// recorrido hasta él y lo que falta desde él. Se proyecta sobre el tramo más
+// cercano, en grados (en unos kilómetros, la deformación no cambia el tramo)
+export function splitRoute(
+  route: readonly [number, number][],
+  car: [number, number],
+): { travelled: [number, number][]; remaining: [number, number][] } {
+  if (route.length < 2) {
+    return { travelled: [], remaining: [...route] };
+  }
+  const scale = Math.cos((car[0] * Math.PI) / 180);
+  let best = { index: 0, point: route[0], distance: Number.POSITIVE_INFINITY };
+  for (let index = 0; index < route.length - 1; index++) {
+    const [aLat, aLng] = route[index];
+    const [bLat, bLng] = route[index + 1];
+    const dx = (bLng - aLng) * scale;
+    const dy = bLat - aLat;
+    const length = dx * dx + dy * dy;
+    const t =
+      length === 0
+        ? 0
+        : Math.min(1, Math.max(0, ((car[1] - aLng) * scale * dx + (car[0] - aLat) * dy) / length));
+    const point: [number, number] = [aLat + dy * t, aLng + (bLng - aLng) * t];
+    const distance = ((car[1] - point[1]) * scale) ** 2 + (car[0] - point[0]) ** 2;
+    if (distance < best.distance) {
+      best = { index, point, distance };
+    }
+  }
+  return {
+    travelled: [...route.slice(0, best.index + 1), best.point],
+    remaining: [best.point, ...route.slice(best.index + 1)],
+  };
+}
+
 export function interpolateLatLng(
   from: [number, number],
   to: [number, number],

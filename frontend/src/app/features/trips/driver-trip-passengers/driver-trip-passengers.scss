@@ -70,9 +70,10 @@ ion-card.driver-trip ion-card-content {
   width: 100%;
 }
 
+// El nombre (y su correo, si lo hay) centrado con los botones de la derecha
 .driver-trip__row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-s);
   min-height: var(--control-height-s);

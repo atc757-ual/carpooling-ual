@@ -86,6 +86,7 @@
                     [isStepped]="true"
                     (stepChange)="reviewStep.set($event)"
                     (stepsDone)="areReviewsDone.set(true)"
+                    (allSkipped)="leaveFinished()"
                   />
                 }
                 @if (reviewTargets().length === 0 || areReviewsDone()) {

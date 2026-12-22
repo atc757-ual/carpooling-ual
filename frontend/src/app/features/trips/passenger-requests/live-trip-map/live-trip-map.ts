@@ -21,6 +21,7 @@ import {
   LocationService,
 } from '../../../../core/services/location/location.service';
 import { TrackingService } from '../../../../core/services/tracking/tracking.service';
+import { TripsService } from '../../../../core/services/trips/trips.service';
 import { LanguageService } from '../../../../core/services/ui/language.service';
 import {
   areTogether,
@@ -55,6 +56,7 @@ export interface LiveTripStatus {
 })
 export class LiveTripMap {
   private readonly tracking = inject(TrackingService);
+  private readonly trips = inject(TripsService);
   private readonly location = inject(LocationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly loadLeaflet = inject(LOAD_LEAFLET);
@@ -78,6 +80,11 @@ export class LiveTripMap {
   // Lo que tapa por abajo la hoja de detalles del móvil (px): el encuadre
   // deja ese hueco para que el coche y la recogida queden a la vista
   readonly bottomInset = input(0);
+  // El pasajero ya va en el coche: sobran su punto y el de recogida (él va
+  // donde va el coche, aunque su ubicación tarde en llegar)
+  readonly onBoard = input(false);
+  // La ruta del viaje, para pintar por dónde ha ido el coche y lo que le falta
+  private readonly routeCoordinates = signal<[number, number][] | null>(null);
 
   readonly isDriver = computed(() => this.viewer() === 'driver');
   readonly latestPosition = signal<TripPosition | null>(null);
@@ -157,15 +164,17 @@ export class LiveTripMap {
     }
     this.destroyRef.onDestroy(() => this.destroyMap());
     this.createPollingEffect();
+    this.createRouteEffect();
     this.createMapEffect();
     effect(() => this.renderer?.setBottomInset(this.bottomInset()));
   }
 
   protected centerMap(): void {
+    const onBoard = this.onBoard();
     this.renderer?.center(
       this.latestPosition(),
-      this.userLocation(),
-      this.pickupLocation(),
+      onBoard ? null : this.userLocation(),
+      onBoard ? null : this.pickupLocation(),
       this.initialCenter(),
     );
   }
@@ -204,18 +213,40 @@ export class LiveTripMap {
     });
   }
 
+  // Una vez por viaje: la ruta no cambia mientras está en curso. Si falla, el
+  // mapa sigue sin ella
+  private createRouteEffect(): void {
+    effect((onCleanup) => {
+      const tripId = this.tripId();
+      let stopped = false;
+      onCleanup(() => (stopped = true));
+      this.routeCoordinates.set(null);
+      this.trips.getRoute(tripId).then(
+        (route) => {
+          if (!stopped) this.routeCoordinates.set(route.geometry?.coordinates ?? null);
+        },
+        (error: unknown) => {
+          if (!(error instanceof ApiError)) throw error;
+        },
+      );
+    });
+  }
+
   private createMapEffect(): void {
     effect(() => {
       const element = this.mapElement()?.nativeElement;
       const position = this.latestPosition();
-      const user = this.userLocation();
-      const pickup = this.pickupLocation();
+      const onBoard = this.onBoard();
+      const user = onBoard ? null : this.userLocation();
+      const pickup = onBoard ? null : this.pickupLocation();
+      const route = this.routeCoordinates();
       const ready = this.mapReady();
       if (!element) return;
       if (!ready) {
-        void this.initializeMap(element, pickup ?? this.initialCenter());
+        void this.initializeMap(element, this.pickupLocation() ?? this.initialCenter());
         return;
       }
+      this.renderer?.setRoute(route);
       this.renderer?.render(
         position,
         user,

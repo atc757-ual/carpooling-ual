@@ -2,11 +2,13 @@ import { provideAppTransloco } from '../../../../core/i18n/testing-transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
+import { ApiError } from '../../../../core/models/api-error.model';
 import { GeoPoint } from '../../../../core/models/place.model';
 import { TripPosition } from '../../../../core/models/trip-position.model';
 import { CurrentLocation } from '../../../../core/services/location/location.service';
 import { LocationService } from '../../../../core/services/location/location.service';
 import { TrackingService } from '../../../../core/services/tracking/tracking.service';
+import { TripsService } from '../../../../core/services/trips/trips.service';
 import { LiveTripMap } from './live-trip-map';
 import { LIVE_TRIP_MAP_RENDERER_FACTORY, LOAD_LEAFLET } from './live-trip-map-runtime';
 
@@ -16,11 +18,16 @@ const renderer = {
   center: vi.fn(),
   setBottomInset: vi.fn(),
   setCarTitle: vi.fn(),
+  setRoute: vi.fn(),
   destroy: vi.fn(),
 };
 
 const CENTER: GeoPoint = { type: 'Point', coordinates: [-2.46, 36.84] };
 const PICKUP: GeoPoint = { type: 'Point', coordinates: [-2.45, 36.84] };
+const ROUTE: [number, number][] = [
+  [-2.47, 36.84],
+  [-2.45, 36.84],
+];
 
 function tripPosition(recordedAt = new Date().toISOString()): TripPosition {
   return {
@@ -37,6 +44,7 @@ function tripPosition(recordedAt = new Date().toISOString()): TripPosition {
 describe('LiveTripMap', () => {
   let fixture: ComponentFixture<LiveTripMap>;
   let tracking: { getLatest: ReturnType<typeof vi.fn> };
+  let trips: { getRoute: ReturnType<typeof vi.fn> };
   let location: {
     checkPermission: ReturnType<typeof vi.fn>;
     getCurrentLocation: ReturnType<typeof vi.fn>;
@@ -45,6 +53,14 @@ describe('LiveTripMap', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     tracking = { getLatest: vi.fn().mockResolvedValue(tripPosition()) };
+    trips = {
+      getRoute: vi.fn().mockResolvedValue({
+        tripId: 't1',
+        distanceKm: 2,
+        durationMin: 4,
+        geometry: { type: 'LineString', coordinates: ROUTE },
+      }),
+    };
     location = {
       checkPermission: vi.fn().mockResolvedValue('prompt'),
       getCurrentLocation: vi.fn(),
@@ -55,6 +71,7 @@ describe('LiveTripMap', () => {
         provideAppTransloco(),
         provideIonicAngular(),
         { provide: TrackingService, useValue: tracking },
+        { provide: TripsService, useValue: trips },
         { provide: LocationService, useValue: location },
         { provide: LOAD_LEAFLET, useValue: vi.fn().mockResolvedValue({}) },
         { provide: LIVE_TRIP_MAP_RENDERER_FACTORY, useValue: () => renderer },
@@ -236,5 +253,45 @@ describe('LiveTripMap', () => {
     fixture.destroy();
 
     expect(renderer.destroy).toHaveBeenCalledOnce();
+  });
+
+  describe('route', () => {
+    it('asks for the route once per trip and hands its coordinates to the renderer', async () => {
+      vi.useFakeTimers();
+      await render();
+      await vi.advanceTimersByTimeAsync(20_000);
+      fixture.detectChanges();
+
+      expect(trips.getRoute).toHaveBeenCalledOnce();
+      expect(trips.getRoute).toHaveBeenCalledWith('t1');
+      expect(renderer.setRoute).toHaveBeenLastCalledWith(ROUTE);
+    });
+
+    it('keeps the map working without the route when asking for it fails', async () => {
+      trips.getRoute.mockRejectedValue(new ApiError('TRIP_NOT_FOUND', 404));
+      await render();
+
+      expect(renderer.render).toHaveBeenCalled();
+      expect(renderer.setRoute).not.toHaveBeenCalledWith(ROUTE);
+      expect(renderer.setRoute).toHaveBeenLastCalledWith(null);
+    });
+  });
+
+  it('leaves out the passenger and the pickup once on board', async () => {
+    location.checkPermission.mockResolvedValue('granted');
+    location.getCurrentLocation.mockResolvedValue({ coordinates: [-2.44, 36.84], accuracy: 8 });
+    const root = await render(true, { pickupLocation: PICKUP, onBoard: true });
+
+    const [, user, pickup] = renderer.render.mock.lastCall ?? [];
+    expect(user).toBeNull();
+    expect(pickup).toBeNull();
+
+    root.querySelector<HTMLButtonElement>('.trip-live-map__center')?.click();
+    expect(renderer.center).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tripId: 't1' }),
+      null,
+      null,
+      CENTER,
+    );
   });
 });
