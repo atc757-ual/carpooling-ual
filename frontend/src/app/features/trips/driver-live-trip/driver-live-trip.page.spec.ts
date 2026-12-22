@@ -17,6 +17,7 @@ import { ToastService } from '../../../core/services/ui/toast.service';
 import { ChatService } from '../../../core/services/chat/chat.service';
 import { TripCallService } from '../../../core/services/trips/trip-call.service';
 import { TripShareService } from '../../../core/services/trips/trip-share.service';
+import { TripsService } from '../../../core/services/trips/trips.service';
 import {
   LIVE_TRIP_MAP_RENDERER_FACTORY,
   LOAD_LEAFLET,
@@ -35,6 +36,7 @@ const RENDERER = {
   center: vi.fn(),
   setBottomInset: vi.fn(),
   setCarTitle: vi.fn(),
+  setRoute: vi.fn(),
   destroy: vi.fn(),
 };
 
@@ -169,6 +171,10 @@ describe('DriverLiveTripPage', () => {
         },
         { provide: LOAD_LEAFLET, useValue: vi.fn().mockResolvedValue({}) },
         { provide: LIVE_TRIP_MAP_RENDERER_FACTORY, useValue: () => RENDERER },
+        {
+          provide: TripsService,
+          useValue: { getRoute: vi.fn().mockResolvedValue({ geometry: null }) },
+        },
         {
           provide: TripReviewsService,
           useValue: {

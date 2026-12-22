@@ -27,6 +27,8 @@ export interface LiveTripMapRendererPort {
   setBottomInset(pixels: number): void;
   // El título del marcador del coche, ya traducido
   setCarTitle(title: string): void;
+  // La ruta del viaje ([longitud, latitud]), para pintar lo recorrido y lo que falta
+  setRoute(coordinates: [number, number][] | null): void;
   destroy(): void;
 }
 

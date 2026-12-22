@@ -7,6 +7,17 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+Arreglos del viaje en curso tras la 1.0.0. Al terminar el viaje, la pestaña sigue en «En curso» mientras se ve el viaje terminado, y «Ahora no» sale a Tus viajes. El mapa pinta la ruta, lo recorrido y lo que falta, y con el pasajero a bordo ya no muestra su punto ni el de recogida. Solo cambia el frontend: al actualizar desde la 1.0.0 no hay migraciones ni variables de entorno nuevas.
+
+### Fixed
+
+- **Viaje en curso, al terminar:** la pestaña sigue en «En curso» mientras se ve el viaje terminado, y «Ahora no» sale a Tus viajes.
+- **Viaje en curso, la ruta en el mapa:** el mapa del viaje en curso muestra la ruta: lo recorrido y lo que falta. El pasajero solo ve su tramo.
+- **Viaje en curso, el pasajero a bordo:** con el pasajero a bordo, el mapa ya no muestra su punto ni el de recogida.
+- **Pasajeros del conductor:** en los pasajeros del conductor, el nombre queda centrado con Aceptar y Rechazar.
+
 ## [1.0.0] - 2026-12-21
 
 Primera versión estable, la de la entrega del TFM. La app es la misma que la 0.13.0: no cambian el código, la API ni la base de datos. Solo se repite la prueba de carga con el intervalo de horas que pide la app, y se siguen cumpliendo RNF-01 y RNF-07. Al actualizar desde la 0.13.0 no hay migraciones ni variables de entorno nuevas.

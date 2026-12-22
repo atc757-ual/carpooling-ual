@@ -107,6 +107,8 @@ describe('TabsPage', () => {
             component: BlankPage,
             data: { heading: { ...HEADING, scrollsWithContent: true } },
           },
+          { path: 'tabs/trips/ride/:id', component: BlankPage },
+          { path: 'tabs/trips/drive/:id', component: BlankPage },
           { path: 'tabs/profile', component: BlankPage },
           { path: 'tabs/help', component: BlankPage },
           { path: 'admin/settings', component: BlankPage },
@@ -307,6 +309,40 @@ describe('TabsPage', () => {
     fixture.detectChanges();
     expect(page.liveTabText()).toBe('En curso');
     expect(fixture.nativeElement.querySelector('.live-tab--next')).toBeNull();
+  });
+
+  // Al terminar, su pantalla sigue con la valoración: la pestaña no salta a
+  // «Inicio» hasta salir de ella
+  it.each([
+    ['the driver', '/tabs/trips/drive/t1'],
+    ['the passenger', '/tabs/trips/ride/r1'],
+  ])(
+    'keeps the car tab on En curso after the trip ends while %s is still on it',
+    async (_who, url) => {
+      const page = render();
+      const router = TestBed.inject(Router);
+      liveTrip.set({ tripId: 't1', myRole: 'driver' });
+      await router.navigateByUrl(url);
+      expect(page.liveTabText()).toBe('En curso');
+
+      liveTrip.set(null);
+      expect(page.liveTabText()).toBe('En curso');
+      expect(page.liveTrip()).toEqual({ tripId: 't1', myRole: 'driver' });
+
+      await router.navigateByUrl('/tabs/trips');
+      expect(page.liveTrip()).toBeNull();
+      expect(page.liveTabText()).toBe('Inicio');
+    },
+  );
+
+  it('does not hold a trip that ends while on another screen', async () => {
+    const page = render();
+    await TestBed.inject(Router).navigateByUrl('/tabs/trips');
+    liveTrip.set({ tripId: 't1', myRole: 'driver' });
+    expect(page.liveTabText()).toBe('En curso');
+
+    liveTrip.set(null);
+    expect(page.liveTabText()).toBe('Inicio');
   });
 
   // Empezar o terminar un viaje cambia el que está en curso: no espera al sondeo

@@ -3,7 +3,12 @@ import { CurrentLocation } from '../../../../core/services/location/location.ser
 import { translateMapAttribution } from '../../../../shared/utils/map-attribution.util';
 import { GeoPoint } from '../../../../core/models/place.model';
 import { TripPosition } from '../../../../core/models/trip-position.model';
-import { areTogether, interpolateLatLng, shouldRenderPassengerMarker } from './live-trip-map.utils';
+import {
+  areTogether,
+  interpolateLatLng,
+  shouldRenderPassengerMarker,
+  splitRoute,
+} from './live-trip-map.utils';
 import {
   CAR_ICON_HTML,
   CAR_MARKER_SIZE,
@@ -18,6 +23,10 @@ export class LiveTripMapRenderer {
   private passengerMarker: Leaflet.CircleMarker | null = null;
   private accuracyCircle: Leaflet.Circle | null = null;
   private pickupMarker: Leaflet.Marker | null = null;
+  // La ruta del viaje: lo que falta, más claro, y lo recorrido, en azul
+  private route: [number, number][] = [];
+  private remainingLine: Leaflet.Polyline | null = null;
+  private travelledLine: Leaflet.Polyline | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private animationFrame: number | null = null;
   private hasInitialBounds = false;
@@ -50,6 +59,7 @@ export class LiveTripMapRenderer {
   ): void {
     const map = this.map;
     if (!map) return;
+    this.renderRoute(position);
     this.renderPickup(pickup, pickupName);
     if (position) this.renderCar(position);
     this.renderPassenger(position, user);
@@ -89,11 +99,48 @@ export class LiveTripMapRenderer {
     this.carTitle = title;
   }
 
+  // La ruta del viaje ([longitud, latitud], como GeoJSON); sin ella, nada
+  setRoute(coordinates: [number, number][] | null): void {
+    this.route = (coordinates ?? []).map(([longitude, latitude]) => [latitude, longitude]);
+  }
+
   destroy(): void {
     this.resizeObserver?.disconnect();
     if (this.animationFrame !== null) cancelAnimationFrame(this.animationFrame);
     this.map?.remove();
     this.map = null;
+  }
+
+  // Lo recorrido llega hasta el punto de la ruta más cercano al coche; con la
+  // ruta, se ve por dónde ha venido el coche y por dónde le queda ir
+  private renderRoute(position: TripPosition | null): void {
+    if (!this.map || this.route.length < 2) {
+      this.remainingLine?.remove();
+      this.travelledLine?.remove();
+      this.remainingLine = null;
+      this.travelledLine = null;
+      return;
+    }
+    const split = position ? splitRoute(this.route, this.toLatLng(position.position)) : null;
+    const travelled = split?.travelled ?? [];
+    const remaining = split?.remaining ?? this.route;
+    if (!this.remainingLine) {
+      this.remainingLine = this.leaflet
+        .polyline(remaining, {
+          color: 'var(--color-link)',
+          weight: 4,
+          opacity: 0.45,
+          dashArray: '6 8',
+          interactive: false,
+        })
+        .addTo(this.map);
+      this.travelledLine = this.leaflet
+        .polyline(travelled, { color: 'var(--color-link)', weight: 5, interactive: false })
+        .addTo(this.map);
+      return;
+    }
+    this.remainingLine.setLatLngs(remaining);
+    this.travelledLine?.setLatLngs(travelled);
   }
 
   private renderPickup(pickup: GeoPoint | null, name: string): void {

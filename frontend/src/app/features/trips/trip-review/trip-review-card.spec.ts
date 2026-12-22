@@ -58,11 +58,13 @@ describe('TripReviewCard', () => {
     fixture.componentRef.setInput('title', 'Valora a tus pasajeros');
     const steps: unknown[] = [];
     const done = vi.fn();
+    const allSkipped = vi.fn();
     fixture.componentInstance.stepChange.subscribe((step) => steps.push(step));
     fixture.componentInstance.stepsDone.subscribe(done);
+    fixture.componentInstance.allSkipped.subscribe(allSkipped);
     await fixture.whenStable();
     fixture.detectChanges();
-    return { fixture, card: fixture.componentInstance, steps, done };
+    return { fixture, card: fixture.componentInstance, steps, done, allSkipped };
   }
 
   it('asks for one passenger at a time and tells where it is («1 de 2»)', async () => {
@@ -78,7 +80,7 @@ describe('TripReviewCard', () => {
   });
 
   it('moves on after sending or skipping and sums up at the end', async () => {
-    const { fixture, card, steps, done } = await render();
+    const { fixture, card, steps, done, allSkipped } = await render();
 
     card.handleSent('p1', review('p1', 4));
     fixture.detectChanges();
@@ -91,6 +93,8 @@ describe('TripReviewCard', () => {
     expect(steps.at(-1)).toBeNull();
     expect(done).toHaveBeenCalled();
     expect(card.hasSentHere()).toBe(true);
+    // Envió una: hay resumen, no se sale
+    expect(allSkipped).not.toHaveBeenCalled();
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Tus valoraciones');
@@ -103,11 +107,30 @@ describe('TripReviewCard', () => {
   });
 
   it('shows the summary straight away when everyone was already reviewed', async () => {
-    const { card, done } = await render({ given: [review('p1', 5), review('p2', 3)] });
+    const { card, done, allSkipped } = await render({
+      given: [review('p1', 5), review('p2', 3)],
+    });
 
     expect(card.currentStep()).toBeNull();
     expect(done).toHaveBeenCalled();
     expect(card.hasSentHere()).toBe(false);
+    expect(allSkipped).not.toHaveBeenCalled();
+  });
+
+  // Con «Ahora no» a todos no hay resumen que enseñar: quien la usa sale
+  it('tells that every passenger was skipped, without sending any', async () => {
+    const { fixture, card, done, allSkipped } = await render();
+
+    card.handleSkip('p1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(allSkipped).not.toHaveBeenCalled();
+
+    card.handleSkip('p2');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(done).toHaveBeenCalled();
+    expect(allSkipped).toHaveBeenCalledOnce();
   });
 
   it('shows existing reviews and pending forms together outside stepped mode', async () => {

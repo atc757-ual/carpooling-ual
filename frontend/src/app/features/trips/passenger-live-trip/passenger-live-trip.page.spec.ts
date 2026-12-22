@@ -58,6 +58,7 @@ const RENDERER = {
   center: vi.fn(),
   setBottomInset: vi.fn(),
   setCarTitle: vi.fn(),
+  setRoute: vi.fn(),
   destroy: vi.fn(),
 };
 
@@ -97,7 +98,10 @@ describe('PassengerLiveTripPage', () => {
             arrive,
           },
         },
-        { provide: TripsService, useValue: { getTrip } },
+        {
+          provide: TripsService,
+          useValue: { getTrip, getRoute: vi.fn().mockResolvedValue({ geometry: null }) },
+        },
         {
           provide: ChatService,
           useValue: {
@@ -418,20 +422,36 @@ describe('PassengerLiveTripPage', () => {
     expect(page.safetyShareText()).toContain('Roquetas de Mar');
   });
 
-  it('keeps the review it sent, or none when it skips it', async () => {
+  it('keeps the review it sent and stays on the summary', async () => {
     await render(request({ boardedAt: '2099-01-15T06:45:00.000Z' }), {
       ...TRIP,
       status: 'finished',
     });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const review = { id: 'rev1', rating: 5 } as unknown as GivenReview;
 
-    page.handleReviewDone('sent', review);
+    await page.handleReviewDone('sent', review);
+
     expect(page.reviewState()).toBe('sent');
     expect(page.givenReview()).toBe(review);
+    expect(navigate).not.toHaveBeenCalled();
+  });
 
-    page.handleReviewDone('skipped');
+  // Con «Ahora no» no queda nada que enseñar: a Tus viajes
+  it('leaves to Tus viajes when the review is skipped', async () => {
+    await render(request({ boardedAt: '2099-01-15T06:45:00.000Z' }), {
+      ...TRIP,
+      status: 'finished',
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const close = vi.spyOn(page.sheet, 'close');
+
+    await page.handleReviewDone('skipped');
+
     expect(page.reviewState()).toBe('skipped');
     expect(page.givenReview()).toBeNull();
+    expect(close).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('/tabs/trips');
   });
 
   it('uses the row of short buttons on a tablet, with the SOS in the corner', async () => {

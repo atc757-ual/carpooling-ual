@@ -442,6 +442,7 @@
                     [initialCenter]="trip.origin"
                     [active]="isPageVisible()"
                     [driverName]="driverName()"
+                    [onBoard]="phase() !== 'waiting'"
                     [destination]="trip.destination"
                     [bottomInset]="sheet.mapInset()"
                     (statusChange)="liveStatus.set($event)"
