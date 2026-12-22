@@ -7,6 +7,10 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+Arreglos del viaje en curso tras la 1.0.0. Al terminar el viaje, la pestaña sigue en «En curso» mientras se ve el viaje terminado, y «Ahora no» sale a Tus viajes. El mapa pinta la ruta, lo recorrido y lo que falta, y con el pasajero a bordo ya no muestra su punto ni el de recogida. Solo cambia el frontend: al actualizar desde la 1.0.0 no hay migraciones ni variables de entorno nuevas.
+
 ### Fixed
 
 - **Viaje en curso, al terminar:** la pestaña sigue en «En curso» mientras se ve el viaje terminado, y «Ahora no» sale a Tus viajes.
