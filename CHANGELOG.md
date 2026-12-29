@@ -7,6 +7,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-30
+
+Arreglos de seguridad en las dependencias del frontend tras la 1.0.1. tar pasa a la 8.2.3, domutils a la 4.1.2 y css-what a la 8.1.0, y se cierran las alertas de Dependabot de tar y domutils. Además entran las actualizaciones menores de Angular, Ionic, NestJS y otras dependencias, y la acción de SonarCloud pasa a la 9.0.0. La app no cambia: al actualizar desde la 1.0.1 no hay migraciones ni variables de entorno nuevas.
+
+### Security
+
+- **Dependencias del frontend:** tar pasa a la 8.2.3, domutils a la 4.1.2 y css-what a la 8.1.0. Cierran las alertas de Dependabot de tar (lectura de memoria de otras entradas) y domutils (búsquedas lentas con documentos muy anidados), y los avisos nuevos de tar y css-what que da `npm audit`. Solo las usan herramientas de desarrollo y del build.
+
 ## [1.0.1] - 2026-12-22
 
 Arreglos del viaje en curso tras la 1.0.0. Al terminar el viaje, la pestaña sigue en «En curso» mientras se ve el viaje terminado, y «Ahora no» sale a Tus viajes. El mapa pinta la ruta, lo recorrido y lo que falta, y con el pasajero a bordo ya no muestra su punto ni el de recogida. Solo cambia el frontend: al actualizar desde la 1.0.0 no hay migraciones ni variables de entorno nuevas.
